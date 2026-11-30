@@ -1,31 +1,33 @@
-# Shot list: reel DfMw6OWiKAF (0–15.8 s) to our 0–17.8 s
+# Shot list: reel DfMw6OWiKAF against our 0–17.8 s (v5)
 
-Measured on every frame of the reel (1280×720, 29.97 fps). Sizes are given at 1080p. The reel's red page is our
-black, and its teal is our mint.
+Measured on every frame of the reel (1280×720, 29.97 fps, 175 shots in 49.6 s). The reel's main device: one line of
+type stays while the pictures under it keep changing, every 2–9 frames, through hard cuts and one-frame negatives.
+Under "Not a CEO / behind a logo" (27–30 s) it runs seven interviews, 5–9 frames each. There are no zooms and no
+bouncing type. Sizes are given at 1080p; the reel's red page is our black, its teal is our mint.
 
 | Reel frames | Reel | Ours (film frames) | Ours |
 |---|---|---|---|
-| 0–25 | Six stills, 3–5 frames each: interview close-up, seated on a stage, the Senate hearing, a stage, the subject beside the OpenAI mark, a B&W cut-out on blue. Smoke, negative patches, thin tracking boxes | 0–21 | CNBC close-up, Prime Quadrant stage, the Senate hearing, Prime Quadrant close-up, ET sit-down with the Sound Ventures mark and a negative band, a B&W cut-out on mint. Smoke at 0.38, the user's tracking-box overlay at 0.5 |
-| 26–46 | Portrait. "in" (170 px) and "AI" (339 px) on one baseline, a white box flash | 21–48 | *A Lot Like Love* walk with a film-burn entrance. "Hollywood" (100 px) and "actor" (210 px), one white box |
-| 47–78 | Red page, a white card with a dotted drawing, two small cards. "didn't" (306 px, difference: teal and black), "write" (105 px), a box flash, then "THE CODE FOR" (89 px caps) each landing in a box | 48–128 | Black page, the stippled $100 card. "$435" typed as it is said (306 px, difference), "million" (105 px), a mint box, then "BET" and "ON" (89 px caps) each landing in a box |
-| 79–106 | The ChatGPT knot and wordmark on white, drifting left about 5 px a frame, then a blank page | 128–151 | Anthropic's A\ and wordmark on white, drifting left, then the blank page |
-| 107–136 | Three B&W film clips (6, 10, 14 frames, the last whipping in). Caption 72 px in difference | 151–182 | Anthropic's Nasdaq listing (the user's IPO video), Ashton in *A Lot Like Love*, Ashton at the Jobs premiere (whip with a baked streak). "into" 72 px |
-| 137–154 | Flipping money: a negative flash, a negative patch, an overexposed edge, a burnt-out second shot | 182–200 | The money asset, set left of the number |
-| 155–175 | "His Company / couldn't fire him" (148 px, two lines) alone on black. An inverted patch and an inverted band | 164–246 | "$7.5" typed as it is said, "billion dollars" (148 px), the same patch and band |
-| 176–228 | Six teal clips (7, 7, 9, 11, 7, 7 frames) and black. "Open AI's board" (128 px bold/medium), "kicks him out" (68 px) | 246–306 | Six *Butterfly Effect* clips at the same lengths, then black. "his name is" (68 px), "Ashton Kutcher" (128 px bold/medium) |
-| 229–248 | "No warning!" typed big on red, a box flash over the typing | 306–328 | "you might / know him as" typed (210 px, two lines), a mint box over the typing |
-| 249–288 | "THEN" (39 px) and "something" (350 px, picture-filled letters). Sun, swoosh, iris, then irises flickering every 1–2 frames | 328–358 | "MICHAEL" (39 px) and "Kelso" (420 px, two letters picture-filled) over the '70s badge, then Kelso in four tones flickering |
-| 289–350 | Backlit crowd. "MORE THAN 700 OF" (68 px caps, spread, all at once), negative flashes. Then a blurred crowd: "OPEN AI'S" (159 px bold), "employees" (88 px), a pale box | 358–432 | Kelso made up by Jackie (B&W). "THE DIM-WITTED GUY FROM" spread, negative flashes. Then the gang in the basement: "THAT '70S" (159 px bold), "show" (88 px), a mint box |
-| 351–398 | Red page. "THREATEN TO" with a box as it lands, then "WALK UNLESS HE'S BACK" wide, word by word | 432–460 | Black page. "BUT IN" with a box, then "REAL" and "LIFE" wide |
-| 399–474 | Gates on Fallon: "Microsoft" (138 px bold) and "offers to hire" (74 px). Creation of Adam turning into LED dots, a white flash, dots on white, dots on black under "every single / one of them!" (160 px), a white box, a star burst, the line on black | 460–533 | Ashton on CONAN: "he's one" and "of the". The Startup Battlefield stage turning into dots, a white flash, dots on white, dots under "smartest investors / in tech" (160 px), a white box, a star burst, the line on black |
+| 0–25 | Six stills, 3–5 frames each, negative patches, thin tracking boxes | 0–21 | Five interview stills (CNBC, Prime Quadrant, the Senate, ET with the Sound Ventures mark), the user's tracking-box overlay at 0.35, then a clean Prime Quadrant close-up |
+| 26–46 | A portrait, "in" and "AI" on one baseline, a white box flash | 21–48 | "Hollywood actor" (112 px / 210 px) over three of his films: *A Lot Like Love*, a dinner scene, *Dude, Where's My Car?*; one white box flash |
+| 47–78 | Red page, a dotted card, "didn't write", "THE CODE FOR" in boxes | 48–128 | Black page, the dotted $100 card, "$435" typed (difference type), "million"; then Sound Ventures' AI fund on CNBC with "BET ON" in boxes |
+| 79–106 | The ChatGPT mark on white, drifting left | 128–151 | Anthropic's mark on white, drifting left |
+| 107–136 | Three black-and-white film clips under a thin caption | 151–182 | The Nasdaq listing, *A Lot Like Love*, the *Jobs* premiere (plain cuts), "into" (100 px) |
+| 137–182 | Flipping money with negatives every 1–2 frames under "His Company couldn't fire him", black for the last 16 frames | 182–246 | Five money shots with negatives under "$7.5 billion dollars" (156 px), black for the last 15 frames, the inverted band |
+| 183–228 | Five teal film clips (7–12 frames) under "Open AI's board" | 246–306 | Six clean interviews, 10 frames each (Tonight Show, CNBC, Prime Quadrant, ET, CONAN) under "his name is / Ashton Kutcher" (100 / 150 px) |
+| 229–248 | "No warning!" typed with a box over the typing | 306–328 | "you might / know him as" typed (200 px) over That '70s Show's credits and the gang, dimmed, the mint box |
+| 249–288 | "THEN something": pictures changing behind the word | 328–358 | "Michael Kelso" (190 px) over Kelso on video: close up, with Fez, at the diner |
+| 289–331 | "MORE THAN 700 OF" over a moving crowd with negative flashes | 358–391 | "THE DIM-WITTED GUY FROM" (100 px) over four Kelso pictures, a negative at each cut |
+| 332–350 | "OPEN AI'S employees" over a second moving shot | 391–432 | "THAT '70S" over the basement gang, then the show's own title card on "Show" |
+| 351–398 | "THREATEN TO WALK UNLESS HE'S BACK" on the red page | 432–460 | "BUT IN" on black, "REAL" and "LIFE" (120 px) over him with founders and investors, a photo every five frames |
+| 399–474 | Gates on Fallon, dots, a star burst under "every single one of them!" | 460–533 | CONAN and the stage under "he's one / of the"; seven interviews eight frames apart under "smartest investors / in tech" (156 px). No dots, no overlay, no burst |
 
 Every word fades in over three frames (0.38, 0.72, 1.0), as the reel's do.
 
-## Reel DQu2ju9AXoN, the devices used for "backed the ideas everyone else called stupid" (39.0–42.0 s)
+## Reel DAUZEZkvW5R: the card and the polaroid wall (17.8–25.8 s, MG1)
 
 | Reel | Ours |
 |---|---|
-| 0–3 s: an "AirBed & Breakfast – Investor Pitch (2008)" page on grey | The Airbnb (2008) and UberCab (2009) pitch pages on grey, 10 and 9 frames, under "backed the ideas" |
-| 3–9 s: houses, then cars, a new one every two frames | Uber, Airbnb, Spotify, Anthropic, Skype, OpenAI and Ashton at the Jobs premiere, a new one every two frames, "ideas everyone" |
-| 9–10.7 s: "Sounds risky" / "A little wild" dialogs stacking | Five dialogs, one every three frames ("Sleep on a stranger's airbed?", "Get in a stranger's car?", "Music for free?", "Free calls online?", "Bet against OpenAI?"), "else called" |
-| Italic serif for the word that lands | "stupid." in Instrument Serif Italic (330 px), with the six marks around it |
+| 0–0.6 s: a talking-head card with rounded corners, bold white captions | The full-frame CNBC interview closes into a rounded card (1120×800, radius 46) in one move, captions inside it |
+| 0.6–0.85 s: the card shrinks, then a whip with heavy motion blur; polaroids fly in | The card pulls back and whips, swinging and rolling, into a wall of 30 polaroids that fly in |
+| 0.85–1.5 s: "connect the dots" set in the wall | "it almost feels like" / "insider trading", the mint marker wiping under each big word |
+| 1.5–2 s: the camera pushes onto one polaroid, "looking forward." under it | The camera swoops onto Skype, Spotify, Uber and Airbnb as each is named, the name under it |

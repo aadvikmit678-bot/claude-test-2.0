@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Write index.html and compositions/*.html for the 16:9 Ashton edit (HyperFrames, 1920x1080, 30 fps, 25.8 s).
+"""Write index.html and compositions/*.html for the 16:9 Ashton edit (HyperFrames, 1920x1080, 30 fps, 42 s).
 
-0-17.77 s follows reel DfMw6OWiKAF's opening beat for beat (its cuts, photo-negative patches, smoke, flashes, the
-dotted card, the logo on white, black-and-white cinema with flipping money, teal film clips, the typed line, the
-spaced small caps, the dot-matrix finale), in its type (a tight neo-grotesque: Inter Display) and in Raw Canvas
-colours (the reel's red pages are black, its teal accent is mint). 17.77-25.8 s is the earlier edit, re-laid for
-16:9: the CNBC card, the trading floor (new type), the polaroid wall.
+v5 (the user's notes on v4). 0-17.77 s follows reel DfMw6OWiKAF: a line of type stays while the pictures under it keep
+changing (clean interviews, That '70s Show on video, his films), hard cuts and one-frame negatives, no zooms, no
+bouncing, no wiggle, plain white type over footage. 17.77-25.8 s and 38.9-42 s are Remotion motion graphics played as
+clips (ashton-insider/remotion/src/mg16), rendered with real motion blur after reel DAUZEZkvW5R: the full-frame
+interview that closes into a rounded card, the polaroid wall, the camera swooping onto Skype, Spotify, Uber, Airbnb;
+the logos for "backed the ideas everyone else called stupid". 25.8-38.9 s: several pictures or videos under every line.
+Type: Inter Display, upright, tracking -0.015 to -0.035 em (no double letters touching).
 
 Every time is a frame of the voice file (30 fps). A scene host starts half a frame early, so frame k of a scene is
 sampled at local time (k + 0.5)/30 and every cut and word lands on its frame exactly.
@@ -77,7 +79,7 @@ BASE_CSS = """
 .full{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
 .layer{position:absolute;inset:0;}
 .neg{position:absolute;backdrop-filter:invert(1);-webkit-backdrop-filter:invert(1);}
-.t{font-family:"ID",sans-serif;line-height:1;white-space:nowrap;letter-spacing:-0.055em;color:#EDEDED;}
+.t{font-family:"ID",sans-serif;line-height:1;white-space:nowrap;letter-spacing:-0.02em;color:#EDEDED;}
 .w{position:relative;display:inline-block;}
 .w>.bx{position:absolute;left:-0.06em;right:-0.06em;top:0.08em;bottom:-0.04em;opacity:0;}
 .w>.tx{position:relative;opacity:0;}
@@ -251,151 +253,12 @@ def comp(*a, **k):
 
 exec(open(os.path.join(ROOT, "tools", "scenes_open.py")).read())   # A-J: the reel's opening (SHOTLIST.md)
 
-# ================================================================ K: 533-611 "he's been so early to generational companies"
-# kept from the earlier edit (the user likes its type): the CNBC card, captions in it, then the card whips away
-k = comp("c_k", 533, 611, "transparent", """
-.card{position:absolute;left:495.645px;top:141.99px;width:928.71px;height:796.02px;border-radius:46px;overflow:hidden;background:#111;}
-.cap{position:absolute;left:0;width:928.71px;top:521.7px;text-align:center;font-family:"IXB";font-weight:800;font-size:87px;
- line-height:1;letter-spacing:-0.03em;color:#fff;text-shadow:0 0 22px rgba(0,0,0,0.38),0 3px 8px rgba(0,0,0,0.28);white-space:pre;}
-.cap span{opacity:0;}
-""")
-L = k.lf
-cardid = k.uid("card")
-chunks = [[("he’s", "hes2"), ("been", "been"), ("so", "so")], [("early", "early"), ("to", "to")], [("generational", "generational")], [("companies", "companies")]]
-caps_html = []
-for ci, ch in enumerate(chunks):
-    start = L(on(ch[0][1]))
-    end = L(on(chunks[ci + 1][0][1])) if ci + 1 < len(chunks) else 78
-    sp = []
-    for wi, (wtext, wk) in enumerate(ch):
-        sid = k.uid("cw")
-        sp.append(f'<span id="{sid}">{wtext}{" " if wi < len(ch) - 1 else ""}</span>')
-        k.set(f"#{sid}", "{opacity:1}", L(on(wk)))
-    caps_html.append(f'<div id="c_k-cap{ci}" class="clip cap" data-start="{sec(start)}" data-duration="{sec(end - start)}" data-track-index="3" style="position:absolute;">{"".join(sp)}</div>')
-k.body.append(f'<div id="{cardid}" class="card" style="transform-origin:50% 50%;"><video id="c_k-video" class="clip" src="assets/clips/k_card.mp4" '
-              f'data-start="0" data-duration="{sec(78)}" data-track-index="1" muted playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>'
-              + "".join(caps_html) + "</div>")
-k.css += "#root{perspective:1800px;}"
-k.tween(f'tl.fromTo("#{cardid}",{{scale:1}},{{scale:1.025,ease:"sine.inOut",duration:{sec(63)}}},0);')
-k.tween(f'tl.to("#{cardid}",{{y:-430,rotationX:12,rotationZ:-4,scale:0.123,ease:"power3.in",duration:{sec(15)}}},{sec(63)});')
-k.tween(f'tl.to("#{cardid}",{{opacity:0,ease:"none",duration:{sec(3)}}},{sec(75)});')
-
-# ================================================================ L: 599-673 "it almost feels like insider trading"
-# the trading floor in mint, a ticker of his companies; the words now in the reel's type (no italics): a small light
-# line and a large regular line, each word arriving in a mint highlight box; the floor then shrinks into the wall
-l = comp("c_l", 599, 673, "transparent", f"""
-.tick{{position:absolute;left:-210px;top:842px;width:2340px;height:92px;transform:rotate(-3deg);background:rgba(8,8,8,0.9);
- border-top:2px solid rgba(201,249,184,0.5);border-bottom:2px solid rgba(201,249,184,0.5);overflow:hidden;}}
-.tickrow{{position:absolute;left:0;top:0;height:88px;display:flex;align-items:center;white-space:pre;font-family:"IXB";font-weight:800;
- font-size:44px;letter-spacing:0.02em;color:{MINT};}}
-.tickrow span{{display:inline-flex;align-items:center;gap:14px;margin-right:38px;}}
-.tri{{width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:24px solid {MINT};display:inline-block;}}
-""")
-L = l.lf
-l.body.append(f'<div id="c_l-clip" class="layer"><div id="c_l-floor" class="layer" style="transform-origin:960px 540px;">'
-              f'<div id="c_l-push" class="layer" style="transform-origin:960px 540px;"><img class="full" src="assets/img/l_nyse.jpg" style="width:1920px;height:1080px;">'
-              f'<div id="c_l-shade" class="layer" style="background:radial-gradient(70% 60% at 50% 45%, rgba(8,8,8,0.62) 0%, rgba(8,8,8,0.28) 60%, rgba(8,8,8,0.1) 100%);"></div></div>'
-              f'<div id="c_l-tick" class="tick"><div id="c_l-tickrow" class="tickrow">'
-              + "".join(f'<span>{n}<i class="tri"></i></span>' for n in ["SKYPE", "SPOTIFY", "UBER", "AIRBNB", "ANTHROPIC"] * 5)
-              + "</div></div></div></div>")
-l.body.append('<div id="c_l-type" class="layer" style="z-index:60;">')
-small = l.words(0, 74, [("it", L(on("it"))), (" almost", L(on("almost"))), (" feels", L(on("feels"))), (" like", L(on("like")))],
-                "font-size:54px;font-weight:300;color:#F0F0F0;letter-spacing:-0.035em;white-space:pre;text-shadow:0 2px 14px rgba(0,0,0,0.5);",
-                "top:388px;", 61)
-big = l.words(L(on("insider")), 74, [("insider", L(on("insider")), "margin-right:40px;"), ("trading", L(on("trading")))],
-              "font-size:160px;font-weight:400;color:#F6F6F6;letter-spacing:-0.06em;text-shadow:0 3px 24px rgba(0,0,0,0.45);",
-              "top:470px;", 62)
-l.flash_box(big["insider"], L(on("insider")), 2, MINT, INK, "#F6F6F6")
-l.flash_box(big["trading"], L(on("trading")), 2, MINT, INK, "#F6F6F6")
-l.body.append("</div>")
-SHRINK0, SHRINK1 = 647 - 599, 661 - 599
-l.tween(f"""
-(function(){{
-  const W = window.AKWALL;
-  const cam = W.cameraAt(127.5), o = W.OBJECTS[0], r = W.CARD.rect;
-  const p = [[r[0], r[1]], [r[0] + r[2], r[1]], [r[0] + r[2], r[1] + r[3]], [r[0], r[1] + r[3]]].map(c => W.project(cam, o, c));
-  const d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
-  const Q = {{cx: (p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, cy: (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4,
-             w: (d(p[0], p[1]) + d(p[3], p[2])) / 2, h: (d(p[0], p[3]) + d(p[1], p[2])) / 2}};
-  // the floor arrives pulled back (the card in front recedes faster), drifts in, then shrinks into the wall's card
-  tl.fromTo("#c_l-push", {{scale: 1.5}}, {{scale: 1.06, ease: "power3.out", duration: {sec(16)}}}, 0);
-  tl.to("#c_l-push", {{scale: 1.10, ease: "none", duration: {sec(SHRINK0 - 16)}}}, {sec(16)});
-  tl.fromTo("#c_l-clip", {{opacity: 0}}, {{opacity: 1, ease: "none", duration: {sec(4)}}}, 0);
-  tl.fromTo("#c_l-tickrow", {{x: 0}}, {{x: -660, ease: "none", duration: {sec(74)}}}, 0);
-  const st = {{u: 0}};
-  const kEnd = Q.w / (1920 * 1.10);   // the photo's width ends as the card's
-  const apply = () => {{
-    const u = st.u, k = Math.pow(kEnd, u);
-    const cx = 960 + (Q.cx - 960) * u, cy = 540 + (Q.cy - 540) * u;
-    const cw = Math.min(1920, 1920 * 1.10 * k), ch = 1080 * Math.pow(Q.h / 1080, u);
-    const rr = 46 * cw / 928.71 * Math.min(1, u / 0.3);
-    const ins = [Math.max(0, cy - ch / 2), Math.max(0, 1920 - cx - cw / 2), Math.max(0, 1080 - cy - ch / 2), Math.max(0, cx - cw / 2)];
-    document.getElementById("c_l-clip").style.clipPath = `inset(${{ins[0]}}px ${{ins[1]}}px ${{ins[2]}}px ${{ins[3]}}px round ${{rr}}px)`;
-    document.getElementById("c_l-floor").style.transform = `translate(${{cx - 960}}px, ${{cy - 540}}px) scale(${{k}})`;
-    document.getElementById("c_l-shade").style.opacity = String(1 - u);
-    document.getElementById("c_l-tick").style.opacity = String(Math.max(0, 1 - u / 0.6));
-    document.getElementById("c_l-clip").style.visibility = u >= 0.999 ? "hidden" : "visible";
-  }};
-  tl.set(st, {{u: 0, onUpdate: apply}}, 0);
-  tl.to(st, {{u: 1, ease: "power3.inOut", duration: {sec(SHRINK1 - SHRINK0)}, onUpdate: apply}}, {sec(SHRINK0)});
-  // the words hang on, then leave upwards with the camera's dive
-  tl.to("#c_l-type", {{y: -620, ease: "power3.in", duration: {sec(11)}}}, {sec(SHRINK1)});
-  tl.to("#c_l-type", {{opacity: 0, ease: "none", duration: {sec(8)}}}, {sec(SHRINK1 + 3)});
-}})();""")
-
-# ================================================================ M: 648-774 "Skype, Spotify, Uber, Airbnb"
-# the polaroid wall (scene.js at 16:9): the floor is the card it pulled back into; the camera swoops onto each
-# company's polaroid as it is named, the name set beside it in mint
-m = comp("c_m", 648, 774, INK, """
-.ly{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:visible;}
-.ly img{display:block;width:100%;height:100%;}
-""")
-PHOTO = dict(pTL="wall_boards.jpg", pTR="wall_tc50.jpg", pR="wall_bill.jpg", pBR="wall_office.jpg", skype="tile_skype.png",
-             spotify="tile_spotify.png", uber="tile_uber.png", airbnb="tile_airbnb.png", pass1="tile_sv.png",
-             pass2="wall_battlefield.jpg", pass3="wall_oseary.jpg")
-LABEL_AT = {b: on(b) for b in ("skype", "spotify", "uber", "airbnb")}
-LABEL_RECT = [420, -110, 700, 230]                       # beside the polaroid, in its plane (local px)
-m_layers = []
-for oid, ph in PHOTO.items():
-    m_layers.append(f'<div class="ly" id="m-{oid}-photo" style="width:644px;height:657.5px;"><img src="assets/img/{ph}" style="object-fit:cover;"></div>')
-    m_layers.append(f'<div class="ly" id="m-{oid}-frame" style="width:735.5px;height:887.6px;"><img src="assets/img/polaroid_frame.png"></div>')
-    m_layers.append(f'<div class="ly" id="m-{oid}-clover" style="width:100px;height:99px;"><img src="assets/img/clover.png"></div>')
-    if oid in LABEL_AT:
-        x0, y0, w, h_ = LABEL_RECT
-        m_layers.append(f'<div class="ly" id="m-{oid}-label" style="width:{w}px;height:{h_}px;opacity:0;"><svg width="{w}" height="{h_}" '
-                        f'viewBox="{x0} {y0} {w} {h_}" style="display:block;overflow:visible;"><text x="440" y="45" '
-                        f'font-family="IXB" font-weight="800" font-size="165.9" letter-spacing="-4.11" fill="{MINT}">{oid}</text></svg></div>')
-m_layers.append('<div class="ly" id="m-card-card" style="width:928.71px;height:796.02px;border-radius:46px;overflow:hidden;">'
-                '<img src="assets/img/l_nyse.jpg" style="object-fit:cover;"></div>')
-m.body.append('<div id="m-world" class="layer">' + "".join(m_layers) + "</div>")
-m.tween(f"""
-(function(){{
-  const W = window.AKWALL;
-  const OFFSET = 533.4;                 // film frame of the brief's frame 0
-  const LABEL_AT = {json.dumps(LABEL_AT)};
-  const labels = {{}};
-  for (const b of Object.keys(LABEL_AT)) labels[b] = [{{key: "label", rect: {json.dumps(LABEL_RECT)}}}];
-  const el = {{}};
-  document.querySelectorAll("#m-world .ly").forEach(n => {{ el[n.id] = n; }});
-  const st = {{f: 647.5}};
-  const render = () => {{
-    const f = st.f;
-    const s = W.sampleAt(f - OFFSET, labels);
-    s.order.forEach((id, rank) => {{
-      const o = s.objs.find(x => x.id === id);
-      for (const [k, m] of Object.entries(o.layers)) {{
-        const n = el[`m-${{id}}-${{k}}`];
-        if (!n) continue;
-        n.style.transform = W.css(m);
-        n.style.zIndex = k === "label" ? "1000" : String(rank * 4 + ({{photo: 0, frame: 1, clover: 2, card: 0}})[k]);
-        n.style.visibility = o.visible ? "visible" : "hidden";
-        if (k === "label") n.style.opacity = f >= LABEL_AT[id] - 0.5 ? "1" : "0";
-      }}
-    }});
-  }};
-  tl.set(st, {{f: 647.5, onUpdate: render}}, 0);
-  tl.to(st, {{f: 773.5, ease: "none", duration: {sec(126)}, onUpdate: render}}, 0);
-}})();""")
+# ================================================================ MG1: 533-774 "he's been so early to generational companies / it almost
+# feels like insider trading / Skype, Spotify, Uber, Airbnb": the Remotion motion graphic (ashton-insider/remotion/
+# src/mg16/MG1.tsx) after reel DAUZEZkvW5R, rendered with real motion blur: the full-frame CNBC interview closes into a
+# rounded card, the card whips back into a wall of polaroids, the camera swoops onto each company as it is named
+mg1 = comp("c_mg1", 533, 774, "#F1F0EB")
+mg1.video("assets/clips/mg1.mp4", 0, 241, 1)
 
 
 exec(open(os.path.join(ROOT, "tools", "scenes_next.py")).read())   # 25.8-42 s
@@ -411,17 +274,14 @@ def host(c, z):
 
 os.makedirs(f"{ROOT}/compositions", exist_ok=True)
 for c in COMPS:
-    head = '<script src="assets/js/wall.js"></script>' if c.id in ("c_l", "c_m") else ""
-    open(f"{ROOT}/compositions/{c.id}.html", "w").write(c.html(head))
-Z = {"c_m": 1, "c_l": 2, "c_k": 3}
-hosts = "\n      ".join(host(c, Z.get(c.id, 10 + i)) for i, c in enumerate(COMPS))
+    open(f"{ROOT}/compositions/{c.id}.html", "w").write(c.html())
+hosts = "\n      ".join(host(c, 10 + i) for i, c in enumerate(COMPS))
 index = f"""<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=1920, height=1080" />
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <script src="assets/js/wall.js"></script>
     <style>
       :root {{ --ground: {INK}; --ink: #ffffff; --mint: {MINT}; }}
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}

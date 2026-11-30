@@ -531,8 +531,153 @@ def v3audio():
     print("  audio/vo.wav 42.0 s")
 
 
+# ---------------------------------------------------------------- v5: the user's notes on v4 (more video, clean faces, Kelso on video)
+CN = "crop=1310:737:310:15,scale=1920:1080:flags=lanczos"      # CNBC, above its lower third
+CNG = "crop=1352:760:289:0,scale=1920:1080:flags=lanczos"      # CNBC's full-screen graphics, above the lower third
+ETC = "crop=1520:855:290:0,scale=1920:1080:flags=lanczos"      # ET: clear of its bug (bottom left, x 106-253, y 858-1006) and the Checkup bug (top left, x 71-282)
+CO = "crop=1700:956:110:0,scale=1920:1080:flags=lanczos"       # CONAN: clear of the tbs bug
+SEN = "crop=1580:889:0:30,scale=1920:1080:flags=lanczos"       # the Senate hearing: clear of the abc bug
+PQC = "crop=1680:945:120:40,scale=1920:1080:flags=lanczos"     # Prime Quadrant, a little closer
+FULL = "scale=1920:1080"
+MONEY = "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080"
+MG = f"{REPO}/ashton-insider/remotion/public/mg16"             # the Remotion motion graphics' media
+
+
+def v5clips():
+    """every clip is 0.6 s (18 frames) or more, longer than any use of it, so nothing freezes"""
+    sec_, pq, sv = f"{SRC}/v_25secret.mp4", f"{S3}/v_primeq.mp4", f"{SRC}/clip_soundventures.mp4"
+    tw, co, lal = f"{SRC}/v_twin.mp4", f"{S3}/v_conan.mp4", f"{SRC}/v_archivobandida.mp4"
+    money = f"{REPO}/dimon-src/_drive/money asset.mp4"
+    # the user's three newer videos: WIRED's autocomplete interview, Sound Ventures at Disrupt (720p), Fallon
+    wd, sv6, fa = f"{SP}/ash/src6/v_wired.mp4", f"{SP}/ash/src6/v_svinv.mp4", f"{SP}/ash/src6/v_fallon.mp4"
+    for name, src, t0, vf in (
+        # A: a clean close-up instead of the cut-out on mint; "Hollywood actor" over three of his films
+        ("a6_pq", pq, 558.2, PQC),
+        ("a8_lal", sec_, 509.0, FULL),                    # a dinner scene, a different look from the walk
+        ("a9_dude", sec_, 524.0, FULL),
+        # B: Sound Ventures' AI fund on CNBC: OpenAI, Anthropic, Stability
+        ("b_fund", sv, 112.6, CNG),
+        # D: the money keeps flipping under "$7.5 billion dollars"
+        ("d6_money", money, 1.6, MONEY), ("d7_money", money, 3.3, MONEY), ("d8_money", money, 6.4, MONEY),
+        # E: "his name is Ashton Kutcher": six clean interviews, his face in full view
+        ("e_pq1", pq, 184.0, PQC), ("e_cnbc1", sv, 80.0, CN), ("e_et1", tw, 0.2, ETC), ("e_conan1", co, 12.5, CO),
+        ("e_pq2", pq, 279.0, PQC), ("e_sen1", sec_, 1229.0, SEN), ("e_w1", wd, 96.5, FULL), ("e_f1", fa, 229.0, FULL),
+        # F/G: That '70s Show playing under "you might know him as Michael Kelso"
+        ("k1_credits", sec_, 0.3, FULL), ("k6_couch", sec_, 49.6, FULL), ("k2_smile", sec_, 8.6, FULL),
+        ("k5_fez", sec_, 899.2, FULL), ("k4_diner", sec_, 60.1, FULL),
+        # H: "the dim-witted guy from": a montage; then the basement, then the show's own title
+        ("h_lip", sec_, 56.0, FULL), ("h_party", sec_, 52.0, FULL), ("h_sling", sec_, 135.0, FULL), ("h_couch", sec_, 64.5, FULL),
+        ("h_gang2", sec_, 42.0, FULL), ("h_title", sec_, 3.2, FULL),
+        # J: "smartest investors in tech": seven interviews, one every eight frames
+        ("j_pqwide", pq, 133.5, FULL), ("j_cap", sec_, 1113.6, FULL), ("j_pq3", pq, 233.0, PQC), ("j_et2", tw, 121.0, ETC),
+        ("j_cnbc2", sv, 137.0, CN), ("j_pq4", pq, 142.5, PQC), ("j_sen2", sec_, 1251.0, SEN), ("j_conan2", co, 104.0, CO),
+        ("j_sv1", sv6, 187.0, FULL), ("j_sv2", sv6, 355.0, FULL), ("j_w2", wd, 184.5, FULL), ("j_sv3", sv6, 565.0, FULL),
+        # N1: "he'd turned $30 million": five interviews
+        ("n1_pq", pq, 1334.0, PQC), ("n1_cnbc", sv, 236.0, CN), ("n1_et", tw, 26.0, ETC), ("n1_conan", co, 60.0, CO),
+        ("n1_pq2", pq, 1351.0, PQC), ("n1_sv", sv6, 243.0, FULL), ("n1_f", fa, 383.0, FULL), ("n1_w", wd, 151.5, FULL),
+        # N2: four red carpets, then the stage
+        ("n2_jobs", tw, 8.0, ETC), ("n2_tribeca", tw, 131.4, ETC), ("n2_tux", tw, 152.6, ETC), ("n2_mila", tw, 155.5, ETC),
+        ("n2_pq", pq, 92.0, PQC), ("n2_sv", sv6, 579.0, FULL),
+        # under "By 2016" and the counter: more of him on stage and on TV
+        ("y_f1", fa, 47.0, FULL), ("y_w1", wd, 124.0, FULL), ("y_sv1", sv6, 453.0, FULL), ("y_f2", fa, 159.0, FULL),
+    ):
+        clip(name, src, t0, 0.6, vf)
+    # D: the Jobs premiere as a plain cut (no whip streak)
+    clip("d3_jobs", tw, 41.0, 0.6, "crop=1500:844:270:0,scale=1920:1080:flags=lanczos")
+
+
+def v5stills():
+    """photo montages (16:9) for the lines that had one picture or only type"""
+    I, P = f"{DRV}/inv", f"{DRV}/por"
+    for name, path, fy in (
+        # "REAL LIFE": Ashton with founders and investors
+        ("rl1", f"{I}/Kutcher_with_Michael_Arrington_Disrupt_NY_2011.jpg", 0.4), ("rl2", f"{I}/Kutcher_with_Paul_Graham_Disrupt_NY_2011.jpg", 0.4),
+        ("rl3", f"{I}/Kutcher_with_Ron_Conway_Disrupt_NY_2011.jpg", 0.4), ("rl4", f"{I}/Kutcher_with_Tony_Hsieh.jpg", 0.4),
+        # "By 2016": the stages
+        ("y1", f"{P}/Kutcher_TechCrunch50_on_stage.jpg", 0.4), ("y2", f"{I}/Kutcher_OMR22_Hamburg_stage_wide_2022.jpg", 0.4),
+        ("y3", f"{I}/Kutcher_Y_Combinator_Startup_School_audience.jpg", 0.4), ("y4", f"{I}/Kutcher_TechCrunch_Disrupt_SF_2019_on_stage.jpg", 0.4),
+        # "into over $250 million": under the counter
+        ("c1", f"{I}/Kutcher_TechCrunch_Disrupt_2024_fireside.jpg", 0.4), ("c2", f"{I}/Kutcher_TechCrunch_Disrupt_2024_panel_wide.jpg", 0.4),
+        ("c3", f"{I}/Kutcher_TechCrunch_Disrupt_SF_2018_panel.jpg", 0.4), ("c4", f"{I}/Kutcher_TechCrunch50_investor_on_stage.jpg", 0.4),
+        ("c5", f"{I}/Kutcher_and_Sarah_Lacy_Disrupt_NY_2011_wide.jpg", 0.4), ("c6", f"{P}/Kutcher_TechCrunch_Disrupt_2024_interview.jpg", 0.4),
+        ("c7", f"{P}/Kutcher_OMR22_conference_stage_2022.jpg", 0.4), ("c8", f"{I}/Kutcher_on_stage_with_Michael_Arrington.jpg", 0.4),
+        # "he started A-Grade": Ashton and Guy Oseary on stage, Disrupt NY 2013
+        ("ag1", f"{I}/Kutcher_and_Guy_Oseary_A-Grade_Disrupt_NY_2013.jpg", 0.42), ("ag2", f"{I}/Kutcher_and_Guy_Oseary_A-Grade_Disrupt_NY_2013_wide.jpg", 0.42),
+        ("ag3", f"{I}/Kutcher_A-Grade_TechCrunch_Disrupt_NY_2013_cap.jpg", 0.42),
+    ):
+        save(grade(face_crop(path, 0.5, fy), 1.04, 1.06), f"{name}.jpg")
+
+
+def brand_card(logo, bg, frac, out, size=900):
+    """a company's own logo artwork on its colour, printed like a photo (a soft vignette and grain)"""
+    card_ = Image.new("RGB", (size, size), bg)
+    lg = Image.open(logo).convert("RGBA")
+    lg = lg.crop(lg.getbbox())
+    w = int(size * frac)
+    lg = lg.resize((w, int(lg.height * w / lg.width)), Image.LANCZOS)
+    card_.paste(lg, ((size - lg.width) // 2, (size - lg.height) // 2), lg)
+    a = np.asarray(card_).astype(np.float32)
+    yy, xx = np.mgrid[0:size, 0:size] / (size - 1) - 0.5
+    a *= (1 - 0.22 * np.clip((xx ** 2 + yy ** 2) * 2.2, 0, 1))[..., None]
+    a += np.random.default_rng(7).normal(0, 4.0, a.shape[:2])[..., None]
+    Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(f"{MG}/{out}", quality=92)
+    print(f"  mg16/{out}")
+
+
+def v5mg():
+    """media for the Remotion motion graphics (the card and polaroid wall, the logos): ashton-insider/remotion/public/mg16"""
+    os.makedirs(MG, exist_ok=True)
+    I, P, L_ = f"{DRV}/inv", f"{DRV}/por", f"{DRV}/logos"
+    # the talking head that becomes the card: CNBC, above its lower third
+    run("ffmpeg", "-v", "error", "-y", "-ss", "186.0", "-t", "8.2", "-i", f"{SRC}/clip_soundventures.mp4", "-vf", f"{CN},fps=30,format=yuv420p",
+        "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "14", "-movflags", "+faststart", f"{MG}/cnbc.mp4")
+    print("  mg16/cnbc.mp4")
+    # the wall's photos, square for the polaroid window: his investor life, and the trading floor
+    for name, path in (
+        ("p01", f"{I}/Kutcher_A-Grade_TechCrunch_Disrupt_NY_2013_cap.jpg"), ("p02", f"{I}/Kutcher_and_Guy_Oseary_A-Grade_Disrupt_NY_2013.jpg"),
+        ("p03", f"{I}/Kutcher_with_Michael_Arrington_Disrupt_NY_2011.jpg"), ("p04", f"{I}/Kutcher_with_Paul_Graham_Disrupt_NY_2011.jpg"),
+        ("p05", f"{I}/Kutcher_on_panel_with_Charlie_Rose_Disrupt_NY_2011.jpg"), ("p06", f"{P}/Kutcher_TechCrunch_Disrupt_NY_2011_speaking.jpg"),
+        ("p07", f"{I}/Kutcher_on_stage_with_Michael_Arrington.jpg"), ("p08", f"{I}/Kutcher_with_Jason_Goldberg_TechCrunch50.jpg"),
+        ("p09", f"{I}/Kutcher_with_Tony_Hsieh.jpg"), ("p10", f"{P}/Kutcher_TechCrunch_Disrupt_2024_cap_and_mic.jpg"),
+        ("p11", f"{I}/Kutcher_OMR22_Hamburg_stage_wide_2022.jpg"), ("p12", f"{I}/Kutcher_TechCrunch50_investor_on_stage.jpg"),
+        ("p13", f"{SRC2}/nyse_bw.jpg"), ("p14", f"{P}/Kutcher_portrait_EU_Commission_2023.jpg"),
+        ("p15", f"{I}/Kutcher_with_Ron_Conway_Disrupt_NY_2011.jpg"), ("p16", f"{P}/Kutcher_TechCrunch_Disrupt_NY_2011_hat_portrait.jpg"),
+        ("p17", f"{I}/Kutcher_Y_Combinator_Startup_School_audience.jpg"), ("p18", f"{I}/Kutcher_interviewed_by_Sarah_Lacy_Disrupt_NY_2011.jpg"),
+        ("p19", f"{I}/Kutcher_TechCrunch_Disrupt_2024_fireside.jpg"), ("p20", f"{P}/Kutcher_portrait_plaid_jacket.jpg"),
+    ):
+        cv2.imwrite(f"{MG}/{name}.jpg", grade(face_crop(path, 0.5, 0.45, 1.0, None, 900, 900), 1.04, 1.06), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    print("  mg16/p01-p20.jpg")
+    # the four companies, each its own logo artwork on its colour
+    brand_card(f"{L_}/Skype_logo_wordmark_blue_on_white.png", (255, 255, 255), 0.74, "c_skype.jpg")
+    brand_card(f"{L_}/Spotify_logo_green_wordmark_on_black.png", (14, 14, 14), 0.78, "c_spotify.jpg")
+    brand_card(f"{L_}/Uber_logo_2018_wordmark_on_white.png", (255, 255, 255), 0.6, "c_uber.jpg")
+    brand_card(f"{L_}/Airbnb_logo_Belo_wordmark.png", (255, 255, 255), 0.76, "c_airbnb.jpg")
+    # the polaroid frame, its clover stamp, the logos for "backed the ideas", the type
+    for n in ("polaroid_frame.png", "clover.png", "n_uber.png", "n_airbnb.png", "n_spotify.png", "n_skype.png", "n_openai.png", "c_icon.png"):
+        shutil.copy(f"{A}/img/{n}", f"{MG}/{n}")
+    for f in ("Regular", "Medium", "SemiBold", "Bold"):
+        shutil.copy(f"{A}/fonts/InterDisplay-{f}.otf", f"{MG}/InterDisplay-{f}.otf")
+    # paper: off-white with fine fibres and grain (the reference's white page, given a texture)
+    rng = np.random.default_rng(3)
+    base_ = np.full((1080, 1920), 241.0, np.float32)
+    base_ += cv2.GaussianBlur(rng.normal(0, 9, (1080, 1920)).astype(np.float32), (0, 0), 1.2)
+    fib = np.zeros((1080, 1920), np.float32)
+    for _ in range(900):
+        x, y, ang, ln = rng.uniform(0, 1920), rng.uniform(0, 1080), rng.uniform(0, np.pi), rng.uniform(8, 40)
+        cv2.line(fib, (int(x), int(y)), (int(x + ln * np.cos(ang)), int(y + ln * np.sin(ang))), float(rng.uniform(-10, 6)), 1, cv2.LINE_AA)
+    base_ += cv2.GaussianBlur(fib, (0, 0), 0.6)
+    yy, xx = np.mgrid[0:1080, 0:1920]
+    base_ -= 16 * (((xx - 960) / 960) ** 2 + ((yy - 540) / 540) ** 2) * 0.5
+    paper = np.dstack([base_ + 1, base_, base_ - 4])
+    cv2.imwrite(f"{MG}/paper.jpg", np.clip(paper, 0, 255).astype(np.uint8)[..., ::-1], [cv2.IMWRITE_JPEG_QUALITY, 94])
+    # film grain for the page, laid over it in overlay mode with a new offset every frame
+    g = cv2.GaussianBlur(rng.normal(128, 38, (1024, 1024)).astype(np.float32), (0, 0), 0.7)
+    cv2.imwrite(f"{MG}/grain.png", np.clip(g, 0, 255).astype(np.uint8))
+    print("  mg16/paper.jpg, grain.png, frame, logos, fonts")
+
+
 if __name__ == "__main__":
     ALL = {f.__name__: f for f in (base, photos, cutout, smoke, grain, card, anthropic, clips, grabs, dots, nyse,
-                                    v2stills, v2clips, v2overlays, v2dots, v3stills, v3clips, v3audio)}
+                                    v2stills, v2clips, v2overlays, v2dots, v3stills, v3clips, v3audio, v5clips, v5stills, v5mg)}
     for name in sys.argv[2:] or list(ALL):
         ALL[name]()

@@ -30,19 +30,9 @@ Reel https://www.instagram.com/reel/DcbRA_hhCVE/ (an After Effects tutorial).
 
 ## Where it goes, and where it doesn't
 
-The user asked for it "only where necessary". In the Ashton 16:9 edit it floats:
-
-- the photo flurry and the cut-out on mint (0–0.7 s);
-- the black and white type pages: the card page, the Anthropic lockup, the "$7.5 billion dollars" page, "you might
-  know him as", the Kelso stills, "BUT IN / REAL LIFE";
-- the dot-matrix hold;
-- the "2016" page, the counter, "In 2010", the A-Grade logo and the "stupid." motion graphic.
-
-It does not float:
-
-- footage that already moves: the black-and-white and teal clips, *That '70s Show*, CONAN, the Disrupt and red-carpet
-  clips, Madonna, Guy Oseary;
-- the CNBC card's push and whip, the trading floor and the polaroid wall, which have their own camera.
+Only where a still frame would otherwise sit dead, and only when the user asks for it. In the Ashton 16:9 edit the
+user tried it on the still frames (v3, v4), then asked for it to be taken out everywhere ("don't use the wiggle effect
+everywhere"); v5 has none. Prefer more pictures or real camera moves over a wiggle.
 
 ## Build it
 
