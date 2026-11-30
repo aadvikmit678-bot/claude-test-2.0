@@ -142,7 +142,7 @@ for n, k0, k1 in (("g_mint", 30, 37), ("g_orange", 37, 43), ("g_blue", 43, 44), 
                   ("g_yellow", 47, 48), ("g_mint", 48, 50), ("g_blue", 50, 52)):
     g.img(f"assets/img/{n}.jpg", k0, k1, 1)
 letters = "".join(
-    f'<span class="{"fill" if j in (1, 3) else ""}" style="{"background-image:url(assets/img/g_kelso.jpg);" if j == 1 else ("background-image:url(assets/img/g_orange.jpg);" if j == 3 else "")}">{ch}</span>'
+    f'<span class="{"fill" if j in (1, 3) else ""}" style="{"background-image:url(assets/img/g_kelso.jpg);" if j == 1 else ("background-image:url(assets/img/g_kelso.jpg);background-position:30% 40%;" if j == 3 else "")}">{ch}</span>'
     for j, ch in enumerate("Kelso"))
 g.body.append(f'<div id="c_fg-kelso" class="clip row" data-start="{sec(L(339))}" data-duration="{sec(52 - L(339))}" data-track-index="3" '
               f'style="top:255px;z-index:60;"><div class="kel">{letters}</div></div>')
