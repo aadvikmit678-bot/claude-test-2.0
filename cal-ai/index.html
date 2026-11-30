@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape"
+  data-composition-variables='[{"id":"color-ink","type":"color","label":"Text","default":"#FBF8EC"},{"id":"color-accent","type":"color","label":"Accent","default":"#F5B81C"}]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Seth Sternberg: a life worth living</title>
+    <script src="vendor/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #070707; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      #ground { position: absolute; inset: 0; background: #070707; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="95.000" data-width="1920" data-height="1080">
+      <div id="ground"></div>
+      <div id="s01" data-composition-id="s01" data-composition-src="compositions/s01.html" data-start="0.000" data-duration="10.540" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:10;"></div>
+      <div id="s02" data-composition-id="s02" data-composition-src="compositions/s02.html" data-start="10.540" data-duration="1.960" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:11;"></div>
+      <div id="s03" data-composition-id="s03" data-composition-src="compositions/s03.html" data-start="12.500" data-duration="8.530" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:12;"></div>
+      <div id="s04" data-composition-id="s04" data-composition-src="compositions/s04.html" data-start="21.030" data-duration="12.280" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:13;"></div>
+      <div id="s05" data-composition-id="s05" data-composition-src="compositions/s05.html" data-start="33.310" data-duration="10.660" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:14;"></div>
+      <div id="s06" data-composition-id="s06" data-composition-src="compositions/s06.html" data-start="43.970" data-duration="4.640" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:15;"></div>
+      <div id="s07" data-composition-id="s07" data-composition-src="compositions/s07.html" data-start="48.610" data-duration="10.240" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:16;"></div>
+      <div id="s08" data-composition-id="s08" data-composition-src="compositions/s08.html" data-start="58.850" data-duration="3.330" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:17;"></div>
+      <div id="s09" data-composition-id="s09" data-composition-src="compositions/s09.html" data-start="62.180" data-duration="7.250" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:18;"></div>
+      <div id="s10" data-composition-id="s10" data-composition-src="compositions/s10.html" data-start="69.430" data-duration="8.450" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:19;"></div>
+      <div id="s11" data-composition-id="s11" data-composition-src="compositions/s11.html" data-start="77.880" data-duration="6.110" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:20;"></div>
+      <div id="s12" data-composition-id="s12" data-composition-src="compositions/s12.html" data-start="83.990" data-duration="4.360" data-track-index="2" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:21;"></div>
+      <div id="s13" data-composition-id="s13" data-composition-src="compositions/s13.html" data-start="88.350" data-duration="6.650" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:22;"></div>
+      <div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" data-start="0" data-duration="88.350" data-track-index="5" data-track-kind="captions" data-width="1920" data-height="1080" style="z-index:100;"></div>
+      <audio id="a-v1" class="clip" src="assets/audio/vo.wav" data-start="0.000" data-duration="10.420" data-media-start="0.000" data-volume="1" data-fade-in="0.01" data-fade-out="0.03" data-track-index="8"></audio>
+      <audio id="a-s1" class="clip" src="assets/audio/seth_1.wav" data-start="10.540" data-duration="1.815" data-media-start="4.060" data-volume="1.25" data-fade-in="0.01" data-fade-out="0.03" data-track-index="9"></audio>
+      <audio id="a-v2" class="clip" src="assets/audio/vo.wav" data-start="12.500" data-duration="8.330" data-media-start="10.700" data-volume="1" data-fade-in="0.01" data-fade-out="0.03" data-track-index="8"></audio>
+      <audio id="a-s2" class="clip" src="assets/audio/seth_2.wav" data-start="21.030" data-duration="5.230" data-media-start="0.050" data-volume="1.25" data-fade-in="0.01" data-fade-out="0.03" data-track-index="9"></audio>
+      <audio id="a-s3" class="clip" src="assets/audio/seth_3.wav" data-start="26.360" data-duration="6.700" data-media-start="0.000" data-volume="1.25" data-fade-in="0.01" data-fade-out="0.03" data-track-index="9"></audio>
+      <audio id="a-v3" class="clip" src="assets/audio/vo.wav" data-start="33.310" data-duration="25.440" data-media-start="19.180" data-volume="1" data-fade-in="0.01" data-fade-out="0.03" data-track-index="8"></audio>
+      <audio id="a-s4" class="clip" src="assets/audio/seth_4.wav" data-start="58.850" data-duration="3.125" data-media-start="0.000" data-volume="1.25" data-fade-in="0.01" data-fade-out="0.03" data-track-index="9"></audio>
+      <audio id="a-v4" class="clip" src="assets/audio/vo.wav" data-start="62.180" data-duration="7.100" data-media-start="44.780" data-volume="1" data-fade-in="0.01" data-fade-out="0.03" data-track-index="8"></audio>
+      <audio id="a-s5" class="clip" src="assets/audio/seth_5.wav" data-start="69.430" data-duration="8.150" data-media-start="0.100" data-volume="1.25" data-fade-in="0.01" data-fade-out="0.03" data-track-index="9"></audio>
+      <audio id="a-v5" class="clip" src="assets/audio/vo.wav" data-start="77.880" data-duration="10.070" data-media-start="52.080" data-volume="1" data-fade-in="0.01" data-fade-out="0.03" data-track-index="8"></audio>
+      <audio id="music" class="clip" src="assets/audio/music_origin.mp3" data-start="0" data-duration="95.000" data-media-start="36.4" data-volume="1" data-fade-in="0.4" data-fade-out="2.2" data-track-index="10" data-automation='{"version":1,"lanes":[{"target":"volume","points":[{"t":0,"v":0.22},{"t":83.6,"v":0.22},{"t":84.4,"v":0.32},{"t":87.9,"v":0.32},{"t":88.7,"v":0.85},{"t":95.0,"v":0.85}]}]}'></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: 95.000 }, 0);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
