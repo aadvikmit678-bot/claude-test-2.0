@@ -36,7 +36,7 @@ npx hyperframes check --json
 ```
 
 ```bash
-npx hyperframes render --quality delivery -o renders/ashton_16x9_v2.mp4
+npx hyperframes render --quality delivery -o renders/ashton_16x9_v4.mp4
 ```
 
 In this cloud session the CLI runs as `node /root/.claude/skills/hyperframes/scripts/plugin-cli.mjs` with
