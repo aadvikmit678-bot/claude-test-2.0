@@ -1,0 +1,51 @@
+<template><style>
+@font-face{font-family:"ID";src:url("assets/fonts/InterDisplay-Light.otf") format("opentype");font-weight:300;}
+@font-face{font-family:"ID";src:url("assets/fonts/InterDisplay-Regular.otf") format("opentype");font-weight:400;}
+@font-face{font-family:"ID";src:url("assets/fonts/InterDisplay-Medium.otf") format("opentype");font-weight:500;}
+@font-face{font-family:"ID";src:url("assets/fonts/InterDisplay-SemiBold.otf") format("opentype");font-weight:600;}
+@font-face{font-family:"ID";src:url("assets/fonts/InterDisplay-Bold.otf") format("opentype");font-weight:700;}
+@font-face{font-family:"IXB";src:url("assets/fonts/Inter-ExtraBold.woff2") format("woff2");font-weight:800;}
+
+#root{position:absolute;inset:0;overflow:hidden;}
+.full{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;}
+.layer{position:absolute;inset:0;}
+.neg{position:absolute;backdrop-filter:invert(1);-webkit-backdrop-filter:invert(1);}
+.t{font-family:"ID",sans-serif;line-height:1;white-space:nowrap;letter-spacing:-0.055em;color:#EDEDED;}
+.w{position:relative;display:inline-block;}
+.w>.bx{position:absolute;left:-0.06em;right:-0.06em;top:0.08em;bottom:-0.04em;opacity:0;}
+.w>.tx{position:relative;opacity:0;}
+.row{position:absolute;left:0;width:1920px;display:flex;justify-content:center;align-items:baseline;}
+#root{background:#F6F6F4;}</style>
+<div id="root" data-composition-id="c_c" data-width="1920" data-height="1080" data-duration="0.7667">
+<div id="c_c-wg" class="layer" data-motion-blur="off" data-layout-allow-overflow><div class="layer" style="background:#F6F6F4;"></div>
+<div id="c_c-k1" class="clip layer" data-start="0" data-duration="0.6667" data-track-index="2" style="display:flex;align-items:center;justify-content:center;gap:34px;"><img src="assets/img/c_icon.png" style="width:176px;height:176px;"><img src="assets/img/c_word.png" style="height:66px;width:auto;"></div>
+</div>
+</div>
+<script>(function(){
+const tl = gsap.timeline({ paused: true });
+tl.set({}, {}, 0.7667);
+tl.fromTo("#c_c-k1",{x:130},{x:-12,ease:"none",duration:0.6667},0);
+
+function wiggleLayer(tl, sel, ranges, f0, dur) {
+  const FREQ = 3, AMP = 12, SCALE = 1.03, FPS = 30;
+  const rnd = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const knots = (seed, n) => { const r = rnd(seed); return Array.from({length: n}, () => r() * 2 - 1); };
+  const kx = knots(7, 400), ky = knots(19, 400);
+  const cr = (k, x) => { const i = Math.floor(x), f = x - i, p = (j) => k[Math.max(0, Math.min(k.length - 1, j))];
+    const a = p(i - 1), b = p(i), c = p(i + 1), d = p(i + 2);
+    return 0.5 * (2 * b + (-a + c) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (-a + 3 * b - 3 * c + d) * f * f * f); };
+  const st = {k: 0};
+  const apply = () => {
+    const k = st.k, kf = Math.floor(k);
+    if (!ranges.some(([a, b]) => kf >= a && kf < b)) { gsap.set(sel, {x: 0, y: 0, scale: 1}); return; }
+    const t = (f0 + k) / FPS;
+    gsap.set(sel, {x: AMP * cr(kx, t * FREQ + 1), y: AMP * cr(ky, t * FREQ + 1), scale: SCALE});
+  };
+  tl.set(st, {k: 0, onUpdate: apply}, 0);
+  tl.to(st, {k: dur, duration: dur / FPS, ease: "none", onUpdate: apply}, 0);
+}
+
+wiggleLayer(tl, "#c_c-wg", [[0, 23]], 128, 23);
+window.__timelines["c_c"] = tl;
+})();</script></template>

@@ -1,11 +1,11 @@
 ---
 name: edit-presets
-description: The user's saved edit presets, named animations from their BlackRock edit, each with its Instagram reference reel and timestamps, reference frames next to ours, the exact numbers and the working code. Use when the user says "apply preset <name>", "use the <name> preset", runs /edit-presets, names one of powerful-man-rise, name-mosaic, built-red-word, founder-squares, counter-roll, crisis-date-grid, money-handoff, or asks which presets exist.
+description: The user's saved edit presets, named animations from their BlackRock edit, each with its Instagram reference reel and timestamps, reference frames next to ours, the exact numbers and the working code. Use when the user says "apply preset <name>", "use the <name> preset", runs /edit-presets, names one of powerful-man-rise, name-mosaic, built-red-word, founder-squares, counter-roll, crisis-date-grid, money-handoff, wiggle (the minimal wiggle(3,12) shake setting), or asks which presets exist.
 ---
 
 # Edit presets
 
-Seven animations from the BlackRock edit (`blackrock-open/`, render v17), saved so a new edit can reuse them by name.
+Seven animations from the BlackRock edit (`blackrock-open/`, render v17), and one setting (`wiggle`, from the Ashton 16:9 edit), saved so a new edit can reuse them by name.
 
 - `/edit-presets` lists them.
 - `/edit-presets <name>`, or "apply preset <name>", applies one.
@@ -27,6 +27,7 @@ Each preset has a folder under `presets/` with three files:
 | [`counter-roll`](presets/counter-roll/PRESET.md) | "$100 million loss", 37.03–39.68 s | Kalanick reel https://www.instagram.com/reel/DdbK-PAT7O6/ 19.2–20.8 s |
 | [`crisis-date-grid`](presets/crisis-date-grid/PRESET.md) | "When the 2008 crisis hit, the U.S. government called the one guy", 53.55–57.10 s | Chainsmokers reel https://www.instagram.com/reel/DgHoW0vhPvb/ 28.17–29.03 s + https://www.instagram.com/reel/DelkyjLP4p_/ 26.8–30.4 s |
 | [`money-handoff`](presets/money-handoff/PRESET.md) | "He came out of that crisis with 3x the money", 60.72–63.57 s | Kalanick reel https://www.instagram.com/reel/DdbK-PAT7O6/ 39.0–44.0 s |
+| [`wiggle`](presets/wiggle/PRESET.md) | A setting, not an animation: the minimal shake (After Effects `wiggle(3,12)`), on still frames only. Ashton 16:9 edit | Tutorial reel https://www.instagram.com/reel/DcbRA_hhCVE/ 12.6–31 s |
 
 With no preset named, show this table and the `frames.jpg` of any preset the user asks about.
 

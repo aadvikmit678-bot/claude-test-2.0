@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/js/wall.js"></script>
+    <style>
+      :root { --ground: #080808; --ink: #ffffff; --mint: #C9F9B8; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="42.0000" data-width="1920" data-height="1080"
+         data-motion-blur="on" data-motion-blur-events="on" data-motion-blur-shutter="300" style="position:absolute;inset:0;background:var(--ground);">
+      <div id="h-c_a" data-composition-id="c_a" data-composition-src="compositions/c_a.html" data-start="0.0000" data-duration="1.6000" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:10;"></div>
+      <div id="h-c_b" data-composition-id="c_b" data-composition-src="compositions/c_b.html" data-start="1.5833" data-duration="2.6833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:11;"></div>
+      <div id="h-c_c" data-composition-id="c_c" data-composition-src="compositions/c_c.html" data-start="4.2500" data-duration="0.7833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:12;"></div>
+      <div id="h-c_d" data-composition-id="c_d" data-composition-src="compositions/c_d.html" data-start="5.0167" data-duration="3.1833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:13;"></div>
+      <div id="h-c_e" data-composition-id="c_e" data-composition-src="compositions/c_e.html" data-start="8.1833" data-duration="2.0167" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:14;"></div>
+      <div id="h-c_fg" data-composition-id="c_fg" data-composition-src="compositions/c_fg.html" data-start="10.1833" data-duration="1.7500" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:15;"></div>
+      <div id="h-c_h" data-composition-id="c_h" data-composition-src="compositions/c_h.html" data-start="11.9167" data-duration="2.4833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:16;"></div>
+      <div id="h-c_i" data-composition-id="c_i" data-composition-src="compositions/c_i.html" data-start="14.3833" data-duration="0.9500" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:17;"></div>
+      <div id="h-c_j" data-composition-id="c_j" data-composition-src="compositions/c_j.html" data-start="15.3167" data-duration="2.4500" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:18;"></div>
+      <div id="h-c_k" data-composition-id="c_k" data-composition-src="compositions/c_k.html" data-start="17.7500" data-duration="2.6167" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:3;"></div>
+      <div id="h-c_l" data-composition-id="c_l" data-composition-src="compositions/c_l.html" data-start="19.9500" data-duration="2.4833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:2;"></div>
+      <div id="h-c_m" data-composition-id="c_m" data-composition-src="compositions/c_m.html" data-start="21.5833" data-duration="4.2167" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:1;"></div>
+      <div id="h-c_n1" data-composition-id="c_n1" data-composition-src="compositions/c_n1.html" data-start="25.7833" data-duration="5.8833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:22;"></div>
+      <div id="h-c_n2" data-composition-id="c_n2" data-composition-src="compositions/c_n2.html" data-start="31.6500" data-duration="2.6167" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:23;"></div>
+      <div id="h-c_n3" data-composition-id="c_n3" data-composition-src="compositions/c_n3.html" data-start="34.2500" data-duration="4.6833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:24;"></div>
+      <div id="h-c_n4" data-composition-id="c_n4" data-composition-src="compositions/c_n4.html" data-start="38.9167" data-duration="3.0833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:25;"></div>
+      <audio id="vo" src="assets/audio/vo.wav" data-start="0" data-duration="42.0000" data-track-index="9" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
