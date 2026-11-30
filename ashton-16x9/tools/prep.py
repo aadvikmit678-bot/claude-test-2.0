@@ -393,7 +393,8 @@ def v2clips():
     # D: Anthropic's listing at Nasdaq (the user's IPO video), then Ashton in black and white, then the money
     clip("d1_ipo", f"{S4}/v_anth_ipo.mp4", 3.0, 0.5, "scale=-2:1080,crop=1920:1080")
     clip("d2_turn", f"{SRC}/v_archivobandida.mp4", 23.2, 0.5, "crop=1800:1012:0:30,scale=1920:1080:flags=lanczos")
-    clip("d3_jobs", f"{SRC}/v_twin.mp4", 41.0, 0.6, "crop=1760:990:160:0,scale=1920:1080:flags=lanczos,"
+    clip("d3_jobs", f"{SRC}/v_twin.mp4", 41.0, 0.6, "crop=1500:844:270:0,scale=1920:1080:flags=lanczos,"   # clear of the ET bug (x 106-253, y 858-1006)
+         
          "gblur=sigma=42:sigmaV=0.01:enable='lt(t,0.066)',gblur=sigma=14:sigmaV=0.01:enable='between(t,0.066,0.13)'")  # the whip-in, streaked
     clip("d5_money", f"{REPO}/dimon-src/_drive/money asset.mp4", 5.2, 0.2, "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080")
     # E: a sixth Butterfly Effect shot, inside the film band of the vertical edit
@@ -520,7 +521,7 @@ def v3clips():
     clip("n_mad1", f"{S5}/c1.mp4", 26.4, 0.8, "crop=1440:810:0:135,scale=1920:1080:flags=lanczos")       # Madonna, Truth or Dare
     clip("n_mad2", f"{S5}/c1.mp4", 83.7, 0.8, "crop=1440:810:0:135,scale=1920:1080:flags=lanczos")
     clip("n_guy", f"{S5}/c2.mp4", 12.0, 1.0, "crop=1080:608:0:656,scale=1920:1080:flags=lanczos")        # Guy Oseary
-    clip("n_jobs", f"{SRC}/v_twin.mp4", 41.3, 0.3, "crop=1760:990:160:0,scale=1920:1080:flags=lanczos")  # under the JOBS sign
+    clip("n_jobs", f"{SRC}/v_twin.mp4", 41.3, 0.3, "crop=1500:844:270:0,scale=1920:1080:flags=lanczos")  # under the JOBS sign
 
 
 def v3audio():
