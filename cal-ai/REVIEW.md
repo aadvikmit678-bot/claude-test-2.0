@@ -22,6 +22,10 @@
 - Looked at in stills: every shot of the film, at about 60 moments, in `npx hyperframes snapshot` sheets.
 - Audio levels: VO −17.1 LUFS, Seth's lines −19 LUFS before the +1.9 dB clip gain, music bed under them.
   Nobody has listened to the mix; it was measured, not heard.
+- The render, `renders/seth-sternberg-v1.mp4` (not in git: the repo ignores `renders/`): 1920x1080, 30 fps,
+  95.0 s, 78 MB, AAC stereo. Its mix measures −14.8 LUFS integrated, LRA 3.1 LU, sample peak −2.7 dBFS.
+  29 frames pulled from the file match the preview snapshots (grade, captions, cards, counters, end card).
+  It took 41 min on this machine's single software-GPU worker.
 
 ## Weakest moments and what I would change with more time
 - 33.3–43.9 s, the rules page, holds one set piece for 10.6 s (the faces mosaic breaks it once). A second cutaway
