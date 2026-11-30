@@ -2,11 +2,13 @@
 
 | Part | Level | What a person can change in Studio |
 |---|---|---|
-| 0–533: the opening | Native HTML and GSAP, rebuilt to reel DfMw6OWiKAF (the user asked for that reel's opening, not the vertical edit's) | Every clip, word, box, flash, negative and grade |
-| 533–774: "he's been so early … Skype, Spotify, Uber, Airbnb" | Media: a Remotion composition (`ashton-insider/remotion/src/mg16/MG1.tsx`) rendered to `assets/clips/mg1.mp4` with real motion blur | Cut, place, layer the clip. The camera, polaroids and words are edited in the Remotion source and re-rendered |
+| 0–533: the opening | Native HTML and GSAP, to reel DfMw6OWiKAF | Every word, box, flash, negative and grade; each scene's run of cuts is one joined clip (`assets/clips/run_*.mp4`, made by `bake()` from the list in the scene script) |
+| 533–774: "he's been so early … Skype, Spotify, Uber, Airbnb" | Media: Remotion `MG1.tsx` rendered to `assets/clips/mg1.mp4` with real motion blur. v6: one smooth pull-back from the card into the wall, a 1.8-frame shutter on the swoops, more grain, the reel's stepped word entrance | Cut, place, layer the clip; the camera, polaroids and words in the Remotion source |
 | 774–1168: "By 2016 … Guy Oseary" | Native | Everything |
-| 1168–1260: "and backed the ideas everyone else called stupid" | Media: Remotion `MG2.tsx` rendered to `assets/clips/mg2.mp4` | Cut, place, layer; the logos and words in the Remotion source |
-| Footage | Media: clips cut by `tools/prep.py` | Cut, place, layer |
+| 1168–1244: "and backed the ideas everyone else called stupid" | Media: Remotion `MG2.tsx` rendered to `assets/clips/mg2.mp4`, its first 76 frames | Cut, place, layer; the logos and words in the Remotion source |
+| 1244–1596: "But he wasn't just bringing money … websites would literally crash" | Media: the user's own video, untouched, muted (its sound is the voice, in sync) | Cut, place, layer |
+| 1596–2386: "Then comes 2023 … long before the money showed up." | Native | Everything |
+| Footage | Media: clips cut by `tools/prep.py`, at 12 fps (the reel's rate) | Cut, place, layer |
 
 ## Why the motion graphics are media
 

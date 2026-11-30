@@ -1,8 +1,9 @@
 // MG1, film frames 533-773 (local frame t = film - 533):
-//   "he's been so early to generational companies"  the full-frame CNBC interview closes into a rounded card (one
-//                                                   continuous move), the captions inside it, white and bold
-//   "it almost feels like insider trading"          the card pulls back and whips into a full wall of polaroids that
-//                                                   fly in (reel DAUZEZkvW5R at 0.6-0.9 s), the words set in the wall
+//   "he's been so early to generational companies"  the full-frame CNBC interview closes into a rounded card, and
+//                                                   from "so" the camera pulls straight back in one smooth move
+//                                                   (v6: no hold, no push-in, no sideways tilt) while the polaroids
+//                                                   fly in around it; "to generational companies" is set in the wall
+//   "it almost feels like insider trading"          the words set in the wall, the camera drifting
 //   "Skype, Spotify, Uber, Airbnb"                  the camera swoops onto each company's polaroid as it is named,
 //                                                   the name under it (the reel's "looking forward.")
 // Real motion blur comes from the render (scripts/render16.mjs averages many sub-frame samples), not from CSS.
@@ -84,7 +85,7 @@ const OBJS = PS.map((p, i) => {
     rx: company ? 2 : (r() - 0.5) * 18,
     ry: company ? -3 : (r() - 0.5) * 22,
     fly: {
-      start: 70 + Math.floor(r() * 5),
+      start: 24 + Math.floor(r() * 24),
       dx: (dx / n) * (2400 + r() * 900),
       dy: (dy / n) * (2400 + r() * 900) + (r() - 0.5) * 600,
       dz: 600 + r() * 900,
@@ -121,22 +122,21 @@ const STOPS = [
   {id: 'airbnb', a: WD.airbnb - 10, b: WD.airbnb, e: 241},
 ];
 
+const PULL_A = 16;
+const PULL_B = 74;
 export const camAt = (t: number): Cam => {
-  if (t < 20) return CARD_POSE;
-  if (t < 65) return {...CARD_POSE, cz: F / lerp(1, 1.03, ramp(t, 20, 65, E.inOutSine))};
-  if (t < 72) return {...CARD_POSE, cz: F / lerp(1.03, 0.82, ramp(t, 65, 72, E.inCubic))};
-  if (t < 87) {
-    // the whip back: out to the wall, swinging sideways and rolling, fast then settling
-    const u = ramp(t, 72, 87, E.outQuart);
-    const z0 = F / 0.82;
+  if (t < PULL_A) return CARD_POSE;
+  if (t < PULL_B) {
+    // one smooth move straight back from the card to the wall: no hold, no push-in, no sideways swing
+    const u = ramp(t, PULL_A, PULL_B, E.inOutSine);
     return {
-      cx: lerp(CARD.x, WALL.cx, u) + 560 * Math.sin(Math.PI * u),
+      cx: lerp(CARD.x, WALL.cx, u),
       cy: lerp(CARD.y, WALL.cy, u),
-      cz: Math.exp(lerp(Math.log(z0), Math.log(WALL.cz), u)),
-      roll: -11 * Math.sin(Math.PI * u) * (1 - 0.3 * u),
+      cz: Math.exp(lerp(Math.log(F), Math.log(WALL.cz), u)),
+      roll: -2.4 * Math.sin(Math.PI * u),
     };
   }
-  if (t < STOPS[0].a) return mixCam(WALL, DRIFT_END, ramp(t, 87, STOPS[0].a, E.inOutSine));
+  if (t < STOPS[0].a) return mixCam(WALL, DRIFT_END, ramp(t, PULL_B, STOPS[0].a, E.inOutSine));
   let prev = DRIFT_END;
   for (const s of STOPS) {
     const l0 = land(s.id);
@@ -152,7 +152,7 @@ export const camAt = (t: number): Cam => {
 const CAPTION: React.CSSProperties = {
   fontFamily: ID,
   fontWeight: 700,
-  fontSize: 84,
+  fontSize: 96,
   lineHeight: 1,
   letterSpacing: '-0.02em',
   color: '#FFFFFF',
@@ -160,17 +160,20 @@ const CAPTION: React.CSSProperties = {
   textShadow: '0 0 18px rgba(255,255,255,0.5), 0 0 44px rgba(255,255,255,0.26), 0 0 3px rgba(255,255,255,0.4)',
   whiteSpace: 'nowrap',
 };
-const CHUNKS: [string, number][][] = [
-  [['he’s', WD.hes], ['been', WD.been], ['so', WD.so]],
-  [['early', WD.early], ['to', WD.to]],
-  [['generational', WD.gen]],
-  [['companies', WD.comp]],
-];
+const CHUNKS: [string, number][][] = [[['he’s', WD.hes], ['been', WD.been], ['so', WD.so], ['early', WD.early]]];
 
 const fadeIn = (t: number, at: number, n = 3) => clamp01((t - at + 1) / n);
+// reel DfMw6OWiKAF: a word arrives 42% seen and 0.3 em to the right of its place, then 80% and 0.08 em, then in
+// place, one step every 2.5 frames (the reel runs at about 12 fps); before its frame it is not there
+const step = (t: number, at: number) => {
+  const d = t - at;
+  if (d < 0) return {o: 0, dx: 0.3};
+  const q = Math.floor(d / 2.5);
+  return q === 0 ? {o: 0.42, dx: 0.3} : q === 1 ? {o: 0.8, dx: 0.08} : {o: 1, dx: 0};
+};
 
 const Card: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
-  const u = ramp(t, 4, 20, E.inOutCubic);
+  const u = ramp(t, 3, 17, E.inOutCubic);
   const w = lerp(1920, CARD_W, u);
   const h = lerp(1080, CARD_H, u);
   let cur = -1;
@@ -194,13 +197,16 @@ const Card: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       }}
     >
       <OffthreadVideo src={staticFile('mg16/cnbc.mp4')} muted style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-      {cur >= 0 && t < WD.it ? (
-        <div style={{position: 'absolute', left: 0, right: 0, bottom: 92, textAlign: 'center', ...CAPTION}}>
-          {CHUNKS[cur].map(([w_, at], i) => (
-            <span key={w_} style={{opacity: fadeIn(t, at, 2), marginLeft: i ? '0.24em' : 0}}>
-              {w_}
-            </span>
-          ))}
+      {cur >= 0 && t < WD.to ? (
+        <div style={{position: 'absolute', left: 0, right: 0, bottom: 84, textAlign: 'center', ...CAPTION}}>
+          {CHUNKS[cur].map(([w_, at], i) => {
+            const st = step(t, at);
+            return (
+              <span key={w_} style={{display: 'inline-block', opacity: st.o, transform: `translateX(${st.dx}em)`, marginLeft: i ? '0.24em' : 0}}>
+                {w_}
+              </span>
+            );
+          })}
         </div>
       ) : null}
     </div>
@@ -286,16 +292,9 @@ const Label: React.FC<{id: string; at: number; until: number; t: number; cam: Ca
 // "it almost feels like" over "insider trading", set in the wall in front of the polaroids; a mint marker wipes
 // under each big word as it is said
 const Words: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
-  const small: [string, number][] = [
-    ['it', WD.it],
-    ['almost', WD.almost],
-    ['feels', WD.feels],
-    ['like', WD.like],
-  ];
-  const big: [string, number][] = [
-    ['insider', WD.insider],
-    ['trading', WD.trading],
-  ];
+  const first = t < WD.it;
+  const small: [string, number][] = first ? [['to', WD.to], ['generational', WD.gen]] : [['it', WD.it], ['almost', WD.almost], ['feels', WD.feels], ['like', WD.like]];
+  const big: [string, number][] = first ? [['companies', WD.comp]] : [['insider', WD.insider], ['trading', WD.trading]];
   const ys = world(960, 622).y;
   const yb = world(960, 768).y;
   // the words leave as the camera sets off for Skype
@@ -321,9 +320,9 @@ const Words: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
     <>
       <div style={{...line(ys, 210), fontWeight: 600, fontSize: 200, letterSpacing: '-0.02em'}}>
         {small.map(([w_, at], i) => {
-          const a = fadeIn(t, at, 3);
+          const st = step(t, at);
           return (
-            <span key={w_} style={{opacity: a, marginLeft: i ? '0.26em' : 0, transform: `translateY(${18 * (1 - a)}px)`, display: 'inline-block'}}>
+            <span key={w_} style={{opacity: st.o, marginLeft: i ? '0.26em' : 0, transform: `translateX(${st.dx}em)`, display: 'inline-block'}}>
               {w_}
             </span>
           );
@@ -331,23 +330,25 @@ const Words: React.FC<{t: number; cam: Cam}> = ({t, cam}) => {
       </div>
       <div style={{...line(yb, 220), fontWeight: 700, fontSize: 340, letterSpacing: '-0.035em'}}>
         {big.map(([w_, at], i) => {
-          const a = fadeIn(t, at, 3);
+          const st = step(t, at);
           const m = ramp(t, at, at + 6, E.outCubic);
           return (
             <span key={w_} style={{position: 'relative', display: 'inline-block', marginLeft: i ? '0.22em' : 0}}>
-              <span
-                style={{
-                  position: 'absolute',
-                  left: '-0.06em',
-                  right: '-0.06em',
-                  top: '0.2em',
-                  bottom: '0.06em',
-                  backgroundColor: MINT,
-                  transformOrigin: '0 50%',
-                  transform: `scaleX(${m})`,
-                }}
-              />
-              <span style={{position: 'relative', opacity: a, display: 'inline-block', transform: `translateY(${30 * (1 - a)}px)`}}>{w_}</span>
+              {first ? null : (
+                <span
+                  style={{
+                    position: 'absolute',
+                    left: '-0.06em',
+                    right: '-0.06em',
+                    top: '0.2em',
+                    bottom: '0.06em',
+                    backgroundColor: MINT,
+                    transformOrigin: '0 50%',
+                    transform: `scaleX(${m})`,
+                  }}
+                />
+              )}
+              <span style={{position: 'relative', opacity: st.o, display: 'inline-block', transform: `translateX(${st.dx}em)`}}>{w_}</span>
             </span>
           );
         })}
@@ -369,7 +370,7 @@ export const MG1: React.FC<{t?: number}> = ({t: tProp}) => {
           <Polaroid key={o.id} o={o} t={t} cam={cam} />
         ))}
         <Card t={t} cam={cam} />
-        {t >= WD.it - 1 ? <Words t={t} cam={cam} /> : null}
+        {t >= WD.to - 1 ? <Words t={t} cam={cam} /> : null}
         {STOPS.map((s, i) => (
           <Label key={s.id} id={s.id} at={s.b} until={i + 1 < STOPS.length ? STOPS[i + 1].a + 1 : 999} t={t} cam={cam} />
         ))}
@@ -382,10 +383,10 @@ export const MG1: React.FC<{t?: number}> = ({t: tProp}) => {
           backgroundImage: `url(${staticFile('mg16/grain.png')})`,
           backgroundPosition: `${-gx}px ${-gy}px`,
           mixBlendMode: 'overlay',
-          opacity: 0.2,
+          opacity: 0.3,
         }}
       />
-      <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(120% 95% at 50% 48%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.16) 100%)'}} />
+      <div style={{position: 'absolute', inset: 0, background: 'radial-gradient(120% 95% at 50% 48%, rgba(0,0,0,0) 52%, rgba(0,0,0,0.2) 100%)'}} />
     </AbsoluteFill>
   );
 };

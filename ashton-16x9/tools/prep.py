@@ -676,8 +676,210 @@ def v5mg():
     print("  mg16/paper.jpg, grain.png, frame, logos, fonts")
 
 
+
+# ---------------------------------------------------------------- v6: the user's notes on v5, and 42-78 s
+# Reel DfMw6OWiKAF runs at about 12 frames a second (852 of its 1486 frames repeat the one before; holds of 2 and 3
+# frames), so every piece of footage in v6 is cut at 12 fps: each picture holds for 2-3 film frames, as in the reel.
+# The motion graphics (MG1, MG2) and the user's distribution video keep 30 fps.
+S4, S6, S8 = f"{SP}/ash/src4", f"{SP}/ash/src6", f"{SP}/ash/src8"
+IPO = f"{S4}/v_anth_ipo.mp4"
+STEP = 12
+
+
+def v6audio():
+    """the whole voice, untouched (the user's distribution video keeps its natural pauses, so the voice does too)"""
+    run("ffmpeg", "-v", "error", "-y", "-i", f"{SRC}/vo.mp3", "-af", "apad=whole_dur=79.6", "-t", "79.6",
+        "-ar", "48000", "-ac", "2", f"{A}/audio/vo.wav")
+    print("  audio/vo.wav 79.6 s")
+
+
+def v6posterize():
+    """the v5 footage clips, stepped to 12 fps in place (nothing is re-cut; the frames are only held)"""
+    keep30 = {"mg1", "mg2", "ov_track", "ov_leak", "dist"}
+    for f in sorted(os.listdir(f"{A}/clips")):
+        name = f[:-4]
+        if not f.endswith(".mp4") or name in keep30:
+            continue
+        src = f"{A}/clips/{f}"
+        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
+                            "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip()
+        if r == f"{STEP}/1":
+            continue
+        tmp = f"{A}/clips/_tmp.mp4"
+        run("ffmpeg", "-v", "error", "-y", "-i", src, "-vf", f"fps={STEP},format=yuv420p", "-an", "-c:v", "libx264",
+            "-preset", "slow", "-crf", "16", "-movflags", "+faststart", tmp)
+        os.replace(tmp, src)
+        print(f"  clips/{f} at {STEP} fps")
+
+
+def v6clips():
+    sec_, pq, sv = f"{SRC}/v_25secret.mp4", f"{S3}/v_primeq.mp4", f"{SRC}/clip_soundventures.mp4"
+    tw, co, wd, sv6 = f"{SRC}/v_twin.mp4", f"{S3}/v_conan.mp4", f"{S6}/v_wired.mp4", f"{S6}/v_svinv.mp4"
+    money = f"{REPO}/dimon-src/_drive/money asset.mp4"
+    LBOX = "scale=1920:924,pad=1920:1080:0:78:black"           # the IPO stage letterboxed: the whole ANTHROPIC wordmark
+    for name, src, t0, dur, vf in (
+        # "bet on Anthropic": the Anthropic IPO video (the user's call), medium on the podium, the full stage, the wordmark
+        ("ipo_med", IPO, 3.0, 1.2, "crop=1000:563:460:300,scale=1920:1080:flags=lanczos"),
+        ("ipo_wide", IPO, 9.0, 1.2, LBOX),
+        ("ipo_word", IPO, 14.0, 1.2, "crop=1180:664:380:0,scale=1920:1080:flags=lanczos"),
+        ("ipo_wide2", IPO, 16.5, 1.0, LBOX),
+        ("ipo_med2", IPO, 18.5, 1.2, "crop=900:506:510:330,scale=1920:1080:flags=lanczos"),
+        # money, uneven
+        ("m1", money, 0.3, 0.6, MONEY), ("m2", money, 1.2, 0.6, MONEY), ("m3", money, 2.4, 0.6, MONEY),
+        ("m4", money, 4.4, 0.6, MONEY), ("m5", money, 5.4, 0.6, MONEY), ("m6", money, 7.2, 0.6, MONEY),
+        # longer takes for the uneven cuts (AC reel: 13-53 frames a shot)
+        ("h_title", sec_, 3.2, 0.9, FULL),
+        ("j_conan2", co, 104.0, 0.9, CO), ("j_sv3", sv6, 565.0, 1.2, FULL), ("j_pqwide", pq, 133.5, 0.6, FULL),
+        ("y_sv1", sv6, 453.0, 1.3, FULL), ("n1_cnbc", sv, 236.0, 0.9, CN), ("n1_w", wd, 151.5, 1.4, FULL),
+        ("b_fund", sv, 112.6, 1.5, CNG),
+        # 42-78 s
+        ("s_wide", sv6, 428.0, 0.8, FULL),                     # "Ashton sits down": the Disrupt stage, everyone seated
+        ("s_ash", sv6, 152.0, 0.6, FULL),
+        ("e_cnbc3", sv, 84.0, 0.8, CN), ("q_pq", pq, 1351.0, 0.8, PQC), ("q_pq4", pq, 142.5, 0.8, PQC),
+        ("l_conan", co, 58.0, 1.2, CO), ("l_conan2", co, 66.0, 0.6, CO),
+        ("z_cap", sec_, 1112.6, 0.8, FULL), ("z_disrupt", sec_, 1135.0, 0.5, FULL), ("z_cap2", sec_, 1113.6, 1.0, FULL),
+        ("k7_kelso", sec_, 135.6, 0.5, FULL), ("k8_kelso", sec_, 899.8, 0.5, FULL),
+        ("n_guy", f"{S5}/c2.mp4", 12.0, 1.2, "crop=1080:608:0:656,scale=1920:1080:flags=lanczos"),   # Guy Oseary, a little longer
+    ):
+        clip(name, src, t0, dur, vf, STEP)
+    # the user's video for "But he wasn't just bringing money ... their websites would literally crash", as delivered
+    shutil.copy(f"{S8}/distribution_v2.mp4", f"{A}/clips/dist.mp4")   # the user's updated version, same timing
+    print("  clips/dist.mp4 (the user's updated video, untouched)")
+
+
+def led(rgb, pitch=16, rad=5.6, thr=0.16, seed=1, drop=0.06, warm=False):
+    """the reel's LED dot matrix (DfMw6OWiKAF 427-473): the picture as round dots on a grid, white, pale blue, blue,
+    a few yellow, on black, with a soft glow"""
+    rng = np.random.default_rng(seed)
+    h, w = rgb.shape[:2]
+    gw, gh = w // pitch, h // pitch
+    small = cv2.resize(rgb, (gw, gh), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    lum = small @ np.array([0.2126, 0.7152, 0.0722], np.float32)
+    lo, hi = np.percentile(lum, 4), np.percentile(lum, 99)
+    lum = np.clip((lum - lo) / max(hi - lo, 1e-3), 0, 1)
+    out = np.zeros((h, w, 3), np.float32)
+    for j in range(gh):
+        for i in range(gw):
+            v = lum[j, i]
+            if v < thr or rng.random() < drop:
+                continue
+            if warm:   # Claude's orange (#D97757), a few cream dots
+                col = (0.98, 0.9, 0.8) if (v > 0.42 and rng.random() < 0.16) else (0.87, 0.47, 0.34) if v > 0.42 else (0.62, 0.3, 0.2)
+            else:
+                col = (1, 1, 1) if v > 0.6 else (0.74, 0.82, 1.0) if v > 0.4 else (0.34, 0.47, 0.98) if v > 0.24 else (0.22, 0.26, 0.55)
+                if v > 0.5 and rng.random() < 0.06:
+                    col = (1.0, 0.86, 0.32)
+            r = rad * (0.62 + 0.38 * v)
+            cx, cy = int(i * pitch + pitch / 2), int(j * pitch + pitch / 2)
+            cv2.circle(out, (cx, cy), int(round(r)), tuple(float(c) * (0.55 + 0.45 * float(v)) for c in col[::-1]), -1, cv2.LINE_AA)
+    glow = cv2.GaussianBlur(out, (0, 0), 5)
+    return np.clip((out + glow * 0.55) * 255, 0, 255).astype(np.uint8)
+
+
+def thresh(rgb):
+    """the reel's step between photo and dots (419): the picture cut to black and white blobs"""
+    g = cv2.cvtColor(rgb, cv2.COLOR_BGR2GRAY)
+    g = cv2.GaussianBlur(g, (0, 0), 2.2)
+    t = np.median(g)
+    b = np.where(g > t, 236, 14).astype(np.uint8)
+    return cv2.cvtColor(b, cv2.COLOR_GRAY2BGR)
+
+
+def logo_layer(path, out, color=None, h_px=None):
+    """a logo trimmed to its ink, as RGBA (recoloured if asked)"""
+    im = Image.open(path).convert("RGBA")
+    a = np.asarray(im).astype(np.float32)
+    if a[..., 3].min() > 250:                                  # no alpha: ink is what is darker than the white ground
+        lum = a[..., :3].mean(axis=2)
+        alpha = np.clip((250 - lum) / 200, 0, 1) * 255
+        a[..., 3] = alpha
+    ys, xs = np.where(a[..., 3] > 8)
+    a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    if color is not None:
+        a[..., :3] = color
+    im = Image.fromarray(a.astype(np.uint8), "RGBA")
+    if h_px:
+        im = im.resize((int(im.width * h_px / im.height), h_px), Image.LANCZOS)
+    im.save(f"{A}/img/{out}")
+    print(f"  img/{out} {im.size}")
+
+
+def v6stills():
+    D, I, P, L_, AN = f"{DRV}/dario", f"{DRV}/inv", f"{DRV}/por", f"{DRV}/logos", f"{DRV}/anth"
+    # Dario Amodei: the photo, the black-and-white blob step, two LED variants (they alternate: the dots twinkle)
+    dar = face_crop(f"{D}/Dario_Amodei_closeup_TechCrunch_Disrupt_2023.jpg", 0.5, 0.42)
+    save(grade(dar, 1.02, 1.05), "dario.jpg")
+    cv2.imwrite(f"{A}/img/dario_th.jpg", thresh(dar), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    for k in (1, 2):
+        cv2.imwrite(f"{A}/img/dario_led{k}.jpg", led(dar, seed=k), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    # young Ashton (TechCrunch Disrupt NY 2011) for "the impossible": the same photo to dots
+    ash = face_crop(f"{P}/Kutcher_TechCrunch_Disrupt_NY_2011_hat_portrait.jpg", 0.5, 0.42)
+    save(grade(ash, 1.02, 1.05), "ash11.jpg")
+    cv2.imwrite(f"{A}/img/ash11_th.jpg", thresh(ash), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    for k in (1, 2):
+        cv2.imwrite(f"{A}/img/ash11_led{k}.jpg", led(ash, seed=10 + k), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    # Ashton and Guy Oseary on the A-Grade stage, to dots
+    ag = cv2.imread(f"{A}/img/ag1.jpg")
+    cv2.imwrite(f"{A}/img/ag1_th.jpg", thresh(ag), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    cv2.imwrite(f"{A}/img/ag1_led.jpg", led(ag, seed=21), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    # Claude's starburst as LED dots, warm (the reel's starburst under "every single one of them!"): the orange
+    # mark keyed off its white ground, white on black, then to dots
+    sa = np.asarray(Image.open(f"{AN}/Claude_starburst_symbol.png").convert("RGB")).astype(np.float32)
+    key = np.clip((sa[..., 0] - sa[..., 2] - 30) / 60, 0, 1)
+    ys, xs = np.where(key > 0.2)
+    key = key[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    kk = cv2.resize(key, (900, int(900 * key.shape[0] / key.shape[1])), interpolation=cv2.INTER_AREA)
+    can = np.zeros((1080, 1920), np.float32)
+    y0, x0 = (1080 - kk.shape[0]) // 2, (1920 - kk.shape[1]) // 2
+    can[y0:y0 + kk.shape[0], x0:x0 + kk.shape[1]] = kk
+    can = cv2.cvtColor((can * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
+    cv2.imwrite(f"{A}/img/star_led.png", led(can, pitch=14, rad=5.0, thr=0.2, seed=5, drop=0.0, warm=True))
+    star = np.zeros(key.shape + (4,), np.uint8)
+    star[..., 0], star[..., 1], star[..., 2] = 217, 119, 87
+    star[..., 3] = (key * 255).astype(np.uint8)
+    Image.fromarray(star, "RGBA").resize((420, int(420 * key.shape[0] / key.shape[1])), Image.LANCZOS).save(f"{A}/img/claude_star.png")
+    # OpenAI's mark as LED dots (two variants) for "Sam Altman"
+    oa = Image.open(f"{L_}/OpenAI_logo_2025_blossom_symbol_on_white.png").convert("L")
+    oa = Image.eval(oa, lambda v: 255 - v)                     # white mark on black
+    oa.thumbnail((760, 760))
+    can = Image.new("L", (1920, 1080), 0); can.paste(oa, ((1920 - oa.width) // 2, (1080 - oa.height) // 2))
+    can = cv2.cvtColor(np.asarray(can), cv2.COLOR_GRAY2BGR)
+    for k in (1, 2):
+        cv2.imwrite(f"{A}/img/oai_led{k}.jpg", led(can, pitch=14, rad=4.8, thr=0.1, seed=30 + k, drop=0.04), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    # Beverly Hills: the park sign and the hedge letters
+    save(grade(face_crop(f"{D}/Beverly_Hills_sign_in_park.jpg", 0.5, 0.45), 1.05, 1.06), "bh1.jpg")
+    save(grade(face_crop(f"{D}/Beverly_Hills_sign_hedge_letters.jpg", 0.5, 0.45), 1.05, 1.06), "bh2.jpg")
+    save(grade(face_crop(f"{D}/Rodeo_Drive_street_sign_Beverly_Hills.jpg", 0.5, 0.45), 1.05, 1.06), "bh3.jpg")
+    # logos for the white page and the rivals
+    logo_layer(f"{L_}/OpenAI_logo_2025_wordmark_on_white.png", "oai_word.png", h_px=150)
+    logo_layer(f"{L_}/OpenAI_logo_2025_blossom_symbol_on_white.png", "oai_mark_w.png", color=(245, 245, 245), h_px=420)
+    logo_layer(f"{AN}/Anthropic_logo_wordmark_on_white.png", "anth_word_w.png", color=(245, 245, 245), h_px=96)
+
+
+def v6texture():
+    """the Attention Compound reel's texture: a fine CRT/LCD grid (scanlines, RGB stripes) and a faint halftone, as an
+    overlay plate (128 = no change), laid over the whole film at low opacity"""
+    rng = np.random.default_rng(7)
+    h, w = 1080, 1920
+    yy, xx = np.mgrid[0:h, 0:w]
+    base = np.full((h, w, 3), 128.0, np.float32)
+    base -= (yy % 3 == 0)[..., None] * 16                       # scanlines
+    for c in range(3):                                         # LCD stripes: R, G, B columns
+        base[..., 2 - c] += np.where(xx % 3 == c, 7, -3.5)
+    # halftone: a 45-degree dot screen whose dots swell and shrink with a slow noise
+    u, v = (xx + yy) / 9.0, (xx - yy) / 9.0
+    cell = np.cos(u * np.pi) * np.cos(v * np.pi)
+    noise = cv2.GaussianBlur(rng.normal(0, 1, (h // 8, w // 8)).astype(np.float32), (0, 0), 6)
+    noise = cv2.resize(noise / max(noise.std(), 1e-3), (w, h))
+    base += (cell * (5 + 3 * noise))[..., None]
+    base += rng.normal(0, 5, (h, w, 1)).astype(np.float32)     # grain
+    cv2.imwrite(f"{A}/img/tex.png", np.clip(base, 0, 255).astype(np.uint8))
+    print("  img/tex.png")
+
+
 if __name__ == "__main__":
     ALL = {f.__name__: f for f in (base, photos, cutout, smoke, grain, card, anthropic, clips, grabs, dots, nyse,
-                                    v2stills, v2clips, v2overlays, v2dots, v3stills, v3clips, v3audio, v5clips, v5stills, v5mg)}
+                                    v2stills, v2clips, v2overlays, v2dots, v3stills, v3clips, v3audio, v5clips, v5stills, v5mg,
+                                    v6audio, v6posterize, v6clips, v6stills, v6texture)}
     for name in sys.argv[2:] or list(ALL):
         ALL[name]()

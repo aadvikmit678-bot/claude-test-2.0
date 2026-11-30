@@ -19,14 +19,15 @@ const PLANS = {
   MG1: {
     frames: 241,
     base: 2,
+    // v6: one smooth pull-back from the card (16-74) while the polaroids fly in; the swoops get a longer shutter
+    // (1.8 frames: more blur, as the user asked)
     windows: [
-      [4, 21, 20], // the full frame closes into the card
-      [64, 72, 12], // the card pulls back
-      [70, 90, 32], // the whip into the wall, the polaroids flying in
-      [128, 140, 32], // swoop to Skype
-      [149, 161, 32], // swoop to Spotify
-      [180, 192, 32], // swoop to Uber
-      [198, 210, 32], // swoop to Airbnb
+      [3, 18, 20], // the full frame closes into the card
+      [16, 76, 24], // the pull-back, the polaroids flying in
+      [127, 141, 40, 1.8], // swoop to Skype
+      [148, 162, 40, 1.8], // swoop to Spotify
+      [179, 193, 40, 1.8], // swoop to Uber
+      [197, 211, 40, 1.8], // swoop to Airbnb
     ],
   },
   MG2: {
@@ -48,13 +49,19 @@ const N = Array.from({length: plan.frames}, (_, f) => {
   for (const [a, b, s] of plan.windows) if (f >= a && f < b) n = Math.max(n, s);
   return n;
 });
+// the shutter, in frames: 1 is a 360-degree shutter centred on the frame's interval; more spreads the samples wider
+const SH = Array.from({length: plan.frames}, (_, f) => {
+  let k = 1;
+  for (const [a, b, , sh] of plan.windows) if (f >= a && f < b && sh) k = Math.max(k, sh);
+  return k;
+});
 const start = [0];
 for (const n of N) start.push(start[start.length - 1] + n);
 const times = [];
 const filmOf = [];
 N.forEach((n, f) => {
   for (let k = 0; k < n; k++) {
-    times.push(f + (k + 0.5) / n);
+    times.push(f + SH[f] * ((k + 0.5) / n) - (SH[f] - 1) / 2);
     filmOf.push(f);
   }
 });

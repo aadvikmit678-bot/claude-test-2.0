@@ -1,4 +1,22 @@
-# Shot list: reel DfMw6OWiKAF against our 0–17.8 s (v5)
+# Shot list: reel DfMw6OWiKAF against ours
+
+## v6: what was measured again
+
+- **Frame rate.** 852 of the reel's 1486 frames repeat the one before (holds of 2 and 3 frames): it runs at about
+  12 fps. Our footage is cut at 12 fps; the type steps on the same clock.
+- **The words** ("His Company / couldn't fire him", frames 136-168; "Open AI's board / kicks him out", 182-214): a new
+  word arrives faded (~42%) and set off to the right by about a third of an em, steps to ~80% and nearly in place,
+  then sits; the line keeps drifting left a few pixels in steps. No blur, no bounce.
+- **The difference effect**: negative patches over part of a line (150-151, 156-157, 165-166) turn the words black
+  inside them; "something" (250-288) is a huge word in difference blend over pictures changing every 2-4 frames, with
+  "THEN" and "BREAKS" small beside it. Ours: "By 2016", "In 2010", "Then comes 2023".
+- **The animated photo** (411-473): the Creation of Adam cut to black-and-white blobs, then to LED dots (white, blue,
+  a little yellow) that twinkle, then a dotted starburst. Ours: Ashton and Guy Oseary at A-Grade, Dario Amodei,
+  Claude's starburst for "Anthropic", young Ashton for "impossible".
+- **"No warning!"** (229-248), typed on the page with a box over the typing: ours "But there's one problem."
+- **The ChatGPT mark on white, drifting left** (79-106): ours the Anthropic lockup and OpenAI's mark.
+
+## v5 (0–17.8 s)
 
 Measured on every frame of the reel (1280×720, 29.97 fps, 175 shots in 49.6 s). The reel's main device: one line of
 type stays while the pictures under it keep changing, every 2–9 frames, through hard cuts and one-frame negatives.
