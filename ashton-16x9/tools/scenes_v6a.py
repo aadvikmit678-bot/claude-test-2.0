@@ -37,6 +37,37 @@ def pics(c, k0, items, z=2, style=""):
     return k
 
 
+def paper(c, k0, k1, z=2):
+    """the logo pages on paper with a moving grain (the user: texture, not flat white)"""
+    c.img("assets/img/paper.jpg", k0, k1, z)
+    g = c.img("assets/img/grain.png", k0, k1, z + 1, "mix-blend-mode:overlay;opacity:0.32;width:2100px;height:2100px;left:-90px;top:-510px;", cls="")
+    import random
+    r = random.Random(k0 * 31 + 7)
+    for k in range(k0, k1):
+        c.set(f"#{g}", f"{{x:{r.randint(-60, 60)},y:{r.randint(-60, 60)}}}", k)
+
+
+def grainrun(c, k0, k1, seed, z=4, a=0.18, blend="screen"):
+    """film grain over a black page, its offset changing every frame (texture, not flat black)"""
+    g = c.img("assets/img/grain.png", k0, k1, z, f"mix-blend-mode:{blend};opacity:{a};width:2100px;height:2100px;left:-90px;top:-510px;", cls="")
+    import random
+    r = random.Random(seed)
+    for k in range(k0, k1):
+        c.set(f"#{g}", f"{{x:{r.randint(-60, 60)},y:{r.randint(-60, 60)}}}", k)
+    return g
+
+
+def topband(c, k0, k1, z=40):
+    """a dark band falling from the top, so white type in the upper part of a bright picture reads"""
+    c.box(k0, k1, "left:0;top:0;width:1920px;height:560px;background:linear-gradient(rgba(0,0,0,0.78),rgba(0,0,0,0.5) 55%,rgba(0,0,0,0));", z, 6)
+
+
+def reveal(c, sel, k, n=12, mode="center", ease="power3.out"):
+    """a logo opening out: from its centre ("center") or from its left edge ("left"), at the full frame rate"""
+    start = "inset(0% 50% 0% 50%)" if mode == "center" else "inset(0% 100% 0% 0%)"
+    c.tweens.append(f'tl.fromTo("{sel}",{{clipPath:"{start}"}},{{clipPath:"inset(0% 0% 0% 0%)",duration:{n / FPS:.4f},ease:"{ease}",immediateRender:false}},{sec(k)});')
+
+
 def lowband(c, k0, k1, z=40):
     """a dark band rising from the bottom, so white type over a busy picture reads"""
     c.box(k0, k1, "left:0;top:540px;width:1920px;height:540px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,0.88) 62%);", z, 6)
@@ -73,20 +104,19 @@ def lines2(c, k0, k1, l1, l2, s1=120, s2=170, top1=360, top2=500, w1=400, w2=700
 # the reel's first second: a still every 3-4 frames under the tracking boxes, negatives; then his films. v6: "This
 # Hollywood actor" over the stills and films, "just turned" under it (it was missing), uneven cuts
 a = comp("c_a", 0, 48, INK)
-for n, k0, k1 in (("a1", 0, 4), ("a2", 4, 8), ("a3", 8, 11), ("a4", 11, 14), ("a5", 14, 17)):
-    a.img(f"assets/img/{n}.jpg", k0, k1, 1, cls="full pop")
+cuts(a, 0, [("op_cnbc", 7), ("op_sen", 7)], look="pop")       # v6.2: moving interviews, not stills (the user: it felt stuck)
 a.neg(2, 4, 96, 54, 864, 475)                  # reel f3-4
 a.neg(7, 8, 960, 540, 960, 540)                # reel f9
 a.neg(8, 9, 920, 540, 1000, 540)               # reel f10
-a.video("assets/clips/ov_track.mp4", 0, 21, 45, "mix-blend-mode:screen;opacity:0.3;")
-a.video("assets/clips/a6_pq.mp4", 17, 21, 1)
+a.video("assets/clips/ov_track.mp4", 0, 21, 45, "mix-blend-mode:screen;opacity:0.22;")
+a.video("assets/clips/a6_pq.mp4", 14, 21, 1)
 cuts(a, 21, [("a7_walk", 12), ("a8_lal", 6), ("a9_dude", 9)])
 a.neg(21, 22, 0, 0, 1920, 1080, 85)
 shade(a, 0, 48, 0.24)
 TA = f"font-size:146px;font-weight:400;{WT}"
 a.words(2, 48, [("This", 2, "margin-right:0.24em;"), ("Hollywood", a.L("hollywood"), "letter-spacing:-0.01em;margin-right:0.24em;"),
-                ("actor", a.L("actor"))], TA, "top:362px;", 60)
-a.words(a.L("just"), 48, [("just", a.L("just"), "margin-right:0.24em;"), ("turned", a.L("turned"))], TA, "top:532px;", 60)
+                ("actor", a.L("actor"))], TA, "top:362px;", 60, smooth=True)
+a.words(a.L("just"), 48, [("just", a.L("just"), "margin-right:0.24em;"), ("turned", a.L("turned"))], TA, "top:532px;", 60, smooth=True)
 a.neg(28, 30, 520, 340, 640, 200, 86)          # the reel's patch over part of the line: the words go black inside it
 
 # ================================================================ B: 48-117 "a $435 million"
@@ -99,18 +129,35 @@ b = comp("c_b", 48, 117, INK, """
 stage = b.uid("s")
 b.body.append(f'<div id="{stage}" class="layer">')
 b.body.append('<img class="cardw cardbig" src="assets/img/b_card.png" style="left:652px;top:144px;width:641px;height:790px;">')
+# v6.2, the user: the card holds too long; B-roll changes inside it (the money, Ashton) for the first three quarters,
+# then Dario Amodei on video fills the frame, then "bet on Anthropic"
+CARDWIN = "position:absolute;left:672px;top:164px;width:601px;height:750px;object-fit:cover;z-index:3;"
+for f, k0_, k1_, lk in (("gm_c1", 16, 34, "bwd"), ("q_pq4", 34, 52, "bw")):
+    b.body.append(f'<video id="c_b-cv{k0_}" class="clip {lk}" src="assets/clips/{f}.mp4" data-start="{sec(k0_)}" data-duration="{sec(k1_ - k0_)}" '
+                  f'data-media-start="0" data-track-index="2" muted playsinline style="{CARDWIN}"></video>')
 b.body.append('<img class="cardw" src="assets/img/b_small0.png" style="left:219px;top:173px;width:212px;height:247px;">')
 b.body.append('<img class="cardw" src="assets/img/b_small1.png" style="left:1529px;top:572px;width:267px;height:333px;">')
 b.body.append("</div>")
 b.smooth(f"#{stage}", 0, 69, "x", 0, 46)
 b.video("assets/clips/ov_leak.mp4", 0, 38, 30, "mix-blend-mode:screen;opacity:0.22;")
-b.words(0, 69, [("a", 0)], "font-size:112px;font-weight:400;color:#B4B4B4;", "top:250px;justify-content:flex-start;padding-left:150px;", 61, blend=True)
+# the last quarter (v6.2, the user: "keep it 3/4 of the part and then use Dario's video and then into Anthropic"):
+# Dario Amodei talking, over the whole frame; the mint box flashes on "$435" on the cut
+K_DARIO = 52
+b.video("assets/clips/dario_b.mp4", K_DARIO, 69, 20)
+shade(b, K_DARIO, 69, 0.36)
+ba = b.words(0, 69, [("a", 0)], "font-size:112px;font-weight:400;color:#B4B4B4;", "top:250px;justify-content:flex-start;padding-left:150px;", 61, blend=True, smooth=True)
 DOL = "font-size:306px;font-weight:400;letter-spacing:-0.035em;color:#FFFFFF;"
 dol = b.typed(b.L("four"), 69, [("$", b.L("four")), ("4", b.L("four")), ("3", b.lf(75)), ("5", b.lf(84))], DOL,
               "top:358px;justify-content:flex-start;padding-left:120px;", 60, blend=True)
-b.typed_flash(dol, b.lf(101), 2, MINT, INK, "#FFFFFF")
-b.words(b.L("million"), 69, [("million", b.L("million"))], "font-size:116px;font-weight:400;color:#B4B4B4;",
-        "top:611px;justify-content:flex-start;padding-left:440px;", 61, blend=True)
+bm = b.words(b.L("million"), 69, [("million", b.L("million"))], "font-size:116px;font-weight:400;color:#B4B4B4;",
+             "top:611px;justify-content:flex-start;padding-left:440px;", 61, blend=True, smooth=True)
+# over the video the line is plain white with the glow (difference type only works on the black page)
+b.set(f"#{dol}", "{mixBlendMode:'normal'}", K_DARIO)
+b.set(f"#{dol}t", f"{{textShadow:'{SH2[12:-1]}'}}", K_DARIO)
+for ids_ in (ba, bm):
+    b.set(f"#{ids_['@row']}", "{mixBlendMode:'normal'}", K_DARIO)
+    b.set(f"#{ids_['@t']}", f"{{color:'#FFFFFF',textShadow:'{SH2[12:-1]}'}}", K_DARIO)
+b.typed_flash(dol, K_DARIO, 2, MINT, INK, "#FFFFFF", blend=False)
 
 # ================================================================ B2: 117-155 "bet on Anthropic"
 # the user's call: after the $435 animation, the Anthropic IPO video (not the CNBC picture). The podium, the whole
@@ -121,37 +168,38 @@ b2.video("assets/clips/ipo_med.mp4", 0, 11, 1)
 b2.video("assets/clips/ipo_wide.mp4", 11, 24, 1)
 b2.neg(11, 12, 0, 0, 1920, 1080, 85)
 b2.words(0, 24, [("bet", 0, "margin-right:0.24em;"), ("on", b2.L("on"))], f"font-size:170px;font-weight:500;{INKT}",
-         "top:430px;justify-content:flex-start;padding-left:150px;", 60)   # black on the sky, clear of the speaker and the wordmark
-b2.box(24, 38, "left:0;top:0;width:1920px;height:1080px;background:#F6F6F4;", 2, 4)
+         "top:430px;justify-content:flex-start;padding-left:150px;", 60, smooth=True)   # black on the sky, clear of the speaker and the wordmark
+paper(b2, 24, 38)
 lock = b2.uid("k")
 b2.body.append(f'<div id="{lock}" class="clip layer" data-start="{sec(24)}" data-duration="{sec(14)}" data-track-index="2" '
                'style="z-index:5;display:flex;align-items:center;justify-content:center;gap:34px;">'
-               '<img src="assets/img/c_icon.png" style="width:176px;height:176px;">'
-               '<img src="assets/img/c_word.png" style="height:66px;width:auto;"></div>')
-b2.smooth(f"#{lock}", 24, 38, "x", 120, -20)
+               f'<img id="{lock}i" src="assets/img/c_icon.png" style="width:176px;height:176px;">'
+               f'<img id="{lock}w" src="assets/img/c_word.png" style="height:66px;width:auto;"></div>')
+# the user: the slide looked bad. The mark pops in, the name opens out from its left, the lockup breathes in a touch
+b2.tweens.append(f'tl.fromTo("#{lock}i",{{scale:0.55,rotation:-14,opacity:0}},{{scale:1,rotation:0,opacity:1,duration:{9 / FPS:.4f},ease:"back.out(1.6)",immediateRender:false}},{sec(24)});')
+reveal(b2, f"#{lock}w", 27, 10, "left")
+b2.smooth(f"#{lock}", 24, 38, "scale", 1.0, 1.04, "none")
 
 # ================================================================ D: 155-246 "into $7.5 billion dollars"
 # black-and-white cinema under "into", then flipping money with negatives under the figure, cut unevenly and kept
 # moving through the voice's pause (v5's black hold is gone)
 d = comp("c_d", 155, 246, INK)
-d.video("assets/clips/d1_ipo.mp4", 0, 7, 1, look="bwn")
-d.video("assets/clips/d2_turn.mp4", 7, 17, 1, look="bw")
-d.video("assets/clips/d3_jobs.mp4", 17, 31, 1, look="bw")
-cuts(d, 31, [("d4_money", 16), ("m2", 3), ("d6_money", 11), ("m4", 6), ("d7_money", 12), ("m1", 5), ("d8_money", 7)], look="bwd")
-d.neg(33, 35, 0, 0, 1920, 1080, 85)
-d.neg(44, 46, 96, 54, 634, 486, 85)
-d.neg(51, 53, 922, 518, 998, 562, 85)
-d.neg(60, 61, 0, 0, 1920, 1080, 85)
-d.neg(d.L("dollars"), d.L("dollars") + 2, 0, 410, 1920, 258, 85)
-d.neg(79, 80, 0, 0, 1920, 1080, 85)
-d.neg(85, 87, 0, 560, 1100, 520, 85)
-d.video("assets/clips/ov_leak.mp4", 31, 49, 46, "mix-blend-mode:screen;opacity:0.2;")
-shade(d, 31, 91, 0.38)
-d.words(0, 9, [("into", 0)], f"font-size:120px;font-weight:400;{WT}", "top:470px;", 60)
-BIG = f"font-size:200px;font-weight:400;letter-spacing:-0.03em;{WT}"
-d.typed(d.L("seven"), 91, [("$", d.L("seven")), ("7", d.L("seven")), (".", d.lf(177)), ("5", d.lf(186))], BIG, "top:300px;", 60)
-d.words(d.L("billion"), 91, [("billion", d.L("billion"), "margin-right:0.24em;"), ("dollars", d.L("dollars"))],
-        f"font-size:170px;font-weight:400;{WT}", "top:560px;", 60)
+# v6.2, the user: the 0:05 frames felt stuck. The still IPO shot and the flash-lit Jobs premiere are gone, and the
+# money is from 30 fps sources (the old money file was 24 fps with 40% repeated frames)
+d.video("assets/clips/d2_turn.mp4", 0, 12, 1, look="bw")
+cuts(d, 12, [("nm_a", 18), ("gm_b1", 16), ("gm_c1", 15), ("nm_b", 15), ("gm_b2", 15)], look="bwd")
+d.neg(12, 13, 0, 0, 1920, 1080, 85)
+d.neg(46, 48, 922, 518, 998, 562, 85)
+d.neg(d.L("dollars"), d.L("dollars") + 2, 1010, 400, 910, 290, 85)   # the patch over part of the line
+d.neg(76, 77, 0, 0, 1920, 1080, 85)
+d.video("assets/clips/ov_leak.mp4", 12, 30, 46, "mix-blend-mode:screen;opacity:0.2;")
+shade(d, 12, 91, 0.38)
+d.words(0, 9, [("into", 0)], f"font-size:120px;font-weight:400;{WT}", "top:470px;", 60, smooth=True)
+# v6.2, the user: "7.5 billion dollars to be written in one line". "$7.5" is still typed in, "billion" and "dollars"
+# arrive on their frames, all on one line
+d.words(d.L("seven"), 91, [([("$", d.L("seven")), ("7", d.L("seven")), (".", d.lf(177)), ("5", d.lf(186))], d.L("seven"), "margin-right:0.24em;"),
+                           ("billion", d.L("billion"), "margin-right:0.24em;"), ("dollars", d.L("dollars"))],
+        f"font-size:184px;font-weight:400;letter-spacing:-0.03em;{WT}", "top:446px;", 60, smooth=True)
 
 # ================================================================ E: 246-306 "His name is Ashton Kutcher"
 # six clean interviews, cut unevenly (13, 6, 10, 15, 5, 11 frames)
@@ -206,9 +254,9 @@ h.video("assets/clips/h_title.mp4", 51, 74, 1)
 # one continuous part, as the Attention Compound reel cuts his interviews: six takes of uneven length (14, 9, 22, 6,
 # 17, 33 frames) with two-frame flashes and a negative between them; the line stays while they change
 ij = comp("c_ij", 432, 533, INK)
-cuts(ij, 0, [("j_pqwide", 14), ("j_sv1", 9), ("j_conan2", 22), ("j_et2", 6), ("j_cnbc2", 17), ("j_sv3", 33)])
+cuts(ij, 0, [("j_pqwide", 14), ("j_sv1", 9), ("j_conan2", 28), ("j_cnbc2", 17), ("j_sv3", 33)])   # v6.2: no 6-frame ET flash at 0:16
 ij.flashbox(14, 16, "#FFFFFF", 0.8)
-ij.neg(45, 46, 0, 0, 1920, 1080, 85)
+ij.neg(51, 52, 0, 0, 1920, 1080, 85)
 ij.flashbox(68, 70, "#FFFFFF", 0.8)
 shade(ij, 0, 101, 0.3)
 ij.words(0, 28, [("But", 0, "margin-right:0.24em;"), ("in", ij.L("in1"), "margin-right:0.24em;"), ("real", ij.L("real"), "margin-right:0.24em;"),

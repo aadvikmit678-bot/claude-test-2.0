@@ -11,10 +11,31 @@
   inside them; "something" (250-288) is a huge word in difference blend over pictures changing every 2-4 frames, with
   "THEN" and "BREAKS" small beside it. Ours: "By 2016", "In 2010", "Then comes 2023".
 - **The animated photo** (411-473): the Creation of Adam cut to black-and-white blobs, then to LED dots (white, blue,
-  a little yellow) that twinkle, then a dotted starburst. Ours: Ashton and Guy Oseary at A-Grade, Dario Amodei,
-  Claude's starburst for "Anthropic", young Ashton for "impossible".
+  a little yellow) that twinkle, then a dotted starburst. Ours: Ashton and Guy Oseary at A-Grade, Claude's starburst
+  for "Anthropic", young Ashton for "impossible" (Dario Amodei is on video from v6.2).
 - **"No warning!"** (229-248), typed on the page with a box over the typing: ours "But there's one problem."
-- **The ChatGPT mark on white, drifting left** (79-106): ours the Anthropic lockup and OpenAI's mark.
+- **The ChatGPT mark on white, drifting left** (79-106): ours the Anthropic lockup and OpenAI's mark, on paper. From
+  v6.2 they don't drift (the user disliked the slide): the mark pops or spins in and the name opens out.
+
+## v6.2: the user's notes on the v6.1 render
+
+| Film frames | Note | Now |
+|---|---|---|
+| 0–48 | Stills felt stuck | Two moving interviews, then Prime Quadrant and three films; the words at 30 fps |
+| 48–117 | The card page holds too long | The money and Ashton change inside the card (64–100), then Dario Amodei full frame (100–117) |
+| 141–155 | The Anthropic slide looks bad | Claude's mark pops in (back.out), the name opens out from its left, the lockup breathes in 4% |
+| 155–246 | 0:05 felt stuck | Money from 30 fps sources only; "$7.5 billion dollars" on one line (184 px) |
+| 480 (0:16) | A six-frame clip flashes by | Removed; the CONAN take before it runs 28 frames |
+| 533–774 | "he's been so early" too slow | MG1 pulls back sooner and faster |
+| 858–948 | "$250 million" on two lines | One line, the count in place of "$30" |
+| 1028–1055 | The 2010 montage | One take of him at Disrupt |
+| 1073–1103 | A-Grade sliding left | The logo opens out from its centre and settles |
+| 1737–1791 | "to invest in Anthropic" | Faster burst, moving grain over it |
+| 1873–1911 | OpenAI page sliding left | The mark spins in, the name opens out |
+| 1930–1949 | Sam Altman | His own video (close, listening), the name above him |
+| 1970–2025 | The tiles slide and stick | They pop in, keep pushing in, punch on "rival" |
+| 2025–2070 | "And Sam says yes." | Sam laughing on video, the words left of him |
+| 2118–2195 | "$7.5 billion" on two lines | One line (250 px), mint box on "billion" |
 
 ## v5 (0–17.8 s)
 

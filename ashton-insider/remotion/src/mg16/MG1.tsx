@@ -85,7 +85,7 @@ const OBJS = PS.map((p, i) => {
     rx: company ? 2 : (r() - 0.5) * 18,
     ry: company ? -3 : (r() - 0.5) * 22,
     fly: {
-      start: 24 + Math.floor(r() * 24),
+      start: 18 + Math.floor(r() * 18),
       dx: (dx / n) * (2400 + r() * 900),
       dy: (dy / n) * (2400 + r() * 900) + (r() - 0.5) * 600,
       dz: 600 + r() * 900,
@@ -100,7 +100,7 @@ const CARD = {x: 0, y: -350};
 const CARD_W = 1120;
 const CARD_H = 800;
 const CARD_POSE: Cam = {cx: CARD.x, cy: CARD.y, cz: F, roll: 0};
-const DRIFT_END: Cam = {cx: 50, cy: -50, cz: 3400, roll: 0.8};
+const DRIFT_END: Cam = {cx: 50, cy: -50, cz: 3050, roll: 0.8};
 
 const mixCam = (a: Cam, b: Cam, u: number, hop = 0): Cam => ({
   cx: lerp(a.cx, b.cx, u),
@@ -122,8 +122,8 @@ const STOPS = [
   {id: 'airbnb', a: WD.airbnb - 10, b: WD.airbnb, e: 241},
 ];
 
-const PULL_A = 16;
-const PULL_B = 74;
+const PULL_A = 12;
+const PULL_B = 52;   // v6.2, the user: the pull-back felt slow; done by frame 52, then a gentle push-in
 export const camAt = (t: number): Cam => {
   if (t < PULL_A) return CARD_POSE;
   if (t < PULL_B) {

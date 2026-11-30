@@ -697,6 +697,8 @@ def v6clips():
     tw, co, wd, sv6 = f"{SRC}/v_twin.mp4", f"{S3}/v_conan.mp4", f"{S6}/v_wired.mp4", f"{S6}/v_svinv.mp4"
     money = f"{REPO}/dimon-src/_drive/money asset.mp4"
     LBOX = "scale=1920:924,pad=1920:1080:0:78:black"           # the IPO stage letterboxed: the whole ANTHROPIC wordmark
+    GTAM, NMON = f"{REPO}/GTA6-v3/_dl/money/money.mp4", f"{REPO}/GTA6-v3/gta6-edit/assets/clips/nmoney.mp4"
+    WSM = f"{REPO}/dimon-src/_drive/wall street videos montge edits.mp4"
     for name, src, t0, dur, vf in (
         # "bet on Anthropic": the Anthropic IPO video (the user's call), medium on the podium, the full stage, the wordmark
         ("ipo_med", IPO, 3.0, 1.2, "crop=1000:563:460:300,scale=1920:1080:flags=lanczos"),
@@ -726,6 +728,12 @@ def v6clips():
         ("b75_count", f"{REPO}/GTA6-v3/_dl/money/money.mp4", 0.8, 1.6, MONEY),
         ("b75_wall", f"{REPO}/dimon-src/_drive/wall street videos montge edits.mp4", 1.85, 0.6, MONEY),
         ("b75_tick", f"{REPO}/dimon-src/_drive/wall street videos montge edits.mp4", 2.55, 0.6, MONEY),
+        # v6.2, the user's notes: the opening on moving interviews (not stills); a longer CONAN take for 0:16; every money
+        # shot from 30 fps sources (the old "money asset" is 24 fps with 40% repeated frames: it stuttered)
+        ("op_cnbc", sv, 202.0, 0.4, CN), ("op_sen", sec_, 1229.5, 0.4, SEN), ("j_conan2", co, 104.0, 1.0, CO),
+        ("gm_b1", GTAM, 2.5, 0.8, MONEY), ("gm_b2", GTAM, 3.3, 0.7, MONEY), ("gm_c1", GTAM, 4.1, 0.8, MONEY),
+        ("gm_c2", GTAM, 5.3, 0.9, MONEY), ("nm_a", NMON, 0.0, 0.74, MONEY), ("nm_b", NMON, 0.72, 0.74, MONEY),
+        ("ws_tick2", WSM, 3.33, 0.25, MONEY), ("ws_nyse", WSM, 3.95, 0.22, MONEY),
     ):
         clip(name, src, t0, dur, vf, FOOT_FPS)
     # the user's video for "But he wasn't just bringing money ... their websites would literally crash", as delivered
@@ -841,6 +849,20 @@ def v6stills():
     logo_layer(f"{L_}/OpenAI_logo_2025_blossom_symbol_on_white.png", "oai_mark_w.png", color=(245, 245, 245), h_px=420)
     logo_layer(f"{AN}/Anthropic_logo_wordmark_on_white.png", "anth_word_w.png", color=(245, 245, 245), h_px=96)
     logo_layer(f"{DRV}/sv/Sound_Ventures_wordmark_on_white.png", "sv_word.png", color=(14, 14, 14), h_px=220)   # "(((SOUND)))"
+    # v6.2: the logo pages on paper with grain (the user: more texture, no flat white), and a second dot pattern for the
+    # starburst so it can shimmer
+    shutil.copy(f"{MG}/paper.jpg", f"{A}/img/paper.jpg")
+    shutil.copy(f"{MG}/grain.png", f"{A}/img/grain.png")
+    sa = np.asarray(Image.open(f"{AN}/Claude_starburst_symbol.png").convert("RGB")).astype(np.float32)
+    key = np.clip((sa[..., 0] - sa[..., 2] - 30) / 60, 0, 1)
+    ys, xs = np.where(key > 0.2)
+    key = key[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    kk = cv2.resize(key, (900, int(900 * key.shape[0] / key.shape[1])), interpolation=cv2.INTER_AREA)
+    can = np.zeros((1080, 1920), np.float32)
+    y0, x0 = (1080 - kk.shape[0]) // 2, (1920 - kk.shape[1]) // 2
+    can[y0:y0 + kk.shape[0], x0:x0 + kk.shape[1]] = kk
+    can = cv2.cvtColor((can * 255).astype(np.uint8), cv2.COLOR_GRAY2BGR)
+    cv2.imwrite(f"{A}/img/star_led2.png", led(can, pitch=14, rad=5.0, thr=0.2, seed=6, drop=0.08, warm=True))
 
 
 def v6texture():
@@ -864,9 +886,34 @@ def v6texture():
     print("  img/tex.png")
 
 
+def v62clips():
+    """v6.2, the user's notes: Sam Altman and Dario Amodei on their own videos (the user's Drive links) under their names
+    and after "$435 million"; the 24 and 25 fps sources re-cut with frame blending to 30 fps (repeated frames read as a
+    stutter). The Sam crops sit above the burned-in subtitles and clear of the "Mostly Human" mark.
+    Drive's download quota for a big file can run out (its page then says "Quota exceeded"); closed byte ranges still
+    work, so the two sources are fetched only around the seconds used:
+      python3 -I tools/drive_span.py 1QBp6iwkCGfpJo-E7op9lG8t9gMvVw9ab <scratch>/v62/src/sam.mp4 6.6:8.2 49.8:52.0
+      python3 -I tools/drive_span.py 1pMMKduUlqOawyHSgvTjVCb2p0MvrlMT- <scratch>/v62/src/dario.mp4 120.8:122.6 153.8:155.4"""
+    SAM, DAR = f"{SP}/v62/src/sam.mp4", f"{SP}/v62/src/dario.mp4"
+    WSM, wd = f"{REPO}/dimon-src/_drive/wall street videos montge edits.mp4", f"{S6}/v_wired.mp4"
+    SAMC = "crop=3072:1728:{}:0,scale=1920:1080:flags=lanczos"
+    for name, src, t0, dur, vf in (
+        ("sam_a", SAM, 6.80, 0.9, SAMC.format(500)),            # close on Sam, listening ("Sam Altman")
+        ("sam_b", SAM, 50.0, 1.7, SAMC.format(470)),            # Sam laughing ("And Sam says yes.")
+        ("dario_v", DAR, 154.0, 1.0, "scale=1920:1080:flags=lanczos"),    # "Dario Amodei"
+        ("dario_b", DAR, 121.0, 0.7, "crop=2560:1440:0:150,scale=1920:1080:flags=lanczos"),   # after "$435 million": framed so he sits right of the number
+        ("b75_wall", WSM, 1.85, 0.6, MONEY), ("b75_tick", WSM, 2.55, 0.6, MONEY), ("ws_tick2", WSM, 3.33, 0.25, MONEY),
+        ("ws_nyse", WSM, 3.95, 0.22, MONEY), ("n1_w", wd, 151.5, 1.4, FULL), ("y_w1", wd, 124.0, 0.7, FULL),
+        ("n_guy", f"{S5}/c2.mp4", 12.0, 1.2, "crop=1080:608:0:656,scale=1920:1080:flags=lanczos"),
+    ):
+        run("ffmpeg", "-v", "error", "-y", "-ss", str(t0), "-t", str(dur + 0.25), "-i", src, "-vf", f"{vf},framerate=fps=30,format=yuv420p",
+            "-t", str(dur), "-an", "-c:v", "libx264", "-preset", "slow", "-crf", "16", "-movflags", "+faststart", f"{A}/clips/{name}.mp4")
+        print(f"  clips/{name}.mp4  {os.path.basename(src)} {t0}+{dur} (blended to 30 fps)")
+
+
 if __name__ == "__main__":
     ALL = {f.__name__: f for f in (base, photos, cutout, smoke, grain, card, anthropic, clips, grabs, dots, nyse,
                                     v2stills, v2clips, v2overlays, v2dots, v3stills, v3clips, v3audio, v5clips, v5stills, v5mg,
-                                    v6audio, v6clips, v6stills, v6texture)}
+                                    v6audio, v6clips, v6stills, v6texture, v62clips)}
     for name in sys.argv[2:] or list(ALL):
         ALL[name]()

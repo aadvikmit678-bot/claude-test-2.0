@@ -179,7 +179,7 @@ class Comp:
         self.tweens.append(f'tl.fromTo("{sel}",{{opacity:{lo}}},{{opacity:{hi},duration:{period / FPS:.4f},ease:"sine.inOut",'
                            f'yoyo:true,repeat:{n - 1},immediateRender:false}},{sec(k0)});')
 
-    def words(self, k0, k1, words, style, row_style, z=60, wrap="row", blend=False, fade=True, drift=True):
+    def words(self, k0, k1, words, style, row_style, z=60, wrap="row", blend=False, fade=True, drift=True, smooth=False):
         """a line of words in one timed container; each word (text, frame, extra-style) arrives with the reel's
         stepped entrance from its frame; the line drifts left in steps (fade=False shows the words whole).
         blend: white type in difference mode. Returns {word: id, "@row": container, "@t": inner line}."""
@@ -193,11 +193,30 @@ class Comp:
             extra = item[2] if len(item) > 2 else ""
             wfs = fsize(extra, fs)
             wid = self.uid("w")
+            if isinstance(text, (list, tuple)):
+                # a typed word inside the line (v6.2: "$7.5 billion dollars" on one line): its characters
+                # [(char, frame)] appear one by one, each fading in over three frames, as Comp.typed types them
+                key, inner = "".join(ch for ch, _ in text), ""
+                for ch, kc in text:
+                    sid = self.uid("ch")
+                    inner += f'<span id="{sid}" style="opacity:0;">{"&nbsp;" if ch == " " else ch}</span>'
+                    for j, o in enumerate(FADE):
+                        self.set(f"#{sid}", f"{{opacity:{o}}}", kc + j)
+                ids[key] = wid
+                ids.setdefault("@words", []).append(wid)
+                spans.append(f'<span class="w" id="{wid}" style="{extra}"><span class="bx" id="{wid}b"></span>'
+                             f'<span class="tx" id="{wid}t">{inner}</span></span>')
+                self.set(f"#{wid}t", "{opacity:1}", k)
+                continue
             ids[text] = wid
             spans.append(f'<span class="w" id="{wid}" style="{extra}"><span class="bx" id="{wid}b"></span>'
                          f'<span class="tx" id="{wid}t">{text}</span></span>')
             ids.setdefault("@words", []).append(wid)
-            if fade:
+            if fade and smooth:
+                # the same entrance at the full frame rate (the user: in the opening the stepped type felt stuck)
+                self.tweens.append(f'tl.fromTo("#{wid}t",{{opacity:{ENTER[0][1]},x:{ENTER[0][2] * wfs:.1f}}},{{opacity:1,x:0,'
+                                   f'duration:{ENTER[-1][0] / FPS:.4f},ease:"power3.out",immediateRender:false}},{sec(k)});')
+            elif fade:
                 for off, o, dx in ENTER:
                     self.set(f"#{wid}t", f"{{opacity:{o},x:{dx * wfs:.1f}}}", k + off)
             else:
@@ -208,7 +227,10 @@ class Comp:
                          f'<span id="{cont}lb" style="position:absolute;left:-0.05em;right:-0.14em;top:0.12em;bottom:-0.03em;opacity:0;"></span>'
                          + "".join(spans) + "</div></div>")
         if drift and k1 - first > 4:
-            self.stepped(f"#{cont}t", first, k1, "x", 0, -DRIFT * fs)
+            if smooth:
+                self.smooth(f"#{cont}t", first, k1, "x", 0, -DRIFT * fs, "power2.out")
+            else:
+                self.stepped(f"#{cont}t", first, k1, "x", 0, -DRIFT * fs)
         return ids
 
     def typed(self, k0, k1, chars, style, row_style, z=60, blend=False):

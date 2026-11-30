@@ -23,7 +23,7 @@ const PLANS = {
     // (1.8 frames: more blur, as the user asked)
     windows: [
       [3, 18, 20], // the full frame closes into the card
-      [16, 76, 24], // the pull-back, the polaroids flying in
+      [12, 56, 24], // the pull-back (v6.2: faster), the polaroids flying in
       [127, 141, 40, 1.8], // swoop to Skype
       [148, 162, 40, 1.8], // swoop to Spotify
       [179, 193, 40, 1.8], // swoop to Uber
