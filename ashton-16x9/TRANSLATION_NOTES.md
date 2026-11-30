@@ -8,7 +8,7 @@
 | 1168–1244: "and backed the ideas everyone else called stupid" | Media: Remotion `MG2.tsx` rendered to `assets/clips/mg2.mp4`, its first 76 frames | Cut, place, layer; the logos and words in the Remotion source |
 | 1244–1596: "But he wasn't just bringing money … websites would literally crash" | Media: the user's own video, untouched, muted (its sound is the voice, in sync) | Cut, place, layer |
 | 1596–2386: "Then comes 2023 … long before the money showed up." | Native | Everything |
-| Footage | Media: clips cut by `tools/prep.py`, at 12 fps (the reel's rate) | Cut, place, layer |
+| Footage | Media: clips cut by `tools/prep.py`, at 30 fps | Cut, place, layer |
 
 ## Why the motion graphics are media
 

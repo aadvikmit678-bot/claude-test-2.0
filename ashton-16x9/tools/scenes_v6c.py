@@ -4,25 +4,16 @@
 # starburst, the typed line with its box, the logo on the white page drifting left, white box flashes, negatives).
 
 # ================================================================ S1: 1596-1658 "Then comes 2023."
-# the reel's "THEN something BREAKS": small caps above, the year huge in difference blend, the pictures behind it
-# changing every 2-4 frames: 2023, the year of the AI fund (CNBC), Disrupt, the fund's holdings, the IPO stage
+# the reel's "THEN something BREAKS": small caps above, the year huge in difference blend. The user: not a fast
+# montage, two or three videos: the 2023 CNBC interview on his AI fund, wide, then Ashton
 s1 = comp("c_s1", 1596, 1658, INK)
-SRC1 = ["n1_cnbc", "b_fund", "s_ash", "ipo_word", "e_cnbc3", "y_sv1", "ipo_med", "j_sv2", "b_fund", "s_wide", "n1_cnbc", "ipo_wide",
-        "e_cnbc1", "ipo_word", "j_sv1", "b_fund", "n1_sv", "ipo_med2", "e_cnbc3", "y_sv1", "b_fund", "s_ash"]
-LEN1 = [3, 2, 4, 3, 2, 3, 4, 2, 3, 4, 3, 2, 4, 3, 3, 4, 3, 4, 3, 2, 3, 2]
-run1, k = [], 0
-for f, n in zip(SRC1, LEN1):
-    if k >= 62:
-        break
-    run1.append((f, min(62, k + n) - k))
-    k += n
-cuts(s1, 0, run1)
+cuts(s1, 0, [("c23_wide", 30), ("c23_ash", 32)])
 shade(s1, 0, 62, 0.24)
 s1.words(s1.L("then"), 62, [("THEN", s1.L("then"), "margin-right:0.4em;"), ("COMES", s1.L("comes"))],
          "font-size:104px;font-weight:600;letter-spacing:0.04em;color:#FFFFFF;", "top:250px;", 61, blend=True)
 s1.words(s1.L("y2023"), 62, [("2023", s1.L("y2023"))], "font-size:400px;font-weight:700;letter-spacing:-0.04em;color:#FFFFFF;",
          "top:360px;", 60, blend=True)
-s1.neg(40, 41, 0, 0, 1920, 1080, 85)
+s1.neg(30, 31, 0, 0, 1920, 1080, 85)
 s1.flashbox(60, 62, "#FFFFFF", 0.85)
 
 # ================================================================ S2: 1658-1791 "Ashton sits down with Dario Amodei in Beverly Hills to invest in Anthropic."
@@ -31,29 +22,30 @@ s2 = comp("c_s2", 1658, 1791, INK)
 cuts(s2, 0, [("s_wide", 18), ("s_ash", 12)])
 shade(s2, 0, 30, 0.3)
 lines2(s2, 0, 30, [("Ashton", 0), ("sits", s2.L("sits")), ("down", s2.L("down")), ("with", s2.L("with2"))], [], 140, 0, 440)
-# "Dario Amodei": his photo animated as the reel animates the Creation of Adam (411-473): pushed in steps, cut to
-# black-and-white blobs, then to LED dots that twinkle (two dot patterns alternating)
+# "Dario Amodei": his photo animated as the reel animates the Creation of Adam (411-473): pushed in smoothly, cut to
+# black-and-white blobs, then to LED dots that shimmer (a second dot pattern swelling over the first)
 dp = s2.img("assets/img/dario.jpg", 30, 42, 1)
 push(s2, dp, 30, 42, 1.0, 1.06)
-pics(s2, 42, [("dario_th.jpg", 2), ("dario_led1.jpg", 3), ("dario_led2.jpg", 2), ("dario_led1.jpg", 3), ("dario_led2.jpg", 2)], 1)
+pics(s2, 42, [("dario_th.jpg", 2)], 1)
+ledrun(s2, 44, 54, "dario_led1.jpg", "dario_led2.jpg", 1, "", (1.06, 1.09))
 lowband(s2, 30, 54)
 s2.words(s2.L("dario"), 54, [("Dario", s2.L("dario"), "margin-right:0.22em;"), ("Amodei", s2.L("amodei"))],
          f"font-size:200px;font-weight:700;letter-spacing:-0.03em;{WT}", "top:760px;", 60)
-# "in Beverly Hills": the park sign and the hedge letters, drifting in steps
+# "in Beverly Hills": the park sign and the hedge letters, drifting smoothly
 b1 = s2.img("assets/img/bh1.jpg", 54, 67, 1)
-s2.stepped(f"#{b1}", 54, 67, "x", 0, -50, "none")
+s2.smooth(f"#{b1}", 54, 67, "x", 0, -50)
 b2_ = s2.img("assets/img/bh2.jpg", 67, 79, 1)
-s2.stepped(f"#{b2_}", 67, 79, "scale", 1.0, 1.05, "none")
+s2.smooth(f"#{b2_}", 67, 79, "scale", 1.0, 1.05)
 s2.neg(67, 68, 0, 0, 1920, 1080, 85)
 lowband(s2, 54, 79)
 s2.words(54, 79, [("in", s2.L("in4"), "margin-right:0.24em;"), ("Beverly", s2.L("beverly"), "margin-right:0.24em;"), ("Hills", s2.L("hills"))],
          f"font-size:170px;font-weight:400;{WT}", "top:800px;", 60)
-# "to invest in Anthropic": the reel's LED starburst (463-471), here Claude's own starburst in dots, growing in steps
+# "to invest in Anthropic": the reel's LED starburst (463-471), here Claude's own starburst in dots, growing smoothly
 # and bursting on "Anthropic"
 s2.box(79, 133, "left:0;top:0;width:1920px;height:1080px;background:#000;", 1, 4)
 st = s2.img("assets/img/star_led.png", 79, 133, 2)
-s2.stepped(f"#{st}", 79, s2.L("anthropic2"), "scale", 0.38, 0.9, "out")
-s2.stepped(f"#{st}", s2.L("anthropic2"), 133, "scale", 1.05, 1.55, "out")
+s2.smooth(f"#{st}", 79, s2.L("anthropic2"), "scale", 0.38, 0.9, "power2.out")
+s2.smooth(f"#{st}", s2.L("anthropic2"), 133, "scale", 1.05, 1.55, "power2.out")
 s2.flashbox(s2.L("anthropic2"), s2.L("anthropic2") + 2, "#FFFFFF", 0.9)
 s2.set(f"#{st}", "{opacity:0.62}", s2.L("anthropic2") + 7)
 s2.words(79, 133, [("to", s2.L("to2"), "margin-right:0.24em;"), ("invest", s2.L("invest"), "margin-right:0.24em;"), ("in", s2.L("in5"))],
@@ -75,14 +67,19 @@ s3.neg(34, 36, 0, 470, 1920, 300, 85)
 
 # ================================================================ S4: 1832-1911 "His fund is already in OpenAI."
 s4 = comp("c_s4", 1832, 1911, INK)
-# CNBC's graphic of Sound Ventures' AI fund (OpenAI, Anthropic, Stability), the line in black on its light side
-s4.video("assets/clips/b_fund.mp4", 0, 41, 1)
+# the user: Ashton's interview, then his fund's logo animated. Ashton on CNBC (2023, the AI fund) under "His fund";
+# Sound Ventures' "(((SOUND)))" opening out from its centre like a sound wave under "is already"
+s4.video("assets/clips/f_ash.mp4", 0, 20, 1)
 s4.neg(0, 1, 0, 0, 1920, 1080, 85)
-s4.words(0, 41, [("His", 0, "margin-right:0.24em;"), ("fund", s4.L("fund"))], f"font-size:136px;font-weight:700;{INKT}",
-         "top:262px;justify-content:flex-end;padding-right:110px;", 60)
+shade(s4, 0, 20, 0.28)
+s4.words(0, 20, [("His", 0, "margin-right:0.24em;"), ("fund", s4.L("fund"))], f"font-size:150px;font-weight:700;{WT}", "top:440px;", 60)
+s4.box(20, 41, "left:0;top:0;width:1920px;height:1080px;background:#F6F6F4;", 2, 4)
+svw = s4.img("assets/img/sv_word.png", 20, 41, 5, "left:250px;top:330px;width:1420px;height:auto;", cls="")
+s4.tweens.append(f'tl.fromTo("#{svw}",{{clipPath:"inset(0% 50% 0% 50%)"}},{{clipPath:"inset(0% 0% 0% 0%)",duration:{12 / FPS:.4f},ease:"power3.out",immediateRender:false}},{sec(20)});')
+s4.smooth(f"#{svw}", 20, 41, "scale", 1.07, 1.0, "power2.out")
 s4.words(s4.L("is2"), 41, [("is", s4.L("is2"), "margin-right:0.24em;"), ("already", s4.L("already"))], f"font-size:136px;font-weight:400;{INKT}",
-         "top:408px;justify-content:flex-end;padding-right:110px;", 60)   # clear of the graphic's ANTHROPIC (y 593-721)
-# "in OpenAI": the reel's logo on the white page, drifting left in steps (79-106, the ChatGPT mark)
+         "top:660px;", 60)
+# "in OpenAI": the reel's logo on the white page, drifting left smoothly (79-106, the ChatGPT mark)
 s4.box(41, 79, "left:0;top:0;width:1920px;height:1080px;background:#F6F6F4;", 2, 4)
 lk = s4.uid("k")
 s4.body.append(f'<div id="{lk}" class="clip layer" data-start="{sec(41)}" data-duration="{sec(38)}" data-track-index="2" '
@@ -90,7 +87,7 @@ s4.body.append(f'<div id="{lk}" class="clip layer" data-start="{sec(41)}" data-d
                f'<span class="t" style="font-size:120px;font-weight:400;color:#6E6E6E;">in</span>'
                '<img src="assets/img/n_openai.png" style="width:200px;height:200px;">'
                '<img src="assets/img/oai_word.png" style="height:150px;width:auto;"></div>')
-s4.stepped(f"#{lk}", 41, 79, "x", 140, -30, "none")
+s4.smooth(f"#{lk}", 41, 79, "x", 140, -30)
 
 # ================================================================ S5: 1911-2025 "So he asks Sam Altman for permission to back his biggest rival."
 s5 = comp("c_s5", 1911, 2025, INK)
@@ -99,8 +96,7 @@ shade(s5, 0, 19, 0.28)
 lines2(s5, 0, 19, [("So", 0), ("he", s5.L("he4")), ("asks", s5.L("asks"))], [], 150, 0, 440)
 # "Sam Altman": OpenAI's mark in LED dots (twinkling), the name beside it
 s5.box(19, 38, "left:0;top:0;width:1920px;height:1080px;background:#000;", 1, 4)
-pics(s5, 19, [("oai_led1.jpg", 3), ("oai_led2.jpg", 2), ("oai_led1.jpg", 3), ("oai_led2.jpg", 2), ("oai_led1.jpg", 3), ("oai_led2.jpg", 2), ("oai_led1.jpg", 4)], 2,
-     "left:-470px;")                                       # the mark on the left, the name on the right
+ledrun(s5, 19, 38, "oai_led1.jpg", "oai_led2.jpg", 2, "left:-470px;", (1.0, 1.05))                                       # the mark on the left, the name on the right
 s5.words(19, 38, [("Sam", s5.L("sam"), "margin-right:0.22em;"), ("Altman", s5.L("altman"))],
          f"font-size:190px;font-weight:700;letter-spacing:-0.03em;{WT}", "top:440px;justify-content:flex-start;padding-left:900px;", 60)
 # "for permission": Prime Quadrant, the reel's white box behind the word
@@ -109,7 +105,7 @@ shade(s5, 38, 59, 0.28)
 pm = s5.words(38, 59, [("for", s5.L("for_"), "margin-right:0.24em;"), ("permission", s5.L("permission"))],
               f"font-size:176px;font-weight:400;{WT}", "top:440px;", 60)
 s5.flash(pm, ("permission",), 52, 2, "#FFFFFF", "#0B0B0B", "")
-# "to back his biggest rival": the two companies face each other on black, sliding in from the edges in steps
+# "to back his biggest rival": the two companies face each other on black, sliding in from the edges
 s5.box(59, 114, "left:0;top:0;width:1920px;height:1080px;background:#000;", 1, 4)
 ta = s5.img("assets/img/c_icon.png", 59, 114, 3, "left:330px;top:330px;width:420px;height:420px;", cls="")
 s5.body[-1] = s5.body[-1].replace("<img ", "<img data-layout-allow-overflow ", 1)
@@ -117,8 +113,8 @@ tb = s5.uid("o")
 s5.body.append(f'<div id="{tb}" class="clip" data-layout-allow-overflow data-start="{sec(59)}" data-duration="{sec(55)}" data-track-index="2" '
                'style="position:absolute;left:1170px;top:330px;width:420px;height:420px;border-radius:86px;background:#FFFFFF;z-index:3;'
                'display:flex;align-items:center;justify-content:center;"><img src="assets/img/n_openai.png" style="width:250px;height:250px;"></div>')
-s5.stepped(f"#{ta}", 59, 72, "x", -700, 0, "out")
-s5.stepped(f"#{tb}", s5.L("back"), s5.L("back") + 13, "x", 700, 0, "out")
+s5.smooth(f"#{ta}", 59, 72, "x", -700, 0, "power3.out")
+s5.smooth(f"#{tb}", s5.L("back"), s5.L("back") + 13, "x", 700, 0, "power3.out")
 s5.words(59, 114, [("to", s5.L("to3"), "margin-right:0.24em;"), ("back", s5.L("back"), "margin-right:0.24em;"), ("his", s5.L("his3"))],
          f"font-size:120px;font-weight:400;{WT}", "top:120px;", 60)
 s5.words(s5.L("biggest"), 114, [("biggest", s5.L("biggest"), "margin-right:0.22em;"), ("rival", s5.L("rival"))],
@@ -145,8 +141,8 @@ s7.words(18, 48, [("that", s7.L("that2"), "margin-right:0.24em;"), ("stake", s7.
          "top:300px;justify-content:flex-start;padding-left:110px;", 60)
 s7.words(s7.L("is3"), 48, [("is", s7.L("is3"), "margin-right:0.24em;"), ("worth", s7.L("worth"))], f"font-size:140px;font-weight:500;{INKT}",
          "top:450px;justify-content:flex-start;padding-left:110px;", 60)
-# the money again, flipping (uneven), the figure typed as at the start: "$7.5" then "billion"
-cuts(s7, 48, [("m3", 9), ("d4_money", 14), ("m5", 6), ("m6", 11), ("d6_money", 4), ("m2", 10), ("m1", 7), ("d7_money", 16)], look="bwd")
+# a money counter flicking through bills, the WALL ST sign, the tickers; the figure typed as at the start
+cuts(s7, 48, [("b75_count", 45), ("b75_wall", 16), ("b75_tick", 16)])   # the user: new B-roll here, not the opening's bills
 for kk, w_ in ((57, 1), (71, 0), (98, 0), (112, 1)):
     if w_:
         s7.neg(kk, kk + 1, 0, 0, 1920, 1080, 85)
@@ -181,7 +177,8 @@ s9.words(0, 27, [("But", 0, "margin-right:0.24em;"), ("he", s9.L("he5"), "margin
 # "impossible": young Ashton (2011) turned to LED dots, the reel's animated photo
 ap = s9.img("assets/img/ash11.jpg", 27, 36, 1)
 push(s9, ap, 27, 36, 1.0, 1.05)
-pics(s9, 36, [("ash11_th.jpg", 2), ("ash11_led1.jpg", 3), ("ash11_led2.jpg", 2), ("ash11_led1.jpg", 3), ("ash11_led2.jpg", 2), ("ash11_led1.jpg", 3), ("ash11_led2.jpg", 2)], 1)
+pics(s9, 36, [("ash11_th.jpg", 2)], 1)
+ledrun(s9, 38, 53, "ash11_led1.jpg", "ash11_led2.jpg", 1, "", (1.05, 1.09))
 s9.words(27, 53, [("impossible", 27)], "font-size:280px;font-weight:700;letter-spacing:-0.04em;color:#FFFFFF;", "top:400px;", 60, blend=True)
 # "long before the money showed up.": one line that stays while Disrupt, WIRED and the money go by, then the black page
 cuts(s9, 53, [("z_disrupt", 15), ("y_w1", 7), ("m4", 6), ("m2", 5), ("d8_money", 4)])

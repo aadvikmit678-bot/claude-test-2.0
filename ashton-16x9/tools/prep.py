@@ -677,13 +677,12 @@ def v5mg():
 
 
 
-# ---------------------------------------------------------------- v6: the user's notes on v5, and 42-78 s
-# Reel DfMw6OWiKAF runs at about 12 frames a second (852 of its 1486 frames repeat the one before; holds of 2 and 3
-# frames), so every piece of footage in v6 is cut at 12 fps: each picture holds for 2-3 film frames, as in the reel.
-# The motion graphics (MG1, MG2) and the user's distribution video keep 30 fps.
+# ---------------------------------------------------------------- v6: the user's notes on v5, and 42-79.5 s
+# All footage and photos at the full 30 fps (the user: no low frame rate under the type; only the words step in, as in
+# reel DfMw6OWiKAF). The motion graphics (MG1, MG2) and the user's distribution video are 30 fps too.
 S4, S6, S8 = f"{SP}/ash/src4", f"{SP}/ash/src6", f"{SP}/ash/src8"
 IPO = f"{S4}/v_anth_ipo.mp4"
-STEP = 12
+FOOT_FPS = 30
 
 
 def v6audio():
@@ -691,25 +690,6 @@ def v6audio():
     run("ffmpeg", "-v", "error", "-y", "-i", f"{SRC}/vo.mp3", "-af", "apad=whole_dur=79.6", "-t", "79.6",
         "-ar", "48000", "-ac", "2", f"{A}/audio/vo.wav")
     print("  audio/vo.wav 79.6 s")
-
-
-def v6posterize():
-    """the v5 footage clips, stepped to 12 fps in place (nothing is re-cut; the frames are only held)"""
-    keep30 = {"mg1", "mg2", "ov_track", "ov_leak", "dist"}
-    for f in sorted(os.listdir(f"{A}/clips")):
-        name = f[:-4]
-        if not f.endswith(".mp4") or name in keep30:
-            continue
-        src = f"{A}/clips/{f}"
-        r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=r_frame_rate",
-                            "-of", "csv=p=0", src], capture_output=True, text=True).stdout.strip()
-        if r == f"{STEP}/1":
-            continue
-        tmp = f"{A}/clips/_tmp.mp4"
-        run("ffmpeg", "-v", "error", "-y", "-i", src, "-vf", f"fps={STEP},format=yuv420p", "-an", "-c:v", "libx264",
-            "-preset", "slow", "-crf", "16", "-movflags", "+faststart", tmp)
-        os.replace(tmp, src)
-        print(f"  clips/{f} at {STEP} fps")
 
 
 def v6clips():
@@ -740,8 +720,14 @@ def v6clips():
         ("z_cap", sec_, 1112.6, 0.8, FULL), ("z_disrupt", sec_, 1135.0, 0.5, FULL), ("z_cap2", sec_, 1113.6, 1.0, FULL),
         ("k7_kelso", sec_, 135.6, 0.5, FULL), ("k8_kelso", sec_, 899.8, 0.5, FULL),
         ("n_guy", f"{S5}/c2.mp4", 12.0, 1.2, "crop=1080:608:0:656,scale=1920:1080:flags=lanczos"),   # Guy Oseary, a little longer
+        # v6.1, the user's notes: "Then comes 2023" on two takes of the 2023 CNBC interview (not a fast montage); "His
+        # fund" on Ashton in that interview; "$7.5 billion" on new B-roll: a money counter, the WALL ST sign, the tickers
+        ("c23_wide", sv, 14.0, 1.1, CN), ("c23_ash", sv, 98.0, 1.2, CN), ("f_ash", sv, 146.0, 0.8, CN),
+        ("b75_count", f"{REPO}/GTA6-v3/_dl/money/money.mp4", 0.8, 1.6, MONEY),
+        ("b75_wall", f"{REPO}/dimon-src/_drive/wall street videos montge edits.mp4", 1.85, 0.6, MONEY),
+        ("b75_tick", f"{REPO}/dimon-src/_drive/wall street videos montge edits.mp4", 2.55, 0.6, MONEY),
     ):
-        clip(name, src, t0, dur, vf, STEP)
+        clip(name, src, t0, dur, vf, FOOT_FPS)
     # the user's video for "But he wasn't just bringing money ... their websites would literally crash", as delivered
     shutil.copy(f"{S8}/distribution_v2.mp4", f"{A}/clips/dist.mp4")   # the user's updated version, same timing
     print("  clips/dist.mp4 (the user's updated video, untouched)")
@@ -854,6 +840,7 @@ def v6stills():
     logo_layer(f"{L_}/OpenAI_logo_2025_wordmark_on_white.png", "oai_word.png", h_px=150)
     logo_layer(f"{L_}/OpenAI_logo_2025_blossom_symbol_on_white.png", "oai_mark_w.png", color=(245, 245, 245), h_px=420)
     logo_layer(f"{AN}/Anthropic_logo_wordmark_on_white.png", "anth_word_w.png", color=(245, 245, 245), h_px=96)
+    logo_layer(f"{DRV}/sv/Sound_Ventures_wordmark_on_white.png", "sv_word.png", color=(14, 14, 14), h_px=220)   # "(((SOUND)))"
 
 
 def v6texture():
@@ -880,6 +867,6 @@ def v6texture():
 if __name__ == "__main__":
     ALL = {f.__name__: f for f in (base, photos, cutout, smoke, grain, card, anthropic, clips, grabs, dots, nyse,
                                     v2stills, v2clips, v2overlays, v2dots, v3stills, v3clips, v3audio, v5clips, v5stills, v5mg,
-                                    v6audio, v6posterize, v6clips, v6stills, v6texture)}
+                                    v6audio, v6clips, v6stills, v6texture)}
     for name in sys.argv[2:] or list(ALL):
         ALL[name]()

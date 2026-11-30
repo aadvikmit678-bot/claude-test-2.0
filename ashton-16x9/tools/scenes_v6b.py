@@ -73,17 +73,18 @@ shade(n3, 0, 27, 0.2)
 n3.words(0, 27, [("In", 0, "font-size:150px;font-weight:400;margin-right:0.3em;"), ("2010", n3.L("y2010"))],
          "font-size:340px;font-weight:700;letter-spacing:-0.035em;color:#FFFFFF;", "top:330px;", 60, blend=True)
 n3.neg(14, 15, 0, 0, 1920, 1080, 85)
-# "he started": Ashton and Guy Oseary on the A-Grade stage, animated as the reel animates a photo: pushed in steps,
+# "he started": Ashton and Guy Oseary on the A-Grade stage, animated as the reel animates a photo: pushed in smoothly,
 # cut to black-and-white blobs, then to LED dots
 ag = n3.img("assets/img/ag1.jpg", 27, 37, 1)
 push(n3, ag, 27, 37, 1.0, 1.05)
-pics(n3, 37, [("ag1_th.jpg", 2), ("ag1_led.jpg", 8)], 1)
+pics(n3, 37, [("ag1_th.jpg", 2)], 1)
+ledrun(n3, 39, 45, "ag1_led.jpg", None, 1, "", (1.05, 1.08))
 shade(n3, 27, 45, 0.42)
 lines2(n3, 27, 45, [("he", n3.L("he3")), ("started", n3.L("started"))], [], 160, 0, 460)
-# A-Grade Investments: the logo on the off-white page, drifting left in steps (the logo is the word)
+# A-Grade Investments: the logo on the off-white page, drifting left smoothly (the logo is the word)
 n3.box(45, 75, "left:0;top:0;width:1920px;height:1080px;background:#F6F6F4;", 2, 4)
 agl = n3.img("assets/img/n_agrade.png", 45, 75, 5, "left:560px;top:380px;width:800px;height:auto;", cls="")
-n3.stepped(f"#{agl}", 45, 75, "x", 130, -20, "none")
+n3.smooth(f"#{agl}", 45, 75, "x", 130, -20)
 # with Madonna's manager (Truth or Dare), uneven
 cuts(n3, 75, [("n_mad1", 14), ("n_mad2", 20)])
 n3.neg(89, 90, 0, 0, 1920, 1080, 85)

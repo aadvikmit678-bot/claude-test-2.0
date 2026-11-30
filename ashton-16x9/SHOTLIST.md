@@ -3,7 +3,7 @@
 ## v6: what was measured again
 
 - **Frame rate.** 852 of the reel's 1486 frames repeat the one before (holds of 2 and 3 frames): it runs at about
-  12 fps. Our footage is cut at 12 fps; the type steps on the same clock.
+  12 fps. Our words step in on that clock; the footage and photos run at the full 30 fps (the user's call).
 - **The words** ("His Company / couldn't fire him", frames 136-168; "Open AI's board / kicks him out", 182-214): a new
   word arrives faded (~42%) and set off to the right by about a third of an em, steps to ~80% and nearly in place,
   then sits; the line keeps drifting left a few pixels in steps. No blur, no bounce.

@@ -8,8 +8,9 @@ v6 (the user's notes on v5, and the rest of the script, 42-78 s).
 - The reel's "difference" moments: negative patches over part of a line (the words turn black inside them), and a
   big word in difference blend over pictures that change behind it ("THEN something BREAKS" -> "In 2010",
   "Then comes 2023").
-- Footage is cut at 12 fps (prep.py v6posterize / v6clips), as in the reel. MG1, MG2 and the user's distribution
-  video keep 30 fps.
+- Footage, photos and every moving picture run at the full 30 fps (the user: no low frame rate under the type). Only
+  the words step in on the reel's 12 fps clock; photo push-ins, logo drifts, the tiles and the starburst move
+  smoothly (GSAP tweens, `Comp.smooth`).
 - Cuts are uneven (the Attention Compound reel: 5-50 frames a shot), with one- and two-frame flashes and negatives;
   a CRT / LCD / halftone texture lies over the film at low opacity. No black holds: the voice's pauses keep moving.
 - 17.77-25.8 s (MG1) and 38.93-41.47 s (MG2) are Remotion motion graphics played as clips; 41.47-53.2 s is the
@@ -167,6 +168,17 @@ class Comp:
             v = v0 + (v1 - v0) * e
             self.set(sel, f"{{{prop}:{v:.4f}}}", k)
 
+    def smooth(self, sel, k0, k1, prop, v0, v1, ease="none"):
+        """a picture's move from v0 to v1 over k0..k1 at the full frame rate (photo push-ins, logo drifts, tiles)"""
+        self.tweens.append(f'tl.fromTo("{sel}",{{{prop}:{v0}}},{{{prop}:{v1},duration:{(k1 - k0) / FPS:.4f},ease:"{ease}",'
+                           f'immediateRender:false}},{sec(k0)});')
+
+    def twinkle(self, sel, k0, k1, period=7, lo=0.0, hi=0.85):
+        """the LED dots shimmering: a second dot pattern over the first, its opacity swelling and fading smoothly"""
+        n = max(1, int((k1 - k0) / period))
+        self.tweens.append(f'tl.fromTo("{sel}",{{opacity:{lo}}},{{opacity:{hi},duration:{period / FPS:.4f},ease:"sine.inOut",'
+                           f'yoyo:true,repeat:{n - 1},immediateRender:false}},{sec(k0)});')
+
     def words(self, k0, k1, words, style, row_style, z=60, wrap="row", blend=False, fade=True, drift=True):
         """a line of words in one timed container; each word (text, frame, extra-style) arrives with the reel's
         stepped entrance from its frame; the line drifts left in steps (fade=False shows the words whole).
@@ -280,7 +292,9 @@ _stamps = json.load(open(BAKE_STAMPS)) if os.path.exists(BAKE_STAMPS) else {}
 def bake(name, items):
     """[(clip, frames)] joined into one clip at 30 fps (each clip's first n frames), so a run of cuts is one <video>
     on the page (121 separate videos crashed the browser's media stack). The list stays in the scene scripts."""
-    key = json.dumps(items)
+    sig = [(f, n, os.path.getsize(f"{ROOT}/assets/clips/{f}.mp4"), int(os.path.getmtime(f"{ROOT}/assets/clips/{f}.mp4")))
+           for f, n in items]                       # re-joined whenever a source clip changes
+    key = json.dumps(sig)
     out = f"{ROOT}/assets/clips/{name}.mp4"
     if os.path.exists(out) and _stamps.get(name) == key:
         return

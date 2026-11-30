@@ -1,6 +1,7 @@
 # ================================================================ 0-17.77 s (v6: the user's notes on v5)
 # Every word on screen, on its frame, in reel DfMw6OWiKAF's stepped entrance. Uneven cuts (the Attention Compound
-# reel), one- and two-frame flashes and negatives, no black holds. Footage at 12 fps.
+# reel), one- and two-frame flashes and negatives, no black holds. Footage, photos and every move at the full 30 fps;
+# only the words step in (the user: the type is good, the pictures must not be low frame rate).
 SH2 = "text-shadow:0 0 14px rgba(255,255,255,0.28),0 0 2px rgba(255,255,255,0.3);"   # a faint white glow, no black shadow
 WT = "color:#FFFFFF;" + SH2
 INKT = "color:#0B0B0B;"
@@ -13,8 +14,8 @@ def shade(c, k0, k1, a=0.3, z=40):
 
 def cuts(c, k0, clips_, look=""):
     """clips back to back from local frame k0: [(file, frames)]; returns the end frame. Three or more are joined
-    into one clip (build.bake), named after the scene and frame"""
-    if len(clips_) >= 3:
+    into one clip (build.bake), named after the scene and frame (two or more)"""
+    if len(clips_) >= 2:
         name = f"run_{c.id[2:]}_{k0}"
         bake(name, clips_)
         n = sum(x[1] for x in clips_)
@@ -42,8 +43,18 @@ def lowband(c, k0, k1, z=40):
 
 
 def push(c, iid, k0, k1, s0=1.0, s1=1.06):
-    """a photo pushed in, in 12 fps steps (never a smooth zoom)"""
-    c.stepped(f"#{iid}", k0, k1, "scale", s0, s1, "none")
+    """a photo pushed in, smoothly at 30 fps"""
+    c.smooth(f"#{iid}", k0, k1, "scale", s0, s1)
+
+
+def ledrun(c, k0, k1, base, alt=None, z=1, style="", s=(1.0, 1.04)):
+    """the reel's LED dots: one dot pattern, a second one shimmering over it, both slowly pushed in (30 fps)"""
+    i1 = c.img(f"assets/img/{base}", k0, k1, z, style)
+    c.smooth(f"#{i1}", k0, k1, "scale", s[0], s[1])
+    if alt:
+        i2 = c.img(f"assets/img/{alt}", k0, k1, z + 1, style + "opacity:0;")
+        c.smooth(f"#{i2}", k0, k1, "scale", s[0], s[1])
+        c.twinkle(f"#{i2}", k0, k1)
 
 
 def lines2(c, k0, k1, l1, l2, s1=120, s2=170, top1=360, top2=500, w1=400, w2=700, blend=False, color=None, z=60):
@@ -80,7 +91,7 @@ a.neg(28, 30, 520, 340, 640, 200, 86)          # the reel's patch over part of t
 
 # ================================================================ B: 48-117 "a $435 million"
 # kept as the user asked ("this animation is correct"): the black page with the dotted $100 cards, "$435" typed in
-# difference type, "million" in grey; v6 adds the small "a" and steps the drift at 12 fps
+# difference type, "million" in grey; v6 adds the small "a"; the cards drift smoothly
 b = comp("c_b", 48, 117, INK, """
 .cardw{position:absolute;background:#FAFAF8;object-fit:contain;}
 .cardbig{padding:64px 92px 64px 104px;}
@@ -91,7 +102,7 @@ b.body.append('<img class="cardw cardbig" src="assets/img/b_card.png" style="lef
 b.body.append('<img class="cardw" src="assets/img/b_small0.png" style="left:219px;top:173px;width:212px;height:247px;">')
 b.body.append('<img class="cardw" src="assets/img/b_small1.png" style="left:1529px;top:572px;width:267px;height:333px;">')
 b.body.append("</div>")
-b.stepped(f"#{stage}", 0, 69, "x", 0, 46, "none")
+b.smooth(f"#{stage}", 0, 69, "x", 0, 46)
 b.video("assets/clips/ov_leak.mp4", 0, 38, 30, "mix-blend-mode:screen;opacity:0.22;")
 b.words(0, 69, [("a", 0)], "font-size:112px;font-weight:400;color:#B4B4B4;", "top:250px;justify-content:flex-start;padding-left:150px;", 61, blend=True)
 DOL = "font-size:306px;font-weight:400;letter-spacing:-0.035em;color:#FFFFFF;"
@@ -117,7 +128,7 @@ b2.body.append(f'<div id="{lock}" class="clip layer" data-start="{sec(24)}" data
                'style="z-index:5;display:flex;align-items:center;justify-content:center;gap:34px;">'
                '<img src="assets/img/c_icon.png" style="width:176px;height:176px;">'
                '<img src="assets/img/c_word.png" style="height:66px;width:auto;"></div>')
-b2.stepped(f"#{lock}", 24, 38, "x", 120, -20, "none")
+b2.smooth(f"#{lock}", 24, 38, "x", 120, -20)
 
 # ================================================================ D: 155-246 "into $7.5 billion dollars"
 # black-and-white cinema under "into", then flipping money with negatives under the figure, cut unevenly and kept

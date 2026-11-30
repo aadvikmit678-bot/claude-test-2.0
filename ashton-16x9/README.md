@@ -13,8 +13,9 @@ v6 follows the user's notes on v5 and adds the rest of the script (42–79.5 s).
 - **Difference moments** come from the reel. Negative patches go over part of a line, so the words turn black inside
   them. A big word sits in difference blend over pictures that change behind it ("THEN something BREAKS" became
   "By 2016", "In 2010" and "Then comes 2023").
-- **Footage** is cut at 12 fps, as in the reel (each picture holds 2–3 frames). MG1, MG2 and the user's distribution
-  video keep 30 fps.
+- **Footage and photos run at the full 30 fps** (the user's call, v6.1: the low frame rate made the pictures feel
+  stuck). Only the words step in on the reel's ~12 fps clock; photo push-ins, logo drifts, the rival tiles, the
+  starburst and the LED shimmer all move smoothly.
 - **Cuts** are uneven, after the Attention Compound reel: 5–40 frames a shot, with one- and two-frame flashes and
   negatives. There are no black holds; the voice's pauses keep moving.
 - **Photos** are animated as the reel animates its Creation of Adam. Each is pushed in in steps, cut to black-and-white
@@ -39,13 +40,13 @@ v6 follows the user's notes on v5 and adds the rest of the script (42–79.5 s).
 | 1028–1168 | "In 2010, he started A-Grade Investments with Madonna's manager, Guy Oseary," | "2010" in difference blend over shots changing every 2–4 frames; the A-Grade photo to LED dots; the logo on the white page; *Truth or Dare*; Guy Oseary |
 | 1168–1244 | "and backed the ideas everyone else called stupid" | MG2 (Remotion) |
 | 1244–1596 | "But he wasn't just bringing money … websites would literally crash." | The user's own video (`ashton_distribution_v2`), untouched, muted. Its sound is the voice: frame 0 = voice 41.450 s (cross-correlation 1.000) |
-| 1596–1658 | "Then comes 2023." | "THEN COMES" over "2023" in difference blend, the shots behind changing every 2–4 frames (the 2023 AI fund on CNBC, Disrupt, the IPO stage) |
+| 1596–1658 | "Then comes 2023." | "THEN COMES" over "2023" in difference blend, over two takes of the 2023 CNBC interview on his AI fund (wide, then Ashton) |
 | 1658–1791 | "Ashton sits down with Dario Amodei in Beverly Hills to invest in Anthropic." | The Disrupt stage, everyone seated; Dario's photo to LED dots; the Beverly Hills signs; Claude's starburst in dots bursting on "Anthropic" with the wordmark |
 | 1791–1832 | "But there's one problem." | Typed on the black page with the mint box (the reel's "No warning!") |
-| 1832–1911 | "His fund is already in OpenAI." | CNBC's graphic of the Sound Ventures AI fund (OpenAI, Anthropic, Stability); OpenAI's mark on the white page drifting left |
+| 1832–1911 | "His fund is already in OpenAI." | Ashton in the CNBC interview under "His fund"; Sound Ventures' "(((SOUND)))" opening out from its centre under "is already"; OpenAI's mark on the white page drifting left |
 | 1911–2025 | "So he asks Sam Altman for permission to back his biggest rival." | CNBC; OpenAI's mark in LED dots beside "Sam Altman"; Prime Quadrant with the white box on "permission"; the two companies' tiles sliding in to face each other |
 | 2025–2070 | "And Sam says yes." | Prime Quadrant, then "yes." huge with the reel's white box flash |
-| 2070–2195 | "Today, that stake is worth $7.5 billion." | The IPO stage, then the money again with "$7.5 billion" typed, as at the start |
+| 2070–2195 | "Today, that stake is worth $7.5 billion." | The IPO stage; then new B-roll (a money counter flicking through bills, the WALL ST sign, the tickers) under "$7.5 billion" typed as at the start |
 | 2195–2251 | "So call him lucky if you want." | Kelso again, then CONAN under "lucky" |
 | 2251–2386 | "But he was betting on the impossible long before the money showed up." | Disrupt 2011; young Ashton to LED dots under "impossible"; Disrupt, WIRED and the money under the last line, which holds on black |
 
@@ -55,17 +56,19 @@ mark and type.
 
 ## Files
 
+- `renders/ashton_16x9_v6.mp4`: the full film (not in git).
 - `index.html`: the root, the scene hosts, the texture host and the voice, written by `tools/build.py`.
 - `compositions/`: one scene per file, written by `tools/build.py`. `c_mg1` and `c_mg2` play the motion graphics,
   `c_dist` the user's video, `c_tex` the texture.
 - `tools/build.py`: the type system (`Comp.words`: the reel's stepped entrance and drift), negatives, flashes, typed
-  lines, `bake()` (a run of three or more cuts is joined into one clip, `assets/clips/run_*.mp4`, so the page loads
-  46 videos instead of 121, which crashed the browser's media stack), the grades (`media-treatment`).
+  lines, `bake()` (a run of two or more cuts is joined into one clip, `assets/clips/run_*.mp4`, re-joined whenever a
+  source clip changes, so the page loads 41 videos instead of 121, which crashed the browser's media stack), the
+  grades (`media-treatment`).
 - `tools/scenes_v6a.py` (0–17.77 s), `tools/scenes_v6b.py` (25.8–38.93 s), `tools/scenes_v6c.py` (53.2–79.5 s): the
   cut lists, words and devices, scene by scene.
-- `tools/prep.py`: every clip and still. v6 steps: `v6audio` (the whole voice), `v6clips` (new cuts, at 12 fps),
-  `v6posterize` (the v5 clips stepped to 12 fps), `v6stills` (the LED-dot and blob versions of the photos, the Beverly
-  Hills signs, the logos), `v6texture` (the CRT/LCD/halftone plate). Run as
+- `tools/prep.py`: every clip and still, at 30 fps. v6 steps: `v6audio` (the whole voice), `v6clips` (the new cuts),
+  `v6stills` (the LED-dot and blob versions of the photos, the Beverly Hills signs, the logos, Sound Ventures'
+  wordmark), `v6texture` (the CRT/LCD/halftone plate). Run as
   `python3 -I tools/prep.py <scratch dir> <step>...`.
 - The motion graphics' source: `ashton-insider/remotion/src/mg16/` (`MG1.tsx`, `MG2.tsx`, `common16.ts`).
 
