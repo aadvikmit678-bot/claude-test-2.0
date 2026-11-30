@@ -1,0 +1,382 @@
+{
+ "font": {
+  "file": "assets/fonts/Inter-ExtraBold.woff2",
+  "family": "InterXB",
+  "weight": 800,
+  "upm": 2048
+ },
+ "items": [
+  {
+   "id": "cap0",
+   "plane": "card",
+   "text": "he\u2019s been so",
+   "size": 87,
+   "ls": -2.61,
+   "x": -254.398,
+   "y": 198.9,
+   "color": "caption",
+   "words": [
+    [
+     "he\u2019s",
+     0,
+     4
+    ],
+    [
+     "been",
+     5,
+     9
+    ],
+    [
+     "so",
+     10,
+     12
+    ]
+   ],
+   "ink": [
+    -249.51,
+    135.6,
+    249.51,
+    199.79
+   ]
+  },
+  {
+   "id": "cap1",
+   "plane": "card",
+   "text": "early to",
+   "size": 87,
+   "ls": -2.61,
+   "x": -154.309,
+   "y": 198.9,
+   "color": "caption",
+   "words": [
+    [
+     "early",
+     0,
+     5
+    ],
+    [
+     "to",
+     6,
+     8
+    ]
+   ],
+   "ink": [
+    -151.25,
+    135.6,
+    151.25,
+    217.0
+   ]
+  },
+  {
+   "id": "cap2",
+   "plane": "card",
+   "text": "generational",
+   "size": 87,
+   "ls": -2.61,
+   "x": -256.819,
+   "y": 198.9,
+   "color": "caption",
+   "words": [
+    [
+     "generational",
+     0,
+     12
+    ]
+   ],
+   "ink": [
+    -253.76,
+    131.57,
+    253.76,
+    217.68
+   ]
+  },
+  {
+   "id": "cap3",
+   "plane": "card",
+   "text": "companies",
+   "size": 87,
+   "ls": -2.61,
+   "x": -227.663,
+   "y": 198.9,
+   "color": "caption",
+   "words": [
+    [
+     "companies",
+     0,
+     9
+    ]
+   ],
+   "ink": [
+    -224.6,
+    131.57,
+    224.6,
+    216.66
+   ]
+  },
+  {
+   "id": "kick1",
+   "plane": "skype",
+   "text": "it almost feels like",
+   "size": 76,
+   "ls": -2.2648,
+   "x": -330.345,
+   "y": -617.95,
+   "color": "red",
+   "words": [
+    [
+     "it",
+     0,
+     2
+    ],
+    [
+     "almost",
+     3,
+     9
+    ],
+    [
+     "feels",
+     10,
+     15
+    ],
+    [
+     "like",
+     16,
+     20
+    ]
+   ],
+   "ink": [
+    -326.3,
+    -676.77,
+    299.05,
+    -617.17
+   ]
+  },
+  {
+   "id": "kick2",
+   "plane": "skype",
+   "text": "insider",
+   "size": 124.9,
+   "ls": -3.1725,
+   "x": -332.948,
+   "y": -511.4,
+   "color": "red",
+   "words": [
+    [
+     "insider",
+     0,
+     7
+    ]
+   ],
+   "ink": [
+    -326.3,
+    -608.06,
+    74.74,
+    -510.12
+   ]
+  },
+  {
+   "id": "kick3",
+   "plane": "skype",
+   "text": "trading",
+   "size": 128.1,
+   "ls": -4.112,
+   "x": -155.851,
+   "y": -412.6,
+   "color": "red",
+   "words": [
+    [
+     "trading",
+     0,
+     7
+    ]
+   ],
+   "ink": [
+    -154.6,
+    -511.74,
+    269.08,
+    -384.95
+   ]
+  },
+  {
+   "id": "label_skype",
+   "plane": "skype",
+   "text": "skype.",
+   "size": 165.9,
+   "ls": -4.1143,
+   "x": -274.778,
+   "y": 710.3,
+   "color": "red",
+   "words": [
+    [
+     "skype.",
+     0,
+     6
+    ]
+   ],
+   "ink": [
+    -269.51,
+    589.6,
+    252.41,
+    744.81
+   ]
+  },
+  {
+   "id": "label_spotify",
+   "plane": "spotify",
+   "text": "spotify.",
+   "size": 165.9,
+   "ls": -4.1143,
+   "x": -308.25,
+   "y": 710.3,
+   "color": "red",
+   "words": [
+    [
+     "spotify.",
+     0,
+     8
+    ]
+   ],
+   "ink": [
+    -302.98,
+    581.91,
+    285.88,
+    744.81
+   ]
+  },
+  {
+   "id": "label_uber",
+   "plane": "uber",
+   "text": "uber.",
+   "size": 165.9,
+   "ls": -4.1143,
+   "x": -212.314,
+   "y": 710.3,
+   "color": "red",
+   "words": [
+    [
+     "uber.",
+     0,
+     5
+    ]
+   ],
+   "ink": [
+    -203.0,
+    589.6,
+    185.9,
+    712.0
+   ]
+  },
+  {
+   "id": "label_airbnb",
+   "plane": "airbnb",
+   "text": "airbnb.",
+   "size": 165.9,
+   "ls": -4.1143,
+   "x": -287.828,
+   "y": 710.3,
+   "color": "red",
+   "words": [
+    [
+     "airbnb.",
+     0,
+     7
+    ]
+   ],
+   "ink": [
+    -282.97,
+    581.91,
+    265.87,
+    712.0
+   ]
+  }
+ ],
+ "layers": {
+  "card": [
+   {
+    "key": "captions",
+    "rect": [
+     -277.76,
+     107.57,
+     555.52,
+     134.11
+    ],
+    "items": [
+     "cap0",
+     "cap1",
+     "cap2",
+     "cap3"
+    ]
+   }
+  ],
+  "skype": [
+   {
+    "key": "kicker",
+    "rect": [
+     -350.3,
+     -700.77,
+     673.35,
+     339.82
+    ],
+    "items": [
+     "kick1",
+     "kick2",
+     "kick3"
+    ]
+   },
+   {
+    "key": "label",
+    "rect": [
+     -293.51,
+     565.6,
+     569.92,
+     203.21
+    ],
+    "items": [
+     "label_skype"
+    ]
+   }
+  ],
+  "spotify": [
+   {
+    "key": "label",
+    "rect": [
+     -326.98,
+     557.91,
+     636.86,
+     210.9
+    ],
+    "items": [
+     "label_spotify"
+    ]
+   }
+  ],
+  "uber": [
+   {
+    "key": "label",
+    "rect": [
+     -227.0,
+     565.6,
+     436.9,
+     170.4
+    ],
+    "items": [
+     "label_uber"
+    ]
+   }
+  ],
+  "airbnb": [
+   {
+    "key": "label",
+    "rect": [
+     -306.97,
+     557.91,
+     596.84,
+     178.09
+    ],
+    "items": [
+     "label_airbnb"
+    ]
+   }
+  ]
+ }
+}
