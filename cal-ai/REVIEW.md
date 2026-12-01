@@ -42,7 +42,14 @@
     few frames).
 - Looked at in stills: every caption group at the moment all its words are up (57 frames), every set piece, and
   every shot that changed.
-- RENDER_NOTES
+- The render, `renders/seth-sternberg-v2.mp4` (not in git: the repo ignores `renders/`): 1920x1080, 30 fps, 76.6 s,
+  71 MB, AAC stereo, 32 min on this machine's software GPU with 3 workers. Its mix measures −14.2 LUFS integrated,
+  LRA 1.9 LU, true peak −2.5 dBFS; the music fades from −24 to −52 dB RMS over the last 0.6 s.
+- Pace, measured with ffmpeg `scdet` (threshold 10) the same way on every file: 93 cuts, mean shot 0.81 s, median
+  0.67 s (v1: 53 cuts, 1.76 s / 1.33 s; the user's Dimon reel: 0.57 s / 0.37 s; the Not Another CEO reel: 1.14 s / 0.88 s).
+- Before this render, an earlier v2 render was reviewed frame by frame at every 1/3 s (243 frames). That review
+  found the captions moved above, two shots that opened on their source's cross-dissolve, and one-word titles that
+  left too early; all were fixed and checked again in stills before this render.
 
 ## Weakest moments and what I would change with more time
 - The Andreessen pub clip is 640x360 and the theCUBE tile 640x360, so both are soft.

@@ -22,7 +22,7 @@ flash frames alike.
 | Reference 1, Not Another CEO (`DgKsS7oRsCD`, 9:16) | 59.1 s | 51 | 1.14 s | 0.88 s |
 | Reference 2, the user's Dimon reel (`Dfr4A2KvsIj`, 16:9) | 83.6 s | 145 | 0.57 s | 0.37 s |
 | v1 | 95.0 s | 53 | 1.76 s | 1.33 s |
-| v2 | see `REVIEW.md` | | | |
+| v2 | 76.6 s | 93 | 0.81 s | 0.67 s |
 
 The target was reference 2's rhythm: a new picture on almost every phrase (0.4–1.2 s), held longer only where a
 set piece has to be read (the chart, the rules page, the year frame, the slide).
