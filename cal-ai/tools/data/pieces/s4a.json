@@ -1,0 +1,47 @@
+{
+ "source": "seth_5",
+ "in": 0.4,
+ "out": 2.72,
+ "words": [
+  {
+   "text": "Oh",
+   "start": 0.4,
+   "end": 0.64
+  },
+  {
+   "text": "my",
+   "start": 0.64,
+   "end": 0.8
+  },
+  {
+   "text": "God,",
+   "start": 0.8,
+   "end": 1.04
+  },
+  {
+   "text": "are",
+   "start": 1.04,
+   "end": 1.2
+  },
+  {
+   "text": "we",
+   "start": 1.2,
+   "end": 1.44
+  },
+  {
+   "text": "potentially",
+   "start": 1.44,
+   "end": 1.92
+  },
+  {
+   "text": "killing",
+   "start": 1.92,
+   "end": 2.24
+  },
+  {
+   "text": "people?",
+   "start": 2.24,
+   "end": 2.56
+  }
+ ]
+}

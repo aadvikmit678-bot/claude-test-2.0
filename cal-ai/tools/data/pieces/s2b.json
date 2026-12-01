@@ -1,0 +1,27 @@
+{
+ "source": "seth_3",
+ "in": 4.26,
+ "out": 6.56,
+ "words": [
+  {
+   "text": "I'm",
+   "start": 4.26,
+   "end": 4.58
+  },
+  {
+   "text": "just",
+   "start": 4.58,
+   "end": 4.74
+  },
+  {
+   "text": "like",
+   "start": 4.9,
+   "end": 5.22
+  },
+  {
+   "text": "jealous.",
+   "start": 5.54,
+   "end": 6.5
+  }
+ ]
+}
