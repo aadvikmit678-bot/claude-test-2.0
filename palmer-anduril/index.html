@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <title>Palmer Luckey / Anduril</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #05070C; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="13.0333" data-width="1920" data-height="1080"
+         style="position:absolute;inset:0;background:#05070C;">
+      <div id="h-open" data-composition-id="c_open" data-composition-src="compositions/c_open.html" data-start="0.0000" data-duration="1.2333" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:10;"></div>
+      <div id="h-seal" data-composition-id="c_seal" data-composition-src="compositions/c_seal.html" data-start="1.2167" data-duration="1.6833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:11;"></div>
+      <div id="h-lines" data-composition-id="c_lines" data-composition-src="compositions/c_lines.html" data-start="2.8833" data-duration="1.1833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:12;"></div>
+      <div id="h-track" data-composition-id="c_track" data-composition-src="compositions/c_track.html" data-start="4.0500" data-duration="1.5833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:13;"></div>
+      <div id="h-feeds" data-composition-id="c_feeds" data-composition-src="compositions/c_feeds.html" data-start="5.6167" data-duration="1.7833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:14;"></div>
+      <div id="h-hud" data-composition-id="c_hud" data-composition-src="compositions/c_hud.html" data-start="7.3833" data-duration="1.9167" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:15;"></div>
+      <div id="h-files" data-composition-id="c_files" data-composition-src="compositions/c_files.html" data-start="9.2833" data-duration="1.6833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:16;"></div>
+      <div id="h-end" data-composition-id="c_end" data-composition-src="compositions/c_end.html" data-start="10.9500" data-duration="2.0833" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:17;"></div>
+      <audio id="score" src="assets/audio/score.wav" data-start="0" data-duration="13.0333" data-track-index="9" data-volume="1"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
