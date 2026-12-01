@@ -2,13 +2,16 @@
 
 ## What changed from v1, and why
 - **Faster:** the narrator's pauses are cut down to 0.10 s and Seth's lines to the script's words, so the film runs
-  80.9 s instead of 95.0 s with nobody sped up. Over that, the picture changes on almost every phrase (see Pace).
+  76.6 s instead of 95.0 s with nobody sped up (it also ends on the last line now). Over that, the picture changes on almost every phrase (see Pace).
 - **Higher-BPM music:** "Power Pulse" (130 BPM) replaces "Origin". Its climax lands on "Today".
-- **Sound effects like the references:** 82 of them, on cuts, photo cards, hits, glitches, counters and the year count.
+- **Sound effects like the references:** 72 of them, on cuts, photo cards, hits, glitch frames, counters and the year count.
 - **The 0 → 100M chart** for "with 100 million users": Meebo users, 2005 → 2012, the line drawn on with the counter.
 - **No shadows behind text** (the user's note on the v2 preview): the caption scrims and every dark text-shadow are
   gone. Captions on bright plates are now dark ink, or sit on a dark part of the frame.
 - **The user's presets** where their moments match: name-mosaic, founder-squares, counter-roll, crisis-date-grid.
+- **The user's notes on the first v2 render:** the harsh glitch noise on the square transitions out of Seth's clips is
+  gone (also from the "app" strike), the camera clicks on the Meebo shots are gone, and the film ends on "Today, Honor
+  is the largest in-home care network in the world": the closing quote card is cut. 72 sound effects remain.
 
 ## Creative calls
 - **Dark ink on bright plates.** Without a shadow, white type does not read on the app screens, phone screens, the
@@ -29,7 +32,6 @@
 - **Seth's 2015 slide** is trimmed to "Care Pro sick? / Old world: Sick caregivers sent into homes of our elderly.";
   its "New world" half is about the pre-COVID marketplace, not what the narration says.
 - **"k^lling" / "k^ll"** are spelled the way the script wrote them; the audio is untouched.
-- **The closing quote is a type card** over Seth's cut-out, because its clip is not in the Drive folder.
 
 ## What was measured, what was only looked at
 - `npx hyperframes check` in three ranges (0–27, 27–54, 54–80.8 s): ok, no errors. Warnings kept on purpose:
@@ -47,4 +49,3 @@
 - The COVID stills are crops from a vertical reel (1080 px wide, upscaled).
 - Dark captions over footage (the stage, the Honor sign) are clear but read more like print than the white-glow
   type around them; a darker grade on those shots would let them stay white without any shadow.
-- The end card would be stronger with Seth's own voice on the line.

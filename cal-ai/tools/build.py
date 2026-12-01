@@ -10,7 +10,7 @@ Every time comes from the audio clock in tools/clock.py (film seconds). v1 is in
 import html, json, math, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from clock import AUDIO, END_CARD, DURATION, film_words, seg_span  # noqa: E402
+from clock import AUDIO, DURATION, film_words, seg_span  # noqa: E402
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMP = os.path.join(HERE, "compositions")
@@ -284,8 +284,6 @@ cu = s.block(c(4), c(5), f'<div class="drop" style="position:absolute;left:960px
 drop_in(s, cu, c(4))
 cl = s.block(c(5), c(6), f'<div class="drop" style="position:absolute;left:960px;top:600px;">{card_html("assets/img/meebo_logo.jpg", 520, 520, 3)}</div>')
 drop_in(s, cl, c(5), 1.35)
-sfx("shutter_canon", c(4))
-sfx("shutter_sony", c(5))
 s.shot("assets/img/disrupt.jpg", c(6), c(9), move=("push", 1.04, 1.1), origin="50% 35%")
 sfx("whoosh_dark", c(6))
 s.shot("assets/clips/sch_b.mp4", c(9), c(11), 0.4, ("push", 1.08, 1.12), origin="30% 35%")
@@ -319,7 +317,6 @@ s.neg(a1 + F)
 s.neg(a1 + 3 * F)
 s.squares(S2_END, "assets/img/next_mosaic.jpg")
 sfx("whoosh_dark", a1)
-sfx("glitch_harsh", S2_END - 8 * F)
 
 # =============================================================== s03: This is Seth Sternberg ... 18 months later
 S3_END = seth_start("s2a")
@@ -349,8 +346,6 @@ m2 = s.block(c(51), c(53), f'<div class="drop" style="position:absolute;left:118
 for bid, tt in ((m1, c(48)), (m2, c(51))):
     drop_in(s, bid, tt)
     s.js.append(f'tl.to("#{bid} .drop", {{y: -12, duration: 0.5, ease: "none"}}, {r3(s.L(tt) + 0.18)});')
-sfx("shutter_canon", c(48))
-sfx("shutter_sony", c(51))
 
 # --- the users chart: 0 -> 100M, Meebo 2005 -> 2012, drawn on as "with 100 million users" is said
 CH_A, CH_B = c(53), c(57)
@@ -448,7 +443,6 @@ s.squares(S4_END, "assets/img/next_rbwide2.jpg")
 sfx("whoosh_dry", a2)
 sfx("swish_bright", c(78))
 sfx("boom_low", t(82), 0.7)
-sfx("glitch_harsh", S4_END - 8 * F)
 
 # =============================================================== s05: company number two, the rules
 S5_END = c(127)
@@ -555,7 +549,6 @@ s = scene("s07", S6_END, S7_END)
 s.shot("assets/clips/app_ui.mp4", c(144), c(147), 0.2, ("push", 1.4, 1.45), origin="50% 45%", kind="card")
 sfx("whoosh_dark", c(144))
 s.shot("assets/clips/app_ui.mp4", c(147), c(150), 2.6, ("push", 1.62, 1.68), origin="36% 45%", kind="card")
-sfx("glitch_harsh", t(149) + 0.3)
 s.shot("assets/clips/office.mp4", c(150), c(153), 0.0, ("push", 1.04, 1.1))
 sfx("whoosh_dry", c(150))
 s.shot("assets/clips/honor_sign.mp4", c(153), c(157), 4.4, ("push", 1.0, 1.06))
@@ -591,7 +584,6 @@ s.shot("assets/clips/seth4.mp4", a5, S8_END, 0.0, ("punch", [(a5, 1.0, 0, 0), (c
 s.neg(a5 + F)
 s.squares(S8_END, "assets/img/next_rba.jpg")
 sfx("whoosh_dry", a5)
-sfx("glitch_harsh", S8_END - 8 * F)
 
 # =============================================================== s09: they stayed; then COVID hit
 S9_END = seth_start("s4a")
@@ -662,7 +654,6 @@ s.neg(a6 + F)
 s.squares(S10_END, "assets/img/next_phone.jpg")
 sfx("whoosh_dry", a6)
 sfx("boom_metal", t(218), 0.35)
-sfx("glitch_harsh", S10_END - 8 * F)
 
 # =============================================================== s11: 85% kept it; they needed it to get out of bed
 S11_END = c(261)
@@ -699,7 +690,7 @@ sfx("whoosh_dry", c(253))
 sfx("riser_reverse", t(262) - 0.04, 1.0)
 
 # =============================================================== s12: Today, Honor is the largest in-home care network in the world
-s = scene("s12", S11_END, END_CARD)
+s = scene("s12", S11_END, DURATION)
 s.shot("assets/clips/stage_wide.mp4", c(261), c(262), 0.3, ("push", 1.0, 1.04))
 sfx("swish_bright", c(261))
 s.shot("assets/img/honor_logo.jpg", c(262), c(264), move=("push", 1.0, 1.06), kind="card")
@@ -709,46 +700,9 @@ s.shot("assets/clips/stage.mp4", c(264), c(267), 0.5, ("push", 1.06, 1.12), orig
 sfx("whoosh_dark", c(264))
 s.shot("assets/clips/cg_hands.mp4", c(267), c(269), 0.05, ("push", 1.04, 1.09), origin="55% 45%")
 sfx("whoosh_dry", c(267))
-s.shot("assets/img/stage_red.jpg", c(269), END_CARD, move=("push", 1.1, 1.16), origin="47% 30%")
+s.shot("assets/img/stage_red.jpg", c(269), DURATION, move=("push", 1.1, 1.16), origin="47% 30%")
 sfx("whoosh_tech", c(269))
 
-# =============================================================== s13: the last word
-s = scene("s13", END_CARD, DURATION, ground="#0b0a09")
-s.block(END_CARD, DURATION, "", style="background:#0b0a09;")
-cut = s.block(END_CARD, DURATION, '<img class="por" src="assets/img/seth_cutout.png" alt="" style="position:absolute;left:1000px;top:150px;width:930px;height:930px;object-fit:contain;opacity:0;">')
-s.js.append(f'tl.fromTo("#{cut} .por", {{scale: 1.06, opacity: 0}}, {{scale: 1, opacity: 1, duration: 0.6, ease: "expo.out", immediateRender: false}}, 0.05);')
-s.js.append(f'tl.to("#{cut} .por", {{scale: 1.03, duration: {r3(DURATION - END_CARD - 0.7)}, ease: "none"}}, 0.65);')
-quote = [("I", 0.30), ("somehow", 0.46), ("left", 0.70), ("the", 0.86), ("world", 0.98), ("/", 0),
-         ("in", 1.38), ("a", 1.50), ("better", 1.60), ("place", 1.84), ("/", 0),
-         ("that", 2.40), ("was", 2.58), ("a", 2.72), ("life", 2.84), ("/", 0),
-         ("worth", 3.20), ("living", 3.44)]
-lines, cur = [], []
-for w_, tt in quote:
-    if w_ == "/":
-        lines.append(cur)
-        cur = []
-    else:
-        cur.append((w_, tt))
-lines.append(cur)
-qh, k = "", 0
-for li, ln in enumerate(lines):
-    ws = ""
-    for (w_, tt) in ln:
-        k += 1
-        disp = "“I" if (li == 0 and w_ == "I") else (w_ + "”" if w_ == "living" else w_)
-        ws += f'<span class="qw qw{k}" style="display:inline-block;margin-right:0.22em;opacity:0;">{html.escape(disp)}</span>'
-    qh += f'<div style="white-space:nowrap;">{ws}</div>'
-qq = s.block(END_CARD, DURATION, f"""
-  <div class="qt serif" style="position:absolute;left:150px;width:1000px;top:250px;text-align:left;font-style:italic;font-size:100px;line-height:1.12;color:{INK};text-shadow:{GLOW_REST_SERIF};">{qh}</div>
-  <div class="by sans" style="position:absolute;left:156px;top:780px;font-size:30px;letter-spacing:0.32em;color:{INK};opacity:0;">SETH&nbsp;STERNBERG</div>""", z=80)
-k = 0
-for (w_, tt) in [x for x in quote if x[0] != "/"]:
-    k += 1
-    s.js.append(f'tl.fromTo("#{qq} .qw{k}", {{opacity: 0, filter: "blur(12px)"}}, {{opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "expo.out", immediateRender: false}}, {r3(tt)});')
-s.js.append(f'tl.fromTo("#{qq} .by", {{opacity: 0}}, {{opacity: 0.8, duration: 0.5, ease: "power2.out", immediateRender: false}}, 3.9);')
-s.js.append(f'tl.to("#{qq}", {{opacity: 0, duration: 0.8, ease: "power2.in"}}, {r3(DURATION - END_CARD - 0.85)});')
-s.js.append(f'tl.to("#{cut}", {{opacity: 0, duration: 0.8, ease: "power2.in"}}, {r3(DURATION - END_CARD - 0.85)});')
-sfx("boom_low", END_CARD + 0.05, 0.6)
 
 
 # ================================================================ captions
@@ -877,7 +831,7 @@ def build_captions():
             if len({"sans" if x["style"] == "sans" else "serif" for x in ln}) > 1:
                 raise SystemExit(f"mixed line in group {toks}")
         if lines:
-            nxt_word = W[wi]["start"] if wi < len(W) else END_CARD
+            nxt_word = W[wi]["start"] if wi < len(W) else None   # None: the film's last line
             groups.append((lines, opt, nxt_word))
     if wi != len(W):
         print(f"  ! {len(W) - wi} spoken words left without a caption token")
@@ -885,7 +839,7 @@ def build_captions():
     for gi, (lines, opt, nxt_word) in enumerate(groups):
         t0 = max(0.0, min(w["t"] for ln in lines for w in ln) - 0.04)   # the film's first word is at 0.0
         t_last = max(w["end"] for ln in lines for w in ln)
-        t1 = min(nxt_word - 0.06, t_last + 0.4, END_CARD)
+        t1 = DURATION if nxt_word is None else min(nxt_word - 0.06, t_last + 0.4)   # the last line holds to the end
         out.append((lines, opt, round(t0, 3), round(max(t1, t0 + 0.3), 3)))
     return out
 
@@ -959,7 +913,8 @@ def captions_html():
         if quote or opt.get("quotes"):
             js.append(("qm", gid, t0 + 0.02, ink))
             js.append(("qmR", gid, max(w["t"] for ln in lines for w in ln) + 0.06, ink))
-        js.append(("exit", gid, t1, [w["t"] for ln in lines for w in ln]))
+        if t1 < DURATION:   # the last line stays up until the film ends
+            js.append(("exit", gid, t1, [w["t"] for ln in lines for w in ln]))
     out = []
     for kind, wid, tt, extra in js:
         tt = max(0.0, round(tt - F, 3))   # land a frame before the spoken word
@@ -1005,7 +960,7 @@ def captions_html():
   <script>
     window.__timelines = window.__timelines || {{}};
     const tl = gsap.timeline({{ paused: true }});
-    tl.to({{}}, {{ duration: {r3(END_CARD)} }}, 0);
+    tl.to({{}}, {{ duration: {r3(DURATION)} }}, 0);
     {out_s}
     window.__timelines["captions"] = tl;
   </script>
@@ -1015,15 +970,15 @@ def captions_html():
 
 # ================================================================ index.html
 SFX_PEAK = {"boom_deep": 0.132, "boom_low": 0.759, "boom_metal": 0.096, "clock_fast": 0.0, "counter_ramp": 0.0,
-            "glitch_harsh": 0.194, "riser_reverse": 3.434, "shutter_canon": 0.48, "shutter_sony": 0.238,
+            "riser_reverse": 3.434, "shutter_canon": 0.48, "shutter_sony": 0.238,
             "static_burst": 0.13, "swish_bright": 0.511, "typewriter": 0.03, "whoosh_dark": 0.366,
             "whoosh_dry": 0.489, "whoosh_tech": 0.51}
 SFX_LEN = {"boom_deep": 2.83, "boom_low": 4.34, "boom_metal": 4.44, "clock_fast": 2.21, "counter_ramp": 3.70,
-           "glitch_harsh": 0.77, "riser_reverse": 3.77, "shutter_canon": 0.86, "shutter_sony": 0.41,
+           "riser_reverse": 3.77, "shutter_canon": 0.86, "shutter_sony": 0.41,
            "static_burst": 1.15, "swish_bright": 1.03, "typewriter": 4.46, "whoosh_dark": 1.46,
            "whoosh_dry": 1.10, "whoosh_tech": 1.58}
 SFX_VOL = {"boom_deep": 0.38, "boom_low": 1.0, "boom_metal": 0.6, "clock_fast": 2.0, "counter_ramp": 1.6,
-           "glitch_harsh": 1.0, "riser_reverse": 1.0, "shutter_canon": 1.8, "shutter_sony": 0.7,
+           "riser_reverse": 1.0, "shutter_canon": 1.8, "shutter_sony": 0.7,
            "static_burst": 0.4, "swish_bright": 0.7, "typewriter": 0.7, "whoosh_dark": 0.48,
            "whoosh_dry": 0.58, "whoosh_tech": 2.0}
 MUSIC_IN = 6.9   # the track's climax (section G at 78.9 s) lands on "Today" (72.0 s in the film)
@@ -1036,7 +991,7 @@ def index_html():
                      f'data-start="{r3(sc.t0)}" data-duration="{r3(sc.t1 - sc.t0)}" data-track-index="{i % 2 + 1}" '
                      f'data-track-kind="graphics" data-width="1920" data-height="1080" style="z-index:{10 + i};"></div>')
     hosts.append(f'<div id="captions" data-composition-id="captions" data-composition-src="compositions/captions.html" '
-                 f'data-start="0" data-duration="{r3(END_CARD)}" data-track-index="5" data-track-kind="captions" '
+                 f'data-start="0" data-duration="{r3(DURATION)}" data-track-index="5" data-track-kind="captions" '
                  f'data-width="1920" data-height="1080" style="z-index:100;"></div>')
     audio = []
     for a in AUDIO:
@@ -1058,9 +1013,9 @@ def index_html():
         audio.append(f'<audio id="fx{k:03d}" class="clip" src="assets/sfx/{name}.mp3" data-start="{r3(start)}" data-duration="{r3(length)}" '
                      f'data-media-start="0" data-volume="{v}"{fade} data-track-index="{11 + lane}"></audio>')
     lane = {"version": 1, "lanes": [{"target": "volume", "points": [
-        {"t": 0, "v": 0.2}, {"t": round(END_CARD - 0.4, 3), "v": 0.2}, {"t": round(END_CARD + 0.4, 3), "v": 0.75}, {"t": DURATION, "v": 0.75}]}]}
+        {"t": 0, "v": 0.2}, {"t": DURATION, "v": 0.2}]}]}
     audio.append(f'<audio id="music" class="clip" src="assets/audio/music_powerpulse.mp3" data-start="0" data-duration="{r3(DURATION)}" '
-                 f'data-media-start="{MUSIC_IN}" data-volume="1" data-fade-in="0.2" data-fade-out="1.8" data-track-index="10" '
+                 f'data-media-start="{MUSIC_IN}" data-volume="1" data-fade-in="0.2" data-fade-out="0.6" data-track-index="10" '
                  f"data-automation='{json.dumps(lane, separators=(',', ':'))}'></audio>")
     hosts_s = "\n      ".join(hosts)
     audio_s = "\n      ".join(audio)

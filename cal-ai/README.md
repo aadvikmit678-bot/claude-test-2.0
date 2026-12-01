@@ -1,9 +1,10 @@
 # cal-ai: Seth Sternberg / Honor edit
 
-An 81 s 16:9 documentary reel built in HyperFrames from the user's script, voiceover (`david_1.mp3`), the five
+A 77 s 16:9 documentary reel built in HyperFrames from the user's script, voiceover (`david_1.mp3`), the five
 Not Another CEO podcast clips of Seth Sternberg and the B-roll in the Drive folder "Seth Sternberg Edit".
 v2 is the fast cut the user asked for after v1: a picture on almost every phrase, a 130 BPM bed, sound effects on
-the cuts and hits, a 0 → 100M users chart, and no shadows behind the captions.
+the cuts and hits, a 0 → 100M users chart, no shadows behind the captions, and it ends on "…the largest in-home care
+network in the world".
 `SPEC.md` has the audio clock, the pace, the type system and the shot rules; `REVIEW.md` has the delivery note.
 v1 (95 s, slower cut, no sound effects) is in git at `82caa29`.
 
@@ -27,8 +28,7 @@ Everything under `assets/` is committed, so the steps below are only needed to c
    builds the name mosaic, the trimmed slide and the first frames the square transitions show.
    `--v2` makes only the v2 lists; `--only=id,id` makes just those (e.g. `--only=feet,mosaic,next`).
 4. `python3 -I tools/make_textures.py` (the paper ground and the LED "2020" tile).
-5. The portrait cut-out: `npx --yes hyperframes@0.9.2 remove-background <img_1763736533368.png> -o assets/img/seth_cutout.png`.
-6. `python3 -I tools/build.py` writes `index.html` and `compositions/`. Edit the shot, caption and sound lists in it,
+5. `python3 -I tools/build.py` writes `index.html` and `compositions/`. Edit the shot, caption and sound lists in it,
    re-run, then check.
 
 `tools/clock.py` holds the audio clock (which source plays when, in film seconds); run it to print every word in film time.
@@ -37,8 +37,8 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | the voice, Seth's lines, the music bed, the 82 sound effects, and one host per scene |
-| `compositions/s01.html` … `s13.html` | one scene per section of the script (footage, cards, counters, set pieces) |
+| `index.html` | the voice, Seth's lines, the music bed, the 72 sound effects, and one host per scene |
+| `compositions/s01.html` … `s12.html` | one scene per section of the script (footage, cards, counters, set pieces) |
 | `compositions/captions.html` | every caption group, on the captions track |
 | `assets/clips`, `assets/img` | the cut shots and stills (graded in the composition with `data-color-grading`) |
 | `assets/audio` | `vo.wav`, `seth_1-5.wav` (levelled), `music_powerpulse.mp3` |
@@ -61,7 +61,6 @@ From the user's Epidemic Sound account.
 | `sfx/boom_low.mp3` | Designed, Boom, Impact, Dark, Cinematic, Low Hit |
 | `sfx/shutter_sony.mp3` | Communications, Camera, Digital SLR, Sony Alpha, Take Photo, Shutter Click Only |
 | `sfx/shutter_canon.mp3` | Communications, Camera, Digital Camera, Canon EOS 5D, Shutter |
-| `sfx/glitch_harsh.mp3` | User Interface, Glitch, Harsh Glitch Noise |
 | `sfx/static_burst.mp3` | User Interface, Glitch, Radio Receiver, Static Burst 01 |
 | `sfx/typewriter.mp3` | Communications, Typewriter, Typewriter, Vintage, Typing 03 |
 | `sfx/riser_reverse.mp3` | Designed, Riser, Reverse, Build Up, Suspense, Tonal 02 |
@@ -70,8 +69,8 @@ From the user's Epidemic Sound account.
 
 ## Open items
 
-- The closing line "I somehow left the world in a better place… that was a life worth living" is not in any Drive
-  file, so it plays as a type card over music. Add the clip as `seth_6.mp4`, and the end card can carry his voice.
+- The film ends on "in the world", as the user asked; v1's closing quote card ("I somehow left the world in a better
+  place…") is gone, so its cut-out portrait is no longer in the project (v1 in git still has both).
 - "SF 1/2/3" in the Drive folder are finished vertical Not Another CEO reels, not San Francisco footage. The COVID
   stills are cropped from `SF 1` clear of its captions and logo.
 - The users chart runs from 0 to the script's 100M across 2005–2012 (Meebo's launch to its sale to Google); the

@@ -45,7 +45,7 @@ VO_SECTIONS = {"v1": (0.0, 10.48), "v2": (10.72, 19.16), "v3": (19.25, 44.73), "
 SETH = ["s1", "s2a", "s2b", "s2c", "s3", "s4a", "s4b"]
 ORDER = ["v1", "s1", "v2", "s2a", "s2b", "s2c", "v3", "s3", "v4", "s4a", "s4b", "v5"]
 GAP = {("s2a", "s2b"): 0.03, ("s2b", "s2c"): 0.03, ("s4a", "s4b"): 0.03}
-END_HOLD = 4.6       # the closing quote card after the last word
+END_HOLD = 0.32      # the film ends just after "in the world" (the user cut the closing quote card)
 
 
 def vo_pieces(a, b, sil):
@@ -103,12 +103,12 @@ def build():
                               "end": round(t + min(w["end"], b) - a, 3)})
             t += b - a
         prev = seg
-    end_card = round(t + 0.35, 3)
-    duration = round(end_card + END_HOLD, 3)
-    return audio, words, end_card, duration
+    voice_end = round(t + 0.35, 3)          # just after the last spoken word
+    duration = round(voice_end + END_HOLD, 3)
+    return audio, words, voice_end, duration
 
 
-AUDIO, WORDS, END_CARD, DURATION = build()
+AUDIO, WORDS, VOICE_END, DURATION = build()
 
 
 def film_words():
@@ -124,7 +124,7 @@ if __name__ == "__main__":
     for seg in ORDER:
         a, b = seg_span(seg)
         print(f"{seg:4} film {a:6.2f}-{b:6.2f}")
-    print(f"end card {END_CARD}  duration {DURATION}  audio pieces {len(AUDIO)}")
+    print(f"voice ends {VOICE_END}  duration {DURATION}  audio pieces {len(AUDIO)}")
     cur = None
     line = []
     for i, w in enumerate(WORDS):

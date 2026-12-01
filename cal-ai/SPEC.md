@@ -6,10 +6,12 @@ documentary reel, not as a slideshow with subtitles.
 
 **THE v2 BRIEF (the user's notes on v1):** a faster, more engrossing cut; higher-BPM music; cut the way the two
 reference reels are cut; sound effects like theirs; for "100 million users", a chart of users growing from 0 to 100M.
-Then, on a v2 preview: no black shadows behind text anywhere in the video.
+Then, on a v2 preview: no black shadows behind text anywhere in the video. Then, on the first v2 render: no glitch
+sound on the transitions out of Seth's clips, no click sounds on the Meebo shots, and end the video on "Today, Honor is
+the largest in-home care network in the world" (no closing quote card).
 
-**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 80.88 s (2427 frames). v1 ran 95.0 s; the extra speed comes from
-the tighter audio clock below, not from speeding anyone up.
+**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 76.6 s (2298 frames), ending 0.7 s after "in the world". v1 ran
+95.0 s; the extra speed comes from the tighter audio clock below, not from speeding anyone up.
 
 ## Pace
 Cuts counted the same way on every file: ffmpeg `scdet` (threshold 10) on a 320 px copy. It counts hard cuts and
@@ -23,7 +25,7 @@ flash frames alike.
 | v2 | see `REVIEW.md` | | | |
 
 The target was reference 2's rhythm: a new picture on almost every phrase (0.4–1.2 s), held longer only where a
-set piece has to be read (the chart, the rules page, the year frame, the slide, the end card).
+set piece has to be read (the chart, the rules page, the year frame, the slide).
 
 ## Audio clock (narrated: the voice is the clock)
 Parakeet word times (`tools/data/`). `tools/clock.py` is the source of truth; run it to print every word in film time.
@@ -45,15 +47,15 @@ Parakeet word times (`tools/data/`). `tools/clock.py` is the source of truth; ru
 | 60.19–62.51 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k^lling people?" |
 | 62.54–66.00 | `seth_5` 4.46–7.92 | "You could k^ll someone … you will k^ll them if you don't." |
 | 66.06–75.93 | VO 52.05–62.20 (5 pieces) | "85% of their customers … the largest in-home care network in the world." |
-| 76.28–80.88 | no voice; music up | The closing quote as type (the clip of this line is not in the Drive folder). |
+| 75.93–76.60 | no voice | "in the world" holds on Seth on stage; the music fades out over the last 0.6 s. |
 
 ## Music and sound (both from the user's Epidemic Sound account)
 - **Music:** "Power Pulse" by Christoffer Moe Ditlevsen, 130 BPM (the references run at about 101–104 BPM; v1's bed was
   slower). It enters at track 6.9 s, so the track's climax (its section starting at 78.9 s) lands on "Today" (72.0 s).
-  Volume 0.2 under the voice, 0.75 under the end card, 1.8 s fade out.
-- **82 sound effects**, the way the references use them: a whoosh or swish on most cuts, camera shutters on photo
-  cards, booms on the hits ("Series A", the name, "COVID hit", "die", "Honor"), glitch and static bursts on the glitch
-  frames, a typewriter under the typed rules, a relay counter under the 100M and 85% rollers, a fast clock under the
+  Volume 0.2 throughout, 0.6 s fade out at the end.
+- **72 sound effects**, the way the references use them: a whoosh or swish on most cuts, camera shutters on the photo
+  cards (not on the Meebo screens: the user's note), booms on the hits ("Series A", the name, "COVID hit", "die",
+  "Honor"), static bursts on the glitch frames (no harsh glitch noise: the user's note), a typewriter under the typed rules, a relay counter under the 100M and 85% rollers, a fast clock under the
   year count and a reverse riser into "Honor". Each is placed so its peak lands one frame after its cut
   (`SFX_PEAK` in `tools/build.py`). The user's preset notes say "no sound effects"; this film has them because the
   user asked for them here.
@@ -85,7 +87,7 @@ Parakeet word times (`tools/data/`). `tools/clock.py` is the source of truth; ru
   on a tight, blurred, darker framing of the office.
 - **Type:** TeX Gyre Heros Bold 58 px (52 px in quotes) for the running words; Instrument Serif 150 px (104 px in
   quotes) for key words; Instrument Serif 200–300 px for hero words; Instrument Serif Italic 110 px for the
-  narrator's quoted line and 100 px for the closing quote; IBM Plex Mono 52 px for the typed rules. Never serif and
+  narrator's quoted line; IBM Plex Mono 52 px for the typed rules. Never serif and
   sans in one line; no commas or full stops in captions.
 - **Grade:** contrast +0.16, highlights −0.16, saturation −0.2, warm +0.05, vignette 0.34, grain 0.07, scanlines 0.08,
   chromatic aberration 0.03 (copied from `jpm-dimon/compositions/s01.html`); B&W, dimmed and blurred variants under
@@ -109,4 +111,4 @@ Parakeet word times (`tools/data/`). `tools/clock.py` is the source of truth; ru
 
 ## QA frames
 1.2, 1.75, 5.6, 15.5, 17.6, 29.0, 33.0, 35.2, 36.3, 41.6, 42.6, 44.6, 49.5, 51.8, 52.7, 53.5, 54.05, 54.4, 54.75, 55.2,
-55.6, 56.6, 57.9, 59.7, 63.0, 66.9, 69.6, 70.7, 71.6, 72.2, 72.8, 74.6, 75.6, 77.5, 80.63.
+55.6, 56.6, 57.9, 59.7, 63.0, 66.9, 69.6, 70.7, 71.6, 72.2, 72.8, 74.6, 75.6, 76.5.
