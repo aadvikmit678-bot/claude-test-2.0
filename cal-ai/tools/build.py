@@ -510,13 +510,13 @@ for k, (a, b) in enumerate(DOC_SHOTS):
     sfx("typewriter", a + 0.05, 0.7, round(min(1.1, b - a - 0.05), 3))
 sfx("swish_bright", t(103) + 0.1)
 sfx("swish_bright", t(125) + 0.1)
-s.shot("assets/clips/sv_int_b.mp4", c(104), c(110), 0.3, ("push", 1.05, 1.1), origin="50% 40%")
+s.shot("assets/clips/sv_int_b.mp4", c(104), c(110), 0.9, ("push", 1.05, 1.1), origin="50% 40%")   # after the source's dissolve
 sfx("whoosh_dry", c(104))
 s.slam(c(112), c(114), "assets/img/hug.jpg", 420, 570, -2, cy=470)
 sfx("shutter_canon", c(112))
 s.shot("assets/clips/sv_mosaic.mp4", c(114), c(115), 0.4, ("push", 1.0, 1.06), kind="bw")
 sfx("boom_metal", t(114), 0.45)
-s.shot("assets/clips/nfx_aud.mp4", c(115), c(117), 0.3, ("push", 1.04, 1.08))
+s.shot("assets/clips/nfx_aud.mp4", c(115), c(117), 0.9, ("push", 1.04, 1.08))   # after the dissolve from the photo that plays at 57 s
 sfx("whoosh_dark", c(115))
 s.shot("assets/clips/nfx_c.mp4", c(119), c(125), 0.3, ("push", 1.06, 1.1), origin="40% 40%")
 sfx("whoosh_dry", c(119))
@@ -761,7 +761,8 @@ GROUPS = [
     ("backed his", dict()),
     ("first", dict(pos="top", ink="dark")),
     ("*company.", dict(pos="up", ink="dark")),
-    ("So when he went to / *breakfast", dict(pos="low")),
+    ("So when he", dict(ink="dark", cx=330)),   # the light band of the Disrupt backdrop, left of Seth
+    ("went to / *breakfast", dict(pos="low", cx=440)),   # on the dark shirts, off the papers on the table
     ("to ask advice on his", dict()),
     ("**second,", dict(hero_size=260)),
     ("*Andreessen / told him they were", dict()),
@@ -776,7 +777,7 @@ GROUPS = [
     ("He'd built a / *chat *app", dict(pos="top", ink="dark")),
     ("~ ~ ~ ~", {}),
     ("sold it to / *Google,", dict()),
-    ("then walked out", dict(pos="low")),
+    ("then walked out", dict(pos="lower", cx=1150)),   # on Seth's sweater, off the light NFX letters
     ("~ / months later.", dict(pos="lower")),
     # s2a / s2b / s2c
     ("By the time I was at kind of / eighteen=18 months at Google", dict(pos="low", quote=True)),
@@ -793,13 +794,13 @@ GROUPS = [
     ("**Millions", dict(hero_size=260)),
     ("of people,", dict()),
     ("~ ~", {}),
-    ("And it had to be", dict()),
+    ("And it had to be", dict(pos="lower", cx=680)),   # on Seth's sweater, off the light G
     ("~ ~ ~", {}),
     ("Then he watched his own / *mom", dict(pos="up", ink="dark", cx=1150)),
     ("start to / *need *help", dict()),
     ("from the other side of the / *country.", dict(pos="low")),
     ("So they didn't build an / *app.", dict(strike="app", ink="dark")),
-    ("They opened an", dict(pos="low", cx=1150)),
+    ("They opened an", dict(pos="up2", ink="dark")),   # over the bright windows
     ("actual / *home *care *agency", dict(ink="dark")),
     ("~ ~ ~ ~", {}),   # "in the Bay Area": the location card carries it
     ("with real / *caregivers", dict(pos="low")),
@@ -814,7 +815,7 @@ GROUPS = [
     ("*COVID *hit,", dict(pos="lower")),
     ("and the", dict(pos="lower")),
     ("whole business / was sending a person", dict(pos="low", ink="dark")),
-    ("into the homes / of the people", dict(pos="left")),
+    ("into the / homes of / the people", dict(pos="left")),   # clear of the photo's border
     ("most likely to / **die / from it.", dict(hero_size=280)),
     # s4a / s4b
     ("Oh my God are we potentially / *killing=k^lling *people?", dict(pos="low", quote=True)),
@@ -988,7 +989,8 @@ def captions_html():
         elif kind == "exit":     # a short cascade out, but every word stays up at least 0.3 s after it lands
             end = round(tt + F, 3)
             for k, onset in enumerate(extra):
-                out.append(f'tl.set("#{wid}-w{k:02d}", {{opacity: 0}}, {r3(min(end - 0.02, max(end - 0.16 + k * 0.025, onset - F + 0.3)))});')
+                at = end - 0.02 if len(extra) == 1 else min(end - 0.02, max(end - 0.16 + k * 0.025, onset - F + 0.3))
+                out.append(f'tl.set("#{wid}-w{k:02d}", {{opacity: 0}}, {r3(at)});')
     body_s = "\n    ".join(body)
     out_s = "\n    ".join(out)
     return f"""<template>
