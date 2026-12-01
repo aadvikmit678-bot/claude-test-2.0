@@ -1,0 +1,62 @@
+{
+ "source": "seth_4",
+ "in": 0.0,
+ "out": 1.76,
+ "words": [
+  {
+   "text": "We",
+   "start": 0.0,
+   "end": 0.08
+  },
+  {
+   "text": "actually",
+   "start": 0.16,
+   "end": 0.4
+  },
+  {
+   "text": "thought",
+   "start": 0.4,
+   "end": 0.56
+  },
+  {
+   "text": "we",
+   "start": 0.56,
+   "end": 0.64
+  },
+  {
+   "text": "might",
+   "start": 0.64,
+   "end": 0.8
+  },
+  {
+   "text": "have",
+   "start": 0.8,
+   "end": 0.88
+  },
+  {
+   "text": "to",
+   "start": 0.88,
+   "end": 0.96
+  },
+  {
+   "text": "shut",
+   "start": 0.96,
+   "end": 1.12
+  },
+  {
+   "text": "the",
+   "start": 1.12,
+   "end": 1.2
+  },
+  {
+   "text": "company",
+   "start": 1.2,
+   "end": 1.44
+  },
+  {
+   "text": "down.",
+   "start": 1.44,
+   "end": 1.68
+  }
+ ]
+}

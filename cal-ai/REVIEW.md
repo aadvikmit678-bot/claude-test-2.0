@@ -1,35 +1,50 @@
-# Review: Seth Sternberg / Honor v1
+# Review: Seth Sternberg / Honor v2
+
+## What changed from v1, and why
+- **Faster:** the narrator's pauses are cut down to 0.10 s and Seth's lines to the script's words, so the film runs
+  80.9 s instead of 95.0 s with nobody sped up. Over that, the picture changes on almost every phrase (see Pace).
+- **Higher-BPM music:** "Power Pulse" (130 BPM) replaces "Origin". Its climax lands on "Today".
+- **Sound effects like the references:** 82 of them, on cuts, photo cards, hits, glitches, counters and the year count.
+- **The 0 → 100M chart** for "with 100 million users": Meebo users, 2005 → 2012, the line drawn on with the counter.
+- **No shadows behind text** (the user's note on the v2 preview): the caption scrims and every dark text-shadow are
+  gone. Captions on bright plates are now dark ink, or sit on a dark part of the frame.
+- **The user's presets** where their moments match: name-mosaic, founder-squares, counter-roll, crisis-date-grid.
 
 ## Creative calls
-- **16:9, 1920x1080, 30 fps, 95 s.** The interview sources and the user's own Dimon reel are 16:9; the Not Another
-  CEO reel they shared is 9:16. A 9:16 cut can be made from the same compositions.
-- **The house style is the Dimon edit's**, read from its code rather than imitated: the same fonts, glow values,
-  2-frame box flash on serif words, blur-in sans words, hero bloom, quote marks, exit order and footage grade.
-  From the Not Another CEO reel: photo cards on paper (Meebo), the name card, the typed rules page with a
-  highlighter, location cards with pins, and counters (100,000,000; 18 months; 85%).
-- **Seth's four podcast lines are on camera**, with cutaways only where he names something: Google (I/O 2013),
-  TechCrunch (the TechCrunch TV logo assembling), and a masked caregiver on "a personal care aide".
+- **Dark ink on bright plates.** Without a shadow, white type does not read on the app screens, phone screens, the
+  Honor sign, the stage screen or the light photo walls, so those captions are #141414 with no glow, the way the
+  paper set pieces already were. Everywhere the plate is dark, the type stays warm white with its white glow.
+- **Off-centre captions** where the centre of the frame is bright: "I'm just like jealous" on the shelves beside Seth,
+  "They stayed" and "is the largest" on the stage's side wall, "into the homes of the people" on the table beside the
+  photo, "going into real homes" on the wall above the two women.
+- **No source moment twice.** Three clips sat on seconds the name mosaic already shows (the SV100 interview, the
+  stage talk and the NFX talk), and one mosaic tile repeated the TechCrunch Disrupt photo: each moved to fresh
+  seconds, and that tile is now Seth at Google I/O 2013 (theCUBE). A still that played twice and a second Honor logo
+  (the logo build on white) were replaced: "They needed it to get out of bed" is now slippers on a wood floor and
+  "in-home care network" a CarePro holding a client's hand (both from the SV100 interview's B-roll).
+- **The COVID grid** is three columns, not the preset's 938 px left block, so the centred caption lands on the darker
+  middle tile as the preset intends; the white light skips that tile so the caption never goes white-on-white. Its
+  top-left tile is its own picture (a nurse helping a woman with a walker), not the year frame's, and the year digits
+  and the "Then" / "COVID hit" captions no longer overlap.
+- **Seth's 2015 slide** is trimmed to "Care Pro sick? / Old world: Sick caregivers sent into homes of our elderly.";
+  its "New world" half is about the pre-COVID marketplace, not what the narration says.
 - **"k^lling" / "k^ll"** are spelled the way the script wrote them; the audio is untouched.
-- **The closing quote is a type card** over Seth on stage, because its clip is not in the Drive folder.
-- **Music** is "Origin" (Jakob Ahlbom) from the user's Epidemic Sound account, placed so its peak lands on "Honor".
-  No SFX.
+- **The closing quote is a type card** over Seth's cut-out, because its clip is not in the Drive folder.
 
 ## What was measured, what was only looked at
-- `npx hyperframes check`: ok, no errors. Warnings kept on purpose:
-  - `line_unread` on the in-between values of the 100,000,000 / 18 / 85% counters (they are meant to roll);
+- `npx hyperframes check` in three ranges (0–27, 27–54, 54–80.8 s): ok, no errors. Warnings kept on purpose:
   - `nested_media_start_basis_ambiguous` (every scene's `data-start` is scene-local, as intended);
-  - composition size and track density on the generated captions file.
-- Looked at in stills: every shot of the film, at about 60 moments, in `npx hyperframes snapshot` sheets.
-- Audio levels: VO −17.1 LUFS, Seth's lines −19 LUFS before the +1.9 dB clip gain, music bed under them.
-  Nobody has listened to the mix; it was measured, not heard.
-- The render, `renders/seth-sternberg-v1.mp4` (not in git: the repo ignores `renders/`): 1920x1080, 30 fps,
-  95.0 s, 78 MB, AAC stereo. Its mix measures −14.8 LUFS integrated, LRA 3.1 LU, sample peak −2.7 dBFS.
-  29 frames pulled from the file match the preview snapshots (grade, captions, cards, counters, end card).
-  It took 41 min on this machine's single software-GPU worker.
+  - composition size and track density on the generated captions file;
+  - `container_overflow` on pushed-in shots (they are scaled past the frame on purpose);
+  - `contrast_aa_failure` once: Seth's thumb rises behind "a" in "by sending a personal" at 64.05 s (2.79:1 for a
+    few frames).
+- Looked at in stills: every caption group at the moment all its words are up (57 frames), every set piece, and
+  every shot that changed.
+- RENDER_NOTES
 
 ## Weakest moments and what I would change with more time
-- 33.3–43.9 s, the rules page, holds one set piece for 10.6 s (the faces mosaic breaks it once). A second cutaway
-  on "a hard problem" would help.
-- The Andreessen pub clip is 640x360, so its three shots are soft.
-- The COVID stills are crops from a vertical reel (1080 px wide, upscaled 1.78x).
+- The Andreessen pub clip is 640x360 and the theCUBE tile 640x360, so both are soft.
+- The COVID stills are crops from a vertical reel (1080 px wide, upscaled).
+- Dark captions over footage (the stage, the Honor sign) are clear but read more like print than the white-glow
+  type around them; a darker grade on those shots would let them stay white without any shadow.
 - The end card would be stronger with Seth's own voice on the line.

@@ -1,56 +1,142 @@
-"""The audio clock of the cal-ai film: which source plays when, in film seconds.
+"""The audio clock of the cal-ai film (v2): which audio plays when, in film seconds.
 
-Each segment: (id, source, src_in, src_out, film_start). Word times come from the
-Parakeet transcripts in tools/data/. Run it to print every word in film time.
+v2 is tighter than v1:
+- the narrator's pauses longer than 0.14 s are cut down to 0.10 s (cuts sit inside the silence);
+- Seth's lines are cut to the words of the script (its "..." marks where), at real pauses;
+- pieces butt together with 0.03-0.06 s gaps.
+
+Word times: the VO from tools/data/vo_words.json (Parakeet on the voiceover), Seth's pieces from
+tools/data/pieces/*.json (Parakeet run on each cut piece of the levelled audio, so they sit on the
+same timeline the film plays). Run this file to print every word in film time with its index.
 """
-import json, os
+import json, os, wave
+
+import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-
-# id, source wav, source in, source out, film start
-SEGMENTS = [
-    ("v1", "vo",     0.00, 10.42,  0.00),
-    ("s1", "seth_1", 4.06,  5.875, 10.54),
-    ("v2", "vo",    10.70, 19.03, 12.50),
-    ("s2", "seth_2", 0.05,  5.28, 21.03),
-    ("s3", "seth_3", 0.00,  6.70, 26.36),
-    ("v3", "vo",    19.18, 44.62, 33.31),
-    ("s4", "seth_4", 0.00,  3.125, 58.85),
-    ("v4", "vo",    44.78, 51.88, 62.18),
-    ("s5", "seth_5", 0.10,  8.25, 69.43),
-    ("v5", "vo",    52.08, 62.15, 77.88),
-]
-END_CARD = 88.35          # the quote card starts here (no voice under it)
-DURATION = 95.0
+ROOT = os.path.dirname(HERE)
+FPS = 30
+KEEP = 0.05          # silence kept on each side of a compressed pause
+MIN_PAUSE = 0.14     # pauses longer than this get compressed
 
 
-def words(src):
-    name = "vo_words.json" if src == "vo" else f"{src}_words.json"
-    return json.load(open(os.path.join(HERE, "data", name)))
-
-
-def film_words():
-    out = []
-    for sid, src, a, b, f0 in SEGMENTS:
-        for w in words(src):
-            if w["start"] >= a - 0.02 and w["start"] < b - 0.05:
-                out.append({"seg": sid, "text": w["text"],
-                            "start": round(f0 + w["start"] - a, 3),
-                            "end": round(f0 + min(w["end"], b) - a, 3)})
+def silences(wav, thresh_db=-40.0, min_len=0.12, hop=0.01):
+    w = wave.open(wav)
+    sr = w.getframerate()
+    x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    n = int(hop * sr)
+    rms = np.sqrt(np.convolve(x ** 2, np.ones(n) / n, mode="same")[::n] + 1e-12)
+    quiet = 20 * np.log10(rms) < thresh_db
+    out, start = [], None
+    for i, q in enumerate(quiet):
+        t = i * hop
+        if q and start is None:
+            start = t
+        elif not q and start is not None:
+            if t - start >= min_len:
+                out.append((round(start, 3), round(t, 3)))
+            start = None
     return out
 
 
+VO_WAV = os.path.join(ROOT, "assets", "audio", "vo.wav")
+# the narrator's sections between Seth's lines (source seconds in vo.wav)
+VO_SECTIONS = {"v1": (0.0, 10.48), "v2": (10.72, 19.16), "v3": (19.25, 44.73), "v4": (44.84, 51.95), "v5": (52.05, 62.20)}
+SETH = ["s1", "s2a", "s2b", "s2c", "s3", "s4a", "s4b"]
+ORDER = ["v1", "s1", "v2", "s2a", "s2b", "s2c", "v3", "s3", "v4", "s4a", "s4b", "v5"]
+GAP = {("s2a", "s2b"): 0.03, ("s2b", "s2c"): 0.03, ("s4a", "s4b"): 0.03}
+END_HOLD = 4.6       # the closing quote card after the last word
+
+
+def vo_pieces(a, b, sil):
+    """Split [a, b) of the VO at compressible pauses."""
+    cuts = [(s, e) for (s, e) in sil if s > a + 0.05 and e < b - 0.05 and e - s > MIN_PAUSE]
+    pieces, cur = [], a
+    for s, e in cuts:
+        pieces.append((cur, s + KEEP))
+        cur = e - KEEP
+    pieces.append((cur, b))
+    return pieces
+
+
+def build():
+    sil = silences(VO_WAV)
+    seth = {k: json.load(open(os.path.join(HERE, "data", "pieces", f"{k}.json"))) for k in SETH}
+    vo_words = json.load(open(os.path.join(HERE, "data", "vo_words.json")))
+    audio, words = [], []
+    t = 0.0
+    prev = None
+    for seg in ORDER:
+        if prev is not None:
+            t += GAP.get((prev, seg), 0.06)
+        if seg.startswith("v"):
+            a, b = VO_SECTIONS[seg]
+            pieces = vo_pieces(a, b, sil)
+            starts = []
+            for pa, pb in pieces:
+                starts.append(t)
+                t += pb - pa
+            for i, ((pa, pb), t0) in enumerate(zip(pieces, starts)):
+                audio.append({"id": f"{seg}_{i:02d}", "seg": seg, "src": "vo.wav", "in": round(pa, 3), "out": round(pb, 3), "film": round(t0, 3)})
+            # each word goes to the piece it overlaps most (ASR starts can sit a little before a pause ends)
+            for w in vo_words:
+                # a word belongs to the section its onset (+80 ms) falls in, so none plays twice
+                if not (a - 0.1 <= w["start"] + 0.08 < b):
+                    continue
+                best, k = 0.0, None
+                for i, (pa, pb) in enumerate(pieces):
+                    ov = min(w["end"], pb) - max(w["start"], pa)
+                    if ov > best:
+                        best, k = ov, i
+                if k is None:
+                    continue
+                pa, pb = pieces[k]
+                s0 = starts[k] + max(w["start"], pa) - pa
+                words.append({"seg": seg, "text": w["text"], "start": round(s0, 3),
+                              "end": round(starts[k] + min(w["end"], pb) - pa, 3)})
+        else:
+            p = seth[seg]
+            a, b = p["in"], p["out"]
+            audio.append({"id": seg, "seg": seg, "src": f"{p['source']}.wav", "in": a, "out": b, "film": round(t, 3)})
+            for w in p["words"]:
+                words.append({"seg": seg, "text": w["text"], "start": round(t + w["start"] - a, 3),
+                              "end": round(t + min(w["end"], b) - a, 3)})
+            t += b - a
+        prev = seg
+    end_card = round(t + 0.35, 3)
+    duration = round(end_card + END_HOLD, 3)
+    return audio, words, end_card, duration
+
+
+AUDIO, WORDS, END_CARD, DURATION = build()
+
+
+def film_words():
+    return WORDS
+
+
+def seg_span(seg):
+    xs = [a for a in AUDIO if a["seg"] == seg]
+    return xs[0]["film"], round(xs[-1]["film"] + xs[-1]["out"] - xs[-1]["in"], 3)
+
+
 if __name__ == "__main__":
-    for sid, src, a, b, f0 in SEGMENTS:
-        print(f"{sid:3} {src:7} src {a:6.2f}-{b:6.2f}  film {f0:6.2f}-{f0 + b - a:6.2f}")
+    for seg in ORDER:
+        a, b = seg_span(seg)
+        print(f"{seg:4} film {a:6.2f}-{b:6.2f}")
+    print(f"end card {END_CARD}  duration {DURATION}  audio pieces {len(AUDIO)}")
     cur = None
     line = []
-    for w in film_words():
+    for i, w in enumerate(WORDS):
         if w["seg"] != cur:
-            if line: print("   " + " ".join(line))
-            cur = w["seg"]; line = []
+            if line:
+                print("   " + " ".join(line))
+            cur = w["seg"]
+            line = []
             print(f"[{cur}]")
-        line.append(f"{w['text']}@{w['start']:.2f}")
-        if len(line) == 9:
-            print("   " + " ".join(line)); line = []
-    if line: print("   " + " ".join(line))
+        line.append(f"{i}:{w['text']}@{w['start']:.2f}")
+        if len(line) == 8:
+            print("   " + " ".join(line))
+            line = []
+    if line:
+        print("   " + " ".join(line))

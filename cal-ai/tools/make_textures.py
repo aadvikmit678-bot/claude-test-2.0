@@ -1,7 +1,8 @@
-"""Make the two texture images the film uses instead of CSS gradients.
+"""Make the texture images the film uses instead of CSS gradients.
 
-assets/img/paper.jpg  - light paper ground (radial falloff + fixed-seed fibre noise)
-assets/img/scrim.png  - soft dark radial scrim with alpha, laid behind light captions
+assets/img/paper.jpg    - light paper ground (radial falloff + fixed-seed fibre noise)
+assets/img/led_2020.png - the green dot-matrix "2020" tile of the COVID grid
+(v1 also made a dark scrim for behind the captions; the user asked for no shadows behind text, so v2 has none.)
 Usage (from cal-ai/): python3 -I tools/make_textures.py
 """
 import math, os, random
@@ -26,13 +27,35 @@ noise = noise.resize((W, H), Image.BICUBIC).filter(ImageFilter.GaussianBlur(0.6)
 paper = Image.blend(paper, Image.merge("RGB", (noise, noise, noise)), 0.06)
 paper.save(os.path.join(IMG, "paper.jpg"), quality=90)
 
-SW, SH = 1600, 720
-scrim = Image.new("RGBA", (SW, SH), (6, 5, 4, 0))
-sp = scrim.load()
-for y in range(SH):
-    for x in range(SW):
-        d = math.hypot((x - SW / 2) / (SW / 2), (y - SH / 2) / (SH / 2))
-        a = 0.0 if d >= 1 else (0.48 * (1 - d) ** 1.25 + 0.1 * (1 - d))
-        sp[x, y] = (6, 5, 4, int(255 * min(0.58, a)))
-scrim.save(os.path.join(IMG, "scrim.png"))
-print("textures written")
+print("paper written")
+
+
+# LED tile for the COVID date grid (the user's preset crisis-date-grid): green dot-matrix digits on black,
+# pitch 12 px, dots 3.7 px, with a soft glow. 560 x 538, the tile's size on screen (the left column of the grid).
+from PIL import ImageDraw, ImageFont
+LW, LH = 560, 538
+font_px = 190
+canvas = Image.new("L", (LW, LH), 0)
+d = ImageDraw.Draw(canvas)
+try:
+    fnt = ImageFont.truetype("DejaVuSans-Bold.ttf", font_px)
+except OSError:
+    fnt = ImageFont.load_default()
+box = d.textbbox((0, 0), "2020", font=fnt)
+d.text(((LW - (box[2] - box[0])) / 2 - box[0], (LH - (box[3] - box[1])) / 2 - box[1]), "2020", fill=255, font=fnt)
+led = Image.new("RGB", (LW, LH), (4, 10, 4))
+lp = led.load()
+cp = canvas.load()
+pitch, r = 12, 1.85
+for gy in range(pitch // 2, LH, pitch):
+    for gx in range(pitch // 2, LW, pitch):
+        on = cp[gx, gy] > 128
+        col = (90, 255, 120) if on else (14, 40, 18)
+        for yy in range(int(gy - r), int(gy + r) + 1):
+            for xx in range(int(gx - r), int(gx + r) + 1):
+                if 0 <= xx < LW and 0 <= yy < LH and (xx - gx) ** 2 + (yy - gy) ** 2 <= r * r:
+                    lp[xx, yy] = col
+glow = led.filter(ImageFilter.GaussianBlur(6))
+led = Image.blend(led, glow, 0.35)
+led.save(os.path.join(IMG, "led_2020.png"))
+print("led tile written")

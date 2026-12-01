@@ -1,0 +1,52 @@
+{
+ "source": "seth_1",
+ "in": 4.16,
+ "out": 5.8,
+ "words": [
+  {
+   "text": "No,",
+   "start": 4.24,
+   "end": 4.4
+  },
+  {
+   "text": "no,",
+   "start": 4.4,
+   "end": 4.56
+  },
+  {
+   "text": "w",
+   "start": 4.64,
+   "end": 4.72
+  },
+  {
+   "text": "we",
+   "start": 4.72,
+   "end": 4.8
+  },
+  {
+   "text": "are",
+   "start": 4.8,
+   "end": 4.88
+  },
+  {
+   "text": "doing",
+   "start": 4.96,
+   "end": 5.12
+  },
+  {
+   "text": "your",
+   "start": 5.12,
+   "end": 5.2
+  },
+  {
+   "text": "series",
+   "start": 5.28,
+   "end": 5.44
+  },
+  {
+   "text": "A.",
+   "start": 5.52,
+   "end": 5.76
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "source": "seth_2",
+ "in": 3.18,
+ "out": 5.1,
+ "words": [
+  {
+   "text": "I",
+   "start": 3.18,
+   "end": 3.42
+  },
+  {
+   "text": "just",
+   "start": 3.42,
+   "end": 3.66
+  },
+  {
+   "text": "have",
+   "start": 3.66,
+   "end": 3.82
+  },
+  {
+   "text": "to",
+   "start": 3.82,
+   "end": 3.9
+  },
+  {
+   "text": "get",
+   "start": 3.9,
+   "end": 4.06
+  },
+  {
+   "text": "back",
+   "start": 4.06,
+   "end": 4.22
+  },
+  {
+   "text": "on",
+   "start": 4.22,
+   "end": 4.38
+  },
+  {
+   "text": "the",
+   "start": 4.38,
+   "end": 4.46
+  },
+  {
+   "text": "playing",
+   "start": 4.46,
+   "end": 4.7
+  },
+  {
+   "text": "field.",
+   "start": 4.7,
+   "end": 5.02
+  }
+ ]
+}
