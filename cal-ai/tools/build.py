@@ -1,4 +1,4 @@
-"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v3.
+"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v3.2.
 
 Usage (from cal-ai/):  python3 -I tools/build.py
 
@@ -12,7 +12,10 @@ v3 answers the team's 51 Frame.io notes on v2 (numbers like #14 below are theirs
     in place of flat black (#41 #8), one glitch from colour to black and white (#38), the Honor sign as video
     with the logo centred (#46), the team's own sound effects (#39), k*ll censored with an asterisk (#42 #43);
   - the narrator at 115% with the gaps cut (#48, in tools/clock.py).
-Every time comes from the audio clock in tools/clock.py (film seconds). v2 is in git.
+v3.2 answers the team's 10 notes on the v3 render and the user's: no transition sounds at all, no pen and no hit
+on "Series A", "Seth", "broken" or "die", a cash register on "Google", an ambulance on "die", and the user's track
+"Every Living Breathing Moment" as the music.
+Every time comes from the audio clock in tools/clock.py (film seconds). v2 and v3 are in git.
 """
 import html, json, math, os, re, sys
 
@@ -304,21 +307,17 @@ def blur_in(s_, sel, tt, dur=0.24):
     s_.js.append(f'tl.fromTo("{sel}", {{opacity: 0, filter: "blur(14px)"}}, {{opacity: 1, filter: "blur(0px)", duration: {dur}, ease: "expo.out", immediateRender: false}}, {r3(s_.L(tt))});')
 
 
-# sound effects: the team's library (Drive "SFX" folder; #39). Peak = seconds from the file's start to its
-# transient (measured with tools in the README), so a sound's hit lands on its cut; volumes level them.
-SFX_PEAK = {"whoosh_fast": 0.35, "whoosh_quick": 0.61, "woosh_short": 0.29, "whoosh_smooth": 0.80,
-            "whoosh_layered": 1.05, "swing": 0.30, "wink": 0.15, "hit_cine": 0.05, "impact": 0.03, "hit_low": 0.05,
-            "sub_drop": 0.03, "glitch_hit": 0.0, "riser": 2.11, "shutter": 0.11, "flash": 0.14, "digital": 0.0,
-            "digital_short": 0.0, "clock": 0.0, "paper": 0.06, "pencil": 0.80, "pop": 0.10}
-SFX_LEN = {"whoosh_fast": 0.85, "whoosh_quick": 1.45, "woosh_short": 0.86, "whoosh_smooth": 2.55,
-           "whoosh_layered": 2.91, "swing": 0.81, "wink": 0.75, "hit_cine": 3.5, "impact": 3.0, "hit_low": 2.64,
-           "sub_drop": 3.0, "glitch_hit": 0.8, "riser": 2.56, "shutter": 0.5, "flash": 0.8, "digital": 1.72,
-           "digital_short": 0.76, "clock": 3.26, "paper": 2.57, "pencil": 1.5, "pop": 0.4}
-SFX_VOL = {"whoosh_fast": 0.55, "whoosh_quick": 0.8, "woosh_short": 0.9, "whoosh_smooth": 0.45,
-           "whoosh_layered": 0.5, "swing": 0.33, "wink": 0.35, "hit_cine": 0.38, "impact": 0.4, "hit_low": 0.8,
-           "sub_drop": 0.22, "glitch_hit": 0.16, "riser": 0.38, "shutter": 0.75, "flash": 0.42, "digital": 0.3,
-           "digital_short": 0.27, "clock": 0.5, "paper": 0.5, "pencil": 2.2, "pop": 0.2}
-SFX_SKIP = {"pencil": 0.68}   # seconds of silence at the head of a file: played from there
+# sound effects: the team's library (Drive "SFX" folder; #39), plus a cash register from Epidemic Sound. v3.2 (the
+# team's notes on v3 and the user's): no transition sounds at all (whooshes, swings, flashes, shutters, the riser,
+# the glitch, sub drops), no pen, and no hit on "Series A", "Seth", "broken" or "die"; a cash register on "Google".
+# Peak = seconds from the file's start to its transient, so a sound's hit lands on its word; volumes level them.
+SFX_PEAK = {"hit_cine": 0.05, "impact": 0.03, "hit_low": 0.05, "digital": 0.0, "clock": 0.0, "paper": 0.06,
+            "pop": 0.10, "cash": 0.30}
+SFX_LEN = {"hit_cine": 3.5, "impact": 3.0, "hit_low": 2.64, "digital": 1.72, "clock": 3.26, "paper": 2.57, "pop": 0.4,
+           "cash": 2.25}
+SFX_VOL = {"hit_cine": 0.38, "impact": 0.4, "hit_low": 0.8, "digital": 0.3, "clock": 0.5, "paper": 0.5, "pop": 0.2,
+           "cash": 0.9}
+SFX_SKIP = {}   # seconds of silence at the head of a file: played from there
 
 
 # =============================================================== s01: Marc Andreessen backed his first company
@@ -346,32 +345,22 @@ blur_in(s, f"#{hk} .n2", t(1) - F)
 s.js.append(f'tl.set("#{hk} .trk", {{opacity: 0}}, {r3(c(2))});')   # the box and tag leave with the shot
 s.flash(0.0, 1)
 sfx("impact", F, 0.45)
-sfx("swing", t(1) - F, 0.28)
 s.shot("assets/clips/meebo_tc.mp4", c(2), c(6), 0.4, ("punch", [(c(2), 1.06, 0, 0), (c(4), 1.3, 120, 60)]), origin="40% 38%")
-sfx("whoosh_quick", c(2), 0.6)
 s.shot("assets/clips/sch_b.mp4", c(6), c(11), 0.4, ("punch", [(c(6), 1.06, 0, 0), (c(9), 1.2, 60, 30)]), origin="30% 35%")
-sfx("woosh_short", c(6), 0.7)
 s.shot("assets/clips/sf3_mic.mp4", c(11), c(17), 0.0, ("punch", [(c(11), 1.04, 0, 0), (c(14), 1.18, 40, 30)]), origin="45% 35%", kind="dim")
-sfx("whoosh_fast", c(11))
 # "second" as a type beat on the textured ground
 s.ground_block(c(17), c(18), "ground_a")
 sfx("hit_low", t(17), 0.7)
 s.shot("assets/clips/andre.mp4", c(18), c(21), 3.55, ("push", 1.06, 1.12), origin="70% 35%", kind="bw")
-sfx("whoosh_quick", c(18), 0.55)
 s.shot("assets/clips/sch_d.mp4", c(21), c(25), 0.4, ("push", 1.04, 1.08), origin="50% 45%")
-sfx("woosh_short", c(21), 0.6)
 # "Series A" on the textured ground, with an outline echo above and below
 ser = s.ground_block(c(25), c(27), "ground_b", f"""
   <div class="echo serif" style="position:absolute;left:0;right:0;top:36px;text-align:center;font-size:250px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(251,248,236,0.22);white-space:nowrap;opacity:0;">Series A</div>
   <div class="echo serif" style="position:absolute;left:0;right:0;top:796px;text-align:center;font-size:250px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(251,248,236,0.22);white-space:nowrap;opacity:0;">Series A</div>""")
 s.js.append(f'tl.set("#{ser} .echo", {{opacity: 1}}, {r3(s.L(t(25)) + 2 * F)});')
 s.flash(c(25), 1)
-sfx("impact", t(25), 0.42)
-sfx("flash", c(25), 0.3)
 s.shot("assets/clips/sf3_young.mp4", c(27), c(29), 0.1, ("push", 1.04, 1.08), origin="40% 45%")   # "He said": no caption
-sfx("swing", c(27))
 s.shot("assets/clips/sch_c.mp4", c(29), S1_END, 0.3, ("punch", [(c(29), 1.06, 0, 0), (c(32), 1.18, -40, 10)]), origin="30% 35%", kind="dim")
-sfx("woosh_short", c(29), 0.6)
 
 # =============================================================== s02: Seth: "No, no, no, we are doing your Series A"
 S2_END = round(seg_span("v2")[0] - 2 * F, 3)
@@ -384,7 +373,6 @@ s.shot("assets/clips/seth1.mp4", a1, S2_END, 4.16,
 s.neg(a1 + F)
 s.neg(a1 + 3 * F)
 s.squares(S2_END, "assets/img/next_mosaic.jpg")
-sfx("whoosh_fast", a1, 0.5)
 
 # =============================================================== s03: This is Seth Sternberg ... 18 months later
 S3_END = seth_start("s2a")
@@ -403,12 +391,8 @@ for cls_, wi in ((".w1", 46), (".w2", 47)):
     s.js.append(f'tl.set("#{nm} {cls_}", {{opacity: 1, scale: 1.04, filter: "blur(14px)", textShadow: "{GLOW_BLOOM}"}}, {r3(tt)});')
     s.js.append(f'tl.set("#{nm} {cls_}", {{scale: 1.015, filter: "blur(5px)", textShadow: "{GLOW_HOT_SERIF}"}}, {r3(tt + F)});')
     s.js.append(f'tl.set("#{nm} {cls_}", {{scale: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SERIF}"}}, {r3(tt + 4 * F)});')
-sfx("shutter", S2_END + 0.03, 0.45)
-sfx("shutter", S2_END + 0.24, 0.35)
-sfx("hit_cine", t(46), 0.36)
 # Meebo: young Seth in front of the Meebo screens (video in place of the paper cards, #49), punch-in on "chat app"
 s.shot("assets/clips/sf3_meebo.mp4", c(48), c(53), 0.0, ("punch", [(c(48), 1.04, 0, 0), (c(51), 1.24, 90, 40)]), origin="35% 45%")
-sfx("whoosh_quick", c(48), 0.55)
 
 # --- the users chart (#50: in the film's look: the textured ground, white type, a thinner line, a small white
 # head, no label in wide tracking). 0 -> 100M, Meebo 2005 -> 2012, drawn on as "with 100 million users" is said.
@@ -472,18 +456,14 @@ for k in range(n_steps + 1):
     s.js.append(f'tl.set("#{chart} .cv{k}", {{opacity: 1}}, {r3(tt)});')
 s.js.append(f'tl.fromTo("#{chart} .usr", {{opacity: 0, filter: "blur(10px)"}}, {{opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "expo.out", immediateRender: false}}, {r3(s.L(t(56)) - F)});')
 s.js.append(f'tl.fromTo("#{chart} .ring", {{opacity: 0.9, attr: {{r: 8}}}}, {{opacity: 0, attr: {{r: 46}}, duration: 0.5, ease: "power2.out", immediateRender: false}}, {r3(s.L(draw_b))});')
-sfx("whoosh_smooth", CH_A, 0.4)
 sfx_at("digital", draw_a - 0.02, 0.3, round(draw_b - draw_a + 0.1, 3))
-sfx("wink", draw_b, 0.3)
 # Google
 # "Google" lands on the Google backdrop (the wide Google I/O shot put the word on a white table)
 s.shot("assets/clips/snapyt.mp4", c(57), c(61), 1.0, ("punch", [(c(57), 1.08, 0, 0), (c(60), 1.17, 30, 20)]), origin="40% 40%", kind="dim")
-sfx("whoosh_fast", c(57))
+sfx("cash", t(60))   # "sold it to Google": the register's drawer, then its bell on "Google"
 s.shot("assets/clips/gio.mp4", c(61), c(62), 0.2, ("push", 1.06, 1.1), origin="45% 40%")
 s.flash(c(61), 1)
-sfx("flash", c(61), 0.4)
 s.shot("assets/clips/nfx.mp4", c(62), c(64), 0.3, ("push", 1.08, 1.12), origin="50% 40%", kind="dim")
-sfx("swing", c(62))
 # "18 months later" (#1 #16): one lockup, the months rolling 1 -> 18 with "months / later" set tight beside them
 s.shot("assets/clips/gio_c.mp4", c(64), S3_END, 0.3, ("push", 1.18, 1.24), origin="45% 40%", kind="dim")
 roll = "".join(f'<span class="m m{i}" style="position:absolute;right:0;top:0;opacity:0;">{i}</span>' for i in range(1, 19))
@@ -504,7 +484,6 @@ for i in range(1, 19):
 blur_in(s, f"#{rl} .ml1", t(65) - F)
 blur_in(s, f"#{rl} .ml2", t(66) - F)
 sfx_at("clock", c(64), 0.5, 0.5)
-sfx("woosh_short", c(64), 0.5)
 
 # =============================================================== s04: Seth: 18 months at Google ... jealous ... the playing field
 S4_END = c(93)
@@ -518,22 +497,19 @@ s.shot("assets/clips/seth3.mp4", a3, seg_span("s2c")[0], 4.26, ("punch", [(a3, 1
 a4 = seg_span("s2c")[0]
 s.shot("assets/clips/seth2.mp4", a4, S4_END, 3.18, ("punch", [(a4, 1.06, 50, 0), (c(91), 1.22, 170, 10)]), origin="1010px 470px")
 s.squares(S4_END, "assets/img/next_rbwide2.jpg")
-sfx("whoosh_fast", a2, 0.5)
-sfx("swing", c(78))
 sfx("hit_low", t(82), 0.6)
 
 # =============================================================== s05: company number two, the rules
 S5_END = c(127)
 s = scene("s05", S4_END, S5_END)
 s.shot("assets/clips/rb_wide2.mp4", c(93), c(97), 0.2, ("push", 1.0, 1.05))
-sfx("whoosh_smooth", c(93), 0.4)
 
 # The rules (#21 #24): a handwritten page (Higgsfield, GPT Image 2.6; prompt in README.md) and the same page with
 # its ink lifted out (tools/make_plates.py). Each line is the inked page clipped to its band and uncovered left to
 # right behind a soft edge while it is said: the page writes itself. The camera visits it five times.
 LN = json.load(open(os.path.join(DATA, "rules_lines.json")))
 WRITE = {"company": (t(97) + 0.03, t(99) + 0.30), "rules": (t(103) - 0.02, t(103) + 0.45),
-         "r1": (t(110) - 0.02, c(113) - 0.06), "r2": (t(114), t(118) + 0.12), "r3": (t(124) + 0.05, c(127) - 0.08)}
+         "r1": (t(110) - 0.02, t(113) + 0.22), "r2": (t(114), t(118) + 0.12), "r3": (t(124) + 0.05, c(127) - 0.08)}
 EDGE = 34   # px of soft edge on the uncovering
 
 
@@ -560,7 +536,7 @@ def frame_on(cx, cy, sc):
 PAGE_VISITS = [   # (in, out, the point to centre, scale in, scale out)
     (c(97), c(100), (760, 430), 1.06, 1.11),
     (c(100), c(104), (655, 330), 1.55, 1.62),
-    (c(110), c(113), (874, 471), 1.42, 1.49),
+    (c(110), c(114), (874, 471), 1.42, 1.52),   # holds through "better": the first rule is read, not flashed
     (c(117), c(119), (878, 604), 1.42, 1.49),
     (c(125), c(127), (854, 747), 1.42, 1.49),
 ]
@@ -581,32 +557,17 @@ for a, b, (cx, cy), sc0, sc1 in PAGE_VISITS:
             st = max(a, wa)
             s.js.append(f'tl.set("#{pid} .ln-{k}", {{"--p": "{p_a:.1f}px"}}, 0);')
             s.js.append(f'tl.fromTo("#{pid} .ln-{k}", {{"--p": "{p_a:.1f}px"}}, {{"--p": "{bnd["x1"] + EDGE}px", duration: {r3(wb - st)}, ease: "none", immediateRender: false}}, {r3(s.L(st))});')
-for k, (wa, wb) in WRITE.items():   # the pen: 0.68 s of scratching per take, a second take on the longer lines
-    n_takes = 1 if wb - wa < 0.8 else 2
-    for j in range(n_takes):
-        st = wa - 0.03 + j * (wb - wa) / n_takes
-        sfx_at("pencil", st, None, round(min(0.7, wb + 0.1 - st), 3))
 sfx("paper", c(97), 0.45)
-sfx("woosh_short", c(100), 0.45)
 s.shot("assets/clips/sv_int_b.mp4", c(104), c(110), 0.9, ("push", 1.05, 1.1), origin="50% 40%", kind="dark")   # after the source's dissolve
-sfx("whoosh_fast", c(104))
-sfx("woosh_short", c(110), 0.45)
-s.shot("assets/clips/hug_v.mp4", c(113), c(114), 0.0, ("push", 1.06, 1.1), origin="40% 45%")
-sfx("swing", c(113))
 # "Millions of people, not one" (#23): a grid of square portraits through a fisheye, one face out to sixty
 s.shot("assets/clips/faces.mp4", c(114), c(117), 0.0, None, kind="dim")
-sfx("whoosh_quick", c(114), 0.55)
 sfx("hit_cine", t(114), 0.3)
-sfx("woosh_short", c(117), 0.45)
 s.shot("assets/clips/nfx_c.mp4", c(119), c(125), 0.3, ("push", 1.06, 1.1), origin="40% 40%", kind="dim")
-sfx("whoosh_fast", c(119))
-sfx("woosh_short", c(125), 0.45)
 
 # =============================================================== s06: his own mom, from the other side of the country
 S6_END = c(144)
 s = scene("s06", S5_END, S6_END)
 s.shot("assets/clips/mom.mp4", c(127), c(132), 0.5, ("push", 1.04, 1.1), origin="48% 50%", kind="dim")
-sfx("whoosh_smooth", c(127), 0.4)
 # the punch-in on her (#28): a heavy vignette, and her silhouette (tools/make_mom_mask.py) flickers white
 MOM_C = (1030, 650)
 mom_extra = '<img class="mg" src="assets/img/mom_glow.png" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;">'
@@ -614,9 +575,7 @@ mp = s.shot("assets/clips/mom.mp4", c(132), c(135), 2.6, ("punch", [(c(132), 1.6
             origin=f"{MOM_C[0]}px {MOM_C[1]}px", kind="mom", extra=mom_extra)
 for k, op in enumerate([0.0, 0.9, 0.0, 0.55, 0.0]):
     s.js.append(f'tl.set("#{mp} .mg", {{opacity: {op}}}, {r3(s.L(c(132)) + (k + 2) * F)});')
-sfx("flash", c(132) + 3 * F, 0.45)
 s.shot("assets/clips/senior_tab.mp4", c(135), c(137), 0.2, ("push", 1.04, 1.09), origin="50% 45%", kind="dim")
-sfx("woosh_short", c(135), 0.6)
 # the globe (#29 #30 #31 #32 #33): a plain textured ground, the US on an orthographic globe (tools/make_globe.mjs),
 # bigger pins, labels clear of the line, and the line itself drawn with p5.brush (tools/make_arc.cjs), uncovered
 # along its length with cubic-bezier(0.22, 1, 0.36, 1)
@@ -660,20 +619,15 @@ s.js.append(f'tl.fromTo("#{gl} .am", {{attr: {{"stroke-dashoffset": 100}}}}, {{a
 blur_in(s, f"#{gl} .mi", ARC_A + 0.22)
 pop_in(s, f"#{gl} .pC", ARC_A + 0.4)
 blur_in(s, f"#{gl} .lC", ARC_A + 0.45)
-sfx("whoosh_layered", GA + 0.2, 0.45)
 sfx("pop", GA + 0.2, 0.3)
-sfx_at("whoosh_smooth", ARC_A - 0.2, 0.3)
 sfx("pop", ARC_A + 0.4, 0.3)
 
 # =============================================================== s07: not an app; an agency; caregivers; broken
 S7_END = seth_start("s3")
 s = scene("s07", S6_END, S7_END)
 s.shot("assets/clips/phone2.mp4", c(144), c(150), 0.0, ("punch", [(c(144), 1.04, 0, 0), (c(147), 1.22, -60, -40)]), origin="45% 60%")
-sfx("whoosh_fast", c(144))
 s.shot("assets/clips/sv_int_c.mp4", c(150), c(153), 0.3, ("push", 1.1, 1.15), origin="50% 45%", kind="dark")
-sfx("swing", c(150))
 s.shot("assets/clips/office.mp4", c(153), c(157), 0.0, ("push", 1.04, 1.1), kind="dim")
-sfx("woosh_short", c(153), 0.6)
 # "in the Bay Area": the globe again, close on San Francisco
 bx_, by_ = G["bay"]["sf"]
 bay = s.ground_block(c(157), c(161), "ground_b", f"""
@@ -686,32 +640,22 @@ s.js.append(f'tl.fromTo("#{bay} .bw", {{scale: 1.0}}, {{scale: 1.08, duration: {
 pop_in(s, f"#{bay} .pB", c(157) + 0.04)
 bt = s.L(t(159)) - F
 s.js.append(f'tl.set("#{bay} .nm", {{opacity: 1, scale: 1.04, filter: "blur(14px)", textShadow: "{GLOW_BLOOM}"}}, {r3(bt)}); tl.set("#{bay} .nm", {{scale: 1.015, filter: "blur(5px)", textShadow: "{GLOW_HOT_SERIF}"}}, {r3(bt + F)}); tl.set("#{bay} .nm", {{scale: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SERIF}"}}, {r3(bt + 4 * F)});')
-sfx("whoosh_quick", c(157), 0.5)
 sfx("pop", c(157) + 0.04, 0.3)
 # "with real caregivers" (#36 #6 #37): three caregivers in quick succession, all video
 B1, B2 = round(c(161) + 0.287, 3), round(c(161) + 0.697, 3)
 s.shot("assets/clips/cg_a.mp4", c(161), B1, 0.0, ("push", 1.04, 1.07), origin="40% 40%", kind="dim")
 s.shot("assets/clips/cg_b.mp4", B1, B2, 0.0, ("push", 1.04, 1.07), origin="60% 40%", kind="dim")
 s.shot("assets/clips/cg_c.mp4", B2, c(164), 0.0, ("push", 1.04, 1.07), origin="40% 40%", kind="dim")
-for tt in (c(161), B1, B2):
-    sfx("shutter", tt, 0.5)
-sfx("woosh_short", c(161), 0.5)
 # "going into real homes": the house, then the hug
 HG = round(c(168) - 0.69, 3)
 s.shot("assets/clips/house.mp4", c(164), HG, 0.0, ("push", 1.04, 1.08), kind="dim")
-sfx("whoosh_fast", c(164))
 s.shot("assets/clips/hug_v.mp4", HG, c(168), 0.44, ("push", 1.08, 1.13), origin="45% 40%", kind="dim")
-sfx("woosh_short", HG, 0.55)
 # "And it was so broken, they nearly quit" (#38): one take, plain colour -> a 4-frame glitch -> black and white
 GL = round(t(172) - F, 3)
 s.shot("assets/clips/sv_int_a.mp4", c(168), GL, 0.9, ("push", 1.06, 1.1), origin="50% 40%", kind="dark")
 s.shot("assets/clips/sv_int_a.mp4", GL, GL + 4 * F, 0.9 + GL - c(168), ("push", 1.1, 1.12), origin="50% 40%", kind="glitch")
 s.shot("assets/clips/sv_int_a.mp4", GL + 4 * F, S7_END, 0.9 + GL + 4 * F - c(168),
        ("punch", [(GL + 4 * F, 1.12, 0, 0), (c(173), 1.3, 0, -60)]), origin="50% 40%", kind="darkbw")
-sfx("whoosh_smooth", c(168), 0.4)
-sfx("glitch_hit", GL, 0.2)
-sfx("hit_low", t(172), 0.7)
-sfx("sub_drop", c(173), 0.25)
 
 # =============================================================== s08: Seth: we might have to shut the company down
 S8_END = round(seg_span("v4")[0] - 2 * F, 3)
@@ -720,13 +664,11 @@ a5 = seg_span("s3")[0]
 s.shot("assets/clips/seth4.mp4", a5, S8_END, 0.0, ("punch", [(a5, 1.2, 200, 0), (c(183), 1.32, 300, 20)]), origin="1010px 470px")
 s.neg(a5 + F)
 s.squares(S8_END, "assets/img/next_rba.jpg")
-sfx("woosh_short", a5, 0.5)
 
 # =============================================================== s09: they stayed; then COVID hit
 S9_END = seth_start("s4a")
 s = scene("s09", S8_END, S9_END)
 s.shot("assets/clips/rb_a.mp4", S8_END, c(189), 2.1, ("push", 1.04, 1.08), origin="60% 40%", kind="dark")
-sfx("whoosh_quick", S8_END + 0.05, 0.55)
 # the year frame (preset crisis-date-grid): a curved white frame, the years count back to 2020
 s.shot("assets/img/covid_mask.jpg", c(189), c(191), move=("push", 1.0, 1.045), origin="50% 40%", kind="dimbw")
 yr = s.block(c(189), c(191), f"""
@@ -744,7 +686,6 @@ for k, (a, b) in enumerate([(0, 2), (2, 5), (5, 7), (7, 9), (9, 99)]):
 s.neg(c(189))
 s.neg(c(189) + F)
 sfx_at("clock", c(189), 0.55, round(c(191) - c(189), 3))
-sfx("whoosh_fast", c(189), 0.4)
 # the grid: three tiles and an LED tile, a white light chasing across them (darker tiles by grade, not by a plate)
 GT = [("TL", (0, 0, 560, 538), "assets/img/covid_nurse.jpg", "40% 40%", "bw"),
       ("LED", (0, 542, 560, 538), "assets/img/led_2020.png", "50% 50%", None),
@@ -762,7 +703,6 @@ for k, name in enumerate(["TL", "LED", "R"]):   # the light skips C, where the c
     s.js.append(f'tl.set("#{gid} .g{name} .wt", {{opacity: 1}}, {r3(g0 + (3 + 2 * k) * F)}); tl.set("#{gid} .g{name} .wt", {{opacity: 0}}, {r3(g0 + (5 + 2 * k) * F)});')
 s.flash(c(191), 1)
 sfx("impact", t(191), 0.42)
-sfx("flash", c(191), 0.35)
 # "sending a person into the homes": Seth's own slide from 2015, as a negative (white type on near-black), the
 # "Old world" line underlined in Honor yellow on "sending", drawn with cubic-bezier(0.22, 1, 0.36, 1)
 s.bezier = True
@@ -770,15 +710,12 @@ s.shot("assets/img/slide_neg.jpg", c(194), c(200), move=("push", 1.02, 1.06), or
 ul = s.block(c(194), c(200), f'<div class="ulw" style="position:absolute;inset:0;transform-origin:50% 30%;"><div class="ul" style="position:absolute;left:192px;top:522px;width:1626px;height:6px;border-radius:3px;background:{ACCENT};box-shadow:0 0 14px rgba(245,184,28,0.55);transform-origin:0 50%;"></div></div>', z=60)
 s.js.append(f'tl.fromTo("#{ul} .ulw", {{scale: 1.02}}, {{scale: 1.06, duration: {r3(c(200) - c(194))}, ease: "none", immediateRender: false}}, 0);')
 s.js.append(f'tl.set("#{ul} .ul", {{scaleX: 0}}, 0); tl.fromTo("#{ul} .ul", {{scaleX: 0}}, {{scaleX: 1, duration: 0.55, ease: easeDraw, immediateRender: false}}, {r3(s.L(t(197)))});')
-sfx("whoosh_fast", c(194))
-sfx("swing", t(197), 0.3)
 s.shot("assets/clips/gran.mp4", c(200), c(206), 1.0, ("push", 1.08, 1.15), origin="0% 50%", kind="bw")
-sfx("woosh_short", c(200), 0.6)
-# "most likely to die from it" (#41 #8): no flat black: the textured ground, the words set as one lockup
-s.ground_block(c(206), S9_END, "ground_b", push=(1.0, 1.06))
-sfx("whoosh_smooth", c(206), 0.35)
-sfx("hit_cine", t(209), 0.42)
-sfx("sub_drop", t(209), 0.3)
+# "most likely to die from it" (#41 #8): the words set as one lockup, on the textured ground until "die", which cuts
+# to an ambulance at night (the team's note on v3; Higgsfield, prompt in README.md): the van in the right third,
+# so the white type sits on the dark street and house
+s.ground_block(c(206), c(209), "ground_b", push=(1.0, 1.03))
+s.shot("assets/img/ambulance.jpg", c(209), S9_END, move=("push", 1.03, 1.08), origin="72% 52%", kind="doc")
 
 # =============================================================== s10: Seth: are we potentially k*lling people
 S10_END = round(seg_span("v5")[0] - 2 * F, 3)
@@ -790,7 +727,6 @@ s.shot("assets/clips/seth5.mp4", a7, S10_END, 4.46,
        ("punch", [(a7, 1.08, 60, 0), (c(225), 1.16, 140, 0), (c(232), 1.0, 0, 0), (c(235), 1.32, 280, 20)]), origin="1000px 470px")
 s.neg(a6 + F)
 s.squares(S10_END, "assets/img/next_phone.jpg")
-sfx("woosh_short", a6, 0.5)
 sfx("impact", t(218), 0.3)
 
 # =============================================================== s11: 85% kept it; they needed it to get out of bed
@@ -815,30 +751,23 @@ for k in range(steps + 1):
     prev = pos
     s.js.append(f'tl.set("#{cr} .colm", {{y: {-pos * LINE:.1f}, filter: "blur({blur:.1f}px)"}}, {r3(s.L(ra + k * (rb_ - ra) / steps))});')
 s.js.append(f'tl.set("#{cr} .colm", {{y: 0, filter: "blur(0px)"}}, 0);')
-sfx("whoosh_fast", S10_END, 0.5)
 sfx_at("digital", ra, 0.3, round(rb_ - ra + 0.05, 3))
-sfx("wink", rb_, 0.3)
 s.shot("assets/clips/woman_ph.mp4", c(242), c(245), 0.3, ("push", 1.04, 1.09), origin="55% 45%")
-sfx("woosh_short", c(242), 0.55)
 s.shot("assets/clips/stars.mp4", c(245), c(248), 3.4, ("push", 1.06, 1.12), kind="dim")
-sfx("swing", c(245))
 s.shot("assets/clips/phone_txt.mp4", c(248), c(253), 0.4, ("push", 1.04, 1.1), kind="dim")
-sfx("whoosh_fast", c(248))
 s.shot("assets/clips/feet.mp4", c(253), S11_END, 0.0, ("punch", [(c(253), 1.04, 0, 0), (c(257), 1.16, 0, -40)]), origin="50% 60%")
-sfx("woosh_short", c(253), 0.55)
-sfx("riser", t(261) - 0.02, 0.4)
 
 # =============================================================== s12: Today, Honor is the largest in-home care network in the world
 s = scene("s12", S11_END, DURATION)
 s.ground_block(c(261), c(262), "ground_a", push=(1.0, 1.05))
 s.flash(c(261), 1)
 sfx("hit_cine", t(261), 0.42)
-# Honor (#46): the real Honor sign, as video, the logo moved to the centre and pushed in with an ease
-# the word sits at (1100, 590) in the source, the camera moves it to the middle of the frame
-s.shot("assets/clips/honor_sign.mp4", c(262), c(263), 5.6, ("ease", {"scale": 1.18, "x": -165, "y": -59}, {"scale": 1.22, "x": -171, "y": -61}, "expo.out"))
+# Honor (#46): the real Honor sign, as video, the logo moved to the centre and pushed in with an ease.
+# Its letters span x 518-1665, y 76-965 of the source; the wall's dark edge runs down the source's top right corner
+# (x 1852 at the top), so the word sits ~40 px right of centre with ~25-33 px clear above and below.
+s.shot("assets/clips/honor_sign.mp4", c(262), c(263), 5.6, ("ease", {"scale": 1.14, "x": -95, "y": 22}, {"scale": 1.16, "x": -115, "y": 22}, "expo.out"))   # the whole word in frame, the wall's dark edge (top right) kept out
 s.flash(c(262), 1)
 sfx("impact", t(262), 0.45)
-sfx("flash", c(262), 0.3)
 # the end card (#10 #9): the words set as one lockup on the textured ground at the left, the footage at the right
 END_A = c(263)
 s.ground_block(END_A, DURATION, "ground_b", push=(1.0, 1.03))
@@ -846,9 +775,6 @@ PANEL = (1010, 910)
 s.shot("assets/clips/stage.mp4", END_A, c(267), 0.5, ("push", 1.0, 1.05), origin="56% 40%", kind="doc", panel=(*PANEL, 625))   # Seth mid-panel
 s.shot("assets/clips/cg_hands.mp4", c(267), c(269), 0.05, ("push", 1.04, 1.09), origin="45% 45%", panel=(*PANEL, 430))
 s.shot("assets/img/stage_red.jpg", c(269), DURATION, move=("push", 1.06, 1.12), origin="47% 30%", panel=(*PANEL, 450))
-sfx("whoosh_layered", END_A, 0.45)
-sfx("swing", c(267), 0.28)
-sfx("swing", c(269), 0.28)
 
 
 # ================================================================ captions
@@ -983,13 +909,16 @@ def build_captions():
     if wi != len(W):
         print(f"  ! {len(W) - wi} spoken words left without a caption token")
     out = []
+    prev_t1 = 0.0
     for gi, (lines, opt, nxt_word) in enumerate(groups):
         t0 = max(0.0, min(w["t"] for ln in lines for w in ln) - 0.04)
-        if opt.get("mode") == "karaoke":
-            t0 = max(0.0, t0 - 0.12)                    # the dim line is up just before the first word
+        if opt.get("mode") == "karaoke":   # the dim line is up just before the first word, once the last line has left
+            t0 = max(prev_t1, t0 - 0.12)
         t_last = max(w["end"] for ln in lines for w in ln)
         t1 = DURATION if (nxt_word is None or opt.get("end")) else min(nxt_word - 0.06, t_last + 0.4)
-        out.append((lines, opt, round(t0, 3), round(max(t1, t0 + 0.3), 3)))
+        t1 = max(t1, t0 + 0.3)
+        out.append((lines, opt, round(t0, 3), round(t1, 3)))
+        prev_t1 = t1
     return out
 
 
@@ -1107,8 +1036,18 @@ def captions_html():
 
 
 # ================================================================ index.html
-MUSIC_CLIMAX = 78.9   # the track's climax (its section G) ...
-MUSIC_IN = round(MUSIC_CLIMAX - t(261), 3)   # ... lands on "Today"
+# "Every Living Breathing Moment" (the user's upload, v3.2). The track drops out and comes back in four times
+# (60.98, 69.08, 76.54, 83.42 s); the last and biggest re-entry lands on "Today", which puts the dips under "They
+# stayed. Then COVID hit", under Seth's "are we potentially k*lling people" and under "to get out of bed".
+MUSIC_SRC = "assets/audio/music_elbm.mp3"
+MUSIC_CLIMAX = 83.42
+MUSIC_IN = round(MUSIC_CLIMAX - t(261), 3)
+MUSIC_GAIN = 0.11   # its film section measures -10.0 LUFS at full level (Power Pulse's sat at -29 LUFS in the mix)
+# The track opens sparse (a hit every ~4 s), so at one level the first 16 s sit 19-27 dB under the voice while its
+# loud passages come within 7-9 dB: the lane lifts the opening and eases the music under "die" and Seth's line, so
+# the music sits about 9-15 dB under the voice (3 s short-term), as v3's did (8-18 dB).
+MUSIC_LANE = [(0, 0.28), (14.5, 0.28), (18.5, MUSIC_GAIN), (52.4, MUSIC_GAIN), (52.8, 0.09), (55.4, 0.09),
+              (55.8, MUSIC_GAIN), (DURATION, MUSIC_GAIN)]
 
 
 def index_html():
@@ -1139,10 +1078,9 @@ def index_html():
         lanes[lane] = start + length
         audio.append(f'<audio id="fx{k:03d}" class="clip" src="assets/sfx/{name}.mp3" data-start="{r3(start)}" data-duration="{r3(length)}" '
                      f'data-media-start="{r3(skip)}" data-volume="{v}"{fade} data-track-index="{11 + lane}"></audio>')
-    lane = {"version": 1, "lanes": [{"target": "volume", "points": [
-        {"t": 0, "v": 0.2}, {"t": DURATION, "v": 0.2}]}]}
-    audio.append(f'<audio id="music" class="clip" src="assets/audio/music_powerpulse.mp3" data-start="0" data-duration="{r3(DURATION)}" '
-                 f'data-media-start="{MUSIC_IN}" data-volume="1" data-fade-in="0.2" data-fade-out="0.6" data-track-index="10" '
+    lane = {"version": 1, "lanes": [{"target": "volume", "points": [{"t": round(tt, 3), "v": v} for tt, v in MUSIC_LANE]}]}
+    audio.append(f'<audio id="music" class="clip" src="{MUSIC_SRC}" data-start="0" data-duration="{r3(DURATION)}" '
+                 f'data-media-start="{MUSIC_IN}" data-volume="1" data-fade-in="0.2" data-fade-out="1.0" data-track-index="10" '
                  f"data-automation='{json.dumps(lane, separators=(',', ':'))}'></audio>")
     hosts_s = "\n      ".join(hosts)
     audio_s = "\n      ".join(audio)

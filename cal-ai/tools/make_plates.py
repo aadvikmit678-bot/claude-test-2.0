@@ -6,6 +6,7 @@ Usage (from cal-ai/):  HF=<folder with the Higgsfield PNGs> python3 -I tools/mak
   HF/ground_a.png     dark plaster texture
   HF/ground_b.png     dark rag-paper texture
   HF/faces.png        10 x 6 grid of portraits
+  HF/ambulance.png    an ambulance at night (v3.2, for "die")
 
 Writes:
   assets/img/rules_page.jpg, rules_blank.jpg   the page with and without its ink (the ink is lifted out with
@@ -17,6 +18,7 @@ Writes:
                                                through a barrel (fish-eye) lens, expo.out
   assets/img/slide_neg.jpg                     Seth's 2015 slide as a negative (white type on near-black),
                                                so the white captions can sit on it with no plate behind them
+  assets/img/ambulance.jpg                     the ambulance, cropped to the frame
 """
 import json, os, subprocess, sys
 
@@ -102,6 +104,12 @@ def grounds():
         print("ground", n)
 
 
+def ambulance():
+    im = cv2.imread(os.path.join(HF, "ambulance.png"))
+    cv2.imwrite(os.path.join(IMG, "ambulance.jpg"), to_frame(im), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    print("still ambulance")
+
+
 def ease_expo_out(x):
     return 1 if x >= 1 else 1 - 2 ** (-10 * x)
 
@@ -153,6 +161,7 @@ def slide_neg():
 
 if __name__ == "__main__":
     only = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
-    for name, fn in (("rules", rules), ("grounds", grounds), ("faces", faces), ("slide_neg", slide_neg)):
+    for name, fn in (("rules", rules), ("grounds", grounds), ("faces", faces), ("slide_neg", slide_neg),
+                     ("ambulance", ambulance)):
         if only is None or name in only:
             fn()

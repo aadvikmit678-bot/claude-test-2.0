@@ -5,15 +5,21 @@ Not Another CEO podcast clips of Seth Sternberg and the B-roll in the Drive fold
 v3 answers the team's 51 Frame.io comments on v2 (https://f.io/omey7089): no photo cards, white glowing type that is
 bigger and set tighter, a tracked name box on the hook, the chart in the film's style, a handwritten rules page, a
 fisheye grid of faces, a globe with a brush-drawn line, the narrator at 115%, k\*ll censored with an asterisk, the
-team's own sound effects. It ends on "…the largest in-home care network in the world".
+team's own sound effects. It ends on "…the largest in-home care network in the world". v3.1 fixes what a frame-by-frame
+review of the v3 render found: a shot that played twice, two caption overlaps and the Honor sign's framing.
+v3.2 answers the team's 10 comments on the v3 render (https://f.io/HfN3InZr) and the user's notes:
+- no transition sounds at all, no pen, and no sound on "Series A", "Seth", "broken" or "die" (96 effects → 17);
+- a cash register on "Google";
+- an ambulance on "die";
+- the user's track "Every Living Breathing Moment" as the music.
 `SPEC.md` has the brief, the audio clock, the set pieces and the type system; `REVIEW.md` has the delivery note.
-v2 (76.6 s) is in git at `d634f62`, v1 (95 s) at `82caa29`.
+v3 (Power Pulse, 96 effects) is in git at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at `82caa29`.
 
 ## Render
 
 ```bash
 cd cal-ai
-npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v3.mp4
+npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v3.2.mp4
 ```
 
 `npm run check` validates the project first. In a container without a GPU the full check can time out; run it in
@@ -28,10 +34,10 @@ Everything under `assets/` is committed, so the steps below are only needed to c
    makes the 115% voiceover (`--fast` remakes only that, from `vo.wav`; needs ffmpeg with rubberband).
 3. Pictures: `SRC=<folder> python3 -I tools/prep_media.py --v3` cuts the v3 clips (crops are in source pixels);
    without `--v3` it makes every list (v2's too), `--only=id,id` just the named ones.
-4. AI plates: generate the four images below with Higgsfield (GPT Image 2.6, 16:9, high, 2k), save them as
-   `rules_page.png`, `ground_a.png`, `ground_b.png`, `faces.png` in one folder, then
+4. AI plates: generate the five images below with Higgsfield (GPT Image 2.6, 16:9, high, 2k), save them as
+   `rules_page.png`, `ground_a.png`, `ground_b.png`, `faces.png`, `ambulance.png` in one folder, then
    `HF=<folder> python3 -I tools/make_plates.py` (the rules page with and without its ink, the two grounds, the faces
-   clip and the negative of Seth's slide).
+   clip, the negative of Seth's slide and the ambulance).
 5. The hook: `python3 -I tools/track_marc.py` tracks Marc Andreessen's head (`tools/data/marc_track.json`).
 6. The globe: `GEO=<node_modules with d3-geo, topojson-client, world-atlas, us-atlas> node tools/make_globe.mjs`,
    then `BRUSH_JS=<p5.brush standalone brush.js> node tools/make_arc.cjs` (Playwright's Chromium) for the brush line.
@@ -46,45 +52,34 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | the voice, Seth's lines, the music bed, the 97 sound effects, and one host per scene |
+| `index.html` | the voice, Seth's lines, the music bed and its volume lane, the 17 sound effects, and one host per scene |
 | `compositions/s01.html` … `s12.html` | one scene per section of the script (footage, set pieces, counters) |
 | `compositions/captions.html` | every caption group, on the captions track |
 | `assets/clips`, `assets/img` | the cut shots, stills and plates (graded in the composition with `data-color-grading`) |
-| `assets/audio` | `vo.wav`, `vo_fast.wav` (115%), `seth_1-5.wav` (levelled), `music_powerpulse.mp3` |
-| `assets/sfx` | the team's sound effects |
+| `assets/audio` | `vo.wav`, `vo_fast.wav` (115%), `seth_1-5.wav` (levelled), `music_elbm.mp3` |
+| `assets/sfx` | the team's sound effects and a cash register |
 | `assets/fonts` | Instrument Serif, TeX Gyre Heros Bold, Inter Tight 800 (copied from `../jpm-dimon`) |
 | `tools/data` | word times, the head track, the globe's pin positions, the rules page's line bands |
 
 ## Credits
 
-**Music:** "Power Pulse" by Christoffer Moe Ditlevsen, from the user's Epidemic Sound account
-(`audio/music_powerpulse.mp3`).
+**Music:** "Every Living Breathing Moment", the user's upload (`audio/music_elbm.mp3`, the file as given; its tags
+name no artist). v3 used "Power Pulse" by Christoffer Moe Ditlevsen (Epidemic Sound), in git at `797c965`.
 
-**Sound effects:** the team's library (the Drive "SFX" folder), trimmed and converted to MP3:
+**Sound effects:** the team's library (the Drive "SFX" folder), trimmed and converted to MP3, and one effect from the
+user's Epidemic Sound account. v3.2 uses no transition sounds, so the whooshes, swings, flashes, shutters, riser,
+glitch, sub drop and pencil of v3 are gone from `assets/sfx` (they are in git at `797c965`).
 
-| File | Team file |
+| File | Source file |
 | --- | --- |
-| `sfx/whoosh_fast.mp3` | fast_whoosh.wav |
-| `sfx/whoosh_quick.mp3` | quick_intense_whoosh.wav |
-| `sfx/woosh_short.mp3` | woosh_03.wav |
-| `sfx/whoosh_smooth.mp3` | smooth_cinematic_whoosh.wav |
-| `sfx/whoosh_layered.mp3` | layered_whoosh_transition.wav |
-| `sfx/swing.mp3` | quick_swing_a.wav |
-| `sfx/wink.mp3` | swoosh_wink.wav |
-| `sfx/hit_cine.mp3` | cinematic_hit_1.wav |
-| `sfx/impact.mp3` | impact_02.wav |
-| `sfx/hit_low.mp3` | hit_1.mp3 |
-| `sfx/sub_drop.mp3` | sub_drop.mp3 |
-| `sfx/glitch_hit.mp3` | glitch_impact_botanica.wav |
-| `sfx/riser.mp3` | cinematic_riser.wav |
-| `sfx/shutter.mp3` | camera_shutter.wav |
-| `sfx/flash.mp3` | camera_flash_2.wav |
-| `sfx/digital.mp3` | digital_text_01.wav |
-| `sfx/digital_short.mp3` | digital_text_05.wav |
-| `sfx/clock.mp3` | clock_ticking.mp4 |
-| `sfx/paper.mp3` | paper_1.mp3 |
-| `sfx/pencil.mp3` | pencil.mp3 |
-| `sfx/pop.mp3` | pop_up.wav |
+| `sfx/hit_cine.mp3` | cinematic_hit_1.wav (team) |
+| `sfx/impact.mp3` | impact_02.wav (team) |
+| `sfx/hit_low.mp3` | hit_1.mp3 (team) |
+| `sfx/digital.mp3` | digital_text_01.wav (team) |
+| `sfx/clock.mp3` | clock_ticking.mp4 (team) |
+| `sfx/paper.mp3` | paper_1.mp3 (team) |
+| `sfx/pop.mp3` | pop_up.wav (team) |
+| `sfx/cash.mp3` | "Cash Register, Kaching, Money" (Epidemic Sound) |
 
 **AI images** (the user's choice: Higgsfield), GPT Image 2.6, 16:9, quality high, 2k:
 - `rules_page`: "Top-down overhead photograph of a single sheet of off-white cotton writing paper lying flat on a dark
@@ -108,6 +103,13 @@ Everything under `assets/` is committed, so the steps below are only needed to c
   and 80s and home caregivers, many ethnicities and genders, head-and-shoulders candid documentary portraits in warm
   natural window light inside homes, varied expressions, some smiling. Every face different. No text, no logos, no
   borders apart from the gaps. Photorealistic, consistent colour grade, high detail."
+- `ambulance` (v3.2): "Cinematic night photograph, 2020: a modern white ambulance parked at the curb outside a modest
+  single-storey suburban house. The ambulance sits in the right third of the frame, seen at a three-quarter rear
+  angle, its red emergency lights glowing and throwing red light across the wet asphalt; its rear doors are open with
+  a soft cool light inside. The centre and the left of the frame stay dark and calm: the empty wet street, a lawn and
+  the house in deep shadow, one small warm porch light on the far left. Low-key, moody, deep blacks, shallow depth of
+  field, 35mm film look, fine grain, photorealistic. The ambulance has only simple red stripe markings, no lettering,
+  no numbers, no logos, no people."
 
 The faces are generated people, not Honor's clients or caregivers.
 

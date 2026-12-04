@@ -1,4 +1,4 @@
-# Seth Sternberg / Honor: spec (v3, the team's notes)
+# Seth Sternberg / Honor: spec (v3.2, the team's notes)
 
 **GOAL:** the viewer ends on "the largest in-home care network in the world" understanding why a founder who
 already won (Meebo, sold to Google) chose the hardest possible second company, nearly lost it twice, and stayed. It
@@ -19,17 +19,23 @@ color be" (read as: keep the chart line in Meebo blue). In short, the comments a
 - the team's own SFX library (#39), a faster pace with the voiceover at 115% (#48), the ending removed (#47).
 #25 (the mom shot) and #40 (the gran shot) said keep.
 
+**v3.2:** the team's 10 comments on the v3 render (https://f.io/HfN3InZr), all but one about sound, and the user's
+two notes: "remove all the transition SFX used in the video", and the user's own track "Every Living Breathing
+Moment" as the music. The comments asked to remove the pen's scribbling and the sounds on "Series A", "Seth",
+"broken" and "die", to add a cash register ding on "Google", and to show an ambulance on "die".
+
 **OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 68.57 s (2057 frames), ending 0.67 s after "in the world".
 
 ## Pace
 Cuts counted the same way on every file: ffmpeg `scdet` (threshold 10) on a 320 px copy (hard cuts and flash frames
-alike). The v3 row is measured on its render (see `REVIEW.md`).
+alike). The v3.2 row is measured on its render (see `REVIEW.md`).
 
 | Film | Length | Cuts | Mean shot | Median shot |
 | --- | --- | --- | --- | --- |
 | Reference 1, Not Another CEO (`DgKsS7oRsCD`, 9:16) | 59.1 s | 51 | 1.14 s | 0.88 s |
 | Reference 2, the user's Dimon reel (`Dfr4A2KvsIj`, 16:9) | 83.6 s | 145 | 0.57 s | 0.37 s |
 | v2 | 76.6 s | 93 | 0.81 s | 0.67 s |
+| v3.2 | 68.6 s | 95 | 0.71 s | 0.60 s |
 
 ## Audio clock (narrated: the voice is the clock)
 `tools/clock.py` is the source of truth; run it to print every word in film time.
@@ -51,18 +57,31 @@ alike). The v3 row is measured on its render (see `REVIEW.md`).
 | 53.43–55.75 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k\*lling people?" |
 | 55.77–59.23 | `seth_5` 4.46–7.92 | "You could k\*ll someone … you will k\*ll them if you don't." |
 | 59.27–67.90 | VO 45.26–54.09, 4 pieces | "85% of their customers … the largest in-home care network in the world." |
-| 67.90–68.57 | no voice | the end card holds; the music fades out over the last 0.6 s. |
+| 67.90–68.57 | no voice | the end card holds; the music fades out over the last 1.0 s. |
 
 ## Music and sound
-- **Music:** "Power Pulse" by Christoffer Moe Ditlevsen (the user's Epidemic Sound account), 130 BPM. It enters at
-  track 14.40 s so its climax (track 78.9 s) lands on "Today" (64.50 s). Volume 0.2, 0.6 s fade out.
-- **97 sound effects from the team's library** (the Drive "SFX" folder; #39): whooshes and swings on most cuts,
-  cinematic hits on the key words ("Seth", "Series A", "COVID hit", "die", "Today", "Honor"), a clock under the
-  rolling "18" and the year count, digital ticks under the 100M and 85% counters, paper and pencil under the rules
-  page, pops on the map pins, shutters on the caregiver burst, a flash on the mom's flicker, a glitch hit and a low
-  hit on "broken", a riser into "Today". Each is placed so its transient lands one frame after its cut or word
-  (`SFX_PEAK` in `tools/build.py`); the pencil plays from 0.68 s, where its file's sound starts. None on the cuts out
-  of Seth's lines and none on the Meebo screens (the user's v2 notes).
+- **Music:** "Every Living Breathing Moment" (the user's upload; it replaces v3's "Power Pulse"). The track drops out
+  and comes back in four times (track 60.98, 69.08, 76.54, 83.42 s). It enters at track 18.92 s so the last and
+  biggest re-entry lands on "Today" (64.50 s). That puts its dips under "They stayed. Then COVID hit", under Seth's
+  "are we potentially k\*lling people" and under "to get out of bed", and its re-entries on "going into real homes",
+  "sending a person", "into their home" and "Today".
+- **Music level:** gain 0.11, about −29 LUFS in the mix, where Power Pulse sat. The track opens sparse, so a lane
+  (`MUSIC_LANE` in `tools/build.py`) lifts it to 0.28 for the first 14.5 s and eases it to 0.09 under "die" and Seth's
+  line. It sits 8–20 dB (mean 12) under the voice, 3 s short-term, as v3's did. 0.2 s fade in, 1.0 s fade out.
+- **17 sound effects**, all on words and on-screen actions:
+  - an impact on the opening frame;
+  - low hits on "second" and "jealous";
+  - cinematic hits on "Millions" and "Today";
+  - impacts on "COVID hit", "k\*lling" and "Honor";
+  - a cash register on "Google" (Epidemic Sound: the drawer, then the bell on the word);
+  - a clock under the rolling "18" and the year count;
+  - digital ticks under the 100M and 85% counters;
+  - paper under the rules page;
+  - pops on the map pins.
+
+  Each is placed so its transient lands one frame after its word (`SFX_PEAK` in `tools/build.py`).
+- **No transition sounds** (the user's v3.2 note): no whooshes, swings, flashes, shutters, riser, glitch or sub drops.
+  No pen on the rules page, and no sound on "Series A", "Seth", "broken" or "die" (the team's notes on v3).
 
 ## Set pieces
 - **The hook** (#11 #12 #13): Marc Andreessen's head tracked frame by frame (`tools/track_marc.py`, OpenCV template
@@ -75,7 +94,8 @@ alike). The v3 row is measured on its render (see `REVIEW.md`).
   set tight beside it.
 - **The rules page** (#21 #24): a handwritten page made with Higgsfield (GPT Image 2.6), and the same page with its
   ink lifted out (`tools/make_plates.py`). Each line is uncovered left to right behind a soft edge while it is said;
-  the camera visits the page five times and the page keeps what was written while it was off screen.
+  the camera visits the page five times and the page keeps what was written while it was off screen. The first rule
+  holds through "better", so it is read, not flashed.
 - **Millions of people** (#23): 60 portraits (Higgsfield) in a 10 x 6 grid through a barrel lens, from one face out
   to all of them (`assets/clips/faces.mp4`).
 - **The mom** (#28): the punch-in on her has a heavy vignette, and her cut-out silhouette (`tools/make_mom_mask.py`)
@@ -90,7 +110,10 @@ alike). The v3 row is measured on its render (see `REVIEW.md`).
   `founder-squares` (out of Seth's lines, 4 times), `counter-roll` ("85%"), `crisis-date-grid` ("Then COVID hit").
 - **Seth's 2015 slide** as a negative (white type on near-black) for "sending a person into the homes", its
   "Old world" line underlined in Honor yellow on "sending" with cubic-bezier(0.22, 1, 0.36, 1).
-- **"most likely to die from it"** (#41 #8): one centred lockup on the dark plaster ground, "die" at 380 px.
+- **"most likely to die from it"** (#41 #8, and the team's note on v3): one centred lockup, "die" at 380 px. "most
+  likely to" sits on the dark rag-paper ground. On "die" it cuts to an ambulance at night (Higgsfield, GPT Image 2.6),
+  pushing 1.03 → 1.08. The van sits in the right third with its red lights on the wet street, so the type sits on the
+  dark street and house.
 - **Honor** (#46): the real Honor sign, as video, after its rack focus lands, the word moved to the centre of the frame.
 - **The end card** (#9 #10): "is the / largest / in-home care network / in the / world" as one left-aligned lockup
   on the dark ground, the footage in a panel at the right (Seth on stage, a CarePro's hands, Seth smiling).
@@ -117,7 +140,10 @@ alike). The v3 row is measured on its render (see `REVIEW.md`).
   underline (cubic-bezier(0.22, 1, 0.36, 1)), the chart line (power3.inOut).
 - Sans words blur in (0.24 s, expo.out); serif words land with a 2-frame white flash, hero words with a bloom.
   Seth's "shut the company down" and "k\*ll them if you don't" show dim and light word by word (karaoke).
-- Every word stays up at least 0.3 s after it lands; a line leaves in a 3-frame cascade, a lockup leaves whole.
+- A word stays up 0.3 s after it lands unless the next line starts sooner: a line leaves 2 frames before the next
+  spoken word, so at 115% the last word of a fast phrase can be up for only 3–6 frames ("someone", "bed").
+  A line leaves in a 3-frame cascade, a lockup leaves whole, and a karaoke line shows only once the line before it
+  has gone.
 
 ## BANNED
 - Black shadows, scrims or dark plates behind text; dark or black text.
