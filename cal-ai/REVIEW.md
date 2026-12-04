@@ -1,6 +1,51 @@
-# Review: Seth Sternberg / Honor v3.2
+# Review: Seth Sternberg / Honor v4.1
 
-## What changed from v3.1, and why
+## What changed from v3.2, and why
+v4 answers the user's notes on the v3.2 render. Their times are v3.2's (the narrator at 115%); at normal speed the
+same moments sit later, so each note below gives both.
+- **"Push the voiceover speed back to normal":** the narrator plays `vo.wav` (v3.2: `vo_fast.wav` at 115%). Every
+  cut, caption and effect is placed from word times (`tools/clock.py`), so the whole film moved with it: 68.6 s →
+  76.9 s. Two cuts needed more picture: the faces grid is remade at 1.2 s, and every clip still fits its file
+  (the tightest by 7 ms).
+- **"7 seconds: why's his face so zoomed in"** (now 7.85 s, "He said"): that shot was a 1080x608 crop of a vertical
+  Not Another CEO reel, enlarged 1.8x, so it was a tight, soft close-up. It is now one take from the Techonomy
+  interview (the source's whole 1280x720 frame, uncropped, 221.55 s in): Seth talking, Sandy Jen beside him, under
+  all of "He said, 'We're not even raising money yet'", pushing 1.0 → 1.06 (v4.1; v4 cut it after 0.42 s, see below).
+- **"10 seconds: the camera click where we introduce Seth"** (now 12.0 s): the team's `camera_shutter.wav`. Its first
+  click lands on the white flash as "Seth" is said, in the pause before the word, and its second as the word starts,
+  so the flash reads as a camera's.
+- **"25 seconds: remove that paper unfold SFX"** (now 27.2 s): gone; it was the only paper sound.
+- **"At the mom frame, a digital camera click"** (now 37.6 s): "Communications, Camera, Digital, Take Picture,
+  Shutter 02" (Epidemic Sound), its first 0.5 s, on her first and brightest white flicker. It lands on "mom", whose
+  energy is low in pitch, so the click stands 13 dB clear of the voice and music above 2 kHz.
+- **"35 seconds: remove the bubble SFX, a flight taking off very low"** (now 39.0 s, the globe): both pops on the
+  pins are gone. Under the line from San Francisco to Connecticut, a jet climbing out ("Aircraft, Jet, Boeing 737,
+  Take Off", Epidemic Sound): 2 s of the climb, faded in and out, at 0.25, about 19 dB under the voice.
+- **"41 seconds: remove bubble SFX, show the Bay Area's globally known landmarks"** (now 44.6 s): the zoom into the map
+  and its pop are gone. "in the Bay Area" plays over the Golden Gate Bridge, Alcatraz and the Transamerica Pyramid
+  (Pexels stock, 0.36 + 0.30 + 0.30 s), with "Bay Area" blooming in over them.
+- **"50 seconds: footage of people wearing masks during COVID, walking around the world"** (now 54.7 s, in place of
+  Seth's 2015 slide): London's Oxford Street at night, a crossing in Hong Kong and a crowded street in Nara (Pexels
+  stock; masks on many faces), cut on "was" and "a", in black and white like the rest of the COVID beat.
+- **"End it at a high point through the BGM":** the music now ends on the track's own final hit instead of a fade
+  in the middle of its loudest section. It enters 12.2 s into the track so its biggest re-entry lands on "Today"
+  (71.22 s). At 72.71 s it cuts, on a downbeat, to the same beat 12.5 s later in the track (a 10 ms crossfade between
+  two `<audio>` clips), so the track's final hit lands at 75.50 s, 0.49 s after "world." ends. As the voice ends the
+  music swells 12 dB into the hit, to about 2 dB under the voice's level, and rings out for 1.4 s.
+
+## What the review of the v4 render found (fixed in v4.1)
+The v4 render was checked at 2 frames a second (154 frames, every one looked at), and its sound against the
+simulated stems. One thing was wrong:
+- **A jump cut, and a fourth repeat of one framing, at 7.85 s.** v4's new two-shot (0.42 s, under "He said") cut
+  straight into v3.2's two-shot of the same pair from the same interview (under "We're not even raising money yet"),
+  so that interview's two-shot appeared four times in the first 10 s, and the second shot showed Sandy talking while
+  Seth's own line was quoted. v4.1 plays one 2.15 s take of Seth talking under the whole line: the interview's
+  two-shot is back to three times in the first 10 s, as in v3.2.
+- Kept on purpose: the 1-frame white flashes (the opening, "Series A", "then", "COVID hit", the final hit, "Today",
+  "Honor"), the white frames of the founder-squares and crisis-grid presets, and the 1-frame cascade as a caption
+  line leaves word by word (at 38.0 s "own" and "mom" are the last two up).
+
+## What changed from v3.1 to v3.2, and why
 v3.2 answers the team's 10 comments on the v3 render (https://f.io/HfN3InZr), nine of them about sound, and the
 user's two notes: "remove all the transition SFX used in the video", and their own track as the music.
 - **No transition sounds** (the user's note): every whoosh, swing and swoosh, the camera flashes and shutters, the
@@ -60,6 +105,15 @@ stray white or black frames. Three things were wrong; each fix was checked in a 
   the white frames of the founder-squares and crisis-grid presets.
 
 ## Creative calls
+- **The click on "Seth"** sits on the white flash, the moment he is named. It could instead sit on the cut into the
+  name mosaic (11.6 s, on "This"), where his faces first appear; one line in `tools/build.py`.
+- **The landmarks** are the three a viewer anywhere knows as San Francisco. A cable car or the Painted Ladies were the
+  alternatives; the two Pexels cable-car clips I found had no downloadable file, and three shots already fill the
+  0.96 s.
+- **The COVID cities** are in Europe and Asia; a US street in masks would be the swap if the team wants Honor's home
+  market in the montage.
+- **The swell is a level move on the track itself:** no stinger or second piece of music is added. The last 4.2 s
+  are the track's own final bars, hit and ring, reached by one cut on the beat; only the level rises.
 - **The cash register is a "ka-ching"**, drawer then bell, rather than a bell alone, so it reads as money rather than
   a doorbell. A plain bell ("Cash Register, Vintage Bell, Solo", Epidemic Sound) is the quieter alternative.
 - **The ambulance cuts in on "die"** (0.69 s on screen) rather than sitting under the whole lockup, so the picture
@@ -78,39 +132,46 @@ stray white or black frames. Three things were wrong; each fix was checked in a 
 - **The faces** are generated people (stated in `README.md`), not Honor's clients.
 
 ## What was measured, what was only looked at
-- `npx hyperframes check` in three ranges (0–27, 27–54, 54–68.568 s), on v3.2: ok, no errors. Warnings kept on purpose:
+- `npx hyperframes check` in three ranges (0–27, 27–54, 54–76.9 s), on v4 (0–27 again on v4.1): ok, no errors.
+  Warnings kept on purpose:
   - `nested_media_start_basis_ambiguous` (every scene's `data-start` is scene-local, as intended);
   - composition size, track density and overlay count on the generated captions and rules-page files;
-  - `container_overflow` on pushed-in shots (scaled past the frame on purpose);
-  - `contrast_aa_failure` twice, both a few frames long: a white square of the founder-squares transition passes
-    behind "your" (10.1 s), and Seth's raised hand passes behind "on" (23.6 s, 2.91:1).
-- Looked at in stills: every caption group and set piece (the QA frames in `SPEC.md`), and each fix again after it;
-  for v3.2, the cut to the ambulance (52.70, 52.82, 53.05 and 53.40 s). Stills from `snapshot` do not always show the
-  right frame of a video, so the framing of video shots was checked in short renders.
+  - `container_overflow` on pushed-in shots (scaled past the frame on purpose; at 43.9 s, two in the office);
+  - `contrast_aa_failure` once, a few frames long: "No" as it blurs in over the white wall of Seth's room (10.1 s).
+- Looked at in stills: every moment v4 changed (the QA frames in `SPEC.md`), then the whole v4 render at 2 frames a
+  second, then the v4.1 fix (7.9, 8.6, 9.3, 9.9 s).
+- Every clip fits its file: media start + duration ≤ the file's length for all 55 video clips (the tightest by 7 ms).
 - The mix before rendering: each stem (voice, music, effects) mixed as the composition places it. The music sits
-  7.7–19.7 dB (mean 12.3) under the voice in 3 s short-term loudness, against v3's 7.5–18.3 (mean 12.4). The cash
-  register's bell is about 5 dB under the voice (400 ms momentary).
-- The render, `renders/seth-sternberg-v3.2.mp4` (not in git: the repo ignores `renders/`): 1920x1080, 30 fps,
-  68.6 s, 82.1 MB, AAC stereo, 8.8 min on this machine's software GPU with 3 workers. Its mix measures
-  −14.4 LUFS integrated, LRA 1.8 LU, true peak −2.5 dBFS. Subtract the simulated voice and effects from it, and
-  the music left over is within 1.6 dB of the simulated music in every 3 s window but the last (2.2 dB, in the
-  fade). So the render carries the volume lane.
-- Pace, measured with ffmpeg `scdet` (threshold 10) the same way on every file: 95 cuts, mean shot 0.71 s,
-  median 0.60 s (v2: 93 cuts, 0.81 s / 0.67 s; the user's Dimon reel: 0.57 s / 0.37 s; the Not Another CEO reel:
-  1.14 s / 0.88 s).
-- No black frames (`blackdetect`, 0.06 s) and no frozen picture (`freezedetect`, 0.6 s).
+  8.4–22.1 dB (median 12.4) under the voice in 3 s short-term loudness, 9–15 dB in 86% of the film; the cut in the
+  music (72.71 s) shows no step in the waveform. The two clicks stand 9–19 dB clear of the voice and music above
+  2 kHz; the jet sits about 19 dB under the voice.
+- The render against that simulation: the renderer's loudness normalisation lifted the voice by 3.0 dB and left the
+  music at its set level (every music-only window matches the simulation to 0.1 dB), and its limiter takes about
+  3.5 dB off "Today", the loudest moment. So in the render the music sits about 3 dB further under the voice than
+  above. The ending plays as designed: the final hit reaches −16.7 LUFS (400 ms momentary) against a speech median of
+  −14.8, then rings out; the last 1.7 s match the simulated music (correlation 0.998, level within 0.1 dB).
+- The v4 render, `renders/seth-sternberg-v4.mp4` (not in git: the repo ignores `renders/`): 1920x1080, 30 fps,
+  76.9 s, 94.8 MB, AAC stereo, 10.7 min on this machine's software GPU with 3 workers. Its mix measures
+  −14.4 LUFS integrated, LRA 2.0 LU, true peak −2.7 dBFS.
+- The v4.1 render, `renders/seth-sternberg-v4.1.mp4`: 1920x1080, 30 fps, 76.9 s, 94.5 MB, AAC stereo, 9.9 min.
+  −14.4 LUFS integrated, LRA 2.0 LU, true peak −2.7 dBFS (its sound is v4's).
+- Pace, measured with ffmpeg `scdet` (threshold 10) the same way on every file: v4.1 has 100 cuts, mean shot
+  0.76 s, median 0.63 s (v4: 101 cuts, 0.75 s / 0.63 s; v3.2: 95 cuts, 0.71 s / 0.60 s; v2: 93 cuts, 0.81 s /
+  0.67 s; the user's Dimon reel: 0.57 s / 0.37 s; the Not Another CEO reel: 1.14 s / 0.88 s).
+- No black frames (`blackdetect`, 0.06 s) and no frozen picture (`freezedetect`, 0.6 s), in v4 or v4.1.
 
 ## Weakest moments and what I would change with more time
 - The film keeps eight hits on words ("second", "jealous", "Millions", "COVID hit", "k\*lling", "Today", "Honor"
   and the opening frame). If the team hears them as the same family as the ones they flagged, they can go the same
   way: each is one line in `tools/build.py`.
-- The track's first 16 s are sparse, a hit about every 4 s, slower than the cut. The lane lifts them, but the
+- The track's first 20 s are sparse, a hit about every 4 s, slower than the cut. The lane lifts them, but the
   opening's energy comes from the cut and the voice, not the music.
-- The film ends inside the track's loudest section, with a 1.0 s fade.
-- At 115% a fast phrase's last word can be up for only 3–6 frames, because each line leaves 2 frames before the next
-  word: "someone" (56.3 s), "bed" (64.3 s), "app" (12.6 s). Holding them longer means two lines on screen at once or
-  a different split of the phrase; worth a look with the team.
-- The Andreessen pub clip is 640x360 and the young-Seth Meebo clips come from a vertical reel, so they are soft.
+- The narrator at normal speed makes the film 8 s longer than v3.2 (76.9 s); the cut stays nearly as fast (median
+  shot 0.63 s against 0.60 s).
+- In the render the music sits about 3 dB further under the voice than the mix was set for (the renderer lifts only
+  the voice). If the team wants the bed more present, `MUSIC_GAIN` and the lane in `tools/build.py` go up together.
+- The Andreessen pub clip is 640x360, and Seth at the mic and at a Meebo screen come from vertical reels, so they
+  are soft. (v4 replaced the softest, the young-Seth close-up.)
 - The serif words still land with v2's 2-frame white flash; if the team reads it as a box, it can become a bloom
   like the hero words.
 - "Millions" sits on a busy grid of faces; it reads, but a slower grid (or the word after the pull-out) would be calmer.

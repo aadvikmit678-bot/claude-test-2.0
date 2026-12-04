@@ -114,8 +114,9 @@ def ease_expo_out(x):
     return 1 if x >= 1 else 1 - 2 ** (-10 * x)
 
 
-def faces(n_frames=30, fps=30):
-    """One face (row 3, column 4) to the whole grid in 0.6 s, expo.out, then a slow drift; a barrel lens
+def faces(n_frames=36, fps=30):
+    """One face (row 3, column 4) to the whole grid in 0.6 s, expo.out, then a slow drift (1.2 s: v4's narrator
+    at normal speed holds the shot 1.01 s); a barrel lens
     (r_src = r * (0.72 + 0.28 r^2), corners fixed) bulges the centre the whole time."""
     src = cv2.imread(os.path.join(HF, "faces.png"))
     src = to_frame(src)

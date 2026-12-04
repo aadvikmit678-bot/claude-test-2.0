@@ -1,4 +1,4 @@
-"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v3.2.
+"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v4.
 
 Usage (from cal-ai/):  python3 -I tools/build.py
 
@@ -15,12 +15,18 @@ v3 answers the team's 51 Frame.io notes on v2 (numbers like #14 below are theirs
 v3.2 answers the team's 10 notes on the v3 render and the user's: no transition sounds at all, no pen and no hit
 on "Series A", "Seth", "broken" or "die", a cash register on "Google", an ambulance on "die", and the user's track
 "Every Living Breathing Moment" as the music.
-Every time comes from the audio clock in tools/clock.py (film seconds). v2 and v3 are in git.
+v4 answers the team's notes on the v3.2 render: the narrator back at normal speed (tools/clock.py), young Seth at
+7 s in a medium shot instead of the enlarged close-up, a camera click on the flash that introduces Seth, the paper
+sound out, a digital camera click on the flicker that picks out his mom, a plane taking off (very low) under the
+globe in place of its two pops, the Bay Area's landmarks (Golden Gate Bridge, Alcatraz, Transamerica Pyramid) in
+place of the map and its pop, people in masks walking in London, Hong Kong and Nara in place of the 2015 slide,
+and the music cut so the film ends on the track's own final hit.
+Every time comes from the audio clock in tools/clock.py (film seconds). v2, v3 and v3.2 are in git.
 """
 import html, json, math, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from clock import AUDIO, DURATION, film_words, seg_span  # noqa: E402
+from clock import AUDIO, DURATION as VOICE_DURATION, VOICE_END, film_words, seg_span  # noqa: E402
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMP = os.path.join(HERE, "compositions")
@@ -44,6 +50,22 @@ def c(i):                       # a cut lands 2 frames before its word
 
 def r3(x):
     return f"{x:.3f}"
+
+
+# --- the music (index.html) and the film's length. "Every Living Breathing Moment" (the user's upload, v3.2): its
+# biggest re-entry (83.42 s in the track) lands on "Today". v4 (the team: "end it at a high point through the BGM"):
+# 12.5 s of the track's last section are cut out at a beat (84.910 -> 97.424 s in the track, each 5 ms before an
+# onset, a 10 ms crossfade between two <audio> clips), so the track's own final hit (100.209 s) lands 0.4 s after
+# "in the world" and the film ends on it, the hit ringing out under the end card.
+MUSIC_SRC = "assets/audio/music_elbm.mp3"
+MUSIC_CLIMAX = 83.42
+MUSIC_IN = round(MUSIC_CLIMAX - W[261]["start"], 3)        # track time at film 0
+SPLICE_A, SPLICE_B, XF = 84.910, 97.424, 0.010
+MUSIC_SPLICE = round(SPLICE_A - MUSIC_IN, 3)                 # film time of the cut in the music
+MUSIC_FINAL = round(MUSIC_SPLICE + 100.209 - SPLICE_B, 3)    # film time of the track's final hit
+RING = 1.4                                                   # the final hit rings out under the end card
+DURATION = round(math.ceil((MUSIC_FINAL + RING) * 30) / 30, 3)
+assert DURATION >= VOICE_DURATION, (DURATION, VOICE_DURATION)
 
 
 # --- the house footage grade, copied from the Dimon edit (jpm-dimon/compositions/s01.html) ---
@@ -307,16 +329,19 @@ def blur_in(s_, sel, tt, dur=0.24):
     s_.js.append(f'tl.fromTo("{sel}", {{opacity: 0, filter: "blur(14px)"}}, {{opacity: 1, filter: "blur(0px)", duration: {dur}, ease: "expo.out", immediateRender: false}}, {r3(s_.L(tt))});')
 
 
-# sound effects: the team's library (Drive "SFX" folder; #39), plus a cash register from Epidemic Sound. v3.2 (the
-# team's notes on v3 and the user's): no transition sounds at all (whooshes, swings, flashes, shutters, the riser,
-# the glitch, sub drops), no pen, and no hit on "Series A", "Seth", "broken" or "die"; a cash register on "Google".
+# sound effects: the team's library (Drive "SFX" folder; #39), plus Epidemic Sound. v3.2 (the team's notes on v3 and
+# the user's): no transition sounds at all (whooshes, swings, flashes, the riser, the glitch, sub drops), no pen, and
+# no hit on "Series A", "Seth", "broken" or "die"; a cash register on "Google". v4: the paper and the pops are gone; a
+# camera click (the team's shutter) on the flash that introduces Seth, a digital camera click (Epidemic Sound,
+# "Digital, Take Picture, Shutter 02", its first shot) on his mom, and a Boeing 737 taking off (Epidemic Sound,
+# 6.2-8.6 s of the recording, faded) very low under the globe.
 # Peak = seconds from the file's start to its transient, so a sound's hit lands on its word; volumes level them.
-SFX_PEAK = {"hit_cine": 0.05, "impact": 0.03, "hit_low": 0.05, "digital": 0.0, "clock": 0.0, "paper": 0.06,
-            "pop": 0.10, "cash": 0.30}
-SFX_LEN = {"hit_cine": 3.5, "impact": 3.0, "hit_low": 2.64, "digital": 1.72, "clock": 3.26, "paper": 2.57, "pop": 0.4,
-           "cash": 2.25}
-SFX_VOL = {"hit_cine": 0.38, "impact": 0.4, "hit_low": 0.8, "digital": 0.3, "clock": 0.5, "paper": 0.5, "pop": 0.2,
-           "cash": 0.9}
+SFX_PEAK = {"hit_cine": 0.05, "impact": 0.03, "hit_low": 0.05, "digital": 0.0, "clock": 0.0, "cash": 0.30,
+            "shutter": 0.11, "digicam": 0.04, "plane": 0.0}
+SFX_LEN = {"hit_cine": 3.5, "impact": 3.0, "hit_low": 2.64, "digital": 1.72, "clock": 3.26, "cash": 2.25,
+           "shutter": 1.0, "digicam": 0.5, "plane": 2.4}
+SFX_VOL = {"hit_cine": 0.38, "impact": 0.4, "hit_low": 0.8, "digital": 0.3, "clock": 0.5, "cash": 0.9,
+           "shutter": 0.45, "digicam": 0.6, "plane": 0.25}
 SFX_SKIP = {}   # seconds of silence at the head of a file: played from there
 
 
@@ -359,8 +384,11 @@ ser = s.ground_block(c(25), c(27), "ground_b", f"""
   <div class="echo serif" style="position:absolute;left:0;right:0;top:796px;text-align:center;font-size:250px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(251,248,236,0.22);white-space:nowrap;opacity:0;">Series A</div>""")
 s.js.append(f'tl.set("#{ser} .echo", {{opacity: 1}}, {r3(s.L(t(25)) + 2 * F)});')
 s.flash(c(25), 1)
-s.shot("assets/clips/sf3_young.mp4", c(27), c(29), 0.1, ("push", 1.04, 1.08), origin="40% 45%")   # "He said": no caption
-s.shot("assets/clips/sch_c.mp4", c(29), S1_END, 0.3, ("punch", [(c(29), 1.06, 0, 0), (c(32), 1.18, -40, 10)]), origin="30% 35%", kind="dim")
+# "He said, We're not even raising money yet": one take of young Seth talking, his co-founder Sandy Jen beside him
+# (v4: the user asked why his face was so zoomed in at 7 s; that close-up came from a vertical reel enlarged 1.8x.
+# This is the interview's own framing, and Seth is the one speaking while his line is quoted; v3.2 cut to a shot of
+# Sandy talking here, and a second two-shot from the same interview would have made a jump cut)
+s.shot("assets/clips/sch_e.mp4", c(27), S1_END, 0.05, ("push", 1.0, 1.06), origin="33% 25%", kind="dim")
 
 # =============================================================== s02: Seth: "No, no, no, we are doing your Series A"
 S2_END = round(seg_span("v2")[0] - 2 * F, 3)
@@ -380,6 +408,7 @@ s = scene("s03", S2_END, S3_END)
 s.shot("assets/clips/mosaic.mp4", S2_END, c(48), 0.0, ("push", 1.0, 1.03), kind="doc")
 wash = s.block(t(46) - 2 * F, t(46) + F, "", style="background:#ffffff;", z=70)
 s.js.append(f'tl.set("#{wash}", {{opacity: 0.55}}, {r3(s.L(t(46)) - 2 * F)}); tl.set("#{wash}", {{opacity: 0.85}}, {r3(s.L(t(46)) - F)}); tl.set("#{wash}", {{opacity: 0.35}}, {r3(s.L(t(46)))});')
+sfx("shutter", t(46) - 2 * F)   # v4: a camera click on the flash that introduces "Seth" (its click on the brightest frame)
 nm = s.block(t(44) - F, c(48), f"""
   <div class="this sans" style="position:absolute;left:0;right:0;top:318px;text-align:center;font-size:80px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SANS};opacity:0;">This is</div>
   <div style="position:absolute;left:0;right:0;top:410px;text-align:center;white-space:nowrap;">
@@ -557,7 +586,6 @@ for a, b, (cx, cy), sc0, sc1 in PAGE_VISITS:
             st = max(a, wa)
             s.js.append(f'tl.set("#{pid} .ln-{k}", {{"--p": "{p_a:.1f}px"}}, 0);')
             s.js.append(f'tl.fromTo("#{pid} .ln-{k}", {{"--p": "{p_a:.1f}px"}}, {{"--p": "{bnd["x1"] + EDGE}px", duration: {r3(wb - st)}, ease: "none", immediateRender: false}}, {r3(s.L(st))});')
-sfx("paper", c(97), 0.45)
 s.shot("assets/clips/sv_int_b.mp4", c(104), c(110), 0.9, ("push", 1.05, 1.1), origin="50% 40%", kind="dark")   # after the source's dissolve
 # "Millions of people, not one" (#23): a grid of square portraits through a fisheye, one face out to sixty
 s.shot("assets/clips/faces.mp4", c(114), c(117), 0.0, None, kind="dim")
@@ -575,6 +603,7 @@ mp = s.shot("assets/clips/mom.mp4", c(132), c(135), 2.6, ("punch", [(c(132), 1.6
             origin=f"{MOM_C[0]}px {MOM_C[1]}px", kind="mom", extra=mom_extra)
 for k, op in enumerate([0.0, 0.9, 0.0, 0.55, 0.0]):
     s.js.append(f'tl.set("#{mp} .mg", {{opacity: {op}}}, {r3(s.L(c(132)) + (k + 2) * F)});')
+sfx("digicam", c(132) + 2 * F)   # v4: a digital camera click on her first, brightest flicker
 s.shot("assets/clips/senior_tab.mp4", c(135), c(137), 0.2, ("push", 1.04, 1.09), origin="50% 45%", kind="dim")
 # the globe (#29 #30 #31 #32 #33): a plain textured ground, the US on an orthographic globe (tools/make_globe.mjs),
 # bigger pins, labels clear of the line, and the line itself drawn with p5.brush (tools/make_arc.cjs), uncovered
@@ -619,8 +648,8 @@ s.js.append(f'tl.fromTo("#{gl} .am", {{attr: {{"stroke-dashoffset": 100}}}}, {{a
 blur_in(s, f"#{gl} .mi", ARC_A + 0.22)
 pop_in(s, f"#{gl} .pC", ARC_A + 0.4)
 blur_in(s, f"#{gl} .lC", ARC_A + 0.45)
-sfx("pop", GA + 0.2, 0.3)
-sfx("pop", ARC_A + 0.4, 0.3)
+# v4: no pops on the pins; a plane taking off, very low, from just before the globe until the next shot
+sfx_at("plane", GA - 0.2, None, round(GB - GA + 0.45, 3))
 
 # =============================================================== s07: not an app; an agency; caregivers; broken
 S7_END = seth_start("s3")
@@ -628,28 +657,26 @@ s = scene("s07", S6_END, S7_END)
 s.shot("assets/clips/phone2.mp4", c(144), c(150), 0.0, ("punch", [(c(144), 1.04, 0, 0), (c(147), 1.22, -60, -40)]), origin="45% 60%")
 s.shot("assets/clips/sv_int_c.mp4", c(150), c(153), 0.3, ("push", 1.1, 1.15), origin="50% 45%", kind="dark")
 s.shot("assets/clips/office.mp4", c(153), c(157), 0.0, ("push", 1.04, 1.1), kind="dim")
-# "in the Bay Area": the globe again, close on San Francisco
-bx_, by_ = G["bay"]["sf"]
-bay = s.ground_block(c(157), c(161), "ground_b", f"""
-  <div class="bw" style="position:absolute;inset:0;transform-origin:{bx_:.0f}px {by_:.0f}px;">
-    <img src="assets/img/globe_bay.svg" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;">
-    <div class="pB" style="position:absolute;left:{bx_ - 32:.0f}px;top:{by_ - 86:.0f}px;opacity:0;">{PIN}</div>
-    <div class="nm serif" style="position:absolute;right:{1920 - bx_ + 70:.0f}px;top:{by_ - 150:.0f}px;font-size:200px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};white-space:nowrap;opacity:0;">Bay Area</div>
-  </div>""")
-s.js.append(f'tl.fromTo("#{bay} .bw", {{scale: 1.0}}, {{scale: 1.08, duration: {r3(c(161) - c(157))}, ease: "expo.out", immediateRender: false}}, {r3(s.L(c(157)))});')
-pop_in(s, f"#{bay} .pB", c(157) + 0.04)
+# "in the Bay Area" (v4: the team asked for the Bay Area's world-famous landmarks in place of the map and its pop):
+# the Golden Gate Bridge, Alcatraz and the Transamerica Pyramid (Pexels footage), cut fast, "Bay Area" over them
+BA, BB = c(157), c(161)
+BX1, BX2 = round(BA + 0.36, 3), round(BA + 0.66, 3)
+s.shot("assets/clips/bay_gg.mp4", BA, BX1, 0.0, ("push", 1.04, 1.08), origin="30% 30%", kind="dim")
+s.shot("assets/clips/bay_alc.mp4", BX1, BX2, 0.0, ("push", 1.04, 1.08), origin="50% 52%", kind="dim")
+s.shot("assets/clips/bay_tp.mp4", BX2, BB, 0.0, ("push", 1.04, 1.08), origin="62% 40%", kind="dim")
+bay = s.block(BA, BB, f"""
+  <div class="nm serif" style="position:absolute;left:0;right:0;top:690px;text-align:center;font-size:200px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};white-space:nowrap;opacity:0;">Bay Area</div>""", z=80)
 bt = s.L(t(159)) - F
 s.js.append(f'tl.set("#{bay} .nm", {{opacity: 1, scale: 1.04, filter: "blur(14px)", textShadow: "{GLOW_BLOOM}"}}, {r3(bt)}); tl.set("#{bay} .nm", {{scale: 1.015, filter: "blur(5px)", textShadow: "{GLOW_HOT_SERIF}"}}, {r3(bt + F)}); tl.set("#{bay} .nm", {{scale: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SERIF}"}}, {r3(bt + 4 * F)});')
-sfx("pop", c(157) + 0.04, 0.3)
 # "with real caregivers" (#36 #6 #37): three caregivers in quick succession, all video
-B1, B2 = round(c(161) + 0.287, 3), round(c(161) + 0.697, 3)
+B1, B2 = round(c(161) + 0.29, 3), round(c(161) + 0.72, 3)
 s.shot("assets/clips/cg_a.mp4", c(161), B1, 0.0, ("push", 1.04, 1.07), origin="40% 40%", kind="dim")
 s.shot("assets/clips/cg_b.mp4", B1, B2, 0.0, ("push", 1.04, 1.07), origin="60% 40%", kind="dim")
 s.shot("assets/clips/cg_c.mp4", B2, c(164), 0.0, ("push", 1.04, 1.07), origin="40% 40%", kind="dim")
 # "going into real homes": the house, then the hug
-HG = round(c(168) - 0.69, 3)
+HG = round(c(164) + 0.52, 3)     # the house's whole 0.53 s (0.27 s of source, slowed 2x), then the hug
 s.shot("assets/clips/house.mp4", c(164), HG, 0.0, ("push", 1.04, 1.08), kind="dim")
-s.shot("assets/clips/hug_v.mp4", HG, c(168), 0.44, ("push", 1.08, 1.13), origin="45% 40%", kind="dim")
+s.shot("assets/clips/hug_v.mp4", HG, c(168), 0.22, ("push", 1.08, 1.13), origin="45% 40%", kind="dim")   # after its cut at 0.15 s
 # "And it was so broken, they nearly quit" (#38): one take, plain colour -> a 4-frame glitch -> black and white
 GL = round(t(172) - F, 3)
 s.shot("assets/clips/sv_int_a.mp4", c(168), GL, 0.9, ("push", 1.06, 1.1), origin="50% 40%", kind="dark")
@@ -703,13 +730,12 @@ for k, name in enumerate(["TL", "LED", "R"]):   # the light skips C, where the c
     s.js.append(f'tl.set("#{gid} .g{name} .wt", {{opacity: 1}}, {r3(g0 + (3 + 2 * k) * F)}); tl.set("#{gid} .g{name} .wt", {{opacity: 0}}, {r3(g0 + (5 + 2 * k) * F)});')
 s.flash(c(191), 1)
 sfx("impact", t(191), 0.42)
-# "sending a person into the homes": Seth's own slide from 2015, as a negative (white type on near-black), the
-# "Old world" line underlined in Honor yellow on "sending", drawn with cubic-bezier(0.22, 1, 0.36, 1)
-s.bezier = True
-s.shot("assets/img/slide_neg.jpg", c(194), c(200), move=("push", 1.02, 1.06), origin="50% 30%", kind="doc")
-ul = s.block(c(194), c(200), f'<div class="ulw" style="position:absolute;inset:0;transform-origin:50% 30%;"><div class="ul" style="position:absolute;left:192px;top:522px;width:1626px;height:6px;border-radius:3px;background:{ACCENT};box-shadow:0 0 14px rgba(245,184,28,0.55);transform-origin:0 50%;"></div></div>', z=60)
-s.js.append(f'tl.fromTo("#{ul} .ulw", {{scale: 1.02}}, {{scale: 1.06, duration: {r3(c(200) - c(194))}, ease: "none", immediateRender: false}}, 0);')
-s.js.append(f'tl.set("#{ul} .ul", {{scaleX: 0}}, 0); tl.fromTo("#{ul} .ul", {{scaleX: 0}}, {{scaleX: 1, duration: 0.55, ease: easeDraw, immediateRender: false}}, {r3(s.L(t(197)))});')
+# "the whole business was sending a person" (v4: the user asked for footage of people in masks walking around the
+# world in place of the 2015 slide): London's Oxford Street at night, a Hong Kong crossing, Nara (Pexels stock),
+# in black and white like the rest of the COVID beat; the cuts land on "was" and "a"
+s.shot("assets/clips/cov_ldn.mp4", c(194), c(196), 0.0, ("push", 1.04, 1.08), origin="60% 35%", kind="darkbw")
+s.shot("assets/clips/cov_hk.mp4", c(196), c(198), 0.0, ("push", 1.04, 1.08), origin="50% 70%", kind="darkbw")
+s.shot("assets/clips/cov_nara.mp4", c(198), c(200), 0.0, ("push", 1.04, 1.07), origin="30% 45%", kind="dimbw")
 s.shot("assets/clips/gran.mp4", c(200), c(206), 1.0, ("push", 1.08, 1.15), origin="0% 50%", kind="bw")
 # "most likely to die from it" (#41 #8): the words set as one lockup, on the textured ground until "die", which cuts
 # to an ambulance at night (the team's note on v3; Higgsfield, prompt in README.md): the van in the right third,
@@ -775,6 +801,7 @@ PANEL = (1010, 910)
 s.shot("assets/clips/stage.mp4", END_A, c(267), 0.5, ("push", 1.0, 1.05), origin="56% 40%", kind="doc", panel=(*PANEL, 625))   # Seth mid-panel
 s.shot("assets/clips/cg_hands.mp4", c(267), c(269), 0.05, ("push", 1.04, 1.09), origin="45% 45%", panel=(*PANEL, 430))
 s.shot("assets/img/stage_red.jpg", c(269), DURATION, move=("push", 1.06, 1.12), origin="47% 30%", panel=(*PANEL, 450))
+s.flash(round(math.floor(MUSIC_FINAL * 30) / 30, 3), 1)   # v4: the track's final hit, 0.4 s after "world"
 
 
 # ================================================================ captions
@@ -829,7 +856,7 @@ GROUPS = [
     ("So they didn't build an / *app.", dict(at="tl")),
     ("They opened an", dict(at="bc")),
     ("_actual / *home *care *agency", dict(at="bc")),
-    ("~ ~ ~ ~", {}),                                            # "in the Bay Area": the map
+    ("~ ~ ~ ~", {}),                                            # "in the Bay Area": the landmarks
     ("with real / *caregivers", dict(at="bl")),
     ("going into real / *homes.", dict(at="bl")),
     ("And it was so / **broken,", dict(at="bl", hero=250)),
@@ -1036,18 +1063,34 @@ def captions_html():
 
 
 # ================================================================ index.html
-# "Every Living Breathing Moment" (the user's upload, v3.2). The track drops out and comes back in four times
-# (60.98, 69.08, 76.54, 83.42 s); the last and biggest re-entry lands on "Today", which puts the dips under "They
-# stayed. Then COVID hit", under Seth's "are we potentially k*lling people" and under "to get out of bed".
-MUSIC_SRC = "assets/audio/music_elbm.mp3"
-MUSIC_CLIMAX = 83.42
-MUSIC_IN = round(MUSIC_CLIMAX - t(261), 3)
+# The music (constants at the top): the track drops out and comes back in four times (60.98, 69.08, 76.54, 83.42 s
+# in the track); with the last and biggest re-entry on "Today", the others land on "broken", "into the homes" and in
+# Seth's "you will k*ll them if you don't". Two <audio> clips play it: music_a up to the cut, music_b from the cut to
+# the end. The lane (film seconds; each clip gets its own span, in its own time) keeps the music about 9-15 dB under
+# the voice (3 s short-term) and lifts it once the voice ends, so the final hit lands full.
 MUSIC_GAIN = 0.11   # its film section measures -10.0 LUFS at full level (Power Pulse's sat at -29 LUFS in the mix)
-# The track opens sparse (a hit every ~4 s), so at one level the first 16 s sit 19-27 dB under the voice while its
-# loud passages come within 7-9 dB: the lane lifts the opening and eases the music under "die" and Seth's line, so
-# the music sits about 9-15 dB under the voice (3 s short-term), as v3's did (8-18 dB).
-MUSIC_LANE = [(0, 0.28), (14.5, 0.28), (18.5, MUSIC_GAIN), (52.4, MUSIC_GAIN), (52.8, 0.09), (55.4, 0.09),
-              (55.8, MUSIC_GAIN), (DURATION, MUSIC_GAIN)]
+MUSIC_LANE = [(0, 0.30), (21.5, 0.30),            # the intro is quiet in the track: up, to sit ~12-15 dB under the voice
+              (24.0, 0.16), (29.5, MUSIC_GAIN),   # the build ("jealous" to "rules") comes down in two steps
+              (57.3, MUSIC_GAIN), (57.8, 0.085),  # "most likely to die" / "Oh my God": the voice drops ~2 dB, so does the music
+              (61.3, 0.085), (61.8, MUSIC_GAIN),
+              (74.15, MUSIC_GAIN), (74.4, 0.09),  # "in the world" is said softer: the music gives it 1.7 dB
+              (75.05, 0.09), (75.45, 0.35),       # the voice ends ("world." 75.01): the music swells 12 dB into the
+              (DURATION, 0.35)]                   # final hit at 75.495 (about 2 dB under the voice's level) and rings out
+
+
+def lane_points(a, b):
+    """The music lane between film times a and b, in clip time (a lane holds its first and last values)."""
+    xs, vs = [p[0] for p in MUSIC_LANE], [p[1] for p in MUSIC_LANE]
+
+    def at(tt):
+        if tt <= xs[0]:
+            return vs[0]
+        for k in range(1, len(xs)):
+            if tt <= xs[k]:
+                return round(vs[k - 1] + (vs[k] - vs[k - 1]) * (tt - xs[k - 1]) / (xs[k] - xs[k - 1]), 4)
+        return vs[-1]
+    pts = [(a, at(a))] + [(x, v) for x, v in MUSIC_LANE if a < x < b] + [(b, at(b))]
+    return {"version": 1, "lanes": [{"target": "volume", "points": [{"t": round(x - a, 3), "v": v} for x, v in pts]}]}
 
 
 def index_html():
@@ -1078,10 +1121,14 @@ def index_html():
         lanes[lane] = start + length
         audio.append(f'<audio id="fx{k:03d}" class="clip" src="assets/sfx/{name}.mp3" data-start="{r3(start)}" data-duration="{r3(length)}" '
                      f'data-media-start="{r3(skip)}" data-volume="{v}"{fade} data-track-index="{11 + lane}"></audio>')
-    lane = {"version": 1, "lanes": [{"target": "volume", "points": [{"t": round(tt, 3), "v": v} for tt, v in MUSIC_LANE]}]}
-    audio.append(f'<audio id="music" class="clip" src="{MUSIC_SRC}" data-start="0" data-duration="{r3(DURATION)}" '
-                 f'data-media-start="{MUSIC_IN}" data-volume="1" data-fade-in="0.2" data-fade-out="1.0" data-track-index="10" '
-                 f"data-automation='{json.dumps(lane, separators=(',', ':'))}'></audio>")
+    ma_end = round(MUSIC_SPLICE + XF / 2, 3)          # music_a: the track up to the cut
+    mb_start = round(MUSIC_SPLICE - XF / 2, 3)        # music_b: from the cut to its final hit and ring
+    for mid, st, en, ms, fi, fo, trk in (("music", 0.0, ma_end, MUSIC_IN, 0.2, XF, 10),
+                                         ("music-end", mb_start, DURATION, round(SPLICE_B - XF / 2, 3), XF, 0.6, 7)):
+        lane = lane_points(st, en)
+        audio.append(f'<audio id="{mid}" class="clip" src="{MUSIC_SRC}" data-start="{r3(st)}" data-duration="{r3(en - st)}" '
+                     f'data-media-start="{r3(ms)}" data-volume="1" data-fade-in="{fi}" data-fade-out="{fo}" data-track-index="{trk}" '
+                     f"data-automation='{json.dumps(lane, separators=(',', ':'))}'></audio>")
     hosts_s = "\n      ".join(hosts)
     audio_s = "\n      ".join(audio)
     return f"""<!doctype html>
@@ -1121,4 +1168,5 @@ if __name__ == "__main__":
         sc.write()
     open(os.path.join(COMP, "captions.html"), "w").write(captions_html())
     open(os.path.join(HERE, "index.html"), "w").write(index_html())
-    print(f"wrote {len(SCENES)} scenes + captions + index.html; {len(SFX)} sound effects; film {DURATION} s")
+    print(f"wrote {len(SCENES)} scenes + captions + index.html; {len(SFX)} sound effects; film {DURATION} s "
+          f"(voice ends {VOICE_END}; music in at {MUSIC_IN}, cut at {MUSIC_SPLICE}, final hit {MUSIC_FINAL})")

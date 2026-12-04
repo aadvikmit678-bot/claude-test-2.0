@@ -1,6 +1,6 @@
 # cal-ai: Seth Sternberg / Honor edit
 
-A 68.6 s 16:9 documentary reel built in HyperFrames from the user's script, voiceover (`david_1.mp3`), the five
+A 76.9 s 16:9 documentary reel built in HyperFrames from the user's script, voiceover (`david_1.mp3`), the five
 Not Another CEO podcast clips of Seth Sternberg and the B-roll in the Drive folder "Seth Sternberg Edit".
 v3 answers the team's 51 Frame.io comments on v2 (https://f.io/omey7089): no photo cards, white glowing type that is
 bigger and set tighter, a tracked name box on the hook, the chart in the film's style, a handwritten rules page, a
@@ -12,18 +12,36 @@ v3.2 answers the team's 10 comments on the v3 render (https://f.io/HfN3InZr) and
 - a cash register on "Google";
 - an ambulance on "die";
 - the user's track "Every Living Breathing Moment" as the music.
+
+v4 answers the user's notes on the v3.2 render:
+- the narrator back at normal speed (`vo.wav`; the film is 76.9 s, from 68.6 s);
+- at 7 s the zoomed-in close-up of young Seth (a vertical reel enlarged 1.8x) is now the Techonomy interview's own
+  two-shot of Seth and Sandy Jen;
+- a camera shutter as "Seth" is introduced, and a digital camera click when the white flicker highlights his mom;
+- no paper-unfold sound on the rules page, and no pops on the globe or in the Bay Area;
+- a jet taking off, very low, under the line from San Francisco to Connecticut;
+- the Bay Area as three world-famous landmarks (the Golden Gate Bridge, Alcatraz, the Transamerica Pyramid) in place of
+  the map;
+- in place of Seth's 2015 slide, people in masks walking through London, Hong Kong and Nara during COVID;
+- the music edited to end on its high point: its biggest re-entry lands on "Today", a cut on the beat jumps to the
+  track's final hit, which lands just after "in the world", and the music swells into it as the voice ends.
+
+v4.1 fixes what the review of the v4 render found: the new shot at 7 s made a jump cut into a second two-shot from
+the same interview, so "He said, 'We're not even raising money yet'" is now one take of Seth talking.
+
 `SPEC.md` has the brief, the audio clock, the set pieces and the type system; `REVIEW.md` has the delivery note.
-v3 (Power Pulse, 96 effects) is in git at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at `82caa29`.
+v3.2 is in git at `c375c08`, v3 (Power Pulse, 96 effects) at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at
+`82caa29`.
 
 ## Render
 
 ```bash
 cd cal-ai
-npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v3.2.mp4
+npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v4.1.mp4
 ```
 
 `npm run check` validates the project first. In a container without a GPU the full check can time out; run it in
-ranges instead (`check --range 0,27`, `27,54`, `54,68.568`).
+ranges instead (`check --range 0,27`, `27,54`, `54,76.9`).
 
 ## Rebuild from the sources
 
@@ -31,13 +49,26 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 
 1. Download the Drive folder and save each file under the name in `tools/drive_files.tsv` (one folder, `$SRC`).
 2. Audio: `SRC=<folder> VO=<path to david_1.mp3> python3 -I tools/prep_audio.py` levels the VO and Seth's lines and
-   makes the 115% voiceover (`--fast` remakes only that, from `vo.wav`; needs ffmpeg with rubberband).
-3. Pictures: `SRC=<folder> python3 -I tools/prep_media.py --v3` cuts the v3 clips (crops are in source pixels);
-   without `--v3` it makes every list (v2's too), `--only=id,id` just the named ones.
+   makes the 115% voiceover that v3 played (`--fast` remakes only that, from `vo.wav`; needs ffmpeg with rubberband).
+   v4 plays `vo.wav` at normal speed (`SPEED` in `tools/clock.py`).
+3. Pictures: v4's six stock shots come from Pexels (the free Pexels licence; no attribution required). Save each in
+   `$SRC` as `pexels_<id>.mp4` from `https://videos.pexels.com/video-files/<id>/<id>-<size>_<fps>fps.mp4`:
+
+   | id | size_fps | Shot | Page |
+   | --- | --- | --- | --- |
+   | 6093821 | hd_1920_1080_30 (720p inside) | London, Oxford Street at night, masks | https://www.pexels.com/video/people-walking-on-the-sidewalk-6093821/ |
+   | 8469243 | hd_1920_1080_25 | Hong Kong, a crossing, masks | https://www.pexels.com/video/people-wearing-face-mask-outdoors-8469243/ |
+   | 17431547 | hd_1920_1080_60 | Nara, Japan, a crowded street, masks | https://www.pexels.com/video/people-wearing-face-masks-walk-through-a-crowded-area-17431547/ |
+   | 8320073 | uhd_2560_1440_25 | the Golden Gate Bridge (drone) | https://www.pexels.com/video/drone-footage-of-the-golden-gate-bridge-8320073/ |
+   | 20070524 | hd_1920_1080_30 | Alcatraz (from a San Francisco show reel, at 58.6 s) | https://www.pexels.com/video/san-francisco-show-reel-20070524/ |
+   | 10689266 | hd_1920_1080_30 | the Transamerica Pyramid (aerial) | https://www.pexels.com/video/aerial-cityscape-of-san-francisco-10689266/ |
+
+   Then `SRC=<folder> python3 -I tools/prep_media.py --v4` cuts the v4 clips (`--v3`, `--v2` the earlier lists; crops
+   are in source pixels); with no flag it makes every list, `--only=id,id` just the named ones.
 4. AI plates: generate the five images below with Higgsfield (GPT Image 2.6, 16:9, high, 2k), save them as
    `rules_page.png`, `ground_a.png`, `ground_b.png`, `faces.png`, `ambulance.png` in one folder, then
    `HF=<folder> python3 -I tools/make_plates.py` (the rules page with and without its ink, the two grounds, the faces
-   clip, the negative of Seth's slide and the ambulance).
+   clip, the negative of Seth's slide that v3 used, and the ambulance; `--only=faces` remakes one).
 5. The hook: `python3 -I tools/track_marc.py` tracks Marc Andreessen's head (`tools/data/marc_track.json`).
 6. The globe: `GEO=<node_modules with d3-geo, topojson-client, world-atlas, us-atlas> node tools/make_globe.mjs`,
    then `BRUSH_JS=<p5.brush standalone brush.js> node tools/make_arc.cjs` (Playwright's Chromium) for the brush line.
@@ -52,23 +83,27 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | the voice, Seth's lines, the music bed and its volume lane, the 17 sound effects, and one host per scene |
+| `index.html` | the voice, Seth's lines, the music (two clips cut on the beat, each with its volume lane), the 16 sound effects, and one host per scene |
 | `compositions/s01.html` … `s12.html` | one scene per section of the script (footage, set pieces, counters) |
 | `compositions/captions.html` | every caption group, on the captions track |
 | `assets/clips`, `assets/img` | the cut shots, stills and plates (graded in the composition with `data-color-grading`) |
-| `assets/audio` | `vo.wav`, `vo_fast.wav` (115%), `seth_1-5.wav` (levelled), `music_elbm.mp3` |
-| `assets/sfx` | the team's sound effects and a cash register |
+| `assets/audio` | `vo.wav` (v4), `vo_fast.wav` (115%, v3), `seth_1-5.wav` (levelled), `music_elbm.mp3` |
+| `assets/sfx` | the team's sound effects, a cash register, a digital camera and a jet taking off |
 | `assets/fonts` | Instrument Serif, TeX Gyre Heros Bold, Inter Tight 800 (copied from `../jpm-dimon`) |
 | `tools/data` | word times, the head track, the globe's pin positions, the rules page's line bands |
 
 ## Credits
 
 **Music:** "Every Living Breathing Moment", the user's upload (`audio/music_elbm.mp3`, the file as given; its tags
-name no artist). v3 used "Power Pulse" by Christoffer Moe Ditlevsen (Epidemic Sound), in git at `797c965`.
+name no artist). v4 plays it from 12.2 s, so its biggest re-entry (83.42 s in the track) lands on "Today", then cuts
+from 84.91 s to 97.42 s (both on the downbeat, a 10 ms crossfade) so its final hit (100.21 s) lands 0.4 s after the
+last word and rings out for 1.4 s. v3 used "Power Pulse" by Christoffer Moe Ditlevsen (Epidemic Sound), in git at
+`797c965`.
 
-**Sound effects:** the team's library (the Drive "SFX" folder), trimmed and converted to MP3, and one effect from the
-user's Epidemic Sound account. v3.2 uses no transition sounds, so the whooshes, swings, flashes, shutters, riser,
-glitch, sub drop and pencil of v3 are gone from `assets/sfx` (they are in git at `797c965`).
+**Sound effects:** the team's library (the Drive "SFX" folder), trimmed and converted to MP3, and three effects from
+the user's Epidemic Sound account. v3.2 uses no transition sounds, so the whooshes, swings, flashes, shutters, riser,
+glitch, sub drop and pencil of v3 are gone from `assets/sfx` (they are in git at `797c965`); v4 removed the paper
+and the pops (in git at `c375c08`).
 
 | File | Source file |
 | --- | --- |
@@ -77,9 +112,13 @@ glitch, sub drop and pencil of v3 are gone from `assets/sfx` (they are in git at
 | `sfx/hit_low.mp3` | hit_1.mp3 (team) |
 | `sfx/digital.mp3` | digital_text_01.wav (team) |
 | `sfx/clock.mp3` | clock_ticking.mp4 (team) |
-| `sfx/paper.mp3` | paper_1.mp3 (team) |
-| `sfx/pop.mp3` | pop_up.wav (team) |
+| `sfx/shutter.mp3` | camera_shutter.wav (team), on "Seth" (v4) |
 | `sfx/cash.mp3` | "Cash Register, Kaching, Money" (Epidemic Sound) |
+| `sfx/digicam.mp3` | "Communications, Camera, Digital, Take Picture, Shutter 02" (Epidemic Sound), its first 0.5 s, on the mom highlight (v4) |
+| `sfx/plane.mp3` | "Aircraft, Jet, Boeing 737, Take Off" (Epidemic Sound), 6.2–8.6 s of it with fades, under the globe (v4) |
+
+**Stock footage** (v4): six Pexels videos under the free Pexels licence, listed with their pages in "Rebuild from
+the sources" above.
 
 **AI images** (the user's choice: Higgsfield), GPT Image 2.6, 16:9, quality high, 2k:
 - `rules_page`: "Top-down overhead photograph of a single sheet of off-white cotton writing paper lying flat on a dark
@@ -118,9 +157,13 @@ The faces are generated people, not Honor's clients or caregivers.
 
 ## Open items
 
-- "SF 1/2/3" in the Drive folder are finished vertical Not Another CEO reels, not San Francisco footage. v3 uses three
-  of their moments (young Seth at Meebo, Seth at the mic, Seth at a Meebo screen), cropped clear of their captions.
+- "SF 1/2/3" in the Drive folder are finished vertical Not Another CEO reels, not San Francisco footage. v3 used three
+  of their moments (young Seth at Meebo, Seth at the mic, Seth at a Meebo screen), cropped clear of their captions;
+  v4 drops the young-Seth crop (the "zoomed in" note) and keeps the other two.
 - The users chart runs from 0 to the script's 100M across 2005–2012 (Meebo's launch to its sale to Google); the
   curve between those points is illustrative, not data. "2,600 miles" is the great-circle distance San Francisco →
   Hartford (2,619 mi), rounded.
-- The team's note #48 asked for a faster pace; v3 is 8 s shorter than v2 from the 115% voiceover and tighter gaps.
+- The team's note #48 asked for a faster pace; v3 was 8 s shorter than v2 from the 115% voiceover and tighter gaps.
+  v4 has the narrator back at normal speed (the user's note), so it is 76.9 s; the gaps stay tight.
+- The COVID shots are Pexels stock of people in masks in London, Hong Kong and Nara, not Honor's own; their pages
+  give no dates.

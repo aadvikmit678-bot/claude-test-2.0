@@ -1,11 +1,11 @@
-"""The audio clock of the cal-ai film (v3): which audio plays when, in film seconds.
+"""The audio clock of the cal-ai film (v4): which audio plays when, in film seconds.
 
-v3 (the team's notes): the narrator at 115% (vo_fast.wav, pitch kept), pauses longer than 0.12 s cut down to
-0.08 s (cuts sit inside the silence), pieces butted with 0.02-0.04 s gaps. Seth's lines stay at normal speed, cut to
-the words of the script (its "..." marks where), at real pauses.
+v4 (the team's notes on v3.2): the narrator back at normal speed (vo.wav; v3 played vo_fast.wav at 115%). Kept from
+v3: pauses longer than 0.12 s cut down to 0.08 s (cuts sit inside the silence), pieces butted with 0.02-0.04 s gaps.
+Seth's lines play at normal speed, cut to the words of the script (its "..." marks where), at real pauses.
 
-Word times: the VO from tools/data/vo_words.json (Parakeet on the voiceover) divided by SPEED (checked against a
-Parakeet pass on vo_fast.wav: median offset 3 ms), Seth's pieces from
+Word times: the VO from tools/data/vo_words.json (Parakeet on the voiceover) divided by SPEED (1.0 now; at 1.15 they
+matched a Parakeet pass on vo_fast.wav to a median 3 ms), Seth's pieces from
 tools/data/pieces/*.json (Parakeet run on each cut piece of the levelled audio, so they sit on the
 same timeline the film plays). Run this file to print every word in film time with its index.
 """
@@ -18,7 +18,7 @@ ROOT = os.path.dirname(HERE)
 FPS = 30
 KEEP = 0.04          # silence kept on each side of a compressed pause
 MIN_PAUSE = 0.12     # pauses longer than this get compressed
-SPEED = 1.15         # the narrator plays at 115% (vo_fast.wav)
+SPEED = 1.0          # the narrator at normal speed (v4; v3 played vo_fast.wav at 1.15)
 
 
 def silences(wav, thresh_db=-40.0, min_len=0.10, hop=0.01):
@@ -40,7 +40,7 @@ def silences(wav, thresh_db=-40.0, min_len=0.10, hop=0.01):
     return out
 
 
-VO_WAV = os.path.join(ROOT, "assets", "audio", "vo_fast.wav")
+VO_WAV = os.path.join(ROOT, "assets", "audio", "vo.wav" if SPEED == 1.0 else "vo_fast.wav")
 # the narrator's sections between Seth's lines (seconds in the original vo.wav; divided by SPEED for vo_fast.wav)
 VO_SECTIONS_SRC = {"v1": (0.0, 10.48), "v2": (10.72, 19.16), "v3": (19.25, 44.73), "v4": (44.84, 51.95), "v5": (52.05, 62.20)}
 VO_SECTIONS = {k: (round(a / SPEED, 3), round(b / SPEED, 3)) for k, (a, b) in VO_SECTIONS_SRC.items()}
@@ -81,7 +81,7 @@ def build():
                 starts.append(t)
                 t += pb - pa
             for i, ((pa, pb), t0) in enumerate(zip(pieces, starts)):
-                audio.append({"id": f"{seg}_{i:02d}", "seg": seg, "src": "vo_fast.wav", "in": round(pa, 3), "out": round(pb, 3), "film": round(t0, 3)})
+                audio.append({"id": f"{seg}_{i:02d}", "seg": seg, "src": os.path.basename(VO_WAV), "in": round(pa, 3), "out": round(pb, 3), "film": round(t0, 3)})
             # each word goes to the piece it overlaps most (ASR starts can sit a little before a pause ends)
             for w in vo_words:
                 # a word belongs to the section its onset (+80 ms) falls in, so none plays twice

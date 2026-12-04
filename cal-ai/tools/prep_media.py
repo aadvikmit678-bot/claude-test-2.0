@@ -1,7 +1,8 @@
 """Cut the shots used by the cal-ai film out of the Drive sources.
 
-Usage (from cal-ai/):  SRC=<folder with the Drive files> python3 -I tools/prep_media.py [--v2|--v3] [--only=id,id,...]
-  --v2 / --v3 make only that version's lists; --only makes just the named clips, stills or steps (mosaic, slide_top, next).
+Usage (from cal-ai/):  SRC=<folder with the Drive files> python3 -I tools/prep_media.py [--v2|--v3|--v4] [--only=id,id,...]
+  --v2 / --v3 / --v4 make only that version's lists; --only makes just the named clips, stills or steps (mosaic,
+  slide_top, next). v4 also reads Pexels files from SRC (see V4_VIDEOS).
 
 Drive folder "Seth Sternberg Edit" (files renamed on download, see tools/drive_files.tsv).
 Every clip is re-encoded to H.264 (CRF 18, keyframe every 12 frames for exact seeking),
@@ -103,6 +104,19 @@ V3_VIDEOS = [
     ("phone2",     "svstartups100_interview.mp4",    91.60,  93.60, None, 30, ""),
     ("house",      "companionship_carepro_4_6.mp4",   0.00,   0.27, None, 30, "slow:2.0"),
 ]
+# ---- v4 (the team's notes on v3.2). Young Seth at 7 s in a medium shot (the sf3_young close-up from the vertical
+# reel was enlarged 1.8x); real 2020-21 street footage of people in masks around the world, and the Bay Area's
+# landmarks, from Pexels (free licence, no attribution required; ids and pages in README.md). Download the Pexels
+# files into SRC as pexels_<id>.mp4 (videos.pexels.com/video-files/<id>/<id>-<size>_<fps>fps.mp4, sizes in README.md).
+V4_VIDEOS = [
+    ("sch_e",      "schonfeld_meebo_interview.mp4", 221.55, 223.95, None, 30, ""),   # Seth talking, Sandy Jen beside him (one take)
+    ("cov_ldn",    "pexels_6093821.mp4",              4.80,   5.60, None, 30, ""),   # London, Oxford Street at night
+    ("cov_hk",     "pexels_8469243.mp4",             15.20,  16.00, (240, 270, 1440, 810), 30, ""),   # Hong Kong crossing
+    ("cov_nara",   "pexels_17431547.mp4",             7.00,   7.80, None, 30, ""),   # Nara, Japan
+    ("bay_gg",     "pexels_8320073.mp4",              2.00,   2.80, None, 30, ""),   # the Golden Gate Bridge
+    ("bay_alc",    "pexels_20070524.mp4",            58.60,  59.40, None, 30, ""),   # Alcatraz
+    ("bay_tp",     "pexels_10689266.mp4",             5.00,   5.80, None, 30, ""),   # the Transamerica Pyramid
+]
 V2_STILLS = [
     ("honor_logo",  "robots_to_ai_podcast.mp4",  338.0, (240, 5, 800, 450), "full"),
     ("slide_sick",  "honor_human_service.mp4",   765.0, (0, 30, 1100, 619), "full"),
@@ -182,6 +196,7 @@ def crop_f(c):
 
 ONLY_V2 = "--v2" in sys.argv
 ONLY_V3 = "--v3" in sys.argv
+ONLY_V4 = "--v4" in sys.argv
 # --only a,b,c: just those clips / stills / steps (mosaic, slide_top, next)
 ONLY = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
 
@@ -190,12 +205,14 @@ def wanted(k):
     return ONLY is None or k in ONLY
 
 
-if ONLY_V3:
+if ONLY_V4:
+    VID_LIST, STILL_LIST = V4_VIDEOS, []
+elif ONLY_V3:
     VID_LIST, STILL_LIST = V3_VIDEOS, []
 elif ONLY_V2:
     VID_LIST, STILL_LIST = V2_VIDEOS, V2_STILLS
 else:
-    VID_LIST, STILL_LIST = VIDEOS + V2_VIDEOS + V3_VIDEOS, STILLS + V2_STILLS
+    VID_LIST, STILL_LIST = VIDEOS + V2_VIDEOS + V3_VIDEOS + V4_VIDEOS, STILLS + V2_STILLS
 
 for vid, src, a, b, crop, fps, extra in VID_LIST:
     if not wanted(vid):
@@ -226,7 +243,7 @@ for sid, src, t, crop, mode in STILL_LIST:
          "-vf", vf, "-q:v", "2", out])
     print("still", sid)
 
-if not ONLY_V3:
+if not (ONLY_V3 or ONLY_V4):
     if wanted("mosaic"):
         make_mosaic()
     if wanted("slide_top"):

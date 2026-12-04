@@ -1,4 +1,4 @@
-# Seth Sternberg / Honor: spec (v3.2, the team's notes)
+# Seth Sternberg / Honor: spec (v4, the user's notes on v3.2)
 
 **GOAL:** the viewer ends on "the largest in-home care network in the world" understanding why a founder who
 already won (Meebo, sold to Google) chose the hardest possible second company, nearly lost it twice, and stayed. It
@@ -24,11 +24,18 @@ two notes: "remove all the transition SFX used in the video", and the user's own
 Moment" as the music. The comments asked to remove the pen's scribbling and the sounds on "Series A", "Seth",
 "broken" and "die", to add a cash register ding on "Google", and to show an ambulance on "die".
 
-**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 68.57 s (2057 frames), ending 0.67 s after "in the world".
+**v4:** the user's notes on the v3.2 render. The narrator back at normal speed. At 7 s, no zoomed-in face. A camera
+click as Seth is introduced, and a digital camera click on the frame that highlights his mother. No paper-unfold
+sound, and no bubble pops: a jet taking off, very low, under the line to his mom, and the Bay Area shown as its
+world-famous landmarks. In place of the 2015 slide, people in masks walking around the world during COVID. And the
+music used so the film ends on its high point.
+
+**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 76.9 s (2307 frames). The last word ends at 75.01 s, the
+music's final hit lands at 75.50 s, and the film holds 1.4 s while it rings out.
 
 ## Pace
 Cuts counted the same way on every file: ffmpeg `scdet` (threshold 10) on a 320 px copy (hard cuts and flash frames
-alike). The v3.2 row is measured on its render (see `REVIEW.md`).
+alike). The v3.2 and v4.1 rows are measured on their renders (see `REVIEW.md`).
 
 | Film | Length | Cuts | Mean shot | Median shot |
 | --- | --- | --- | --- | --- |
@@ -36,39 +43,44 @@ alike). The v3.2 row is measured on its render (see `REVIEW.md`).
 | Reference 2, the user's Dimon reel (`Dfr4A2KvsIj`, 16:9) | 83.6 s | 145 | 0.57 s | 0.37 s |
 | v2 | 76.6 s | 93 | 0.81 s | 0.67 s |
 | v3.2 | 68.6 s | 95 | 0.71 s | 0.60 s |
+| v4.1 | 76.9 s | 100 | 0.76 s | 0.63 s |
 
 ## Audio clock (narrated: the voice is the clock)
 `tools/clock.py` is the source of truth; run it to print every word in film time.
-- The narrator plays at 115% (`vo_fast.wav`, made with rubberband, pitch kept). His pauses longer than 0.12 s are
-  cut down to 0.08 s, each cut inside the silence; his pieces butt together with 0.02–0.04 s gaps.
+- The narrator plays at normal speed (`vo.wav`; v3 played `vo_fast.wav` at 115%). His pauses longer than 0.12 s
+  are cut down to 0.08 s, each cut inside the silence; his pieces butt together with 0.02–0.04 s gaps.
 - Seth's lines stay at normal speed, cut to the words of the script at his own pauses.
 
 | Film time | Source | What is said |
 | --- | --- | --- |
-| 0.00–8.70 | VO (115%) 0.00–9.11, 5 pieces | "Marc Andreessen backed his first company … We're not even raising money yet." |
-| 8.74–10.38 | `seth_1` 4.16–5.80 | "No, no, no, we are doing your Series A." |
-| 10.42–17.42 | VO 9.32–16.66, 4 pieces | "This is Seth Sternberg … walked out 18 months later." |
-| 17.46–19.94 | `seth_2` 0.04–2.52 | "By the time I was at kind of 18 months at Google" |
-| 19.96–22.26 | `seth_3` 4.26–6.56 | "I'm just like jealous." |
-| 22.28–24.20 | `seth_2` 3.18–5.10 | "I just have to get back on the playing field." |
-| 24.24–45.55 | VO 16.74–38.90, 10 pieces | "So when he picked company number two … they nearly quit." |
-| 45.59–47.35 | `seth_4` 0.00–1.76 | "We actually thought we might have to shut the company down." |
-| 47.39–53.39 | VO 38.99–45.17, 3 pieces | "They stayed. Then COVID hit … most likely to die from it." |
-| 53.43–55.75 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k\*lling people?" |
-| 55.77–59.23 | `seth_5` 4.46–7.92 | "You could k\*ll someone … you will k\*ll them if you don't." |
-| 59.27–67.90 | VO 45.26–54.09, 4 pieces | "85% of their customers … the largest in-home care network in the world." |
-| 67.90–68.57 | no voice | the end card holds; the music fades out over the last 1.0 s. |
+| 0.00–9.96 | VO 0.00–10.48, 5 pieces | "Marc Andreessen backed his first company … We're not even raising money yet." |
+| 10.00–11.64 | `seth_1` 4.16–5.80 | "No, no, no, we are doing your Series A." |
+| 11.68–19.66 | VO 10.72–19.16, 5 pieces | "This is Seth Sternberg … walked out 18 months later." |
+| 19.70–22.18 | `seth_2` 0.04–2.52 | "By the time I was at kind of 18 months at Google" |
+| 22.20–24.50 | `seth_3` 4.26–6.56 | "I'm just like jealous." |
+| 24.52–26.44 | `seth_2` 3.18–5.10 | "I just have to get back on the playing field." |
+| 26.48–50.77 | VO 19.25–44.73, 12 pieces | "So when he picked company number two … they nearly quit." |
+| 50.81–52.57 | `seth_4` 0.00–1.76 | "We actually thought we might have to shut the company down." |
+| 52.61–59.48 | VO 44.84–51.95, 3 pieces | "They stayed. Then COVID hit … most likely to die from it." |
+| 59.52–61.84 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k\*lling people?" |
+| 61.86–65.32 | `seth_5` 4.46–7.92 | "You could k\*ll someone … you will k\*ll them if you don't." |
+| 65.36–75.10 | VO 52.05–62.20, 6 pieces | "85% of their customers … the largest in-home care network in the world." |
+| 75.10–76.90 | no voice | the music's final hit (75.50) rings out under the end card; 0.6 s fade at the end. |
 
 ## Music and sound
-- **Music:** "Every Living Breathing Moment" (the user's upload; it replaces v3's "Power Pulse"). The track drops out
-  and comes back in four times (track 60.98, 69.08, 76.54, 83.42 s). It enters at track 18.92 s so the last and
-  biggest re-entry lands on "Today" (64.50 s). That puts its dips under "They stayed. Then COVID hit", under Seth's
-  "are we potentially k\*lling people" and under "to get out of bed", and its re-entries on "going into real homes",
-  "sending a person", "into their home" and "Today".
-- **Music level:** gain 0.11, about −29 LUFS in the mix, where Power Pulse sat. The track opens sparse, so a lane
-  (`MUSIC_LANE` in `tools/build.py`) lifts it to 0.28 for the first 14.5 s and eases it to 0.09 under "die" and Seth's
-  line. It sits 8–20 dB (mean 12) under the voice, 3 s short-term, as v3's did. 0.2 s fade in, 1.0 s fade out.
-- **17 sound effects**, all on words and on-screen actions:
+- **Music:** "Every Living Breathing Moment" (the user's upload; it replaced v3's "Power Pulse"). The track drops out
+  and comes back in four times (track 60.98, 69.08, 76.54, 83.42 s). It enters at track 12.2 s so the last and
+  biggest re-entry lands on "Today" (71.22 s); the others land on "so broken", "the homes" and in Seth's "you will
+  k\*ll them if you don't".
+- **The ending on a high point** (v4): two `<audio>` clips of the track. The first plays to 72.71 s (track 84.91);
+  the second picks up at track 97.42, the same beat 12.5 s later, through a 10 ms crossfade, so the track's own final
+  hit (track 100.21) lands at 75.50 s, 0.49 s after "world." ends. The lane lifts the music 12 dB as the voice ends,
+  into the hit (about 2 dB under the voice's level), then it rings out for 1.4 s with a 0.6 s fade at the very end.
+- **Music level:** gain 0.11, about −29 LUFS in the mix. The track opens sparse, so a lane (`MUSIC_LANE` in
+  `tools/build.py`) holds it at 0.30 to 21.5 s, steps it down through the build ("jealous" to "rules") and eases it
+  to 0.085 under "most likely to die" and "Oh my God", where the voice is 2 dB quieter. It sits 8–18 dB under the
+  voice (3 s short-term), 9–15 dB for most of the film. 0.2 s fade in.
+- **16 sound effects**, all on words and on-screen actions:
   - an impact on the opening frame;
   - low hits on "second" and "jealous";
   - cinematic hits on "Millions" and "Today";
@@ -76,12 +88,14 @@ alike). The v3.2 row is measured on its render (see `REVIEW.md`).
   - a cash register on "Google" (Epidemic Sound: the drawer, then the bell on the word);
   - a clock under the rolling "18" and the year count;
   - digital ticks under the 100M and 85% counters;
-  - paper under the rules page;
-  - pops on the map pins.
+  - a camera shutter (the team's) on the white flash as "Seth" is named (v4);
+  - a digital camera click on his mom's first, brightest white flicker (v4, Epidemic Sound);
+  - a jet taking off, very low (0.25), under the line from San Francisco to Connecticut (v4, Epidemic Sound).
 
   Each is placed so its transient lands one frame after its word (`SFX_PEAK` in `tools/build.py`).
-- **No transition sounds** (the user's v3.2 note): no whooshes, swings, flashes, shutters, riser, glitch or sub drops.
-  No pen on the rules page, and no sound on "Series A", "Seth", "broken" or "die" (the team's notes on v3).
+- **No transition sounds** (the user's v3.2 note): no whooshes, swings, flashes, riser, glitch or sub drops.
+  No pen on the rules page, and no sound on "Series A", "broken" or "die" (the team's notes on v3). v4 removed the
+  paper on the rules page and the pops on the map pins; the shutter on "Seth" is the camera click the user asked for.
 
 ## Set pieces
 - **The hook** (#11 #12 #13): Marc Andreessen's head tracked frame by frame (`tools/track_marc.py`, OpenCV template
@@ -103,13 +117,18 @@ alike). The v3.2 row is measured on its render (see `REVIEW.md`).
 - **The globe** (#29–#33): on the dark ground, an orthographic globe (`tools/make_globe.mjs`: Natural Earth land,
   US states) that the camera enters from the whole sphere, 64 x 88 px pins, "Seth / San Francisco" and "Mom /
   Connecticut" outside the line, "2,600 miles" above its peak, and the line itself a charcoal brush stroke drawn with
-  p5.brush (`tools/make_arc.cjs`), uncovered along its length with cubic-bezier(0.22, 1, 0.36, 1). "Bay Area" is the
-  same globe 3.4x closer on San Francisco.
+  p5.brush (`tools/make_arc.cjs`), uncovered along its length with cubic-bezier(0.22, 1, 0.36, 1), a jet taking off
+  under it.
+- **The Bay Area** (v4): three world-famous landmarks in 0.96 s under "in the Bay Area": the Golden Gate Bridge
+  (0.36 s, from 2 frames before "in"), Alcatraz (0.30 s) and the Transamerica Pyramid (0.30 s, on "Area"); Pexels
+  stock, each pushing 1.04 → 1.08, graded `dim`. "Bay Area" blooms in on "Bay" at 200 px Instrument Serif, centred
+  low over them.
 - **"So broken, they nearly quit"** (#38): one take in colour, a 4-frame digital glitch on "broken", then black and white.
 - **The user's edit presets** where their moments match: `name-mosaic` ("This is Seth Sternberg"),
   `founder-squares` (out of Seth's lines, 4 times), `counter-roll` ("85%"), `crisis-date-grid` ("Then COVID hit").
-- **Seth's 2015 slide** as a negative (white type on near-black) for "sending a person into the homes", its
-  "Old world" line underlined in Honor yellow on "sending" with cubic-bezier(0.22, 1, 0.36, 1).
+- **COVID** (v4, in place of Seth's 2015 slide): "the whole business was sending a person into the homes" over
+  people in masks walking through London (Oxford Street at night), Hong Kong (a crossing) and Nara (a crowded
+  street), 0.64, 0.64 and 0.40 s, in black and white like the rest of the COVID section.
 - **"most likely to die from it"** (#41 #8, and the team's note on v3): one centred lockup, "die" at 380 px. "most
   likely to" sits on the dark rag-paper ground. On "die" it cuts to an ambulance at night (Higgsfield, GPT Image 2.6),
   pushing 1.03 → 1.08. The van sits in the right third with its red lights on the wet street, so the type sits on the
@@ -122,7 +141,7 @@ alike). The v3.2 row is measured on its render (see `REVIEW.md`).
 - **Ground:** the footage; two Higgsfield textures (dark plaster `ground_a`, dark rag paper `ground_b`) wherever
   there is no footage: the type beats, the chart, the globe, the end card. No flat black frame.
 - **Ink:** every caption warm white #FBF8EC with a soft white glow. No black or dark text anywhere. **Accent:** Honor
-  yellow #F5B81C (the underline on the slide); Meebo blue #19A7DA for the users line.
+  yellow #F5B81C (v3's underline on the slide; unused since v4); Meebo blue #19A7DA for the users line.
 - **No shadows behind text** (the user's note): no plates, no dark text-shadow. Where a shot is bright under white
   type, the shot itself is graded down (`dim`, `dark`), and the caption moves to a calm part of the frame.
 - **Type:** TeX Gyre Heros Bold 76 px for the running words; Instrument Serif 172 px for key words, Instrument Serif
@@ -136,12 +155,13 @@ alike). The v3.2 row is measured on its render (see `REVIEW.md`).
 ## MOTION
 - Hard cuts landing 2 frames before the spoken word. One slow push per shot, or hard punch-ins (a one-frame set,
   then a slow drift). On Seth the punch-ins are centred on his face and carry it right, away from the captions.
-- Eased moves where the team asked: the hook push and the globe entry (expo.out), the globe line and the slide
-  underline (cubic-bezier(0.22, 1, 0.36, 1)), the chart line (power3.inOut).
+- Eased moves where the team asked: the hook push and the globe entry (expo.out), the globe line
+  (cubic-bezier(0.22, 1, 0.36, 1)), the chart line (power3.inOut).
 - Sans words blur in (0.24 s, expo.out); serif words land with a 2-frame white flash, hero words with a bloom.
   Seth's "shut the company down" and "k\*ll them if you don't" show dim and light word by word (karaoke).
 - A word stays up 0.3 s after it lands unless the next line starts sooner: a line leaves 2 frames before the next
-  spoken word, so at 115% the last word of a fast phrase can be up for only 3–6 frames ("someone", "bed").
+  spoken word, so the last word of a fast phrase can be up for only a few frames (v3 at 115%: 3–6 frames for
+  "someone" and "bed"; v4 at normal speed gives them more).
   A line leaves in a 3-frame cascade, a lockup leaves whole, and a karaoke line shows only once the line before it
   has gone.
 
@@ -153,7 +173,6 @@ alike). The v3.2 row is measured on its render (see `REVIEW.md`).
 - Text over a speaker's face. A source moment shown twice.
 
 ## QA frames
-0.1, 0.6, 1.85, 3.0, 4.3, 6.8, 8.55, 9.6, 9.9, 10.9, 11.6, 12.7, 13.6, 14.3, 15.2, 16.6, 17.2, 18.5, 20.4, 21.6,
-23.6, 24.5, 25.9, 26.9, 28.0, 29.0, 30.0, 32.6, 33.6, 34.06, 34.2, 35.26, 35.6, 36.4, 37.6, 39.8, 40.6, 42.0, 43.2,
-44.3, 45.3, 46.2, 47.8, 48.4, 48.9, 50.6, 51.4, 53.3, 55.3, 57.6, 58.6, 59.8, 61.7, 62.6, 64.2, 64.7, 65.15, 66.3,
-67.6, 68.4.
+v4, the moments it changed: 7.95, 8.5, 12.03, 12.06, 12.4, 33.0, 37.62, 38.0, 39.3, 40.0, 44.7, 45.1, 45.4, 47.1,
+47.8, 54.8, 55.5, 56.1, 74.5, 75.5, 76.5. The whole render was then looked at 2 frames a second (`REVIEW.md`).
+v3.2's list (its timing, at 115%) is in git at `c375c08`.
