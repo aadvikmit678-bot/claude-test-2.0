@@ -41,13 +41,15 @@ frame's empty side and bigger (#6 #7 #12 #15), the whole line on one line (#10 #
 quote (#5), room on the left of Seth's breakfast shot so the text never meets his face (#3), and "can make it
 better" on the end card (#16).
 
+**v7:** the user's note on v6: "remove the weird music shift at the end keep it normal". The shift was v6's level
+move after the last word: the music jumped 10 dB in 0.4 s, then faded out fast after the track's next downbeat.
+
 **OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 77.7 s (2332 frames). The last word ends at 75.01 s; the music
-comes up, plays through the track's next downbeat (76.83 s) to the peak of its swell (77.00 s) and fades out by the
-last frame.
+keeps the level it has under the voice, then fades out evenly over the last 2.2 s, to silence on the last frame.
 
 ## Pace
 Cuts counted the same way on every file: ffmpeg `scdet` (threshold 10) on a 320 px copy (hard cuts and flash frames
-alike). The v3.2, v4.1, v5 and v6 rows are measured on their renders (see `REVIEW.md`).
+alike). The v3.2, v4.1, v5, v6 and v7 rows are measured on their renders (see `REVIEW.md`).
 
 | Film | Length | Cuts | Mean shot | Median shot |
 | --- | --- | --- | --- | --- |
@@ -58,6 +60,7 @@ alike). The v3.2, v4.1, v5 and v6 rows are measured on their renders (see `REVIE
 | v4.1 | 76.9 s | 100 | 0.76 s | 0.63 s |
 | v5 | 76.8 s | 100 | 0.76 s | 0.63 s |
 | v6 | 77.7 s | 100 | 0.77 s | 0.63 s |
+| v7 (v6's picture) | 77.7 s | 100 | 0.77 s | 0.63 s |
 
 ## Audio clock (narrated: the voice is the clock)
 `tools/clock.py` is the source of truth; run it to print every word in film time.
@@ -79,21 +82,23 @@ alike). The v3.2, v4.1, v5 and v6 rows are measured on their renders (see `REVIE
 | 59.52–61.84 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k\*lling people?" |
 | 61.86–65.32 | `seth_5` 4.46–7.92 | "You could k\*ll someone … you will k\*ll them if you don't." |
 | 65.36–75.10 | VO 52.05–62.20, 6 pieces | "85% of their customers … the largest in-home care network in the world." |
-| 75.10–77.73 | no voice | the music comes up 10 dB, plays through the track's next downbeat (76.83) to its swell's peak (77.00), then fades out by the last frame. |
+| 75.10–77.73 | no voice | the music at the level it had under the voice; from 75.53 it fades out evenly, to silence on the last frame. |
 
 ## Music and sound
 - **Music:** "Every Living Breathing Moment" (the user's upload; it replaced v3's "Power Pulse"). The track drops out
   and comes back in four times (track 60.98, 69.08, 76.54, 83.42 s). It enters at track 12.2 s so the last and
   biggest re-entry lands on "Today" (71.22 s); the others land on "so broken", "the homes" and in Seth's "you will
   k\*ll them if you don't".
-- **Straight through** (v5, the user's note): one `<audio>` clip plays the track uncut from 12.2 s (v6: to 89.93 s).
-  v4's jump at 1:12 (track 84.91 → 97.42, to land the track's final hit after the last word) is gone.
-- **The ending** (v6, the user's note "remove the riser"): no riser. As the voice ends, the lane lifts the music
-  10 dB (0.09 → 0.30 over 75.05–75.45 s); it holds through the track's next downbeat (76.83 s, track 89.03) to the
-  peak of the swell after it (77.00 s, track 89.20), then fades to silence over the last 0.73 s (`MUSIC_DOWNBEAT`,
-  `MUSIC_SWELL` and `MUSIC_TAIL` in `tools/build.py`). The film is 77.73 s, so the end card holds 2.7 s after
-  "world." (75.01). v5 stopped at 76.80 s, in the breath before that downbeat, on two of the team's risers that
-  peaked on the last frame (in git at `36b424a`).
+- **Straight through** (v5, the user's note): one `<audio>` clip plays the track uncut from 12.2 s (v6, v7: to
+  89.93 s). v4's jump at 1:12 (track 84.91 → 97.42, to land the track's final hit after the last word) is gone.
+- **The ending** (v7, the user's note "remove the weird music shift at the end keep it normal"): no lift, no
+  riser. After "world." (75.01) the music holds the level it has under the last words (the lane's 0.09, about
+  12 dB under the voice), then fades out over the last 2.2 s (75.53 → 77.73, `MUSIC_FADE` in `tools/build.py`) on
+  a curve whose loudness falls at an even rate (gain (1 − x)^1.67), to silence on the last frame. The track's next
+  downbeat (76.83 s, track 89.03) passes 13 dB down, inside the fade. The film is 77.73 s (v6's length), so the end
+  card holds 2.7 s after "world.". v6 lifted the music 10 dB (0.09 → 0.30 over 75.05–75.45 s), held it through that
+  downbeat to the swell after it (77.00 s) and faded it out over the last 0.73 s (in git at `ee90fb8`); v5 stopped
+  at 76.80 s, before the downbeat, on two of the team's risers (in git at `36b424a`).
 - **Music level:** gain 0.11, about −29 LUFS in the mix. The track opens sparse, so a lane (`MUSIC_LANE` in
   `tools/build.py`) holds it at 0.30 to 21.5 s, steps it down through the build ("jealous" to "rules") and eases it
   to 0.085 under "most likely to die" and "Oh my God", where the voice is 2 dB quieter. It sits 8–18 dB under the

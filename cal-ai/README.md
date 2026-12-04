@@ -53,15 +53,20 @@ the b roll and put the text in the center in big bold letters") and the team's 1
 - the breakfast shot (3 s) is reframed with room on the left, so the caption is clear of Seth's face, and "So when
   he picked" (26.4 s) plays over a wider moment of the same stage take, so the centred line sits beside him.
 
+v7 answers the user's note on v6 ("remove the weird music shift at the end keep it normal"). v6 lifted the music
+10 dB the moment the voice ended, then faded it out fast after the track's next downbeat. In v7 the music keeps the
+level it has under the last words and fades out smoothly over the last 2.2 s, to silence on the last frame. The
+picture and the length are v6's.
+
 `SPEC.md` has the brief, the audio clock, the set pieces and the type system; `REVIEW.md` has the delivery note.
-v5 is in git at `36b424a`, v4.1 at `d9d3f9a`, v3.2 at `c375c08`, v3 (Power Pulse, 96 effects) at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at
+v6 is in git at `ee90fb8`, v5 at `36b424a`, v4.1 at `d9d3f9a`, v3.2 at `c375c08`, v3 (Power Pulse, 96 effects) at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at
 `82caa29`.
 
 ## Render
 
 ```bash
 cd cal-ai
-npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v6.mp4
+npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v7.mp4
 ```
 
 `npm run check` validates the project first. In a container without a GPU the full check can time out; run it in
@@ -127,8 +132,9 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 
 **Music:** "Every Living Breathing Moment", the user's upload (`audio/music_elbm.mp3`, the file as given; its tags
 name no artist). v5 and v6 play it from 12.2 s straight through, uncut, so its biggest re-entry (83.42 s in the
-track) lands on "Today". v6 plays on through the next downbeat (89.03 s) to the peak of the swell after it (89.20 s)
-and fades out by 89.93 s; v5 stopped at 89.0 s, in the breath just before that downbeat, on two risers. v4 cut
+track) lands on "Today". v7 keeps it at its running level after the last word and fades it out over the film's
+last 2.2 s, to 89.93 s in the track; v6 lifted it 10 dB after the last word and faded it out from the swell after the
+next downbeat (89.03 s); v5 stopped at 89.0 s, in the breath just before that downbeat, on two risers. v4 cut
 from 84.91 s to 97.42 s at 1:12 so the final hit landed after the last word (in git at `d9d3f9a`). v3 used "Power
 Pulse" by Christoffer Moe Ditlevsen (Epidemic Sound), in git at `797c965`.
 
@@ -205,7 +211,7 @@ The faces are generated people, not Honor's clients or caregivers.
   curve between those points is illustrative, not data. "2,600 miles" is the great-circle distance San Francisco →
   Hartford (2,619 mi), rounded.
 - The team's note #48 asked for a faster pace; v3 was 8 s shorter than v2 from the 115% voiceover and tighter gaps.
-  v4 has the narrator back at normal speed (the user's note), so it is 76.9 s (v5: 76.8 s; v6, which lets the music
-  finish its phrase, 77.7 s); the gaps stay tight.
+  v4 has the narrator back at normal speed (the user's note), so it is 76.9 s (v5: 76.8 s; v6 and v7, which hold
+  the end card 2.7 s after the last word, 77.7 s); the gaps stay tight.
 - The COVID shots are Pexels stock of people in masks in London, Hong Kong and Nara, not Honor's own; their pages
   give no dates.

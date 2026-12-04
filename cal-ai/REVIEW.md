@@ -1,4 +1,36 @@
-# Review: Seth Sternberg / Honor v6
+# Review: Seth Sternberg / Honor v7
+
+## What changed from v6 to v7, and why
+v7 answers the user's note on v6: "remove the weird music shift at the end keep it normal".
+- **What the shift was:** the music was 26–29 dB down (400 ms RMS of the music alone) under the last words, from
+  "Today" to "world.". The moment the voice ended, v6's lane lifted it 10 dB (0.09 → 0.30 over 75.05–75.45 s), so
+  it jumped to −18 to −21 dB within half a second, held through the track's next downbeat (76.83 s) and its swell,
+  then faded out over the last 0.73 s. The track itself has no change there: from its re-entry on "Today" (track
+  83.42 s) to past 96 s it stays at one level (RMS −9 to −14 dB per quarter second) and in one key, F major (the Bb
+  to F chord change at track 87.0 s is the song's own progression, under "in the world", as in v5). So the shift
+  was the level automation.
+- **v7:** no lift. After "world." (75.01 s) the music holds the level it has under the last words, then fades out
+  over the last 2.2 s (75.53 → 77.73 s) on a curve whose loudness falls at an even rate, to silence on the last
+  frame. The downbeat at 76.83 s now passes 13 dB down, inside the fade, so nothing new starts at the end.
+- **Unchanged:** the picture (every composition file is byte-identical to v6), the length (77.7 s), the voice,
+  the 23 sound effects, and the music everywhere before 75.53 s.
+
+### What was measured for v7
+- The music alone, simulated from `index.html` (400 ms RMS, every 0.2 s): under "in the world" −26 to −28 dB, then
+  −30, −30, −28 and −29 dB from 75.0 to 75.6 s (v6: −29, −23, −19, −19), then the fade: −33, −33, −34, −36, −41,
+  −43, −44, −48, −54 and −64 dB at 77.6 s. The largest rise in any 0.2 s over the last 6 s is now 1.8 dB, the
+  track's own movement under the voice (v6: +5.9 dB at 75.2 s, the first step of its 10 dB lift).
+- `npx hyperframes check --range 54,77.733`: ok, no errors, the same warnings as v6, audio ok.
+- The v7 render, `renders/seth-sternberg-v7.mp4` (not in git): 1920x1080, 30 fps, 77.7 s (2332 frames), 92.9 MB,
+  AAC stereo, 10.1 min. −14.4 LUFS integrated, LRA 2.0 LU, true peak −2.7 dBFS. 100 cuts, mean shot 0.77 s, median
+  0.63 s. No black frames, no frozen picture.
+- Against the v6 render: the decoded sound is bit-identical up to 75.0 s. Of the 2332 frames, 2282 are
+  pixel-identical and the other 50 (54.0–54.6 s) differ by renderer decode noise only (PSNR 51 dB or better,
+  invisible).
+- The ending in the render (400 ms momentary): v6 went −24.4 LUFS on "world." to −18.2, −16.3 and −17.1 at 75.4,
+  75.6 and 75.8 s (the lift). v7 goes −24.4, −28.2, −26.8, −26.4 and −28.5 from 75.0 to 75.8 s (the music at its
+  bed level), then fades: −30.8, −31.4, −32.4, −36.1, −40.6, −42.8, −44.3, −49.6 and −55.7 at 77.6 s. The last
+  0.1 s peaks at −63 dBFS, so the film ends in silence, with no click.
 
 ## What changed from v5 to v6, and why
 v6 answers the user's notes on v5 ("remove the riser … the last frame instead of half screen use the full visual of
@@ -280,9 +312,9 @@ stray white or black frames. Three things were wrong; each fix was checked in a 
 - No black frames (`blackdetect`, 0.06 s) and no frozen picture (`freezedetect`, 0.6 s), in v4 or v4.1.
 
 ## Weakest moments and what I would change with more time
-- v6 ends on the music's downbeat and a 0.73 s fade, 2.7 s after the last word. If the team wants a harder end, the
-  film can stop on the downbeat itself (76.83 s), or ring out longer on the next bar: `MUSIC_TAIL` in
-  `tools/build.py`.
+- v7's ending is quiet on purpose: once the voice ends, the music stays at its bed level (about 12 dB under the
+  voice) and fades out, as the user asked ("keep it normal"). If the team wants more music under the end card, the
+  fade can start later or be longer (`MUSIC_FADE` in `tools/build.py`); a lift like v6's is what read as a shift.
 - The end card's first shot, Seth on stage, has the stage's "HOME CARE INNOVATION FORUM" lettering behind the type.
   It is graded `dark` and the contrast check passes, but it is the busiest ground under any line in the film; the
   red stage that follows is calmer.

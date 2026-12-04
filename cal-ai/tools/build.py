@@ -1,4 +1,4 @@
-"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v6.
+"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v7.
 
 Usage (from cal-ai/):  python3 -I tools/build.py
 
@@ -29,7 +29,10 @@ v6 answers the user's notes on v5 and the team's 16 Frame.io notes on v4.1: the 
 downbeat after "in the world" and fades out with the film); the end card is the B-roll full frame with the line centred
 in big bold letters; the captions the team marked are centred, moved left or right, set bigger, or put in one line, the
 quote gets its quote marks, and the breakfast shot is reframed so Seth sits right with room on the left for the text.
-Every time comes from the audio clock in tools/clock.py (film seconds). v2, v3, v3.2, v4 and v5 are in git.
+v7 answers the user's note on v6 ("remove the weird music shift at the end, keep it normal"): the music no longer
+jumps up 10 dB as the voice ends and fades out fast; it keeps the level it has under the last words and fades out
+smoothly over the film's last 2.2 s. The picture and the length are v6's.
+Every time comes from the audio clock in tools/clock.py (film seconds). v2, v3, v3.2, v4, v5 and v6 are in git.
 """
 import html, json, math, os, re, sys
 
@@ -64,14 +67,16 @@ def r3(x):
 # biggest re-entry (83.42 s in the track) lands on "Today". v5 (the user: "at 1:12 play the BGM normally"): one
 # clip plays the track straight through, with no cut in it (v4 jumped from 84.91 to 97.42 s in the track at 1:12 to
 # end on its final hit). v5 stopped in the track's short breath before its next downbeat, under a riser. v6 (the
-# user: "remove the riser"): the film plays through that downbeat (89.03 s in the track, film 76.83 s; it swells to
-# 89.20 s) and the music fades out from there to the last frame, 0.92 s after the downbeat (MUSIC_LANE).
+# user: "remove the riser"): the film runs on past that downbeat (89.03 s in the track, film 76.83 s) to 0.92 s after
+# it, so the end card holds 2.7 s after "world". v7 (the user: "remove the weird music shift at the end, keep it
+# normal"): v6 also lifted the music 10 dB the moment the voice ended and faded it out fast from the downbeat's peak;
+# now the music keeps the level it has under the last words and only fades out, over the last MUSIC_FADE s.
 MUSIC_SRC = "assets/audio/music_elbm.mp3"
 MUSIC_CLIMAX = 83.42
 MUSIC_IN = round(MUSIC_CLIMAX - W[261]["start"], 3)        # track time at film 0
 MUSIC_DOWNBEAT = 89.03                                     # the track's next downbeat after "in the world"
-MUSIC_SWELL = 89.20                                        # the downbeat's peak: the fade starts here
-MUSIC_TAIL = 0.92                                          # the film ends this long after the downbeat
+MUSIC_TAIL = 0.92                                          # the film ends this long after the downbeat (v6's length)
+MUSIC_FADE = 2.2                                           # v7: the music's fade-out, the film's last 2.2 s
 DURATION = round(math.floor((MUSIC_DOWNBEAT + MUSIC_TAIL - MUSIC_IN) * 30) / 30, 3)
 assert DURATION >= VOICE_DURATION, (DURATION, VOICE_DURATION)
 
@@ -1099,17 +1104,20 @@ def captions_html():
 # The music (constants at the top): the track drops out and comes back in four times (60.98, 69.08, 76.54, 83.42 s
 # in the track); with the last and biggest re-entry on "Today", the others land on "broken", "into the homes" and in
 # Seth's "you will k*ll them if you don't". v5: one <audio> clip plays it from film 0 to the end, uncut. The lane
-# (film seconds) keeps the music about 9-15 dB under the voice (3 s short-term) and lifts it once the voice ends.
-# v6: no riser; it lifts into the track's next downbeat and fades out from the downbeat's peak to the last frame.
+# (film seconds) keeps the music about 9-15 dB under the voice (3 s short-term). v5 and v6 lifted it 10 dB once the
+# voice ended; v7 (the user: "keep it normal") holds it at its level under the last words to the end, then fades it
+# out over the last MUSIC_FADE s on a curve whose loudness falls at an even rate (gain (1 - x) ** 1.67, loudness
+# being about gain ** 0.6), to silence on the last frame.
 MUSIC_GAIN = 0.11   # its film section measures -10.0 LUFS at full level (Power Pulse's sat at -29 LUFS in the mix)
 MUSIC_LANE = [(0, 0.30), (21.5, 0.30),            # the intro is quiet in the track: up, to sit ~12-15 dB under the voice
               (24.0, 0.16), (29.5, MUSIC_GAIN),   # the build ("jealous" to "rules") comes down in two steps
               (57.3, MUSIC_GAIN), (57.8, 0.085),  # "most likely to die" / "Oh my God": the voice drops ~2 dB, so does the music
               (61.3, 0.085), (61.8, MUSIC_GAIN),
               (74.15, MUSIC_GAIN), (74.4, 0.09),  # "in the world" is said softer: the music gives it 1.7 dB
-              (75.05, 0.09), (75.45, 0.30),       # the voice ends ("world." 75.01): the music comes up 10 dB
-              (round(MUSIC_SWELL - MUSIC_IN, 3), 0.30),   # through the downbeat (film 76.83) to its peak (77.00)
-              (DURATION, 0.0)]                    # and fades out by the last frame
+              # v7: no lift when the voice ends ("world." 75.01): the same level on, then the fade (from 75.53)
+              *[(round(DURATION - MUSIC_FADE * (1 - k / 11), 3), round(0.09 * (1 - k / 11) ** 1.67, 4))
+                for k in range(11)],
+              (DURATION, 0.0)]
 
 
 def lane_points(a, b):
