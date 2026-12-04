@@ -1,7 +1,7 @@
 """Cut the shots used by the cal-ai film out of the Drive sources.
 
-Usage (from cal-ai/):  SRC=<folder with the Drive files> python3 -I tools/prep_media.py [--v2] [--only=id,id,...]
-  --v2 makes only the v2 lists; --only makes just the named clips, stills or steps (mosaic, slide_top, next).
+Usage (from cal-ai/):  SRC=<folder with the Drive files> python3 -I tools/prep_media.py [--v2|--v3] [--only=id,id,...]
+  --v2 / --v3 make only that version's lists; --only makes just the named clips, stills or steps (mosaic, slide_top, next).
 
 Drive folder "Seth Sternberg Edit" (files renamed on download, see tools/drive_files.tsv).
 Every clip is re-encoded to H.264 (CRF 18, keyframe every 12 frames for exact seeking),
@@ -88,6 +88,21 @@ V2_VIDEOS = [
     ("feet",       "svstartups100_interview.mp4",    48.10,  49.90, None, 30, ""),   # slippers on a wood floor
     ("cg_hands",   "svstartups100_interview.mp4",    51.07,  51.87, None, 30, ""),   # a CarePro holds a client's hand
 ]
+# ---- v3: video in place of the photo cards and the app screens (the team's notes: "prefer videos over images")
+# The Not Another CEO reels (sf_*) are 1080x1920: each crop is a 1080x608 band clear of their burned-in captions
+# (below y ~1000) and of their logo (top-left, above y ~155). The last field is an output length when the clip
+# is slowed (the CarePro house exterior is only 0.27 s long in its source).
+V3_VIDEOS = [
+    ("sf3_meebo",  "sf_3.mp4",                       24.10,  26.95, (0, 280, 1080, 608), 30, ""),   # young Seth, Meebo screens
+    ("sf3_young",  "sf_3.mp4",                       30.55,  32.05, (0, 300, 1080, 608), 30, ""),   # young Seth, close-up
+    ("sf3_mic",    "sf_3.mp4",                       48.72,  50.45, (0, 170, 1080, 608), 30, ""),   # young Seth with a mic
+    ("hug_v",      "sf_1.mp4",                       10.58,  11.72, (0, 230, 1080, 608), 30, ""),
+    ("cg_a",       "sf_1.mp4",                       18.00,  18.29, (0, 160, 1080, 608), 30, ""),   # caregiver, cane
+    ("cg_b",       "sf_1.mp4",                       18.30,  18.74, (0, 300, 1080, 608), 30, ""),   # caregiver, walker
+    ("cg_c",       "sf_1.mp4",                       18.76,  19.32, (0, 160, 1080, 608), 30, ""),   # caregiver, bedside
+    ("phone2",     "svstartups100_interview.mp4",    91.60,  93.60, None, 30, ""),
+    ("house",      "companionship_carepro_4_6.mp4",   0.00,   0.27, None, 30, "slow:2.0"),
+]
 V2_STILLS = [
     ("honor_logo",  "robots_to_ai_podcast.mp4",  338.0, (240, 5, 800, 450), "full"),
     ("slide_sick",  "honor_human_service.mp4",   765.0, (0, 30, 1100, 619), "full"),
@@ -166,6 +181,7 @@ def crop_f(c):
 
 
 ONLY_V2 = "--v2" in sys.argv
+ONLY_V3 = "--v3" in sys.argv
 # --only a,b,c: just those clips / stills / steps (mosaic, slide_top, next)
 ONLY = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
 
@@ -174,17 +190,29 @@ def wanted(k):
     return ONLY is None or k in ONLY
 
 
-for vid, src, a, b, crop, fps, extra in (V2_VIDEOS if ONLY_V2 else VIDEOS + V2_VIDEOS):
+if ONLY_V3:
+    VID_LIST, STILL_LIST = V3_VIDEOS, []
+elif ONLY_V2:
+    VID_LIST, STILL_LIST = V2_VIDEOS, V2_STILLS
+else:
+    VID_LIST, STILL_LIST = VIDEOS + V2_VIDEOS + V3_VIDEOS, STILLS + V2_STILLS
+
+for vid, src, a, b, crop, fps, extra in VID_LIST:
     if not wanted(vid):
         continue
     out = os.path.join(CLIPS, vid + ".mp4")
-    vf = crop_f(crop) + FULL + (f",fps={fps}" if fps else "") + (("," + extra) if extra else "")
-    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a}", "-i", os.path.join(SRC, src), "-t", f"{b - a:.3f}",
+    length = b - a
+    pre = ""
+    if extra.startswith("slow:"):          # slowed down: stretch the timestamps first, then resample to 30 fps
+        k = float(extra.split(":")[1])
+        pre, extra, length = f"setpts={k}*PTS,", "", length * k
+    vf = pre + crop_f(crop) + FULL + (f",fps={fps}" if fps else "") + (("," + extra) if extra else "")
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a}", "-i", os.path.join(SRC, src), "-t", f"{length:.3f}",
          "-an", "-vf", vf, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-g", "12",
          "-pix_fmt", "yuv420p", "-movflags", "+faststart", out])
     print("clip", vid)
 
-for sid, src, t, crop, mode in (V2_STILLS if ONLY_V2 else STILLS + V2_STILLS):
+for sid, src, t, crop, mode in STILL_LIST:
     if not wanted(sid):
         continue
     out = os.path.join(IMG, sid + ".jpg")
@@ -198,9 +226,10 @@ for sid, src, t, crop, mode in (V2_STILLS if ONLY_V2 else STILLS + V2_STILLS):
          "-vf", vf, "-q:v", "2", out])
     print("still", sid)
 
-if wanted("mosaic"):
-    make_mosaic()
-if wanted("slide_top"):
-    make_slide_top()
-if wanted("next"):
-    make_next()
+if not ONLY_V3:
+    if wanted("mosaic"):
+        make_mosaic()
+    if wanted("slide_top"):
+        make_slide_top()
+    if wanted("next"):
+        make_next()

@@ -1,11 +1,18 @@
-"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v2.
+"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v3.
 
 Usage (from cal-ai/):  python3 -I tools/build.py
 
-v2 is the fast cut: a picture every ~0.5-1.2 s on the spoken words (a cut lands 2 frames before
-its word), the user's edit presets (name-mosaic, founder-squares, counter-roll, crisis-date-grid),
-a 0 -> 100M users chart for Meebo, a 130 BPM bed and sound effects on the cuts and hits.
-Every time comes from the audio clock in tools/clock.py (film seconds). v1 is in git (82caa29).
+v3 answers the team's 51 Frame.io notes on v2 (numbers like #14 below are theirs):
+  - no photo cards ("polaroids") anywhere: real video in their place (#14 #22 #38 #49 #34 #36 #6 #37);
+  - every caption white with the soft glow, bigger, tighter lines, no quote marks, and layouts that change
+    with the beat instead of one centred quote style (#20 #45 #2 #5 #17 #18 #19 #44 #26 #27 #51 #3 #10 #9);
+  - the hook: a box tracked to Marc Andreessen's head, one name tag, an eased push-in (#11 #12 #13);
+  - the chart in the film's own look (#50), the rules page as a handwritten page that writes itself
+    (#21 #24), faces in a fisheye grid (#23), a globe with a brush-drawn arc (#29-#33), a textured ground
+    in place of flat black (#41 #8), one glitch from colour to black and white (#38), the Honor sign as video
+    with the logo centred (#46), the team's own sound effects (#39), k*ll censored with an asterisk (#42 #43);
+  - the narrator at 115% with the gaps cut (#48, in tools/clock.py).
+Every time comes from the audio clock in tools/clock.py (film seconds). v2 is in git.
 """
 import html, json, math, os, re, sys
 
@@ -14,14 +21,14 @@ from clock import AUDIO, DURATION, film_words, seg_span  # noqa: E402
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMP = os.path.join(HERE, "compositions")
+DATA = os.path.join(HERE, "tools", "data")
 os.makedirs(COMP, exist_ok=True)
 F = 1 / 30
 W = film_words()
 
-INK = "#FBF8EC"      # warm white (house ink)
-DARK = "#141414"     # ink on paper
-ACCENT = "#F5B81C"   # Honor yellow: the highlighter, the chart's last dot
-MEEBO = "#19A7DA"    # Meebo blue: the users line
+INK = "#FBF8EC"      # warm white: every caption (#20 #45: no black text)
+ACCENT = "#F5B81C"   # Honor yellow: the underline on the slide
+MEEBO = "#19A7DA"    # Meebo blue: the users line (the user: "let the green color be")
 
 
 def t(i):
@@ -65,24 +72,25 @@ def grade(kind="doc"):
     if kind == "bw":
         adjust.update(contrast=0.22, saturation=-1)
         details.update(vignette=0.38)
-    elif kind == "dim":      # a darker plate under big type
-        adjust.update(exposure=-0.25, contrast=0.12, saturation=-0.35)
-        details.update(vignette=0.45)
+    elif kind == "dim":      # a bright shot under white type: the whole frame a stop down, no plate
+        adjust.update(exposure=-0.3, contrast=0.12, highlights=-0.3, saturation=-0.3)
+        details.update(vignette=0.5)
+    elif kind == "dark":     # the brightest shots (white walls, stage screens) under white type
+        adjust.update(exposure=-0.48, contrast=0.1, highlights=-0.42, saturation=-0.32)
+        details.update(vignette=0.55)
     elif kind == "dimbw":
         adjust.update(exposure=-0.3, contrast=0.2, saturation=-1)
         details.update(vignette=0.45)
-    elif kind == "blur":     # a soft plate under the location pins
-        adjust.update(exposure=-0.3, saturation=-0.4)
-        details.update(vignette=0.45)
-        effects.update(blur=0.5)
+    elif kind == "darkbw":
+        adjust.update(exposure=-0.45, contrast=0.2, highlights=-0.35, saturation=-1)
+        details.update(vignette=0.5)
+    elif kind == "mom":      # the punch-in on his mom: a heavy vignette steers the eye to her (#28)
+        adjust.update(exposure=-0.06)
+        details.update(vignette=0.72, vignetteMidpoint=0.38, vignetteFeather=0.75)
     elif kind == "glitch":
-        effects.update(digitalGlitch=0.5, digitalGlitchColorSplit=0.55, digitalGlitchLineTear=0.45,
-                       digitalGlitchPixelate=0.05, digitalGlitchBlockAmount=0.22, digitalGlitchBlockDisplacement=0.4,
-                       digitalGlitchBlockOpacity=0.35, digitalGlitchSpeed=0.8)
-    elif kind == "card":     # photos and screens: a lighter touch
-        adjust.update(contrast=0.08, highlights=-0.08, saturation=-0.12)
-        details.update(vignette=0.0, grain=0.05)
-        effects.update(scanlines=0, chromaticAberration=0)
+        effects.update(digitalGlitch=0.55, digitalGlitchColorSplit=0.6, digitalGlitchLineTear=0.5,
+                       digitalGlitchPixelate=0.06, digitalGlitchBlockAmount=0.26, digitalGlitchBlockDisplacement=0.45,
+                       digitalGlitchBlockOpacity=0.4, digitalGlitchSpeed=0.9, chromaticAberration=0.2)
     g = {"preset": None, "intensity": 1, "adjust": adjust, "details": details, "effects": effects,
          "lut": None, "colorSpace": "rec709"}
     return html.escape(json.dumps(g, separators=(",", ":")), quote=True)
@@ -92,25 +100,43 @@ FONTS = """
   @font-face { font-family: 'TeX Gyre Heros'; src: url('assets/fonts/TeXGyreHeros-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; }
   @font-face { font-family: 'Instrument Serif'; src: url('assets/fonts/InstrumentSerif-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
   @font-face { font-family: 'Instrument Serif'; src: url('assets/fonts/InstrumentSerif-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; }
-  @font-face { font-family: 'Inter Tight'; src: url('assets/fonts/InterTight-800.woff2') format('woff2'); font-weight: 800; font-style: normal; }
 """
 GLOW_REST_SERIF = "0 0 14px rgba(255,255,255,0.62), 0 0 42px rgba(255,255,255,0.30), 0 0 90px rgba(255,255,255,0.12)"
 GLOW_HOT_SERIF = "0 0 18px rgba(255,255,255,0.85), 0 0 50px rgba(255,255,255,0.45), 0 0 100px rgba(255,255,255,0.18)"
 GLOW_BLOOM = "0 0 22px rgba(255,255,255,1), 0 0 60px rgba(255,255,255,0.95), 0 0 130px rgba(255,255,255,0.7)"
 GLOW_REST_SANS = "0 0 12px rgba(255,255,255,0.55), 0 0 34px rgba(255,255,255,0.22)"
 GLOW_IN_SANS = "0 0 34px rgba(255,255,255,0.95), 0 0 90px rgba(255,255,255,0.55)"
-PIN = ('<svg width="34" height="46" viewBox="0 0 34 46"><path d="M17 0C7.6 0 0 7.5 0 16.8 0 29.4 17 46 17 46s17-16.6 17-29.2C34 '
+SANS = "font-family:'TeX Gyre Heros',Helvetica,sans-serif;font-weight:700;"
+SERIF = "font-family:'Instrument Serif',serif;font-weight:400;"
+# a bigger location pin (#32): 64 x 88, tip at the bottom centre
+PIN = ('<svg width="64" height="88" viewBox="0 0 34 46"><path d="M17 0C7.6 0 0 7.5 0 16.8 0 29.4 17 46 17 46s17-16.6 17-29.2C34 '
        '7.5 26.4 0 17 0zm0 23.5a6.8 6.8 0 1 1 0-13.6 6.8 6.8 0 0 1 0 13.6z" fill="#FBF8EC"/></svg>')
+# cubic-bezier(0.22, 1, 0.36, 1) as a GSAP ease (the team's note #33: an eased line, not a linear one).
+# Solved for x with Newton steps, then bisection, as browsers do for CSS cubic-bezier().
+BEZIER_JS = """const bez = (x1, y1, x2, y2) => {
+      const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+      const X = (u) => ((ax * u + bx) * u + cx) * u, Y = (u) => ((ay * u + by) * u + cy) * u, dX = (u) => (3 * ax * u + 2 * bx) * u + cx;
+      return (p) => {
+        if (p <= 0) return 0; if (p >= 1) return 1;
+        let u = p;
+        for (let i = 0; i < 8; i++) { const e = X(u) - p; const d = dX(u); if (Math.abs(e) < 1e-6) return Y(u); if (Math.abs(d) < 1e-6) break; u -= e / d; }
+        let lo = 0, hi = 1; u = p;
+        while (hi - lo > 1e-6) { if (X(u) < p) lo = u; else hi = u; u = (lo + hi) / 2; }
+        return Y(u);
+      };
+    };
+    const easeDraw = bez(0.22, 1, 0.36, 1);"""
 
 
 # ---------------------------------------------------------------- scenes
 class Scene:
-    def __init__(self, sid, t0, t1, ground="#070707"):
+    def __init__(self, sid, t0, t1, ground="#0d0c0b"):
         self.sid, self.t0, self.t1 = sid, round(t0, 3), round(t1, 3)
         self.ground = ground
         self.html, self.js = [], []
         self.z = 1
         self.n = 0
+        self.bezier = False
 
     def nid(self, p):
         self.n += 1
@@ -120,7 +146,10 @@ class Scene:
         return round(tt - self.t0, 3)
 
     def shot(self, src, a, b, media_start=0.0, move=("push", 1.0, 1.05), origin="50% 50%", kind="doc",
-             fit="cover", pos="50% 50%"):
+             fit="cover", pos="50% 50%", extra="", panel=None):
+        """A clip or a still, cut in at a and out at b (film time), inside a camera div that carries the move.
+        panel=(left, width, shift): the shot fills only that column of the frame (the end card), the source
+        moved left by `shift` px inside it."""
         cid, mid = self.nid("cam"), self.nid("m")
         a, b = round(a, 3), round(b, 3)
         z = self.z
@@ -133,14 +162,20 @@ class Scene:
         else:
             media = (f'<img id="{mid}" class="clip" src="{src}" data-start="{r3(self.L(a))}" data-duration="{r3(b - a)}" '
                      f'data-track-index="{z}"{g} style="{style}" alt="">')
-        self.html.append(f'<div id="{cid}" class="cam" style="z-index:{z};transform-origin:{origin};">{media}</div>')
+        cam = f'<div id="{cid}" class="cam" style="z-index:{z};transform-origin:{origin};">{media}{extra}</div>'
+        if panel:
+            left, width, shift = panel
+            cam = cam.replace('class="cam" style="', f'class="cam" style="left:{-shift}px;', 1)
+            cam = (f'<div class="panel" style="position:absolute;left:{left}px;top:0;width:{width}px;height:1080px;'
+                   f'overflow:hidden;z-index:{z};">{cam}</div>')
+        self.html.append(cam)
         self.cam(cid, a, b, move)
         return cid
 
     def cam(self, cid, a, b, move):
         if not move:
             return
-        if move[0] == "push":
+        if move[0] == "push":       # one slow linear push
             s0, s1 = move[1], move[2]
             self.js.append(f'tl.set("#{cid}", {{scale: {s0}}}, 0);')
             self.js.append(f'tl.fromTo("#{cid}", {{scale: {s0}}}, {{scale: {s1}, duration: {r3(b - a)}, ease: "none", immediateRender: false}}, {r3(self.L(a))});')
@@ -153,6 +188,11 @@ class Scene:
             s0, s1, x0, x1 = move[1:]
             self.js.append(f'tl.set("#{cid}", {{scale: {s0}, x: {x0}}}, 0);')
             self.js.append(f'tl.fromTo("#{cid}", {{scale: {s0}, x: {x0}}}, {{scale: {s1}, x: {x1}, duration: {r3(b - a)}, ease: "none", immediateRender: false}}, {r3(self.L(a))});')
+        elif move[0] == "ease":     # an eased move: ("ease", from-props, to-props, GSAP ease)
+            p0 = ", ".join(f"{k}: {v}" for k, v in move[1].items())
+            p1 = ", ".join(f"{k}: {v}" for k, v in move[2].items())
+            self.js.append(f'tl.set("#{cid}", {{{p0}}}, 0);')
+            self.js.append(f'tl.fromTo("#{cid}", {{{p0}}}, {{{p1}, duration: {r3(b - a)}, ease: "{move[3]}", immediateRender: false}}, {r3(self.L(a))});')
 
     def block(self, a, b, inner, style="", z=None, cls=""):
         bid = self.nid("b")
@@ -164,24 +204,18 @@ class Scene:
                          f'style="position:absolute;inset:0;z-index:{z};{style}">{inner}</div>')
         return bid
 
-    def paper(self, a, b):
-        # a CSS background, not an <img>: a static ground is not media for the compiler to discover
-        return self.block(a, b, "", style="background:url(assets/img/paper.jpg) center / 1920px 1080px no-repeat;")
+    def ground_block(self, a, b, img="ground_b", inner="", push=(1.0, 1.04)):
+        """The textured near-black ground (Higgsfield plates; #41 #8: never flat #000), pushing slowly."""
+        bid = self.block(a, b, f'<div class="gp" style="position:absolute;inset:0;background:url(assets/img/{img}.jpg) center / 1920px 1080px no-repeat;"></div>{inner}',
+                         style="background:#141312;")
+        self.js.append(f'tl.fromTo("#{bid} .gp", {{scale: {push[0]}}}, {{scale: {push[1]}, duration: {r3(b - a)}, ease: "none", immediateRender: false}}, {r3(self.L(a))});')
+        return bid
 
     def flash(self, tt, frames=1, color="#ffffff"):
         self.block(tt, tt + frames * F, "", style=f"background:{color};", z=900)
 
     def neg(self, tt, frames=1):     # a negative frame: white in difference blend over everything below
         self.block(tt, tt + frames * F, "", style="background:#ffffff;mix-blend-mode:difference;", z=890)
-
-    def slam(self, a, b, src, w, h, rot=0, ground="#0c0b0a", drift=-14, cy=545):
-        """A photo card that lands from 1.3x (house card drop) and keeps drifting."""
-        bid = self.block(a, b, f'<div class="drop" style="position:absolute;left:960px;top:{cy}px;">{card_html(src, w, h, rot)}</div>',
-                         style=f"background:{ground};")
-        self.js.append(f'tl.set("#{bid} .drop", {{scale: 1.3, opacity: 0}}, 0);')
-        self.js.append(f'tl.fromTo("#{bid} .drop", {{scale: 1.3, opacity: 0}}, {{scale: 1, opacity: 1, duration: 0.2, ease: "expo.out", immediateRender: false}}, {r3(self.L(a))});')
-        self.js.append(f'tl.to("#{bid} .drop", {{y: {drift}, duration: {r3(max(0.1, b - a - 0.2))}, ease: "none"}}, {r3(self.L(a) + 0.2)});')
-        return bid
 
     def squares(self, end, next_img):
         """The user's preset founder-squares: a 3x3 grid of current (C), white (W), black (B) and next-shot (N)
@@ -204,7 +238,7 @@ class Scene:
                 elif ch == "W":
                     self.js.append(f'tl.set("#{bid} .q{k}", {{opacity: 1, backgroundImage: "none", backgroundColor: "#f6f6f6"}}, {r3(tt)});')
                 elif ch == "B":
-                    self.js.append(f'tl.set("#{bid} .q{k}", {{opacity: 1, backgroundImage: "none", backgroundColor: "#060606"}}, {r3(tt)});')
+                    self.js.append(f'tl.set("#{bid} .q{k}", {{opacity: 1, backgroundImage: "none", backgroundColor: "#0e0d0c"}}, {r3(tt)});')
                 else:
                     self.js.append(f'tl.set("#{bid} .q{k}", {{opacity: 1, backgroundImage: "url({next_img})", backgroundColor: "transparent"}}, {r3(tt)});')
 
@@ -212,22 +246,21 @@ class Scene:
         dur = round(self.t1 - self.t0, 3)
         body = "\n    ".join(self.html)
         js = "\n    ".join(self.js)
+        bez = ("    " + BEZIER_JS + "\n") if self.bezier else ""
         doc = f"""<template>
   <style>
 {FONTS}
   #root {{ position: absolute; inset: 0; overflow: hidden; background: {self.ground}; }}
   #root .cam {{ position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }}
-  #root .card {{ position: absolute; background: #FBFAF6; padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.28), 0 4px 10px rgba(0,0,0,0.18); }}
-  #root .card img {{ display: block; width: 100%; height: 100%; object-fit: cover; }}
-  #root .sans {{ font-family: 'TeX Gyre Heros', Helvetica, sans-serif; font-weight: 700; }}
-  #root .serif {{ font-family: 'Instrument Serif', serif; font-weight: 400; }}
+  #root .sans {{ {SANS} }}
+  #root .serif {{ {SERIF} }}
   </style>
   <div id="root" data-composition-id="{self.sid}" data-width="1920" data-height="1080">
     {body}
   </div>
   <script>
     window.__timelines = window.__timelines || {{}};
-    const tl = gsap.timeline({{ paused: true }});
+{bez}    const tl = gsap.timeline({{ paused: true }});
     tl.to({{}}, {{ duration: {dur} }}, 0);
     {js}
     window.__timelines["{self.sid}"] = tl;
@@ -237,86 +270,121 @@ class Scene:
         open(os.path.join(COMP, f"{self.sid}.html"), "w").write(doc)
 
 
-def card_html(src, w, h, rot=0, kind="card"):
-    return (f'<div class="card" style="left:{-w // 2}px;top:{-h // 2}px;width:{w}px;height:{h}px;transform:rotate({rot}deg);">'
-            f'<img src="{src}" alt="" data-color-grading="{grade(kind)}"></div>')
-
-
 SCENES = []
-SFX = []   # (file, hit time, volume or None, duration or None)
+SFX = []   # (name, start time, volume or None, duration or None)
 
 
-def scene(sid, t0, t1, ground="#070707"):
+def scene(sid, t0, t1, ground="#0d0c0b"):
     s_ = Scene(sid, t0, t1, ground)
     SCENES.append(s_)
     return s_
 
 
 def sfx(name, hit, vol=None, dur=None):
-    SFX.append((name, hit, vol, dur))
+    """A sound placed so its peak lands one frame after `hit` (a cut or a word)."""
+    SFX.append((name, max(0.0, round(hit - (SFX_PEAK[name] - SFX_SKIP.get(name, 0)) + F, 3)), vol, dur))
+
+
+def sfx_at(name, start, vol=None, dur=None):
+    """A sound that starts at `start` (the pen, the clock, the counters: sounds that run under an action)."""
+    SFX.append((name, max(0.0, round(start, 3)), vol, dur))
 
 
 def seth_start(seg):
     return seg_span(seg)[0]
 
 
-def drop_in(s_, bid, tt, scale=1.3):
-    s_.js.append(f'tl.set("#{bid} .drop", {{scale: {scale}, opacity: 0}}, 0);')
-    s_.js.append(f'tl.fromTo("#{bid} .drop", {{scale: {scale}, opacity: 0}}, {{scale: 1, opacity: 1, duration: 0.18, ease: "expo.out", immediateRender: false}}, {r3(s_.L(tt))});')
+def pop_in(s_, sel, tt, dy=-36, dur=0.32):
+    s_.js.append(f'tl.set("{sel}", {{opacity: 0, y: {dy}}}, 0);')
+    s_.js.append(f'tl.fromTo("{sel}", {{opacity: 0, y: {dy}}}, {{opacity: 1, y: 0, duration: {dur}, ease: "expo.out", immediateRender: false}}, {r3(s_.L(tt))});')
+
+
+def blur_in(s_, sel, tt, dur=0.24):
+    s_.js.append(f'tl.set("{sel}", {{opacity: 0}}, 0);')
+    s_.js.append(f'tl.fromTo("{sel}", {{opacity: 0, filter: "blur(14px)"}}, {{opacity: 1, filter: "blur(0px)", duration: {dur}, ease: "expo.out", immediateRender: false}}, {r3(s_.L(tt))});')
+
+
+# sound effects: the team's library (Drive "SFX" folder; #39). Peak = seconds from the file's start to its
+# transient (measured with tools in the README), so a sound's hit lands on its cut; volumes level them.
+SFX_PEAK = {"whoosh_fast": 0.35, "whoosh_quick": 0.61, "woosh_short": 0.29, "whoosh_smooth": 0.80,
+            "whoosh_layered": 1.05, "swing": 0.30, "wink": 0.15, "hit_cine": 0.05, "impact": 0.03, "hit_low": 0.05,
+            "sub_drop": 0.03, "glitch_hit": 0.0, "riser": 2.11, "shutter": 0.11, "flash": 0.14, "digital": 0.0,
+            "digital_short": 0.0, "clock": 0.0, "paper": 0.06, "pencil": 0.80, "pop": 0.10}
+SFX_LEN = {"whoosh_fast": 0.85, "whoosh_quick": 1.45, "woosh_short": 0.86, "whoosh_smooth": 2.55,
+           "whoosh_layered": 2.91, "swing": 0.81, "wink": 0.75, "hit_cine": 3.5, "impact": 3.0, "hit_low": 2.64,
+           "sub_drop": 3.0, "glitch_hit": 0.8, "riser": 2.56, "shutter": 0.5, "flash": 0.8, "digital": 1.72,
+           "digital_short": 0.76, "clock": 3.26, "paper": 2.57, "pencil": 1.5, "pop": 0.4}
+SFX_VOL = {"whoosh_fast": 0.55, "whoosh_quick": 0.8, "woosh_short": 0.9, "whoosh_smooth": 0.45,
+           "whoosh_layered": 0.5, "swing": 0.33, "wink": 0.35, "hit_cine": 0.38, "impact": 0.4, "hit_low": 0.8,
+           "sub_drop": 0.22, "glitch_hit": 0.16, "riser": 0.38, "shutter": 0.75, "flash": 0.42, "digital": 0.3,
+           "digital_short": 0.27, "clock": 0.5, "paper": 0.5, "pencil": 2.2, "pop": 0.2}
+SFX_SKIP = {"pencil": 0.68}   # seconds of silence at the head of a file: played from there
 
 
 # =============================================================== s01: Marc Andreessen backed his first company
 S1_END = seth_start("s1")
 s = scene("s01", 0.0, S1_END)
-s.shot("assets/clips/andre.mp4", 0.0, c(2), 0.0, ("push", 1.18, 1.27), origin="64% 38%")
-fb = s.block(t(1) - F, c(2), """
-  <div class="fbox" style="position:absolute;left:1130px;top:448px;width:290px;height:300px;border:2px solid rgba(255,255,255,0.9);box-shadow:0 0 12px rgba(255,255,255,0.35);"></div>
-  <div class="ftag sans" style="position:absolute;left:1130px;top:404px;padding:6px 10px;background:#FBF8EC;color:#141414;font-size:28px;letter-spacing:0.08em;">MARC ANDREESSEN</div>""", z=60)
-s.js.append(f'tl.set("#{fb} .fbox", {{opacity: 0.3}}, 0); tl.set("#{fb} .fbox", {{opacity: 1}}, {r3(F)});')
-s.js.append(f'tl.set("#{fb} .ftag", {{opacity: 0}}, 0); tl.set("#{fb} .ftag", {{opacity: 1}}, {r3(s.L(t(1)) + 2 * F)});')
+# the hook (#11 #12 #13): a box tracked to Marc's head (tools/track_marc.py), one name tag under it, and a quick
+# push-in that starts fast and settles (expo.out). Box and tag sit inside the camera, so the push carries them.
+TRACK = json.load(open(os.path.join(DATA, "marc_track.json")))
+BW_, BH_ = TRACK[0]["w"], TRACK[0]["h"]
+hook_extra = f"""
+  <div class="trk" style="position:absolute;left:0;top:0;width:{BW_}px;height:{BH_}px;">
+    <div class="fbox" style="position:absolute;inset:0;border:2px solid rgba(251,248,236,0.95);box-shadow:0 0 14px rgba(255,255,255,0.45), inset 0 0 12px rgba(255,255,255,0.16);opacity:0;"></div>
+    <div class="tag serif" style="position:absolute;left:-2px;top:{BH_ + 18}px;white-space:nowrap;font-size:70px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};">
+      <span class="n1" style="display:inline-block;opacity:0;">Marc</span> <span class="n2" style="display:inline-block;opacity:0;">Andreessen</span>
+    </div>
+  </div>"""
+hk = s.shot("assets/clips/andre.mp4", 0.0, c(2), 0.0, ("ease", {"scale": 1.04}, {"scale": 1.22}, "expo.out"),
+            origin="1290px 545px", extra=hook_extra)
+for k in range(int(round(c(2) / F)) + 1):
+    p = TRACK[min(k, len(TRACK) - 1)]
+    s.js.append(f'tl.set("#{hk} .trk", {{x: {p["x"]}, y: {p["y"]}}}, {r3(k * F)});')
+s.js.append(f'tl.fromTo("#{hk} .fbox", {{opacity: 0, scale: 1.25}}, {{opacity: 1, scale: 1, duration: 0.2, ease: "expo.out", immediateRender: false}}, {r3(F)});')
+blur_in(s, f"#{hk} .n1", F)
+blur_in(s, f"#{hk} .n2", t(1) - F)
+s.js.append(f'tl.set("#{hk} .trk", {{opacity: 0}}, {r3(c(2))});')   # the box and tag leave with the shot
 s.flash(0.0, 1)
-sfx("boom_metal", 0.03, 0.55)
-sfx("shutter_sony", t(1))
-s.shot("assets/clips/meebo_tc.mp4", c(2), c(4), 0.4, ("push", 1.06, 1.1), origin="40% 40%")
-sfx("whoosh_dry", c(2))
-s.paper(c(4), c(6))
-cu = s.block(c(4), c(5), f'<div class="drop" style="position:absolute;left:960px;top:560px;">{card_html("assets/img/meebo_ui.jpg", 960, 797, -2.5)}</div>')
-drop_in(s, cu, c(4))
-cl = s.block(c(5), c(6), f'<div class="drop" style="position:absolute;left:960px;top:600px;">{card_html("assets/img/meebo_logo.jpg", 520, 520, 3)}</div>')
-drop_in(s, cl, c(5), 1.35)
-s.shot("assets/img/disrupt.jpg", c(6), c(9), move=("push", 1.04, 1.1), origin="50% 35%")
-sfx("whoosh_dark", c(6))
-s.shot("assets/clips/sch_b.mp4", c(9), c(11), 0.4, ("push", 1.08, 1.12), origin="30% 35%")
-s.shot("assets/clips/andre.mp4", c(11), c(14), 1.2, ("push", 1.0, 1.05), origin="50% 60%")
-sfx("swish_bright", c(11))
-s.shot("assets/clips/andre.mp4", c(14), c(17), 2.1, ("push", 1.3, 1.36), origin="52% 62%")
-s.shot("assets/clips/snap_b.mp4", c(17), c(18), 0.5, ("push", 1.1, 1.14), origin="35% 40%", kind="dim")
-sfx("whoosh_tech", c(17))
-s.shot("assets/clips/andre.mp4", c(18), c(21), 2.85, ("push", 1.55, 1.66), origin="64% 34%")
+sfx("impact", F, 0.45)
+sfx("swing", t(1) - F, 0.28)
+s.shot("assets/clips/meebo_tc.mp4", c(2), c(6), 0.4, ("punch", [(c(2), 1.06, 0, 0), (c(4), 1.3, 120, 60)]), origin="40% 38%")
+sfx("whoosh_quick", c(2), 0.6)
+s.shot("assets/clips/sch_b.mp4", c(6), c(11), 0.4, ("punch", [(c(6), 1.06, 0, 0), (c(9), 1.2, 60, 30)]), origin="30% 35%")
+sfx("woosh_short", c(6), 0.7)
+s.shot("assets/clips/sf3_mic.mp4", c(11), c(17), 0.0, ("punch", [(c(11), 1.04, 0, 0), (c(14), 1.18, 40, 30)]), origin="45% 35%", kind="dim")
+sfx("whoosh_fast", c(11))
+# "second" as a type beat on the textured ground
+s.ground_block(c(17), c(18), "ground_a")
+sfx("hit_low", t(17), 0.7)
+s.shot("assets/clips/andre.mp4", c(18), c(21), 3.55, ("push", 1.06, 1.12), origin="70% 35%", kind="bw")
+sfx("whoosh_quick", c(18), 0.55)
 s.shot("assets/clips/sch_d.mp4", c(21), c(25), 0.4, ("push", 1.04, 1.08), origin="50% 45%")
-sfx("whoosh_dry", c(21))
-# "Series A" on black with an echo of the words above and below (the Dimon reel's BIGGER)
-ser = s.block(c(25), c(27), """
-  <div class="echo serif" style="position:absolute;left:0;right:0;top:40px;text-align:center;font-size:250px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(251,248,236,0.22);white-space:nowrap;opacity:0;">Series A</div>
-  <div class="echo serif" style="position:absolute;left:0;right:0;top:790px;text-align:center;font-size:250px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(251,248,236,0.22);white-space:nowrap;opacity:0;">Series A</div>""",
-            style="background:#050505;")
+sfx("woosh_short", c(21), 0.6)
+# "Series A" on the textured ground, with an outline echo above and below
+ser = s.ground_block(c(25), c(27), "ground_b", f"""
+  <div class="echo serif" style="position:absolute;left:0;right:0;top:36px;text-align:center;font-size:250px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(251,248,236,0.22);white-space:nowrap;opacity:0;">Series A</div>
+  <div class="echo serif" style="position:absolute;left:0;right:0;top:796px;text-align:center;font-size:250px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(251,248,236,0.22);white-space:nowrap;opacity:0;">Series A</div>""")
 s.js.append(f'tl.set("#{ser} .echo", {{opacity: 1}}, {r3(s.L(t(25)) + 2 * F)});')
 s.flash(c(25), 1)
-sfx("boom_deep", t(25), 0.4)
-s.shot("assets/clips/snap_c.mp4", c(27), c(29), 0.3, ("push", 1.12, 1.16), origin="35% 40%")   # "He said" sits on it in dark ink
+sfx("impact", t(25), 0.42)
+sfx("flash", c(25), 0.3)
+s.shot("assets/clips/sf3_young.mp4", c(27), c(29), 0.1, ("push", 1.04, 1.08), origin="40% 45%")   # "He said": no caption
+sfx("swing", c(27))
 s.shot("assets/clips/sch_c.mp4", c(29), S1_END, 0.3, ("punch", [(c(29), 1.06, 0, 0), (c(32), 1.18, -40, 10)]), origin="30% 35%", kind="dim")
-sfx("whoosh_dry", c(29))
+sfx("woosh_short", c(29), 0.6)
 
 # =============================================================== s02: Seth: "No, no, no, we are doing your Series A"
 S2_END = round(seg_span("v2")[0] - 2 * F, 3)
 s = scene("s02", S1_END, S2_END)
 a1 = seg_span("s1")[0]
+# Seth's face sits near x 1000, y 470 in every interview clip (x 820 in seth3); each punch-in is centred on it and
+# moves it right, so the captions at the left never cover him
 s.shot("assets/clips/seth1.mp4", a1, S2_END, 4.16,
-       ("punch", [(a1, 1.0, 0, 0), (c(38), 1.14, -40, 20), (c(42), 1.3, -90, 50)]), origin="62% 36%")
+       ("punch", [(a1, 1.0, 0, 0), (c(38), 1.14, 110, 0), (c(42), 1.28, 180, 20)]), origin="1060px 470px")
 s.neg(a1 + F)
 s.neg(a1 + 3 * F)
 s.squares(S2_END, "assets/img/next_mosaic.jpg")
-sfx("whoosh_dark", a1)
+sfx("whoosh_fast", a1, 0.5)
 
 # =============================================================== s03: This is Seth Sternberg ... 18 months later
 S3_END = seth_start("s2a")
@@ -325,9 +393,9 @@ s.shot("assets/clips/mosaic.mp4", S2_END, c(48), 0.0, ("push", 1.0, 1.03), kind=
 wash = s.block(t(46) - 2 * F, t(46) + F, "", style="background:#ffffff;", z=70)
 s.js.append(f'tl.set("#{wash}", {{opacity: 0.55}}, {r3(s.L(t(46)) - 2 * F)}); tl.set("#{wash}", {{opacity: 0.85}}, {r3(s.L(t(46)) - F)}); tl.set("#{wash}", {{opacity: 0.35}}, {r3(s.L(t(46)))});')
 nm = s.block(t(44) - F, c(48), f"""
-  <div class="this sans" style="position:absolute;left:0;right:0;top:330px;text-align:center;font-size:58px;color:{INK};text-shadow:{GLOW_REST_SANS};opacity:0;">This is</div>
-  <div style="position:absolute;left:0;right:0;top:430px;text-align:center;white-space:nowrap;">
-    <span class="w1 serif" style="display:inline-block;font-size:230px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};margin-right:0.18em;opacity:0;">Seth</span><span class="w2 serif" style="display:inline-block;font-size:230px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};opacity:0;">Sternberg</span>
+  <div class="this sans" style="position:absolute;left:0;right:0;top:318px;text-align:center;font-size:80px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SANS};opacity:0;">This is</div>
+  <div style="position:absolute;left:0;right:0;top:410px;text-align:center;white-space:nowrap;">
+    <span class="w1 serif" style="display:inline-block;font-size:240px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};margin-right:0.18em;opacity:0;">Seth</span><span class="w2 serif" style="display:inline-block;font-size:240px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};opacity:0;">Sternberg</span>
   </div>""", z=80)
 s.js.append(f'tl.fromTo("#{nm} .this", {{opacity: 0, filter: "blur(14px)"}}, {{opacity: 1, filter: "blur(0px)", duration: 0.24, ease: "expo.out", immediateRender: false}}, {r3(s.L(t(44)) - F)});')
 for cls_, wi in ((".w1", 46), (".w2", 47)):
@@ -335,19 +403,15 @@ for cls_, wi in ((".w1", 46), (".w2", 47)):
     s.js.append(f'tl.set("#{nm} {cls_}", {{opacity: 1, scale: 1.04, filter: "blur(14px)", textShadow: "{GLOW_BLOOM}"}}, {r3(tt)});')
     s.js.append(f'tl.set("#{nm} {cls_}", {{scale: 1.015, filter: "blur(5px)", textShadow: "{GLOW_HOT_SERIF}"}}, {r3(tt + F)});')
     s.js.append(f'tl.set("#{nm} {cls_}", {{scale: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SERIF}"}}, {r3(tt + 4 * F)});')
-sfx("shutter_sony", S2_END + 0.02)
-sfx("shutter_canon", S2_END + 0.15)
-sfx("shutter_sony", S2_END + 0.30)
-sfx("boom_metal", t(46), 0.4)
-# Meebo on paper
-s.paper(c(48), c(53))
-m1 = s.block(c(48), c(53), f'<div class="drop" style="position:absolute;left:900px;top:640px;">{card_html("assets/img/meebo_signin.jpg", 900, 737, -2.5)}</div>')
-m2 = s.block(c(51), c(53), f'<div class="drop" style="position:absolute;left:1180px;top:690px;">{card_html("assets/img/meebo_app.jpg", 880, 548, 3)}</div>')
-for bid, tt in ((m1, c(48)), (m2, c(51))):
-    drop_in(s, bid, tt)
-    s.js.append(f'tl.to("#{bid} .drop", {{y: -12, duration: 0.5, ease: "none"}}, {r3(s.L(tt) + 0.18)});')
+sfx("shutter", S2_END + 0.03, 0.45)
+sfx("shutter", S2_END + 0.24, 0.35)
+sfx("hit_cine", t(46), 0.36)
+# Meebo: young Seth in front of the Meebo screens (video in place of the paper cards, #49), punch-in on "chat app"
+s.shot("assets/clips/sf3_meebo.mp4", c(48), c(53), 0.0, ("punch", [(c(48), 1.04, 0, 0), (c(51), 1.24, 90, 40)]), origin="35% 45%")
+sfx("whoosh_quick", c(48), 0.55)
 
-# --- the users chart: 0 -> 100M, Meebo 2005 -> 2012, drawn on as "with 100 million users" is said
+# --- the users chart (#50: in the film's look: the textured ground, white type, a thinner line, a small white
+# head, no label in wide tracking). 0 -> 100M, Meebo 2005 -> 2012, drawn on as "with 100 million users" is said.
 CH_A, CH_B = c(53), c(57)
 PX, PY, PW, PH = 300, 250, 1340, 600       # the plot box on screen
 K = 2.8                                      # curve shape (illustrative growth; only 0 and 100M are figures)
@@ -364,8 +428,8 @@ def ease_io(x):
 pts = [(PX + PW * i / 60, PY + PH - PH * curve(i / 60)) for i in range(61)]
 path_d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
 area_d = path_d + f" L{PX + PW:.1f} {PY + PH:.1f} L{PX:.1f} {PY + PH:.1f} Z"
-grid = "".join(f'<line x1="{PX}" x2="{PX + PW}" y1="{PY + PH - PH * k / 4:.0f}" y2="{PY + PH - PH * k / 4:.0f}" stroke="rgba(20,20,20,0.14)" stroke-width="2" stroke-dasharray="6 8"/>' for k in range(1, 5))
-ylabels = "".join(f'<div class="sans" style="position:absolute;left:{PX - 130}px;width:110px;top:{PY + PH - PH * k / 4 - 18:.0f}px;text-align:right;font-size:30px;color:#6d6a63;">{k * 25}M</div>' for k in range(1, 5))
+grid = "".join(f'<line x1="{PX}" x2="{PX + PW}" y1="{PY + PH - PH * k / 4:.0f}" y2="{PY + PH - PH * k / 4:.0f}" stroke="rgba(251,248,236,0.10)" stroke-width="1.5" stroke-dasharray="5 9"/>' for k in range(1, 5))
+ylabels = "".join(f'<div class="sans" style="position:absolute;left:{PX - 140}px;width:116px;top:{PY + PH - PH * k / 4 - 17:.0f}px;text-align:right;font-size:28px;color:rgba(251,248,236,0.5);">{k * 25}M</div>' for k in range(1, 5))
 draw_a, draw_b = t(53), t(56)
 n_steps = max(2, int(round((draw_b - draw_a) / (3 * F))))
 counter_spans = ""
@@ -373,24 +437,26 @@ for k in range(n_steps + 1):
     p = ease_io(k / n_steps)
     v = int(round(100_000_000 * curve(p) / 1000)) * 1000 if k < n_steps else 100_000_000
     counter_spans += f'<span class="cv cv{k}" style="position:absolute;left:0;top:0;opacity:0;white-space:nowrap;">{v:,}</span>'
-chart = s.block(CH_A, CH_B, f"""
-  <div style="position:absolute;left:0;top:0;width:1920px;height:1080px;background:url(assets/img/paper.jpg) center / 1920px 1080px no-repeat;"></div>
+chart = s.ground_block(CH_A, CH_B, "ground_b", f"""
   <div class="cw" style="position:absolute;inset:0;transform-origin:50% 55%;">
-    <div class="sans" style="position:absolute;left:{PX}px;top:120px;font-size:30px;letter-spacing:0.28em;color:#6d6a63;">MEEBO&nbsp;USERS</div>
-    <svg style="position:absolute;left:0;top:0;" width="1920" height="1080" viewBox="0 0 1920 1080">
-      <defs><linearGradient id="chgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{MEEBO}" stop-opacity="0.28"/><stop offset="1" stop-color="{MEEBO}" stop-opacity="0"/></linearGradient></defs>
+    <svg style="position:absolute;left:0;top:0;overflow:visible;" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <defs>
+        <linearGradient id="chgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{MEEBO}" stop-opacity="0.30"/><stop offset="1" stop-color="{MEEBO}" stop-opacity="0"/></linearGradient>
+        <filter id="lglow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>
+      </defs>
       {grid}
-      <line x1="{PX}" x2="{PX + PW}" y1="{PY + PH}" y2="{PY + PH}" stroke="#141414" stroke-width="3"/>
+      <line x1="{PX}" x2="{PX + PW}" y1="{PY + PH}" y2="{PY + PH}" stroke="rgba(251,248,236,0.4)" stroke-width="2"/>
       <path class="area" d="{area_d}" fill="url(#chgrad)" opacity="0"/>
-      <path class="line" d="{path_d}" fill="none" stroke="{MEEBO}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/>
-      <circle class="dot" cx="{PX}" cy="{PY + PH}" r="16" fill="{ACCENT}" stroke="#141414" stroke-width="4"/>
-      <circle class="ring" cx="{PX + PW}" cy="{PY}" r="16" fill="none" stroke="{ACCENT}" stroke-width="6" opacity="0"/>
+      <path class="line lg" d="{path_d}" fill="none" stroke="{MEEBO}" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100" filter="url(#lglow)"/>
+      <path class="line" d="{path_d}" fill="none" stroke="{MEEBO}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/>
+      <circle class="dot" cx="{PX}" cy="{PY + PH}" r="8" fill="{INK}"/>
+      <circle class="ring" cx="{PX + PW}" cy="{PY}" r="8" fill="none" stroke="{INK}" stroke-width="2" opacity="0"/>
     </svg>
     {ylabels}
-    <div class="sans" style="position:absolute;left:{PX - 20}px;top:{PY + PH + 22}px;font-size:32px;color:#6d6a63;">2005</div>
-    <div class="sans" style="position:absolute;left:{PX + PW - 60}px;top:{PY + PH + 22}px;font-size:32px;color:#6d6a63;">2012</div>
-    <div class="cnt sans" style="position:absolute;left:{PX + 40}px;top:{PY + 10}px;width:900px;height:150px;font-size:132px;letter-spacing:-0.03em;line-height:1;color:#141414;font-variant-numeric:tabular-nums;">{counter_spans}</div>
-    <div class="usr serif" style="position:absolute;left:{PX + 50}px;top:{PY + 160}px;font-size:96px;line-height:1;color:#141414;opacity:0;">users</div>
+    <div class="sans" style="position:absolute;left:{PX - 20}px;top:{PY + PH + 20}px;font-size:30px;color:rgba(251,248,236,0.5);">2005</div>
+    <div class="sans" style="position:absolute;left:{PX + PW - 62}px;top:{PY + PH + 20}px;font-size:30px;color:rgba(251,248,236,0.5);">2012</div>
+    <div class="cnt sans" style="position:absolute;left:{PX + 40}px;top:{PY + 6}px;width:900px;height:150px;font-size:136px;letter-spacing:-0.03em;line-height:1;color:{INK};text-shadow:{GLOW_REST_SANS};font-variant-numeric:tabular-nums;">{counter_spans}</div>
+    <div class="usr serif" style="position:absolute;left:{PX + 46}px;top:{PY + 152}px;font-size:110px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};opacity:0;">users</div>
   </div>""")
 lA = s.L(draw_a) - F
 s.js.append(f'tl.fromTo("#{chart} .cw", {{scale: 1.0}}, {{scale: 1.05, duration: {r3(CH_B - CH_A)}, ease: "none", immediateRender: false}}, {r3(s.L(CH_A))});')
@@ -405,198 +471,269 @@ for k in range(n_steps + 1):
         s.js.append(f'tl.set("#{chart} .cv{k - 1}", {{opacity: 0}}, {r3(tt)});')
     s.js.append(f'tl.set("#{chart} .cv{k}", {{opacity: 1}}, {r3(tt)});')
 s.js.append(f'tl.fromTo("#{chart} .usr", {{opacity: 0, filter: "blur(10px)"}}, {{opacity: 1, filter: "blur(0px)", duration: 0.22, ease: "expo.out", immediateRender: false}}, {r3(s.L(t(56)) - F)});')
-s.js.append(f'tl.fromTo("#{chart} .ring", {{opacity: 1, attr: {{r: 16}}}}, {{opacity: 0, attr: {{r: 70}}, duration: 0.45, ease: "power2.out", immediateRender: false}}, {r3(s.L(draw_b))});')
-sfx("whoosh_tech", CH_A)
-sfx("counter_ramp", draw_a - 0.03, 1.4, round(draw_b - draw_a + 0.1, 3))
-sfx("swish_bright", draw_b)
+s.js.append(f'tl.fromTo("#{chart} .ring", {{opacity: 0.9, attr: {{r: 8}}}}, {{opacity: 0, attr: {{r: 46}}, duration: 0.5, ease: "power2.out", immediateRender: false}}, {r3(s.L(draw_b))});')
+sfx("whoosh_smooth", CH_A, 0.4)
+sfx_at("digital", draw_a - 0.02, 0.3, round(draw_b - draw_a + 0.1, 3))
+sfx("wink", draw_b, 0.3)
 # Google
-s.shot("assets/clips/snapyt.mp4", c(57), c(60), 1.0, ("push", 1.08, 1.13), origin="40% 40%")
-sfx("whoosh_dry", c(57))
-s.shot("assets/clips/gio_wide.mp4", c(60), c(61), 0.4, ("push", 1.04, 1.08), origin="50% 45%")
-s.flash(c(60), 1)
+# "Google" lands on the Google backdrop (the wide Google I/O shot put the word on a white table)
+s.shot("assets/clips/snapyt.mp4", c(57), c(61), 1.0, ("punch", [(c(57), 1.08, 0, 0), (c(60), 1.17, 30, 20)]), origin="40% 40%", kind="dim")
+sfx("whoosh_fast", c(57))
 s.shot("assets/clips/gio.mp4", c(61), c(62), 0.2, ("push", 1.06, 1.1), origin="45% 40%")
-s.shot("assets/clips/nfx.mp4", c(62), c(64), 0.3, ("push", 1.08, 1.12), origin="50% 40%")
-sfx("whoosh_dark", c(62))
-# 18 months: the months roll on a dimmed I/O close-up
+s.flash(c(61), 1)
+sfx("flash", c(61), 0.4)
+s.shot("assets/clips/nfx.mp4", c(62), c(64), 0.3, ("push", 1.08, 1.12), origin="50% 40%", kind="dim")
+sfx("swing", c(62))
+# "18 months later" (#1 #16): one lockup, the months rolling 1 -> 18 with "months / later" set tight beside them
 s.shot("assets/clips/gio_c.mp4", c(64), S3_END, 0.3, ("push", 1.18, 1.24), origin="45% 40%", kind="dim")
-roll = "".join(f'<span class="m m{i}" style="position:absolute;left:0;right:0;opacity:0;">{i}</span>' for i in range(1, 19))
-rl = s.block(c(64), S3_END, f'<div class="serif" style="position:absolute;left:0;right:0;top:250px;height:420px;text-align:center;font-size:400px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};">{roll}</div>', z=80)
+roll = "".join(f'<span class="m m{i}" style="position:absolute;right:0;top:0;opacity:0;">{i}</span>' for i in range(1, 19))
+rl = s.block(c(64), S3_END, f"""
+  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;">
+    <div style="display:flex;align-items:center;column-gap:30px;margin-top:-20px;">
+      <div class="serif" style="position:relative;width:400px;height:340px;font-size:400px;line-height:340px;color:{INK};text-shadow:{GLOW_REST_SERIF};">{roll}</div>
+      <div class="sans" style="display:flex;flex-direction:column;font-size:96px;line-height:0.96;color:{INK};text-shadow:{GLOW_REST_SANS};margin-top:18px;">
+        <span class="ml1" style="opacity:0;">months</span><span class="ml2" style="opacity:0;">later</span>
+      </div>
+    </div>
+  </div>""", z=80)
 for i in range(1, 19):
     tt = c(64) + (i - 1) * 0.022 if i < 18 else c(64) + 17 * 0.022 + 0.03
     s.js.append(f'tl.set("#{rl} .m{i}", {{opacity: 1}}, {r3(s.L(tt))});')
     if i < 18:
         s.js.append(f'tl.set("#{rl} .m{i}", {{opacity: 0}}, {r3(s.L(tt + 0.022))});')
-sfx("clock_fast", c(64), 1.6, 0.55)
+blur_in(s, f"#{rl} .ml1", t(65) - F)
+blur_in(s, f"#{rl} .ml2", t(66) - F)
+sfx_at("clock", c(64), 0.5, 0.5)
+sfx("woosh_short", c(64), 0.5)
 
 # =============================================================== s04: Seth: 18 months at Google ... jealous ... the playing field
 S4_END = c(93)
 s = scene("s04", S3_END, S4_END)
 a2 = seg_span("s2a")[0]
-s.shot("assets/clips/seth2.mp4", a2, c(78), 0.04, ("punch", [(a2, 1.0, 0, 0), (c(73), 1.12, -40, 20)]), origin="62% 36%")
+s.shot("assets/clips/seth2.mp4", a2, c(78), 0.04, ("punch", [(a2, 1.0, 0, 0), (c(73), 1.12, 100, 0)]), origin="960px 470px")
 s.neg(a2 + F)
 s.shot("assets/clips/gio_b.mp4", c(78), seg_span("s2b")[0], 0.3, ("push", 1.06, 1.1), origin="40% 40%")
 a3 = seg_span("s2b")[0]
-s.shot("assets/clips/seth3.mp4", a3, seg_span("s2c")[0], 4.26, ("punch", [(a3, 1.1, -30, 15), (c(82), 1.32, -110, 70)]), origin="62% 36%")
+s.shot("assets/clips/seth3.mp4", a3, seg_span("s2c")[0], 4.26, ("punch", [(a3, 1.08, -40, 0), (c(82), 1.3, -150, 30)]), origin="820px 470px")
 a4 = seg_span("s2c")[0]
-s.shot("assets/clips/seth2.mp4", a4, S4_END, 3.18, ("punch", [(a4, 1.04, 0, 0), (c(91), 1.22, -70, 40)]), origin="62% 36%")
+s.shot("assets/clips/seth2.mp4", a4, S4_END, 3.18, ("punch", [(a4, 1.06, 50, 0), (c(91), 1.22, 170, 10)]), origin="1010px 470px")
 s.squares(S4_END, "assets/img/next_rbwide2.jpg")
-sfx("whoosh_dry", a2)
-sfx("swish_bright", c(78))
-sfx("boom_low", t(82), 0.7)
+sfx("whoosh_fast", a2, 0.5)
+sfx("swing", c(78))
+sfx("hit_low", t(82), 0.6)
 
 # =============================================================== s05: company number two, the rules
 S5_END = c(127)
-s = scene("s05", S4_END, S5_END, ground="#E7E4DD")
+s = scene("s05", S4_END, S5_END)
 s.shot("assets/clips/rb_wide2.mp4", c(93), c(97), 0.2, ("push", 1.0, 1.05))
-sfx("whoosh_tech", c(93))
+sfx("whoosh_smooth", c(93), 0.4)
+
+# The rules (#21 #24): a handwritten page (Higgsfield, GPT Image 2.6; prompt in README.md) and the same page with
+# its ink lifted out (tools/make_plates.py). Each line is the inked page clipped to its band and uncovered left to
+# right behind a soft edge while it is said: the page writes itself. The camera visits it five times.
+LN = json.load(open(os.path.join(DATA, "rules_lines.json")))
+WRITE = {"company": (t(97) + 0.03, t(99) + 0.30), "rules": (t(103) - 0.02, t(103) + 0.45),
+         "r1": (t(110) - 0.02, c(113) - 0.06), "r2": (t(114), t(118) + 0.12), "r3": (t(124) + 0.05, c(127) - 0.08)}
+EDGE = 34   # px of soft edge on the uncovering
 
 
-def typed(text):
-    # word by word (a span per word keeps the page light enough for the layout check)
-    return " ".join(f'<span class="ch" style="opacity:0;">{html.escape(wd)}</span>' for wd in text.split())
+def page_html():
+    lines = "".join(
+        f'<div class="ln ln-{k}" style="position:absolute;left:0;top:0;width:1920px;height:1080px;'
+        f'background:url(assets/img/rules_page.jpg) 0 0 / 1920px 1080px no-repeat;'
+        f'clip-path:inset({b["y0"]}px 0 {1080 - b["y1"]}px 0);'
+        f'-webkit-mask-image:linear-gradient(90deg, #000 0, #000 calc(var(--p) - {EDGE}px), transparent var(--p));'
+        f'mask-image:linear-gradient(90deg, #000 0, #000 calc(var(--p) - {EDGE}px), transparent var(--p));--p:{b["x0"]}px;"></div>'
+        for k, b in LN.items())
+    return (f'<div class="page" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;">'
+            f'<div style="position:absolute;inset:0;background:url(assets/img/rules_blank.jpg) 0 0 / 1920px 1080px no-repeat;"></div>'
+            f'{lines}</div>')
 
 
-ITEMS = [("1.  Make people's lives better", t(110), t(112) + 0.2),
-         ("2.  Millions of people, not one", c(117) + 0.05, t(118) + 0.15),
-         ("3.  A hard problem", t(124), t(126) + 0.1)]
-DOC_SHOTS = [(c(97), c(104)), (c(110), c(112)), (c(117), c(119)), (c(125), c(127))]
-HEADER = "COMPANY Nº 2"
+def frame_on(cx, cy, sc):
+    """x, y for a 0 0 origin so the plate point (cx, cy) sits mid-frame at scale sc, kept inside the plate."""
+    x = min(0.0, max(1920 - 1920 * sc, 960 - sc * cx))
+    y = min(0.0, max(1080 - 1080 * sc, 540 - sc * cy))
+    return round(x, 1), round(y, 1)
 
 
-def doc_html():
-    rows = "".join(f'<div class="it it{i}" style="position:absolute;left:110px;top:{330 + i * 120}px;font-family:\'IBM Plex Mono\',monospace;font-size:52px;color:#1d1c1a;white-space:nowrap;">{typed(tx)}</div>'
-                   for i, (tx, a, b) in enumerate(ITEMS))
-    return f"""
-  <div style="position:absolute;left:0;top:0;width:1920px;height:1080px;background:url(assets/img/paper.jpg) center / 1920px 1080px no-repeat;"></div>
-  <div class="sheet" style="position:absolute;left:330px;top:110px;width:1260px;height:860px;background:#FBFAF6;box-shadow:0 22px 50px rgba(0,0,0,0.22),0 4px 12px rgba(0,0,0,0.12);transform-origin:50% 50%;">
-    <div class="hd sans" style="position:absolute;left:110px;top:86px;font-size:32px;letter-spacing:0.28em;color:#6d6a63;">{typed(HEADER)}</div>
-    <div class="mk" style="position:absolute;left:196px;top:588px;width:452px;height:50px;background:{ACCENT};opacity:0.6;transform-origin:0 50%;"></div>
-    <div class="ttl serif" style="position:absolute;left:104px;top:138px;font-size:132px;line-height:1;color:#141414;opacity:0;"><span class="hl" style="position:absolute;left:-10px;right:-14px;top:62px;height:52px;background:{ACCENT};opacity:0.85;transform-origin:0 50%;"></span><span style="position:relative;">The rules</span></div>
-    {rows}
-  </div>"""
-
-
-for k, (a, b) in enumerate(DOC_SHOTS):
-    did = s.block(a, b, doc_html())
-    # the page's state is a function of film time: everything typed before this visit shows at once
-    hw = HEADER.split()
-    for j in range(len(hw)):
-        tj = t(97) + (t(99) + 0.1 - t(97)) * j / max(1, len(hw) - 1)
-        s.js.append(f'tl.set("#{did} .hd .ch:nth-child({j + 1})", {{opacity: 1}}, {r3(max(s.L(a), s.L(tj)))});')
-    s.js.append(f'tl.set("#{did} .ttl", {{opacity: 1}}, {r3(max(s.L(a), s.L(t(103)) - F))});')
-    s.js.append(f'tl.set("#{did} .hl", {{scaleX: 0}}, 0);')
-    if a <= t(103) + 0.1:
-        s.js.append(f'tl.fromTo("#{did} .hl", {{scaleX: 0}}, {{scaleX: 1, duration: 0.3, ease: "power2.out", immediateRender: false}}, {r3(s.L(t(103)) + 0.1)});')
-    else:
-        s.js.append(f'tl.set("#{did} .hl", {{scaleX: 1}}, {r3(s.L(a))});')
-    for i, (tx, ia, ib) in enumerate(ITEMS):
-        n = len(tx.split())
-        for j in range(n):
-            tj = ia + (ib - ia) * j / max(1, n - 1)
-            if tj < b:
-                s.js.append(f'tl.set("#{did} .it{i} .ch:nth-child({j + 1})", {{opacity: 1}}, {r3(max(s.L(a), s.L(tj)))});')
-    s.js.append(f'tl.set("#{did} .mk", {{scaleX: 0}}, 0);')
-    if k == 3:
-        s.js.append(f'tl.fromTo("#{did} .mk", {{scaleX: 0}}, {{scaleX: 1, duration: 0.3, ease: "power2.out", immediateRender: false}}, {r3(s.L(t(125)) + 0.1)});')
-    # the camera: each visit frames the line being typed
-    sc, fx, fy = [(1.0, 0, 120), (1.12, 60, 30), (1.12, 60, -90), (1.12, 60, -200)][k]
-    s.js.append(f'tl.fromTo("#{did} .sheet", {{scale: {sc}, x: {fx}, y: {fy}}}, {{scale: {sc + 0.04}, x: {fx}, y: {fy - 10}, duration: {r3(b - a)}, ease: "none", immediateRender: false}}, {r3(s.L(a))});')
-    sfx("typewriter", a + 0.05, 0.7, round(min(1.1, b - a - 0.05), 3))
-sfx("swish_bright", t(103) + 0.1)
-sfx("swish_bright", t(125) + 0.1)
-s.shot("assets/clips/sv_int_b.mp4", c(104), c(110), 0.9, ("push", 1.05, 1.1), origin="50% 40%")   # after the source's dissolve
-sfx("whoosh_dry", c(104))
-s.slam(c(112), c(114), "assets/img/hug.jpg", 420, 570, -2, cy=470)
-sfx("shutter_canon", c(112))
-s.shot("assets/clips/sv_mosaic.mp4", c(114), c(115), 0.4, ("push", 1.0, 1.06), kind="bw")
-sfx("boom_metal", t(114), 0.45)
-s.shot("assets/clips/nfx_aud.mp4", c(115), c(117), 0.9, ("push", 1.04, 1.08))   # after the dissolve from the photo that plays at 57 s
-sfx("whoosh_dark", c(115))
-s.shot("assets/clips/nfx_c.mp4", c(119), c(125), 0.3, ("push", 1.06, 1.1), origin="40% 40%")
-sfx("whoosh_dry", c(119))
+PAGE_VISITS = [   # (in, out, the point to centre, scale in, scale out)
+    (c(97), c(100), (760, 430), 1.06, 1.11),
+    (c(100), c(104), (655, 330), 1.55, 1.62),
+    (c(110), c(113), (874, 471), 1.42, 1.49),
+    (c(117), c(119), (878, 604), 1.42, 1.49),
+    (c(125), c(127), (854, 747), 1.42, 1.49),
+]
+for a, b, (cx, cy), sc0, sc1 in PAGE_VISITS:
+    pid = s.block(a, b, page_html(), style="background:#141312;")
+    x0, y0 = frame_on(cx, cy, sc0)
+    x1, y1 = frame_on(cx, cy, sc1)
+    s.js.append(f'tl.fromTo("#{pid} .page", {{scale: {sc0}, x: {x0}, y: {y0}}}, {{scale: {sc1}, x: {x1}, y: {y1}, duration: {r3(b - a)}, ease: "none", immediateRender: false}}, {r3(s.L(a))});')
+    # the page's state is a function of film time: what was written before this visit shows written
+    for k, bnd in LN.items():
+        wa, wb = WRITE[k]
+        if wb <= a:
+            s.js.append(f'tl.set("#{pid} .ln-{k}", {{"--p": "{bnd["x1"] + EDGE}px"}}, 0);')
+        elif wa >= b:
+            s.js.append(f'tl.set("#{pid} .ln-{k}", {{"--p": "{bnd["x0"]}px"}}, 0);')
+        else:
+            p_a = bnd["x0"] + (bnd["x1"] + EDGE - bnd["x0"]) * max(0.0, (a - wa) / (wb - wa))
+            st = max(a, wa)
+            s.js.append(f'tl.set("#{pid} .ln-{k}", {{"--p": "{p_a:.1f}px"}}, 0);')
+            s.js.append(f'tl.fromTo("#{pid} .ln-{k}", {{"--p": "{p_a:.1f}px"}}, {{"--p": "{bnd["x1"] + EDGE}px", duration: {r3(wb - st)}, ease: "none", immediateRender: false}}, {r3(s.L(st))});')
+for k, (wa, wb) in WRITE.items():   # the pen: 0.68 s of scratching per take, a second take on the longer lines
+    n_takes = 1 if wb - wa < 0.8 else 2
+    for j in range(n_takes):
+        st = wa - 0.03 + j * (wb - wa) / n_takes
+        sfx_at("pencil", st, None, round(min(0.7, wb + 0.1 - st), 3))
+sfx("paper", c(97), 0.45)
+sfx("woosh_short", c(100), 0.45)
+s.shot("assets/clips/sv_int_b.mp4", c(104), c(110), 0.9, ("push", 1.05, 1.1), origin="50% 40%", kind="dark")   # after the source's dissolve
+sfx("whoosh_fast", c(104))
+sfx("woosh_short", c(110), 0.45)
+s.shot("assets/clips/hug_v.mp4", c(113), c(114), 0.0, ("push", 1.06, 1.1), origin="40% 45%")
+sfx("swing", c(113))
+# "Millions of people, not one" (#23): a grid of square portraits through a fisheye, one face out to sixty
+s.shot("assets/clips/faces.mp4", c(114), c(117), 0.0, None, kind="dim")
+sfx("whoosh_quick", c(114), 0.55)
+sfx("hit_cine", t(114), 0.3)
+sfx("woosh_short", c(117), 0.45)
+s.shot("assets/clips/nfx_c.mp4", c(119), c(125), 0.3, ("push", 1.06, 1.1), origin="40% 40%", kind="dim")
+sfx("whoosh_fast", c(119))
+sfx("woosh_short", c(125), 0.45)
 
 # =============================================================== s06: his own mom, from the other side of the country
 S6_END = c(144)
 s = scene("s06", S5_END, S6_END)
-s.shot("assets/clips/mom.mp4", c(127), c(132), 0.5, ("push", 1.06, 1.14), origin="42% 50%", kind="card")
-sfx("whoosh_dark", c(127))
-s.shot("assets/clips/mom.mp4", c(132), c(133), 2.6, ("push", 1.5, 1.56), origin="44% 46%", kind="card")
-sfx("shutter_sony", c(132))
-s.shot("assets/clips/senior_tab.mp4", c(133), c(137), 0.2, ("push", 1.04, 1.09), origin="50% 45%")
-sfx("whoosh_dry", c(133))
-s.shot("assets/clips/sv_int_c.mp4", c(137), S6_END, 0.3, ("push", 1.1, 1.15), origin="50% 45%", kind="blur")
-loc = s.block(c(137), S6_END, f"""
-  <svg class="arc" style="position:absolute;left:0;top:0;" width="1920" height="1080" viewBox="0 0 1920 1080">
-    <path d="M1500 470 Q 960 170 420 470" fill="none" stroke="#FBF8EC" stroke-width="3" pathLength="100" stroke-dasharray="100 120" stroke-dashoffset="100"/>
-  </svg>
-  <div class="pE" style="position:absolute;left:1483px;top:420px;opacity:0;">{PIN}</div>
-  <div class="pW" style="position:absolute;left:403px;top:420px;opacity:0;">{PIN}</div>
-  <div class="lE" style="position:absolute;left:1300px;top:500px;width:400px;text-align:center;color:{INK};opacity:0;">
-    <div class="sans" style="font-size:30px;letter-spacing:0.22em;">CONNECTICUT</div>
-    <div class="serif" style="font-size:84px;line-height:1.05;text-shadow:{GLOW_REST_SERIF};">Mom</div></div>
-  <div class="lW" style="position:absolute;left:220px;top:500px;width:400px;text-align:center;color:{INK};opacity:0;">
-    <div class="sans" style="font-size:30px;letter-spacing:0.22em;">SAN FRANCISCO</div>
-    <div class="serif" style="font-size:84px;line-height:1.05;text-shadow:{GLOW_REST_SERIF};">Seth</div></div>
-  <div class="mi sans" style="position:absolute;left:0;right:0;top:300px;text-align:center;font-size:30px;letter-spacing:0.28em;color:{INK};opacity:0;">2,600&nbsp;MILES</div>""", z=80)
-for sel, tt in ((".pE", c(137)), (".lE", c(137) + 0.07), (".mi", c(137) + 0.35), (".pW", c(137) + 0.56), (".lW", c(137) + 0.63)):
-    s.js.append(f'tl.fromTo("#{loc} {sel}", {{opacity: 0, y: -14}}, {{opacity: 1, y: 0, duration: 0.22, ease: "expo.out", immediateRender: false}}, {r3(s.L(tt))});')
-s.js.append(f'tl.fromTo("#{loc} .arc path", {{attr: {{"stroke-dashoffset": 100}}}}, {{attr: {{"stroke-dashoffset": 0}}, duration: 0.5, ease: "power2.inOut", immediateRender: false}}, {r3(s.L(c(137)) + 0.1)});')
-sfx("whoosh_tech", c(137))
+s.shot("assets/clips/mom.mp4", c(127), c(132), 0.5, ("push", 1.04, 1.1), origin="48% 50%", kind="dim")
+sfx("whoosh_smooth", c(127), 0.4)
+# the punch-in on her (#28): a heavy vignette, and her silhouette (tools/make_mom_mask.py) flickers white
+MOM_C = (1030, 650)
+mom_extra = '<img class="mg" src="assets/img/mom_glow.png" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;">'
+mp = s.shot("assets/clips/mom.mp4", c(132), c(135), 2.6, ("punch", [(c(132), 1.62, 1280 - MOM_C[0], 540 - MOM_C[1])]),   # she sits right of the caption
+            origin=f"{MOM_C[0]}px {MOM_C[1]}px", kind="mom", extra=mom_extra)
+for k, op in enumerate([0.0, 0.9, 0.0, 0.55, 0.0]):
+    s.js.append(f'tl.set("#{mp} .mg", {{opacity: {op}}}, {r3(s.L(c(132)) + (k + 2) * F)});')
+sfx("flash", c(132) + 3 * F, 0.45)
+s.shot("assets/clips/senior_tab.mp4", c(135), c(137), 0.2, ("push", 1.04, 1.09), origin="50% 45%", kind="dim")
+sfx("woosh_short", c(135), 0.6)
+# the globe (#29 #30 #31 #32 #33): a plain textured ground, the US on an orthographic globe (tools/make_globe.mjs),
+# bigger pins, labels clear of the line, and the line itself drawn with p5.brush (tools/make_arc.cjs), uncovered
+# along its length with cubic-bezier(0.22, 1, 0.36, 1)
+G = json.load(open(os.path.join(DATA, "globe.json")))
+sfx_, sfy = G["us"]["sf"]
+ctx_, cty = G["us"]["ct"]
+qx, qy = G["us"]["ctrl"]
+arc_d = f"M{sfx_} {sfy} Q{qx} {qy} {ctx_} {cty}"
+tq = 0.546   # the curve's peak
+apx = (1 - tq) ** 2 * sfx_ + 2 * (1 - tq) * tq * qx + tq ** 2 * ctx_
+apy = (1 - tq) ** 2 * sfy + 2 * (1 - tq) * tq * qy + tq ** 2 * cty
+GA, GB = c(137), S6_END
+ZOOM = 0.55                     # the camera comes in from the whole globe to the US
+ARC_A, ARC_B = GA + 0.32, GA + 0.97
+gbx, gby, gbw, gbh = G["us"]["box"]
+s.bezier = True
+gl = s.ground_block(GA, GB, "ground_b", f"""
+  <div class="gw" style="position:absolute;inset:0;transform-origin:{(sfx_ + ctx_) / 2:.0f}px {apy + 120:.0f}px;">
+    <img src="assets/img/globe_us.svg" alt="" style="position:absolute;left:{gbx}px;top:{gby}px;width:{gbw}px;height:{gbh}px;">
+    <svg style="position:absolute;left:0;top:0;" width="1920" height="1080" viewBox="0 0 1920 1080">
+      <defs><mask id="arcm" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="1080">
+        <path class="am" d="{arc_d}" fill="none" stroke="#fff" stroke-width="46" stroke-linecap="round" pathLength="100" stroke-dasharray="100 130" stroke-dashoffset="100"/>
+      </mask></defs>
+      <image href="assets/img/arc_brush.png" x="0" y="0" width="1920" height="1080" mask="url(#arcm)"/>
+    </svg>
+    <div class="pS" style="position:absolute;left:{sfx_ - 32:.0f}px;top:{sfy - 86:.0f}px;opacity:0;">{PIN}</div>
+    <div class="pC" style="position:absolute;left:{ctx_ - 32:.0f}px;top:{cty - 86:.0f}px;opacity:0;">{PIN}</div>
+    <div class="lS" style="position:absolute;right:{1920 - sfx_ + 54:.0f}px;top:{sfy - 112:.0f}px;text-align:right;color:{INK};opacity:0;">
+      <div class="serif" style="font-size:92px;line-height:0.95;text-shadow:{GLOW_REST_SERIF};">Seth</div>
+      <div class="sans" style="font-size:34px;line-height:1.1;color:rgba(251,248,236,0.8);">San Francisco</div></div>
+    <div class="lC" style="position:absolute;left:{ctx_ + 54:.0f}px;top:{cty - 112:.0f}px;text-align:left;color:{INK};opacity:0;">
+      <div class="serif" style="font-size:92px;line-height:0.95;text-shadow:{GLOW_REST_SERIF};">Mom</div>
+      <div class="sans" style="font-size:34px;line-height:1.1;color:rgba(251,248,236,0.8);">Connecticut</div></div>
+    <div class="mi sans" style="position:absolute;left:{apx - 300:.0f}px;width:600px;top:{apy - 92:.0f}px;text-align:center;font-size:44px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SANS};opacity:0;">2,600 miles</div>
+  </div>""")
+s.js.append(f'tl.fromTo("#{gl} .gw", {{scale: 0.5}}, {{scale: 1.0, duration: {ZOOM}, ease: "expo.out", immediateRender: false}}, {r3(s.L(GA))});')
+s.js.append(f'tl.fromTo("#{gl} .gw", {{scale: 1.0}}, {{scale: 1.05, duration: {r3(GB - GA - ZOOM)}, ease: "none", immediateRender: false}}, {r3(s.L(GA) + ZOOM)});')
+pop_in(s, f"#{gl} .pS", GA + 0.2)
+blur_in(s, f"#{gl} .lS", GA + 0.25)
+s.js.append(f'tl.fromTo("#{gl} .am", {{attr: {{"stroke-dashoffset": 100}}}}, {{attr: {{"stroke-dashoffset": 0}}, duration: {r3(ARC_B - ARC_A)}, ease: easeDraw, immediateRender: false}}, {r3(s.L(ARC_A))});')
+blur_in(s, f"#{gl} .mi", ARC_A + 0.22)
+pop_in(s, f"#{gl} .pC", ARC_A + 0.4)
+blur_in(s, f"#{gl} .lC", ARC_A + 0.45)
+sfx("whoosh_layered", GA + 0.2, 0.45)
+sfx("pop", GA + 0.2, 0.3)
+sfx_at("whoosh_smooth", ARC_A - 0.2, 0.3)
+sfx("pop", ARC_A + 0.4, 0.3)
 
 # =============================================================== s07: not an app; an agency; caregivers; broken
 S7_END = seth_start("s3")
 s = scene("s07", S6_END, S7_END)
-s.shot("assets/clips/app_ui.mp4", c(144), c(147), 0.2, ("push", 1.4, 1.45), origin="50% 45%", kind="card")
-sfx("whoosh_dark", c(144))
-s.shot("assets/clips/app_ui.mp4", c(147), c(150), 2.6, ("push", 1.62, 1.68), origin="36% 45%", kind="card")
-s.shot("assets/clips/office.mp4", c(150), c(153), 0.0, ("push", 1.04, 1.1))
-sfx("whoosh_dry", c(150))
-s.shot("assets/clips/honor_sign.mp4", c(153), c(157), 4.4, ("push", 1.0, 1.06))
-sfx("swish_bright", c(153))
-s.shot("assets/clips/office.mp4", c(157), c(161), 2.3, ("push", 1.45, 1.5), origin="50% 92%", kind="blur")
-bay = s.block(c(157), c(161), f"""
-  <div style="position:absolute;left:0;right:0;top:420px;text-align:center;color:{INK};">
-    <div style="display:inline-block;">{PIN}</div>
-    <div class="sans" style="font-size:30px;letter-spacing:0.28em;margin-top:10px;">SAN&nbsp;FRANCISCO,&nbsp;CA</div>
-    <div class="nm serif" style="font-size:190px;line-height:1;margin-top:6px;text-shadow:{GLOW_REST_SERIF};opacity:0;">Bay Area</div>
-  </div>""", z=80)
+s.shot("assets/clips/phone2.mp4", c(144), c(150), 0.0, ("punch", [(c(144), 1.04, 0, 0), (c(147), 1.22, -60, -40)]), origin="45% 60%")
+sfx("whoosh_fast", c(144))
+s.shot("assets/clips/sv_int_c.mp4", c(150), c(153), 0.3, ("push", 1.1, 1.15), origin="50% 45%", kind="dark")
+sfx("swing", c(150))
+s.shot("assets/clips/office.mp4", c(153), c(157), 0.0, ("push", 1.04, 1.1), kind="dim")
+sfx("woosh_short", c(153), 0.6)
+# "in the Bay Area": the globe again, close on San Francisco
+bx_, by_ = G["bay"]["sf"]
+bay = s.ground_block(c(157), c(161), "ground_b", f"""
+  <div class="bw" style="position:absolute;inset:0;transform-origin:{bx_:.0f}px {by_:.0f}px;">
+    <img src="assets/img/globe_bay.svg" alt="" style="position:absolute;left:0;top:0;width:1920px;height:1080px;">
+    <div class="pB" style="position:absolute;left:{bx_ - 32:.0f}px;top:{by_ - 86:.0f}px;opacity:0;">{PIN}</div>
+    <div class="nm serif" style="position:absolute;right:{1920 - bx_ + 70:.0f}px;top:{by_ - 150:.0f}px;font-size:200px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SERIF};white-space:nowrap;opacity:0;">Bay Area</div>
+  </div>""")
+s.js.append(f'tl.fromTo("#{bay} .bw", {{scale: 1.0}}, {{scale: 1.08, duration: {r3(c(161) - c(157))}, ease: "expo.out", immediateRender: false}}, {r3(s.L(c(157)))});')
+pop_in(s, f"#{bay} .pB", c(157) + 0.04)
 bt = s.L(t(159)) - F
-s.js.append(f'tl.set("#{bay} .nm", {{opacity: 1, scale: 1.04, filter: "blur(14px)"}}, {r3(bt)}); tl.set("#{bay} .nm", {{scale: 1.015, filter: "blur(5px)"}}, {r3(bt + F)}); tl.set("#{bay} .nm", {{scale: 1, filter: "blur(0px)"}}, {r3(bt + 4 * F)});')
-sfx("whoosh_tech", c(157))
-s.slam(c(161), c(164), "assets/img/care_portrait.jpg", 440, 556, -2, cy=440)
-sfx("shutter_canon", c(161))
-s.shot("assets/img/covid_help.jpg", c(164), c(166), move=("push", 1.04, 1.1), origin="40% 40%")
-sfx("shutter_sony", c(164))
-s.shot("assets/img/human_service.jpg", c(166), c(168), move=("push", 1.04, 1.1), origin="40% 50%")
-sfx("whoosh_dry", c(166))
-s.shot("assets/clips/sv_int_a.mp4", c(168), c(173), 2.05, ("punch", [(c(168), 1.1, 0, 0), (t(172) - F, 1.22, 40, -20)]), kind="glitch")
-s.neg(t(172) - F)
-sfx("static_burst", t(172), 0.45)
-sfx("boom_low", t(172), 0.8)
-s.shot("assets/clips/nfx2.mp4", c(173), S7_END, 0.5, ("push", 1.1, 1.15), origin="50% 40%", kind="bw")
-sfx("whoosh_dark", c(173))
+s.js.append(f'tl.set("#{bay} .nm", {{opacity: 1, scale: 1.04, filter: "blur(14px)", textShadow: "{GLOW_BLOOM}"}}, {r3(bt)}); tl.set("#{bay} .nm", {{scale: 1.015, filter: "blur(5px)", textShadow: "{GLOW_HOT_SERIF}"}}, {r3(bt + F)}); tl.set("#{bay} .nm", {{scale: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SERIF}"}}, {r3(bt + 4 * F)});')
+sfx("whoosh_quick", c(157), 0.5)
+sfx("pop", c(157) + 0.04, 0.3)
+# "with real caregivers" (#36 #6 #37): three caregivers in quick succession, all video
+B1, B2 = round(c(161) + 0.287, 3), round(c(161) + 0.697, 3)
+s.shot("assets/clips/cg_a.mp4", c(161), B1, 0.0, ("push", 1.04, 1.07), origin="40% 40%", kind="dim")
+s.shot("assets/clips/cg_b.mp4", B1, B2, 0.0, ("push", 1.04, 1.07), origin="60% 40%", kind="dim")
+s.shot("assets/clips/cg_c.mp4", B2, c(164), 0.0, ("push", 1.04, 1.07), origin="40% 40%", kind="dim")
+for tt in (c(161), B1, B2):
+    sfx("shutter", tt, 0.5)
+sfx("woosh_short", c(161), 0.5)
+# "going into real homes": the house, then the hug
+HG = round(c(168) - 0.69, 3)
+s.shot("assets/clips/house.mp4", c(164), HG, 0.0, ("push", 1.04, 1.08), kind="dim")
+sfx("whoosh_fast", c(164))
+s.shot("assets/clips/hug_v.mp4", HG, c(168), 0.44, ("push", 1.08, 1.13), origin="45% 40%", kind="dim")
+sfx("woosh_short", HG, 0.55)
+# "And it was so broken, they nearly quit" (#38): one take, plain colour -> a 4-frame glitch -> black and white
+GL = round(t(172) - F, 3)
+s.shot("assets/clips/sv_int_a.mp4", c(168), GL, 0.9, ("push", 1.06, 1.1), origin="50% 40%", kind="dark")
+s.shot("assets/clips/sv_int_a.mp4", GL, GL + 4 * F, 0.9 + GL - c(168), ("push", 1.1, 1.12), origin="50% 40%", kind="glitch")
+s.shot("assets/clips/sv_int_a.mp4", GL + 4 * F, S7_END, 0.9 + GL + 4 * F - c(168),
+       ("punch", [(GL + 4 * F, 1.12, 0, 0), (c(173), 1.3, 0, -60)]), origin="50% 40%", kind="darkbw")
+sfx("whoosh_smooth", c(168), 0.4)
+sfx("glitch_hit", GL, 0.2)
+sfx("hit_low", t(172), 0.7)
+sfx("sub_drop", c(173), 0.25)
 
 # =============================================================== s08: Seth: we might have to shut the company down
 S8_END = round(seg_span("v4")[0] - 2 * F, 3)
 s = scene("s08", S7_END, S8_END)
 a5 = seg_span("s3")[0]
-s.shot("assets/clips/seth4.mp4", a5, S8_END, 0.0, ("punch", [(a5, 1.0, 0, 0), (c(183), 1.2, -60, 30)]), origin="62% 36%")
+s.shot("assets/clips/seth4.mp4", a5, S8_END, 0.0, ("punch", [(a5, 1.2, 200, 0), (c(183), 1.32, 300, 20)]), origin="1010px 470px")
 s.neg(a5 + F)
 s.squares(S8_END, "assets/img/next_rba.jpg")
-sfx("whoosh_dry", a5)
+sfx("woosh_short", a5, 0.5)
 
 # =============================================================== s09: they stayed; then COVID hit
 S9_END = seth_start("s4a")
 s = scene("s09", S8_END, S9_END)
-s.shot("assets/clips/rb_a.mp4", S8_END, c(189), 2.1, ("push", 1.04, 1.08), origin="60% 40%")
-sfx("whoosh_tech", S8_END + 0.05)
+s.shot("assets/clips/rb_a.mp4", S8_END, c(189), 2.1, ("push", 1.04, 1.08), origin="60% 40%", kind="dark")
+sfx("whoosh_quick", S8_END + 0.05, 0.55)
 # the year frame (preset crisis-date-grid): a curved white frame, the years count back to 2020
 s.shot("assets/img/covid_mask.jpg", c(189), c(191), move=("push", 1.0, 1.045), origin="50% 40%", kind="dimbw")
 yr = s.block(c(189), c(191), f"""
   <svg style="position:absolute;left:0;top:0;" width="1920" height="1080" viewBox="0 0 1920 1080">
     <path fill="#f4f4f4" fill-rule="evenodd" d="M0 0 H1920 V1080 H0 Z M0 60 Q960 114 1920 60 V1023 Q960 963 0 1023 Z"/>
   </svg>
-  <div class="yr sans" style="position:absolute;left:0;right:0;top:485px;height:130px;text-align:center;font-size:112px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SANS};">
+  <div class="yr sans" style="position:absolute;left:0;right:0;top:470px;height:140px;text-align:center;font-size:128px;line-height:1;color:{INK};text-shadow:{GLOW_REST_SANS};">
     <span class="y y0" style="position:absolute;left:0;right:0;opacity:0;filter:blur(4px);">2020</span><span class="y y1" style="position:absolute;left:0;right:0;opacity:0;color:#bdbdbd;">2023</span><span class="y y2" style="position:absolute;left:0;right:0;opacity:0;">2022</span><span class="y y3" style="position:absolute;left:0;right:0;opacity:0;">2021</span><span class="y y4" style="position:absolute;left:0;right:0;opacity:0;">2020</span>
   </div>""", z=70)
 y0 = s.L(c(189))
@@ -606,54 +743,55 @@ for k, (a, b) in enumerate([(0, 2), (2, 5), (5, 7), (7, 9), (9, 99)]):
         s.js.append(f'tl.set("#{yr} .y{k}", {{opacity: 0}}, {r3(y0 + b * F)});')
 s.neg(c(189))
 s.neg(c(189) + F)
-sfx("clock_fast", c(189), 1.6, round(c(191) - c(189), 3))
-# the grid: three tiles and an LED tile, a white light chasing across them
-GT = [("TL", (0, 0, 560, 538), "assets/img/covid_nurse.jpg", "40% 40%", 1.0),
-      ("LED", (0, 542, 560, 538), "assets/img/led_2020.png", "50% 50%", 1.0),
-      ("C", (564, 0, 792, 1080), "assets/img/covid_vax.jpg", "62% 50%", 0.7),
-      ("R", (1360, 0, 560, 1080), "assets/img/covid_walker.jpg", "50% 50%", 0.82)]
+sfx_at("clock", c(189), 0.55, round(c(191) - c(189), 3))
+sfx("whoosh_fast", c(189), 0.4)
+# the grid: three tiles and an LED tile, a white light chasing across them (darker tiles by grade, not by a plate)
+GT = [("TL", (0, 0, 560, 538), "assets/img/covid_nurse.jpg", "40% 40%", "bw"),
+      ("LED", (0, 542, 560, 538), "assets/img/led_2020.png", "50% 50%", None),
+      ("C", (564, 0, 792, 1080), "assets/img/covid_vax.jpg", "62% 50%", "darkbw"),
+      ("R", (1360, 0, 560, 1080), "assets/img/covid_walker.jpg", "50% 50%", "dimbw")]
 tiles = ""
-for name, (x, y, w, h), src, opos, br in GT:
-    gr = "" if name == "LED" else f' data-color-grading="{grade("bw")}"'
-    shade = "" if br >= 1 else f'<div style="position:absolute;inset:0;background:rgba(0,0,0,{1 - br:.2f});"></div>'
-    tiles += (f'<div class="g g{name}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;overflow:hidden;background:#000;">'
-              f'<img src="{src}" alt=""{gr} style="width:100%;height:100%;object-fit:cover;object-position:{opos};">{shade}'
+for name, (x, y, w, h), src, opos, gk in GT:
+    gr = f' data-color-grading="{grade(gk)}"' if gk else ""
+    tiles += (f'<div class="g g{name}" style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;overflow:hidden;background:#0e0d0c;">'
+              f'<img src="{src}" alt=""{gr} style="width:100%;height:100%;object-fit:cover;object-position:{opos};">'
               f'<div class="wt" style="position:absolute;inset:0;background:#fafafa;opacity:0;"></div></div>')
-gid = s.block(c(191), c(194), tiles, style="background:#000;")
+gid = s.block(c(191), c(194), tiles, style="background:#0e0d0c;")
 g0 = s.L(c(191))
 for k, name in enumerate(["TL", "LED", "R"]):   # the light skips C, where the caption sits
     s.js.append(f'tl.set("#{gid} .g{name} .wt", {{opacity: 1}}, {r3(g0 + (3 + 2 * k) * F)}); tl.set("#{gid} .g{name} .wt", {{opacity: 0}}, {r3(g0 + (5 + 2 * k) * F)});')
 s.flash(c(191), 1)
-sfx("boom_deep", t(191), 0.4)
-sfx("static_burst", c(191) + 0.02, 0.3)
-# "sending a person into the homes": Seth's own slide from 2015 ("Old world: Sick caregivers sent into homes
-# of our elderly."), trimmed so the caption sits on its white in dark ink; the line is highlighted on "sending"
-sl = s.shot("assets/img/slide_top.jpg", c(194), c(200), move=("push", 1.02, 1.06), origin="50% 30%", kind="card")
-assert s.html[-1].endswith("</div>")
-s.html[-1] = s.html[-1][:-6] + (
-    f'<div id="{sl}-hl" class="clip" data-start="{r3(s.L(c(194)))}" data-duration="{r3(c(200) - c(194))}" data-track-index="60" '
-    f'style="position:absolute;inset:0;"><div class="hlb" style="position:absolute;left:186px;top:463px;width:1640px;height:52px;'
-    f'background:{ACCENT};opacity:0.45;mix-blend-mode:multiply;transform-origin:0 50%;"></div></div></div>')
-s.js.append(f'tl.set("#{sl} .hlb", {{scaleX: 0}}, 0); tl.fromTo("#{sl} .hlb", {{scaleX: 0}}, {{scaleX: 1, duration: 0.45, ease: "power2.out", immediateRender: false}}, {r3(s.L(t(197)))});')
-sfx("whoosh_dry", c(194))
-sfx("swish_bright", t(197))
-s.shot("assets/clips/gran.mp4", c(200), c(206), 1.0, ("push", 1.1, 1.17), origin="45% 45%", kind="bw")
-sfx("whoosh_dark", c(200))
-s.block(c(206), S9_END, "", style="background:#050505;")
-sfx("boom_low", t(209), 0.8)
+sfx("impact", t(191), 0.42)
+sfx("flash", c(191), 0.35)
+# "sending a person into the homes": Seth's own slide from 2015, as a negative (white type on near-black), the
+# "Old world" line underlined in Honor yellow on "sending", drawn with cubic-bezier(0.22, 1, 0.36, 1)
+s.bezier = True
+s.shot("assets/img/slide_neg.jpg", c(194), c(200), move=("push", 1.02, 1.06), origin="50% 30%", kind="doc")
+ul = s.block(c(194), c(200), f'<div class="ulw" style="position:absolute;inset:0;transform-origin:50% 30%;"><div class="ul" style="position:absolute;left:192px;top:522px;width:1626px;height:6px;border-radius:3px;background:{ACCENT};box-shadow:0 0 14px rgba(245,184,28,0.55);transform-origin:0 50%;"></div></div>', z=60)
+s.js.append(f'tl.fromTo("#{ul} .ulw", {{scale: 1.02}}, {{scale: 1.06, duration: {r3(c(200) - c(194))}, ease: "none", immediateRender: false}}, 0);')
+s.js.append(f'tl.set("#{ul} .ul", {{scaleX: 0}}, 0); tl.fromTo("#{ul} .ul", {{scaleX: 0}}, {{scaleX: 1, duration: 0.55, ease: easeDraw, immediateRender: false}}, {r3(s.L(t(197)))});')
+sfx("whoosh_fast", c(194))
+sfx("swing", t(197), 0.3)
+s.shot("assets/clips/gran.mp4", c(200), c(206), 1.0, ("push", 1.08, 1.15), origin="0% 50%", kind="bw")
+sfx("woosh_short", c(200), 0.6)
+# "most likely to die from it" (#41 #8): no flat black: the textured ground, the words set as one lockup
+s.ground_block(c(206), S9_END, "ground_b", push=(1.0, 1.06))
+sfx("whoosh_smooth", c(206), 0.35)
+sfx("hit_cine", t(209), 0.42)
+sfx("sub_drop", t(209), 0.3)
 
-# =============================================================== s10: Seth: are we potentially k^lling people
+# =============================================================== s10: Seth: are we potentially k*lling people
 S10_END = round(seg_span("v5")[0] - 2 * F, 3)
 s = scene("s10", S9_END, S10_END)
 a6 = seg_span("s4a")[0]
-s.shot("assets/clips/seth5.mp4", a6, seg_span("s4b")[0], 0.40, ("punch", [(a6, 1.0, 0, 0), (c(218), 1.2, -60, 30)]), origin="62% 36%")
+s.shot("assets/clips/seth5.mp4", a6, seg_span("s4b")[0], 0.40, ("punch", [(a6, 1.12, 120, 0), (c(218), 1.26, 240, 20)]), origin="1020px 470px")
 a7 = seg_span("s4b")[0]
 s.shot("assets/clips/seth5.mp4", a7, S10_END, 4.46,
-       ("punch", [(a7, 1.08, 30, 10), (c(225), 1.16, -40, 20), (c(232), 1.0, 0, 0), (c(235), 1.32, -100, 60)]), origin="62% 36%")
+       ("punch", [(a7, 1.08, 60, 0), (c(225), 1.16, 140, 0), (c(232), 1.0, 0, 0), (c(235), 1.32, 280, 20)]), origin="1000px 470px")
 s.neg(a6 + F)
 s.squares(S10_END, "assets/img/next_phone.jpg")
-sfx("whoosh_dry", a6)
-sfx("boom_metal", t(218), 0.35)
+sfx("woosh_short", a6, 0.5)
+sfx("impact", t(218), 0.3)
 
 # =============================================================== s11: 85% kept it; they needed it to get out of bed
 S11_END = c(261)
@@ -665,7 +803,7 @@ LINE = 270
 colm = "".join(f'<div style="height:{LINE}px;line-height:{LINE}px;">{v}</div>' for v in vals)
 cr = s.block(S10_END, c(242), f"""
   <div style="position:absolute;left:0;right:0;top:{540 - LINE // 2 - 30}px;height:{LINE}px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg, transparent 0, #000 18px, #000 {LINE - 18}px, transparent {LINE}px);">
-    <div class="colm serif" style="position:absolute;left:0;right:0;top:0;text-align:center;font-size:250px;letter-spacing:-0.045em;color:#FAF7F0;text-shadow:{GLOW_REST_SERIF};">{colm}</div>
+    <div class="colm serif" style="position:absolute;left:0;right:0;top:0;text-align:center;font-size:260px;letter-spacing:-0.045em;color:{INK};text-shadow:{GLOW_REST_SERIF};">{colm}</div>
   </div>""", z=80)
 ra, rb_ = S10_END + 2 * F, t(241)
 steps = max(2, int(round((rb_ - ra) / (2 * F))))
@@ -677,118 +815,127 @@ for k in range(steps + 1):
     prev = pos
     s.js.append(f'tl.set("#{cr} .colm", {{y: {-pos * LINE:.1f}, filter: "blur({blur:.1f}px)"}}, {r3(s.L(ra + k * (rb_ - ra) / steps))});')
 s.js.append(f'tl.set("#{cr} .colm", {{y: 0, filter: "blur(0px)"}}, 0);')
-sfx("counter_ramp", ra, 1.4, round(rb_ - ra + 0.05, 3))
-sfx("swish_bright", rb_)
+sfx("whoosh_fast", S10_END, 0.5)
+sfx_at("digital", ra, 0.3, round(rb_ - ra + 0.05, 3))
+sfx("wink", rb_, 0.3)
 s.shot("assets/clips/woman_ph.mp4", c(242), c(245), 0.3, ("push", 1.04, 1.09), origin="55% 45%")
-sfx("whoosh_dry", c(242))
-s.shot("assets/clips/stars.mp4", c(245), c(248), 3.4, ("push", 1.06, 1.12))
-sfx("whoosh_dark", c(245))
-s.shot("assets/clips/phone_txt.mp4", c(248), c(253), 0.4, ("push", 1.04, 1.1))
-sfx("whoosh_tech", c(248))
+sfx("woosh_short", c(242), 0.55)
+s.shot("assets/clips/stars.mp4", c(245), c(248), 3.4, ("push", 1.06, 1.12), kind="dim")
+sfx("swing", c(245))
+s.shot("assets/clips/phone_txt.mp4", c(248), c(253), 0.4, ("push", 1.04, 1.1), kind="dim")
+sfx("whoosh_fast", c(248))
 s.shot("assets/clips/feet.mp4", c(253), S11_END, 0.0, ("punch", [(c(253), 1.04, 0, 0), (c(257), 1.16, 0, -40)]), origin="50% 60%")
-sfx("whoosh_dry", c(253))
-sfx("riser_reverse", t(262) - 0.04, 1.0)
+sfx("woosh_short", c(253), 0.55)
+sfx("riser", t(261) - 0.02, 0.4)
 
 # =============================================================== s12: Today, Honor is the largest in-home care network in the world
 s = scene("s12", S11_END, DURATION)
-s.shot("assets/clips/stage_wide.mp4", c(261), c(262), 0.3, ("push", 1.0, 1.04))
-sfx("swish_bright", c(261))
-s.shot("assets/img/honor_logo.jpg", c(262), c(264), move=("push", 1.0, 1.06), kind="card")
-s.flash(c(262), 2)
-sfx("boom_deep", t(262), 0.45)
-s.shot("assets/clips/stage.mp4", c(264), c(267), 0.5, ("push", 1.06, 1.12), origin="45% 35%")
-sfx("whoosh_dark", c(264))
-s.shot("assets/clips/cg_hands.mp4", c(267), c(269), 0.05, ("push", 1.04, 1.09), origin="55% 45%")
-sfx("whoosh_dry", c(267))
-s.shot("assets/img/stage_red.jpg", c(269), DURATION, move=("push", 1.1, 1.16), origin="47% 30%")
-sfx("whoosh_tech", c(269))
-
+s.ground_block(c(261), c(262), "ground_a", push=(1.0, 1.05))
+s.flash(c(261), 1)
+sfx("hit_cine", t(261), 0.42)
+# Honor (#46): the real Honor sign, as video, the logo moved to the centre and pushed in with an ease
+# the word sits at (1100, 590) in the source, the camera moves it to the middle of the frame
+s.shot("assets/clips/honor_sign.mp4", c(262), c(263), 5.6, ("ease", {"scale": 1.18, "x": -165, "y": -59}, {"scale": 1.22, "x": -171, "y": -61}, "expo.out"))
+s.flash(c(262), 1)
+sfx("impact", t(262), 0.45)
+sfx("flash", c(262), 0.3)
+# the end card (#10 #9): the words set as one lockup on the textured ground at the left, the footage at the right
+END_A = c(263)
+s.ground_block(END_A, DURATION, "ground_b", push=(1.0, 1.03))
+PANEL = (1010, 910)
+s.shot("assets/clips/stage.mp4", END_A, c(267), 0.5, ("push", 1.0, 1.05), origin="56% 40%", kind="doc", panel=(*PANEL, 625))   # Seth mid-panel
+s.shot("assets/clips/cg_hands.mp4", c(267), c(269), 0.05, ("push", 1.04, 1.09), origin="45% 45%", panel=(*PANEL, 430))
+s.shot("assets/img/stage_red.jpg", c(269), DURATION, move=("push", 1.06, 1.12), origin="47% 30%", panel=(*PANEL, 450))
+sfx("whoosh_layered", END_A, 0.45)
+sfx("swing", c(267), 0.28)
+sfx("swing", c(269), 0.28)
 
 
 # ================================================================ captions
-# token syntax:  word (sans)  *word (serif glow)  **word (hero serif)  _word (italic serif)
+# token syntax:  word (sans)  *word (serif)  **word (hero serif)  _word (italic serif)
 #                ~ (a spoken word with no caption)  / (new line)  word=Shown (display text; "_" in Shown is a space)
-# The user's caption rules: no commas or full stops, never serif and sans in one line.
+# The user's caption rules: no commas or full stops, never serif and sans in one line. v3 (the team's notes):
+# all white with the soft glow, bigger (sans 76, serif 172), lines set tight, no quote marks, and the layout
+# changes with the beat: left-aligned stacks low on Seth's lines, a big word for "jealous" and "k*lling",
+# karaoke for "shut the company down", lockups for "die" and the end card.
+#   at: bl bc br tl tc tr l c r   (bottom/top/middle x left/centre/right; left and right edges at x 200 / 1720)
+#   mode: "pop" (each word lands on its onset) or "karaoke" (the line shows dim, each word lights on its onset)
 GROUPS = [
     # v1
-    ("Mark=Marc / *Andreessen", dict(pos="left")),
-    ("backed his", dict()),
-    ("first", dict(pos="top", ink="dark")),
-    ("*company.", dict(pos="up", ink="dark")),
-    ("So when he", dict(ink="dark", cx=330)),   # the light band of the Disrupt backdrop, left of Seth
-    ("went to / *breakfast", dict(pos="low", cx=440)),   # on the dark shirts, off the papers on the table
-    ("to ask advice on his", dict()),
-    ("**second,", dict(hero_size=260)),
-    ("*Andreessen / told him they were", dict()),
-    ("doing his", dict()),
-    ("**series=Series **A.", dict(hero_size=250)),
-    ("He said", dict(pos="low", ink="dark")),
-    ("_We're _not _even / _raising _money _yet.", dict(quotes=True)),
+    ("~ ~", {}),                                                # "Marc Andreessen": the name tag in s01
+    ("backed his", dict(at="bc")),
+    ("*first *company.", dict(at="bc")),
+    ("So when he", dict(at="bl")),
+    ("went to / *breakfast", dict(at="bl")),
+    ("to ask advice on his", dict(at="bl")),
+    ("**second,", dict(at="c", hero=300)),
+    ("*Andreessen / told him they were", dict(at="bl")),
+    ("doing his", dict(at="bl")),
+    ("**series=Series **A.", dict(at="c", hero=260)),
+    ("~ ~", {}),                                                # "He said": young Seth, no words on him
+    ("_We're _not _even / _raising _money _yet.", dict(at="bc")),
     # s1
-    ("No,=No no,=no w=no / we are doing your / *series=Series *A.", dict(pos="low", quote=True)),
+    ("No,=No no,=no w=no / we are doing your / *series=Series *A.", dict(at="bl")),
     # v2
-    ("~ ~ ~ ~", {}),
-    ("He'd built a / *chat *app", dict(pos="top", ink="dark")),
-    ("~ ~ ~ ~", {}),
-    ("sold it to / *Google,", dict()),
-    ("then walked out", dict(pos="lower", cx=1150)),   # on Seth's sweater, off the light NFX letters
-    ("~ / months later.", dict(pos="lower")),
+    ("~ ~ ~ ~", {}),                                            # "This is Seth Sternberg": the name mosaic
+    ("He'd built a", dict(at="br")),
+    ("*chat *app", dict(at="br")),
+    ("~ ~ ~ ~", {}),                                            # "with 100 million users": the chart
+    ("sold it to / *Google,", dict(at="bc")),
+    ("then walked out", dict(at="bc")),
+    ("~ ~ ~", {}),                                              # "18 months later": the lockup in s03
     # s2a / s2b / s2c
-    ("By the time I was at kind of / eighteen=18 months at Google", dict(pos="low", quote=True)),
-    ("I'm just like / **jealous.", dict(pos="low", quote=True, hero_size=200, cx=1400)),   # off his face, onto the dark shelves
-    ("I just have to get back on the / *playing *field.", dict(pos="low", quote=True)),
+    ("By the time I was at kind of / eighteen=18 months at Google", dict(at="bl")),
+    ("I'm just like / **jealous.", dict(at="br", hero=250)),
+    ("I just have to / get back on the / *playing *field.", dict(at="bl")),
     # v3
-    ("So when he picked", dict(pos="up2", ink="dark")),
-    ("~ ~ ~", {}),
-    ("he gave himself", dict(pos="top", ink="dark")),
-    ("~", {}),
-    ("You had to know you were", dict(pos="low")),
-    ("~ ~", {}),
-    ("*lives *better.", dict(pos="low")),
-    ("**Millions", dict(hero_size=260)),
-    ("of people,", dict()),
-    ("~ ~", {}),
-    ("And it had to be", dict(pos="lower", cx=680)),   # on Seth's sweater, off the light G
-    ("~ ~ ~", {}),
-    ("Then he watched his own / *mom", dict(pos="up", ink="dark", cx=1150)),
-    ("start to / *need *help", dict()),
-    ("from the other side of the / *country.", dict(pos="low")),
-    ("So they didn't build an / *app.", dict(strike="app", ink="dark")),
-    ("They opened an", dict(pos="up2", ink="dark")),   # over the bright windows
-    ("actual / *home *care *agency", dict(ink="dark")),
-    ("~ ~ ~ ~", {}),   # "in the Bay Area": the location card carries it
-    ("with real / *caregivers", dict(pos="low")),
-    ("going into real / *homes.", dict(pos="up", ink="dark", cx=470)),
-    ("And it was so / **broken,", dict(hero_size=240)),
-    ("they nearly / quit.", dict(cx=780)),
+    ("So when he picked", dict(at="tc")),
+    ("~ ~ ~ ~ ~ ~ ~", {}),                                      # "company number two, he gave himself rules": the page
+    ("You had to know you were", dict(at="bc")),
+    ("~ ~ ~ ~", {}),                                            # "making people's lives better": the page writes it
+    ("**Millions", dict(at="c", hero=280)),
+    ("~ ~ ~ ~", {}),                                            # "of people, not one": the page
+    ("And it had to be a", dict(at="bl")),
+    ("~ ~", {}),                                                # "hard problem": the page
+    ("Then he watched his own / *mom", dict(at="bl")),
+    ("start to / *need *help", dict(at="bl")),
+    ("from the other side of the / *country.", dict(at="bl")),
+    ("So they didn't build an / *app.", dict(at="tl")),
+    ("They opened an", dict(at="bc")),
+    ("_actual / *home *care *agency", dict(at="bc")),
+    ("~ ~ ~ ~", {}),                                            # "in the Bay Area": the map
+    ("with real / *caregivers", dict(at="bl")),
+    ("going into real / *homes.", dict(at="bl")),
+    ("And it was so / **broken,", dict(at="bl", hero=250)),
+    ("they nearly / *quit.", dict(at="bl")),
     # s3
-    ("We actually thought we might have to / *shut *the *company *down.", dict(pos="low", quote=True)),
+    ("We actually thought / we might have to / *shut *the *company *down.", dict(at="bl", mode="karaoke")),
     # v4
-    ("They / *stayed.", dict(ink="dark", cx=1500)),
-    ("Then", dict(pos="lower")),
-    ("*COVID *hit,", dict(pos="lower")),
-    ("and the", dict(pos="lower")),
-    ("whole business / was sending a person", dict(pos="low", ink="dark")),
-    ("into the / homes of / the people", dict(pos="left")),   # clear of the photo's border
-    ("most likely to / **die / from it.", dict(hero_size=280)),
+    ("They / *stayed.", dict(at="bl")),
+    ("Then", dict(at="bc", bottom=160)),
+    ("*COVID *hit,", dict(at="bc", bottom=160)),
+    ("and the", dict(at="bc", bottom=160)),
+    ("whole business / was sending a person", dict(at="bl")),
+    ("into the / homes of / the people", dict(at="l")),
+    ("most likely to / **die / from it.", dict(at="c", hero=380)),
     # s4a / s4b
-    ("Oh my God are we potentially / *killing=k^lling *people?", dict(pos="low", quote=True)),
-    ("You could / *kill=k^ll *someone", dict(pos="low", quote=True)),
-    ("by sending a personal / carried=care_aide into their home.", dict(pos="low", quote=True)),
-    ("However, you will / *kill=k^ll *them *if *you *don't.", dict(pos="low", quote=True)),
+    ("Oh my God / are we potentially / **killing=k*lling / people?", dict(at="l", hero=230)),
+    ("You could / *kill=k*ll *someone", dict(at="bl")),
+    ("by sending a personal / carried=care_aide into their home.", dict(at="bl")),
+    ("However, you will / *kill=k*ll *them *if *you *don't.", dict(at="bl", mode="karaoke")),
     # v5
-    ("~ ~ / of their customers", dict(pos="low")),
-    ("*kept *the *service.", dict(pos="up2", ink="dark")),
-    ("They couldn't / *switch *it *off.", dict(ink="dark")),
-    ("They needed it to / *get *out *of *bed.", dict()),
-    ("**Today,", dict(hero_size=300, ink="dark")),
-    ("~", {}),
-    ("is the / *largest", dict(pos="low", ink="dark", cx=1480)),
-    ("in-home", dict(pos="low", ink="dark", cx=1480)),   # still on the stage
-    ("care network", dict()),
-    ("in the / **world.", dict(hero_size=250)),
+    ("~ ~ / of their customers", dict(at="bl")),
+    ("*kept *the *service.", dict(at="bl")),
+    ("They couldn't / *switch *it *off.", dict(at="tl")),
+    ("They needed it to / *get *out *of *bed.", dict(at="bl")),
+    ("**Today,", dict(at="c", hero=320)),
+    ("~", {}),                                                  # "Honor": the sign
+    ("is the / *largest / in-home care network / in the / *world.", dict(at="l", serif=210, sans=64, end=True)),
 ]
-POS_Y = {"top": 70, "up": 150, "up2": 230}
+SIZE = {"sans": 76, "serif": 172, "ital": 132, "hero": 260}
+LH = {"sans": 1.02, "serif": 0.9, "ital": 0.98, "hero": 0.86}    # line box = size x this: lines sit tight (#17 #27 #44)
+GAP_EM = {"sans": 0.26, "serif": 0.2, "ital": 0.2, "hero": 0.16}
+EDGE_L, EDGE_R, EDGE_B, EDGE_T = 200, 200, 112, 104
 
 
 def norm(w):
@@ -837,9 +984,11 @@ def build_captions():
         print(f"  ! {len(W) - wi} spoken words left without a caption token")
     out = []
     for gi, (lines, opt, nxt_word) in enumerate(groups):
-        t0 = max(0.0, min(w["t"] for ln in lines for w in ln) - 0.04)   # the film's first word is at 0.0
+        t0 = max(0.0, min(w["t"] for ln in lines for w in ln) - 0.04)
+        if opt.get("mode") == "karaoke":
+            t0 = max(0.0, t0 - 0.12)                    # the dim line is up just before the first word
         t_last = max(w["end"] for ln in lines for w in ln)
-        t1 = DURATION if nxt_word is None else min(nxt_word - 0.06, t_last + 0.4)   # the last line holds to the end
+        t1 = DURATION if (nxt_word is None or opt.get("end")) else min(nxt_word - 0.06, t_last + 0.4)
         out.append((lines, opt, round(t0, 3), round(max(t1, t0 + 0.3), 3)))
     return out
 
@@ -849,26 +998,35 @@ def captions_html():
     body, js = [], []
     for gi, (lines, opt, t0, t1) in enumerate(groups):
         gid = f"cg{gi:03d}"
-        pos = opt.get("pos", "mid")
-        ink = opt.get("ink", "light")
-        quote = opt.get("quote", False)
-        color = DARK if ink == "dark" else INK
-        lh = [{"hero": opt.get("hero_size", 240), "serif": 104 if quote else 150, "ital": 110}.get(ln[0]["style"], 52 if quote else 58) for ln in lines]
-        total = sum(h * 1.08 for h in lh)
-        if pos in ("mid", "left"):
-            anchor, top = "top:540px;transform:translateY(-50%);", 540 - total / 2
-        elif pos == "low":
-            anchor, top = "bottom:118px;", 1080 - 118 - total
-        elif pos == "lower":
-            anchor, top = "bottom:250px;", 1080 - 250 - total
+        at = opt.get("at", "bc")
+        mode = opt.get("mode", "pop")
+        size = dict(SIZE)
+        for k in ("sans", "serif", "ital", "hero"):
+            if k in opt:
+                size[k] = opt[k]
+        hal = {"l": "left", "c": "center", "r": "right"}[at[-1]] if len(at) == 2 else {"l": "left", "c": "center", "r": "right"}[at]
+        val = {"b": "bottom", "t": "top"}.get(at[0], "middle") if len(at) == 2 else "middle"
+        x_l = opt.get("x", EDGE_L)
+        if hal == "left":
+            hcss, items = f"left:{x_l}px;", "flex-start"
+        elif hal == "right":
+            hcss, items = f"right:{EDGE_R}px;", "flex-end"
         else:
-            anchor, top = f"top:{POS_Y[pos]}px;", POS_Y[pos]
-        cx = opt.get("cx", 960)
-        col = (f'<div class="col" style="position:absolute;{"left:80px;align-items:flex-start;" if pos == "left" else f"left:{cx - 960}px;right:{960 - cx}px;align-items:center;"}{anchor}'
-               f'display:flex;flex-direction:column;row-gap:{8 if quote else 4}px;">')
+            cx = opt.get("cx", 960)
+            hcss, items = f"left:{cx - 960}px;right:{960 - cx}px;", "center"
+        if val == "bottom":
+            vcss = f"bottom:{opt.get('bottom', EDGE_B)}px;"
+        elif val == "top":
+            vcss = f"top:{opt.get('top', EDGE_T)}px;"
+        else:
+            vcss = "top:540px;transform:translateY(-50%);"
+        col = f'<div class="col" style="position:absolute;{hcss}{vcss}display:flex;flex-direction:column;align-items:{items};">'
         line_html = ""
         wk = 0
-        for li, ln in enumerate(lines):
+        wstyles = []
+        for ln in lines:
+            st = ln[0]["style"]
+            fs = size[st]
             spans = ""
             for w in ln:
                 wid = f"{gid}-w{wk:02d}"
@@ -876,76 +1034,56 @@ def captions_html():
                 txt = html.escape(w["text"])
                 stl = w["style"]
                 if stl == "sans":
-                    fs = 52 if quote else 58
-                    shadow = "none" if ink == "dark" else GLOW_REST_SANS
-                    spans += (f'<span id="{wid}" class="w ws" style="font-family:\'TeX Gyre Heros\',Helvetica,sans-serif;font-weight:700;font-size:{fs}px;'
-                              f'letter-spacing:-0.005em;margin:0 0.13em;color:{color};text-shadow:{shadow};opacity:0;">{txt}</span>')
-                    js.append(("sans", wid, w["t"], ink))
+                    spans += (f'<span id="{wid}" class="w ws" style="color:{INK};text-shadow:{GLOW_REST_SANS};opacity:0;">{txt}</span>')
                 else:
-                    fs = {"serif": 104 if quote else 150, "hero": opt.get("hero_size", 240), "ital": 110}[stl]
                     it = "italic" if stl == "ital" else "normal"
-                    shadow = "none" if ink == "dark" else GLOW_REST_SERIF
-                    fl_bg = DARK if ink == "dark" else "#ffffff"
-                    strike = ""
-                    if opt.get("strike") and w["text"] == opt["strike"]:
-                        strike = f'<span id="{wid}-x" style="position:absolute;left:-6%;right:-6%;top:52%;height:9px;background:#E2412F;transform-origin:0 50%;"></span>'
-                    spans += (f'<span id="{wid}" class="w wf" style="font-family:\'Instrument Serif\',serif;font-weight:400;font-style:{it};font-size:{fs}px;'
-                              f'letter-spacing:-0.01em;line-height:1;margin:0 0.11em;color:{color};position:relative;display:inline-block;">'
-                              f'<span id="{wid}-f" style="position:absolute;left:-0.03em;right:-0.03em;top:0.22em;bottom:0.10em;opacity:0;background:{fl_bg};box-shadow:0 0 16px rgba(255,255,255,0.9), 0 0 44px rgba(255,255,255,0.45);"></span>'
-                              f'<span id="{wid}-t" style="display:inline-block;position:relative;opacity:0;text-shadow:{shadow};">{txt}</span>{strike}</span>')
-                    js.append((stl, wid, w["t"], ink))
-                    if strike:
-                        js.append(("strike", wid, w["t"] + 0.3, ink))
-            ql = qr = ""
-            qcss = f"font-family:'Instrument Serif',serif;font-size:130px;line-height:0.6;color:{INK};opacity:0;position:relative;top:0.22em;text-shadow:{GLOW_REST_SERIF};"
-            if quote and li == 0:
-                ql = f'<span class="qm" style="{qcss}margin-right:0.06em;">“</span>'
-            if quote and li == len(lines) - 1:
-                qr = f'<span class="qm qmR" style="{qcss}margin-left:0.02em;">”</span>'
-            if opt.get("quotes") and li == 0:
-                ql = f'<span class="qm" style="font-family:\'Instrument Serif\',serif;font-style:italic;font-size:110px;color:{INK};opacity:0;text-shadow:{GLOW_REST_SERIF};">“</span>'
-            if opt.get("quotes") and li == len(lines) - 1:
-                qr = f'<span class="qm qmR" style="font-family:\'Instrument Serif\',serif;font-style:italic;font-size:110px;color:{INK};opacity:0;text-shadow:{GLOW_REST_SERIF};">”</span>'
-            line_html += (f'<div class="ln" style="display:flex;justify-content:{"flex-start" if pos == "left" else "center"};'
-                          f'align-items:baseline;white-space:nowrap;line-height:1.04;">{ql}{spans}{qr}</div>')
+                    spans += (f'<span id="{wid}" class="w wf" style="font-style:{it};color:{INK};position:relative;display:inline-block;">'
+                              f'<span id="{wid}-f" style="position:absolute;left:-0.03em;right:-0.03em;top:0.2em;bottom:0.08em;opacity:0;background:#ffffff;box-shadow:0 0 16px rgba(255,255,255,0.9), 0 0 44px rgba(255,255,255,0.45);"></span>'
+                              f'<span id="{wid}-t" style="display:inline-block;position:relative;opacity:0;text-shadow:{GLOW_REST_SERIF};">{txt}</span></span>')
+                js.append((("k-" if mode == "karaoke" else "") + stl, wid, w["t"], None))
+                wstyles.append(stl)
+            fam = SANS if st == "sans" else SERIF
+            spacing = "letter-spacing:-0.01em;" if st == "sans" else "letter-spacing:-0.012em;"
+            line_html += (f'<div class="ln" style="{fam}font-size:{fs}px;line-height:{LH[st]};{spacing}display:flex;'
+                          f'column-gap:{GAP_EM[st]}em;justify-content:{items};align-items:baseline;white-space:nowrap;">{spans}</div>')
         body.append(f'<div id="{gid}" class="clip cg" data-start="{r3(t0)}" data-duration="{r3(t1 - t0)}" data-track-index="1" '
                     f'data-layout-allow-overflow data-layout-allow-overlap>{col}{line_html}</div></div>')
-        if quote or opt.get("quotes"):
-            js.append(("qm", gid, t0 + 0.02, ink))
-            js.append(("qmR", gid, max(w["t"] for ln in lines for w in ln) + 0.06, ink))
+        if mode == "karaoke":
+            js.append(("k-show", gid, t0 + F, [(f"{gid}-w{k:02d}", st_) for k, st_ in enumerate(wstyles)]))
         if t1 < DURATION:   # the last line stays up until the film ends
-            js.append(("exit", gid, t1, [w["t"] for ln in lines for w in ln]))
+            hero = any(w["style"] == "hero" for ln in lines for w in ln)
+            js.append(("exit", gid, t1, (hero, [w["t"] for ln in lines for w in ln])))
     out = []
     for kind, wid, tt, extra in js:
         tt = max(0.0, round(tt - F, 3))   # land a frame before the spoken word
         if kind == "sans":
-            if extra == "dark":
-                out.append(f'tl.fromTo("#{wid}", {{opacity: 0, filter: "blur(12px)"}}, {{opacity: 1, filter: "blur(0px)", duration: 0.24, ease: "expo.out", immediateRender: false}}, {r3(tt)});')
-            else:
-                out.append(f'tl.fromTo("#{wid}", {{opacity: 0, filter: "blur(16px)", textShadow: "{GLOW_IN_SANS}"}}, {{opacity: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SANS}", duration: 0.24, ease: "expo.out", immediateRender: false}}, {r3(tt)});')
+            out.append(f'tl.fromTo("#{wid}", {{opacity: 0, filter: "blur(16px)", textShadow: "{GLOW_IN_SANS}"}}, {{opacity: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SANS}", duration: 0.24, ease: "expo.out", immediateRender: false}}, {r3(tt)});')
         elif kind in ("serif", "ital"):
-            hot = "none" if extra == "dark" else GLOW_HOT_SERIF
-            rest = "none" if extra == "dark" else GLOW_REST_SERIF
             out.append(f'tl.set("#{wid}-f", {{opacity: 1}}, {r3(tt)}); tl.set("#{wid}-f", {{opacity: 0}}, {r3(tt + 2 * F)});')
-            out.append(f'tl.set("#{wid}-t", {{opacity: 0.5, filter: "blur(1.5px)", textShadow: "{hot}"}}, {r3(tt + 2 * F)});')
-            out.append(f'tl.set("#{wid}-t", {{opacity: 1, filter: "blur(0px)", textShadow: "{rest}"}}, {r3(tt + 3 * F)});')
+            out.append(f'tl.set("#{wid}-t", {{opacity: 0.5, filter: "blur(1.5px)", textShadow: "{GLOW_HOT_SERIF}"}}, {r3(tt + 2 * F)});')
+            out.append(f'tl.set("#{wid}-t", {{opacity: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SERIF}"}}, {r3(tt + 3 * F)});')
         elif kind == "hero":
-            bloom, hot, rest = ("none", "none", "none") if extra == "dark" else (GLOW_BLOOM, GLOW_HOT_SERIF, GLOW_REST_SERIF)
-            out.append(f'tl.set("#{wid}-t", {{opacity: 1, scale: 1.04, filter: "blur(14px)", textShadow: "{bloom}"}}, {r3(tt)});')
-            out.append(f'tl.set("#{wid}-t", {{scale: 1.015, filter: "blur(5px)", textShadow: "{hot}"}}, {r3(tt + F)});')
+            out.append(f'tl.set("#{wid}-t", {{opacity: 1, scale: 1.04, filter: "blur(14px)", textShadow: "{GLOW_BLOOM}"}}, {r3(tt)});')
+            out.append(f'tl.set("#{wid}-t", {{scale: 1.015, filter: "blur(5px)", textShadow: "{GLOW_HOT_SERIF}"}}, {r3(tt + F)});')
             out.append(f'tl.set("#{wid}-t", {{scale: 1.005, filter: "blur(2.5px)"}}, {r3(tt + 3 * F)});')
-            out.append(f'tl.set("#{wid}-t", {{scale: 1, filter: "blur(0px)", textShadow: "{rest}"}}, {r3(tt + 4 * F)});')
-        elif kind == "strike":
-            out.append(f'tl.set("#{wid}-x", {{scaleX: 0}}, 0); tl.fromTo("#{wid}-x", {{scaleX: 0}}, {{scaleX: 1, duration: 0.16, ease: "power3.out", immediateRender: false}}, {r3(tt)});')
-        elif kind == "qm":
-            out.append(f'tl.fromTo("#{wid} .qm:not(.qmR)", {{opacity: 0}}, {{opacity: 0.92, duration: 0.18, ease: "power2.out", immediateRender: false}}, {r3(tt)});')
-        elif kind == "qmR":
-            out.append(f'tl.fromTo("#{wid} .qmR", {{opacity: 0}}, {{opacity: 0.92, duration: 0.18, ease: "power2.out", immediateRender: false}}, {r3(tt)});')
-        elif kind == "exit":     # a short cascade out, but every word stays up at least 0.3 s after it lands
-            end = round(tt + F, 3)
-            for k, onset in enumerate(extra):
-                at = end - 0.02 if len(extra) == 1 else min(end - 0.02, max(end - 0.16 + k * 0.025, onset - F + 0.3))
-                out.append(f'tl.set("#{wid}-w{k:02d}", {{opacity: 0}}, {r3(at)});')
+            out.append(f'tl.set("#{wid}-t", {{scale: 1, filter: "blur(0px)", textShadow: "{GLOW_REST_SERIF}"}}, {r3(tt + 4 * F)});')
+        elif kind == "k-show":       # karaoke: the whole line up, dim, no glow
+            for w_, st_ in extra:
+                sel = f"#{w_}" if st_ == "sans" else f"#{w_}-t"
+                out.append(f'tl.set("{sel}", {{opacity: 0.3, textShadow: "none"}}, {r3(tt)});')
+        elif kind.startswith("k-"):  # karaoke: each word lights on its onset
+            sel = f"#{wid}" if kind == "k-sans" else f"#{wid}-t"
+            rest = GLOW_REST_SANS if kind == "k-sans" else GLOW_REST_SERIF
+            out.append(f'tl.fromTo("{sel}", {{opacity: 0.3, textShadow: "{GLOW_IN_SANS}"}}, {{opacity: 1, textShadow: "{rest}", duration: 0.22, ease: "expo.out", immediateRender: false}}, {r3(tt)});')
+        elif kind == "exit":     # a 3-frame cascade out (a lockup with a hero word leaves whole), and every
+            end = round(tt + F, 3)   # word stays up at least 0.3 s after it lands
+            hero, onsets = extra
+            for k, onset in enumerate(onsets):
+                if hero or len(onsets) == 1:
+                    at_ = end - 0.02
+                else:
+                    at_ = min(end - 0.02, max(end - 0.1 + k * 0.02, onset - F + 0.3))
+                out.append(f'tl.set("#{wid}-w{k:02d}", {{opacity: 0}}, {r3(at_)});')
     body_s = "\n    ".join(body)
     out_s = "\n    ".join(out)
     return f"""<template>
@@ -969,19 +1107,8 @@ def captions_html():
 
 
 # ================================================================ index.html
-SFX_PEAK = {"boom_deep": 0.132, "boom_low": 0.759, "boom_metal": 0.096, "clock_fast": 0.0, "counter_ramp": 0.0,
-            "riser_reverse": 3.434, "shutter_canon": 0.48, "shutter_sony": 0.238,
-            "static_burst": 0.13, "swish_bright": 0.511, "typewriter": 0.03, "whoosh_dark": 0.366,
-            "whoosh_dry": 0.489, "whoosh_tech": 0.51}
-SFX_LEN = {"boom_deep": 2.83, "boom_low": 4.34, "boom_metal": 4.44, "clock_fast": 2.21, "counter_ramp": 3.70,
-           "riser_reverse": 3.77, "shutter_canon": 0.86, "shutter_sony": 0.41,
-           "static_burst": 1.15, "swish_bright": 1.03, "typewriter": 4.46, "whoosh_dark": 1.46,
-           "whoosh_dry": 1.10, "whoosh_tech": 1.58}
-SFX_VOL = {"boom_deep": 0.38, "boom_low": 1.0, "boom_metal": 0.6, "clock_fast": 2.0, "counter_ramp": 1.6,
-           "riser_reverse": 1.0, "shutter_canon": 1.8, "shutter_sony": 0.7,
-           "static_burst": 0.4, "swish_bright": 0.7, "typewriter": 0.7, "whoosh_dark": 0.48,
-           "whoosh_dry": 0.58, "whoosh_tech": 2.0}
-MUSIC_IN = 6.9   # the track's climax (section G at 78.9 s) lands on "Today" (72.0 s in the film)
+MUSIC_CLIMAX = 78.9   # the track's climax (its section G) ...
+MUSIC_IN = round(MUSIC_CLIMAX - t(261), 3)   # ... lands on "Today"
 
 
 def index_html():
@@ -995,23 +1122,23 @@ def index_html():
                  f'data-width="1920" data-height="1080" style="z-index:100;"></div>')
     audio = []
     for a in AUDIO:
-        vol = "1" if a["src"] == "vo.wav" else "1.25"
+        vol = "1" if a["src"].startswith("vo") else "1.25"
         audio.append(f'<audio id="a-{a["id"]}" class="clip" src="assets/audio/{a["src"]}" data-start="{r3(a["film"])}" '
                      f'data-duration="{r3(a["out"] - a["in"])}" data-media-start="{r3(a["in"])}" data-volume="{vol}" '
-                     f'data-fade-in="0.012" data-fade-out="0.02" data-track-index="{8 if a["src"] == "vo.wav" else 9}"></audio>')
+                     f'data-fade-in="0.012" data-fade-out="0.02" data-track-index="{8 if a["src"].startswith("vo") else 9}"></audio>')
     lanes = []   # Studio lanes for the effects: each effect takes the first lane that is free at its start
-    for k, (name, hit, vol, dur) in enumerate(sorted(SFX, key=lambda x: x[1])):
-        start = max(0.0, round(hit - SFX_PEAK[name] + F, 3))
-        length = round(min(dur if dur else SFX_LEN[name], DURATION - start), 3)
+    for k, (name, start, vol, dur) in enumerate(sorted(SFX, key=lambda x: x[1])):
+        skip = SFX_SKIP.get(name, 0)
+        length = round(min(dur if dur else SFX_LEN[name] - skip, SFX_LEN[name] - skip, DURATION - start), 3)
         v = vol if vol is not None else SFX_VOL[name]
-        fade = ' data-fade-out="0.25"' if dur else ""
+        fade = ' data-fade-out="0.2"' if dur else ""
         lane = next((i for i, end in enumerate(lanes) if end <= start), None)
         if lane is None:
             lanes.append(0.0)
             lane = len(lanes) - 1
         lanes[lane] = start + length
         audio.append(f'<audio id="fx{k:03d}" class="clip" src="assets/sfx/{name}.mp3" data-start="{r3(start)}" data-duration="{r3(length)}" '
-                     f'data-media-start="0" data-volume="{v}"{fade} data-track-index="{11 + lane}"></audio>')
+                     f'data-media-start="{r3(skip)}" data-volume="{v}"{fade} data-track-index="{11 + lane}"></audio>')
     lane = {"version": 1, "lanes": [{"target": "volume", "points": [
         {"t": 0, "v": 0.2}, {"t": DURATION, "v": 0.2}]}]}
     audio.append(f'<audio id="music" class="clip" src="assets/audio/music_powerpulse.mp3" data-start="0" data-duration="{r3(DURATION)}" '
@@ -1029,9 +1156,9 @@ def index_html():
     <script src="vendor/gsap.min.js"></script>
     <style>
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #070707; }}
+      html, body {{ margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #0d0c0b; }}
       #root {{ position: relative; width: 1920px; height: 1080px; overflow: hidden; }}
-      #ground {{ position: absolute; inset: 0; background: #070707; }}
+      #ground {{ position: absolute; inset: 0; background: #0d0c0b; }}
     </style>
   </head>
   <body>

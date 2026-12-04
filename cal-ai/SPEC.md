@@ -1,114 +1,133 @@
-# Seth Sternberg / Honor: spec (v2, the fast cut)
+# Seth Sternberg / Honor: spec (v3, the team's notes)
 
-**GOAL:** the viewer ends on "that was a life worth living" understanding why a founder who already won (Meebo, sold
-to Google) chose the hardest possible second company, nearly lost it twice, and stayed. It plays as a fast
-documentary reel, not as a slideshow with subtitles.
+**GOAL:** the viewer ends on "the largest in-home care network in the world" understanding why a founder who
+already won (Meebo, sold to Google) chose the hardest possible second company, nearly lost it twice, and stayed. It
+plays as a fast documentary reel, not as a slideshow with subtitles.
 
-**THE v2 BRIEF (the user's notes on v1):** a faster, more engrossing cut; higher-BPM music; cut the way the two
-reference reels are cut; sound effects like theirs; for "100 million users", a chart of users growing from 0 to 100M.
-Then, on a v2 preview: no black shadows behind text anywhere in the video. Then, on the first v2 render: no glitch
-sound on the transitions out of Seth's clips, no click sounds on the Meebo shots, and end the video on "Today, Honor is
-the largest in-home care network in the world" (no closing quote card).
+**THE v3 BRIEF:** the team's 51 Frame.io comments on v2 (https://f.io/omey7089), with the user's four answers:
+censor with an asterisk (k\*ll, k\*lling); the narrator at 115%; AI images made with Higgsfield; and "let the green
+color be" (read as: keep the chart line in Meebo blue). In short, the comments asked for:
+- no photo cards or "polaroids" (#14 #22 #38 #49), video where there was a still (#34 #35 #36 #6 #37), no repeated
+  shot (#15);
+- white text with a subtle glow, never black (#20 #45), bigger and bolder (#2 #5), tighter line spacing (#17 #44),
+  aligned stacks (#26 #27 #51), fewer quote-style cards (#18 #19), better type on key moments (#1 #16 #3 #8 #9 #10);
+- the hook: a box motion-tracked to Marc Andreessen's head, one name tag, a fast-then-slow zoom (#11 #12 #13);
+- the chart in the film's style (#50), the rules as an AI-generated document whose text is revealed, no monospace
+  (#21 #24), the faces as a fisheye grid (#23), a globe on a plain ground with bigger pins, a label clear of the
+  line and an eased brush-drawn line (#29–#33), a white flicker or vignette on the mom (#28), normal → glitch →
+  black and white (#38), a texture instead of pure black (#41 #8), Honor as video with the logo centred (#46);
+- the team's own SFX library (#39), a faster pace with the voiceover at 115% (#48), the ending removed (#47).
+#25 (the mom shot) and #40 (the gran shot) said keep.
 
-**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 76.6 s (2298 frames), ending 0.7 s after "in the world". v1 ran
-95.0 s; the extra speed comes from the tighter audio clock below, not from speeding anyone up.
+**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 68.57 s (2057 frames), ending 0.67 s after "in the world".
 
 ## Pace
-Cuts counted the same way on every file: ffmpeg `scdet` (threshold 10) on a 320 px copy. It counts hard cuts and
-flash frames alike.
+Cuts counted the same way on every file: ffmpeg `scdet` (threshold 10) on a 320 px copy (hard cuts and flash frames
+alike). The v3 row is measured on its render (see `REVIEW.md`).
 
 | Film | Length | Cuts | Mean shot | Median shot |
 | --- | --- | --- | --- | --- |
 | Reference 1, Not Another CEO (`DgKsS7oRsCD`, 9:16) | 59.1 s | 51 | 1.14 s | 0.88 s |
 | Reference 2, the user's Dimon reel (`Dfr4A2KvsIj`, 16:9) | 83.6 s | 145 | 0.57 s | 0.37 s |
-| v1 | 95.0 s | 53 | 1.76 s | 1.33 s |
 | v2 | 76.6 s | 93 | 0.81 s | 0.67 s |
 
-The target was reference 2's rhythm: a new picture on almost every phrase (0.4–1.2 s), held longer only where a
-set piece has to be read (the chart, the rules page, the year frame, the slide).
-
 ## Audio clock (narrated: the voice is the clock)
-Parakeet word times (`tools/data/`). `tools/clock.py` is the source of truth; run it to print every word in film time.
-- The narrator's pauses longer than 0.14 s are cut down to 0.10 s, each cut inside the silence.
-- Seth's lines are cut to the words of the script (its "…" marks where), at his own pauses.
-- Pieces butt together with 0.06 s gaps (0.03 s between the pieces of one Seth line).
+`tools/clock.py` is the source of truth; run it to print every word in film time.
+- The narrator plays at 115% (`vo_fast.wav`, made with rubberband, pitch kept). His pauses longer than 0.12 s are
+  cut down to 0.08 s, each cut inside the silence; his pieces butt together with 0.02–0.04 s gaps.
+- Seth's lines stay at normal speed, cut to the words of the script at his own pauses.
 
 | Film time | Source | What is said |
 | --- | --- | --- |
-| 0.00–10.08 | VO 0.00–10.48 (4 pieces) | "Marc Andreessen backed his first company … We're not even raising money yet." |
-| 10.14–11.78 | `seth_1` 4.16–5.80 | "No, no, no, we are doing your Series A." |
-| 11.84–19.93 | VO 10.72–19.16 (4 pieces) | "This is Seth Sternberg … walked out 18 months later." |
-| 19.99–22.47 | `seth_2` 0.04–2.52 | "By the time I was at kind of 18 months at Google" |
-| 22.50–24.80 | `seth_3` 4.26–6.56 | "I'm just like jealous." |
-| 24.83–26.75 | `seth_2` 3.18–5.10 | "I just have to get back on the playing field." |
-| 26.81–51.34 | VO 19.25–44.73 (11 pieces) | "So when he picked company number two … they nearly quit." |
-| 51.40–53.16 | `seth_4` 0.00–1.76 | "We actually thought we might have to shut the company down." |
-| 53.22–60.13 | VO 44.84–51.95 (3 pieces) | "They stayed. Then COVID hit … most likely to die from it." |
-| 60.19–62.51 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k^lling people?" |
-| 62.54–66.00 | `seth_5` 4.46–7.92 | "You could k^ll someone … you will k^ll them if you don't." |
-| 66.06–75.93 | VO 52.05–62.20 (5 pieces) | "85% of their customers … the largest in-home care network in the world." |
-| 75.93–76.60 | no voice | "in the world" holds on Seth on stage; the music fades out over the last 0.6 s. |
+| 0.00–8.70 | VO (115%) 0.00–9.11, 5 pieces | "Marc Andreessen backed his first company … We're not even raising money yet." |
+| 8.74–10.38 | `seth_1` 4.16–5.80 | "No, no, no, we are doing your Series A." |
+| 10.42–17.42 | VO 9.32–16.66, 4 pieces | "This is Seth Sternberg … walked out 18 months later." |
+| 17.46–19.94 | `seth_2` 0.04–2.52 | "By the time I was at kind of 18 months at Google" |
+| 19.96–22.26 | `seth_3` 4.26–6.56 | "I'm just like jealous." |
+| 22.28–24.20 | `seth_2` 3.18–5.10 | "I just have to get back on the playing field." |
+| 24.24–45.55 | VO 16.74–38.90, 10 pieces | "So when he picked company number two … they nearly quit." |
+| 45.59–47.35 | `seth_4` 0.00–1.76 | "We actually thought we might have to shut the company down." |
+| 47.39–53.39 | VO 38.99–45.17, 3 pieces | "They stayed. Then COVID hit … most likely to die from it." |
+| 53.43–55.75 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k\*lling people?" |
+| 55.77–59.23 | `seth_5` 4.46–7.92 | "You could k\*ll someone … you will k\*ll them if you don't." |
+| 59.27–67.90 | VO 45.26–54.09, 4 pieces | "85% of their customers … the largest in-home care network in the world." |
+| 67.90–68.57 | no voice | the end card holds; the music fades out over the last 0.6 s. |
 
-## Music and sound (both from the user's Epidemic Sound account)
-- **Music:** "Power Pulse" by Christoffer Moe Ditlevsen, 130 BPM (the references run at about 101–104 BPM; v1's bed was
-  slower). It enters at track 6.9 s, so the track's climax (its section starting at 78.9 s) lands on "Today" (72.0 s).
-  Volume 0.2 throughout, 0.6 s fade out at the end.
-- **72 sound effects**, the way the references use them: a whoosh or swish on most cuts, camera shutters on the photo
-  cards (not on the Meebo screens: the user's note), booms on the hits ("Series A", the name, "COVID hit", "die",
-  "Honor"), static bursts on the glitch frames (no harsh glitch noise: the user's note), a typewriter under the typed rules, a relay counter under the 100M and 85% rollers, a fast clock under the
-  year count and a reverse riser into "Honor". Each is placed so its peak lands one frame after its cut
-  (`SFX_PEAK` in `tools/build.py`). The user's preset notes say "no sound effects"; this film has them because the
-  user asked for them here.
+## Music and sound
+- **Music:** "Power Pulse" by Christoffer Moe Ditlevsen (the user's Epidemic Sound account), 130 BPM. It enters at
+  track 14.40 s so its climax (track 78.9 s) lands on "Today" (64.50 s). Volume 0.2, 0.6 s fade out.
+- **97 sound effects from the team's library** (the Drive "SFX" folder; #39): whooshes and swings on most cuts,
+  cinematic hits on the key words ("Seth", "Series A", "COVID hit", "die", "Today", "Honor"), a clock under the
+  rolling "18" and the year count, digital ticks under the 100M and 85% counters, paper and pencil under the rules
+  page, pops on the map pins, shutters on the caregiver burst, a flash on the mom's flicker, a glitch hit and a low
+  hit on "broken", a riser into "Today". Each is placed so its transient lands one frame after its cut or word
+  (`SFX_PEAK` in `tools/build.py`); the pencil plays from 0.68 s, where its file's sound starts. None on the cuts out
+  of Seth's lines and none on the Meebo screens (the user's v2 notes).
 
 ## Set pieces
-- **The users chart** (the user's ask): "Meebo users", 2005 → 2012, the line drawn on and a counter rolling
-  0 → 100,000,000 as "with 100 million users" is said. 100M is the script's figure and 2005–2012 are Meebo's
-  launch and its sale to Google; the curve between them is illustrative, not data.
-- **The user's edit presets** (`.claude/skills/edit-presets`), at 30 fps:
-  - `name-mosaic` on "This is Seth Sternberg": a centre tile (the SV100 interview) and six side tiles of Seth, each
-    from a different source (among them TechCrunch, theCUBE at Google I/O 2013, NFX Guild and the stage talk), each
-    white for its first 2 frames, then the frame washes white as the name lands.
-  - `founder-squares` out of Seth's lines into the next shot (4 times).
-  - `counter-roll` for "18 months" and "85%".
-  - `crisis-date-grid` for "Then COVID hit": the year frame (curved white frame, years counting 2023 → 2020) on "Then",
-    then the grid on "hit" (a nurse, the green LED "2020", a vaccination, a walker) with a white light jumping tile to
-    tile. The grid is three columns so the centred caption sits on the darker middle tile, as in the preset.
-- **Seth's own 2015 slide** for "the whole business was sending a person into the homes": "Care Pro sick? / Old world:
-  Sick caregivers sent into homes of our elderly.", highlighted on "sending".
+- **The hook** (#11 #12 #13): Marc Andreessen's head tracked frame by frame (`tools/track_marc.py`, OpenCV template
+  matching, smoothed), a thin warm-white box locked to it, one name tag "Marc Andreessen" under it, the camera pushing
+  1.04 → 1.22 with expo.out (fast, then settling).
+- **The users chart** (#50): on the dark rag-paper ground, a 5 px Meebo-blue line with a soft glow, a small white
+  head dot (no yellow), a white counter 0 → 100,000,000 with "users" in serif, axis labels at 50% white, no tracked
+  "MEEBO USERS" label. 2005–2012 are Meebo's launch and its sale; the curve between is illustrative, not data.
+- **"18 months later"** (#1 #16): one lockup, the 18 rolling up from 1 in Instrument Serif 400 with "months / later"
+  set tight beside it.
+- **The rules page** (#21 #24): a handwritten page made with Higgsfield (GPT Image 2.6), and the same page with its
+  ink lifted out (`tools/make_plates.py`). Each line is uncovered left to right behind a soft edge while it is said;
+  the camera visits the page five times and the page keeps what was written while it was off screen.
+- **Millions of people** (#23): 60 portraits (Higgsfield) in a 10 x 6 grid through a barrel lens, from one face out
+  to all of them (`assets/clips/faces.mp4`).
+- **The mom** (#28): the punch-in on her has a heavy vignette, and her cut-out silhouette (`tools/make_mom_mask.py`)
+  flickers white for 5 frames.
+- **The globe** (#29–#33): on the dark ground, an orthographic globe (`tools/make_globe.mjs`: Natural Earth land,
+  US states) that the camera enters from the whole sphere, 64 x 88 px pins, "Seth / San Francisco" and "Mom /
+  Connecticut" outside the line, "2,600 miles" above its peak, and the line itself a charcoal brush stroke drawn with
+  p5.brush (`tools/make_arc.cjs`), uncovered along its length with cubic-bezier(0.22, 1, 0.36, 1). "Bay Area" is the
+  same globe 3.4x closer on San Francisco.
+- **"So broken, they nearly quit"** (#38): one take in colour, a 4-frame digital glitch on "broken", then black and white.
+- **The user's edit presets** where their moments match: `name-mosaic` ("This is Seth Sternberg"),
+  `founder-squares` (out of Seth's lines, 4 times), `counter-roll` ("85%"), `crisis-date-grid` ("Then COVID hit").
+- **Seth's 2015 slide** as a negative (white type on near-black) for "sending a person into the homes", its
+  "Old world" line underlined in Honor yellow on "sending" with cubic-bezier(0.22, 1, 0.36, 1).
+- **"most likely to die from it"** (#41 #8): one centred lockup on the dark plaster ground, "die" at 380 px.
+- **Honor** (#46): the real Honor sign, as video, after its rack focus lands, the word moved to the centre of the frame.
+- **The end card** (#9 #10): "is the / largest / in-home care network / in the / world" as one left-aligned lockup
+  on the dark ground, the footage in a panel at the right (Seth on stage, a CarePro's hands, Seth smiling).
 
 ## LOOK
-- **Ground:** the footage. Paper set pieces (Meebo, the chart, the rules) use `assets/img/paper.jpg` (#F3F1EC → #D5D1C8).
-- **Ink:** warm white #FBF8EC with a white glow; #141414, with no glow, on paper, on the slide and on any bright plate
-  (the app screens, phone screens, the Honor sign, the stage screen, light photo walls). **Accent:** Honor yellow
-  #F5B81C (highlighters, the chart's last dot); Meebo blue #19A7DA for the users line.
-- **No shadows behind text** (the user's note): no scrim plates and no dark text-shadow. A caption that would sit on a
-  bright part of a shot goes dark, or moves (`pos`, `cx`) onto a dark part of it: Seth's shirt, the shelves, the
-  table, the desks. Photo cards are smaller where their caption sits on the black below them. The Bay Area card sits
-  on a tight, blurred, darker framing of the office.
-- **Type:** TeX Gyre Heros Bold 58 px (52 px in quotes) for the running words; Instrument Serif 150 px (104 px in
-  quotes) for key words; Instrument Serif 200–300 px for hero words; Instrument Serif Italic 110 px for the
-  narrator's quoted line; IBM Plex Mono 52 px for the typed rules. Never serif and
-  sans in one line; no commas or full stops in captions.
+- **Ground:** the footage; two Higgsfield textures (dark plaster `ground_a`, dark rag paper `ground_b`) wherever
+  there is no footage: the type beats, the chart, the globe, the end card. No flat black frame.
+- **Ink:** every caption warm white #FBF8EC with a soft white glow. No black or dark text anywhere. **Accent:** Honor
+  yellow #F5B81C (the underline on the slide); Meebo blue #19A7DA for the users line.
+- **No shadows behind text** (the user's note): no plates, no dark text-shadow. Where a shot is bright under white
+  type, the shot itself is graded down (`dim`, `dark`), and the caption moves to a calm part of the frame.
+- **Type:** TeX Gyre Heros Bold 76 px for the running words; Instrument Serif 172 px for key words, Instrument Serif
+  Italic 132 px for the narrator's quoted line and "actual"; hero words 230–400 px. Lines set tight (sans 1.02, serif
+  0.9, hero 0.86 line height), stacks left- or right-aligned to x 200 / 1720 at the bottom (112 px up), centred only
+  for lockups. Never serif and sans in one line; no commas or full stops in captions; no quote marks.
 - **Grade:** contrast +0.16, highlights −0.16, saturation −0.2, warm +0.05, vignette 0.34, grain 0.07, scanlines 0.08,
-  chromatic aberration 0.03 (copied from `jpm-dimon/compositions/s01.html`); B&W, dimmed and blurred variants under
-  big type; a digital glitch on "broken"; a lighter "card" grade on screens, photos and slides.
+  chromatic aberration 0.03 (from `jpm-dimon/compositions/s01.html`), with `dim`, `dark`, black-and-white, `mom`
+  (heavy vignette) and `glitch` variants.
 
 ## MOTION
-- Hard cuts landing 2 frames before the spoken word. One slow push per shot (≈1.0 → 1.06, linear) or hard
-  punch-ins (one-frame sets, then a slow drift) on Seth and on long shots.
-- Negative frames (white in difference blend) at the start of Seth's lines and on the year frame.
-- Cards land from 1.3× to 1× in 0.2 s, expo.out. White flash frames on "Series A", the name, "COVID hit" and "Honor".
-- Every word stays up at least 0.3 s after it lands, then the line leaves in the order it came.
+- Hard cuts landing 2 frames before the spoken word. One slow push per shot, or hard punch-ins (a one-frame set,
+  then a slow drift). On Seth the punch-ins are centred on his face and carry it right, away from the captions.
+- Eased moves where the team asked: the hook push and the globe entry (expo.out), the globe line and the slide
+  underline (cubic-bezier(0.22, 1, 0.36, 1)), the chart line (power3.inOut).
+- Sans words blur in (0.24 s, expo.out); serif words land with a 2-frame white flash, hero words with a bloom.
+  Seth's "shut the company down" and "k\*ll them if you don't" show dim and light word by word (karaoke).
+- Every word stays up at least 0.3 s after it lands; a line leaves in a 3-frame cascade, a lockup leaves whole.
 
 ## BANNED
-- Black shadows, scrims or dark plates behind text.
+- Black shadows, scrims or dark plates behind text; dark or black text.
+- Photo cards ("polaroids"), paper cards, monospace type, quote marks, flat black frames.
 - Pop, bounce or slide-up text; slides or tilts between shots.
-- Burned-in subtitles, channel bugs and lower thirds from the sources (cropped out: SV100, NFX Guild, theCUBE,
-  the Not Another CEO captions and logo).
-- Text over a speaker's face.
-- A source moment shown twice. Clips cut from the same source sit on different seconds of it, and none repeats a
-  moment the name mosaic already shows.
+- Burned-in subtitles, channel bugs and lower thirds from the sources.
+- Text over a speaker's face. A source moment shown twice.
 
 ## QA frames
-1.2, 1.75, 5.6, 15.5, 17.6, 29.0, 33.0, 35.2, 36.3, 41.6, 42.6, 44.6, 49.5, 51.8, 52.7, 53.5, 54.05, 54.4, 54.75, 55.2,
-55.6, 56.6, 57.9, 59.7, 63.0, 66.9, 69.6, 70.7, 71.6, 72.2, 72.8, 74.6, 75.6, 76.5.
+0.1, 0.6, 1.85, 3.0, 4.3, 6.8, 8.55, 9.6, 9.9, 10.9, 11.6, 12.7, 13.6, 14.3, 15.2, 16.6, 17.2, 18.5, 20.4, 21.6,
+23.6, 24.5, 25.9, 26.9, 28.0, 29.0, 30.0, 32.6, 33.6, 34.06, 34.2, 35.26, 35.6, 36.4, 37.6, 39.8, 40.6, 42.0, 43.2,
+44.3, 45.3, 46.2, 47.8, 48.4, 48.9, 50.6, 51.4, 53.3, 55.3, 57.6, 58.6, 59.8, 61.7, 62.6, 64.2, 64.7, 65.15, 66.3,
+67.6, 68.4.
