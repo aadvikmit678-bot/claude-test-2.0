@@ -1,6 +1,6 @@
-"""Cut the v5 sound effects for the cal-ai film from their downloads.
+"""Cut the v5 sound effects for the cal-ai film from their downloads (v6: without the risers).
 
-Usage (from cal-ai/):  ES=<folder with the Epidemic Sound WAVs> TEAM=<the Drive "SFX" folder> python3 -I tools/prep_sfx.py
+Usage (from cal-ai/):  ES=<folder with the Epidemic Sound WAVs> python3 -I tools/prep_sfx.py
 
 Each effect is trimmed, faded (the fades are baked in, so an effect can start or stop mid-sound without a click),
 resampled to 48 kHz stereo and written to assets/sfx/<name>.mp3 at 192 kb/s, like the earlier effects. Their
@@ -14,14 +14,15 @@ Epidemic Sound (the user's account, downloaded as WAV and saved under these name
   street.wav   "Ambience, Urban, City, Street, Pedestrians, Busy, Queen Street, Brisbane" f2d8b27a-1023-4141-822a-a53bf921c4a8
   siren.wav    "Vehicles, Siren, Ambulance, Siren Wailing, Clean, Medium, Distant"       81e3e155-5558-4420-aa12-2b6e44a85ca0
   bed.wav      "Bed, Person Getting Out"                                                  aca11952-36f4-4a72-ab3a-f79d79d2ffa8
-The team's library (the Drive "SFX" folder, #39): cinematic_riser.wav and riser_layered.wav, for the film's end.
+v6 (the user: "remove the riser"): the two risers from the team's library (cinematic_riser.wav, riser_layered.wav)
+are gone; TEAM is no longer needed.
 """
 import os, subprocess, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ES, TEAM = os.environ.get("ES"), os.environ.get("TEAM")
-if not ES or not TEAM:
-    sys.exit("set ES (the Epidemic Sound WAVs) and TEAM (the Drive SFX folder)")
+ES = os.environ.get("ES")
+if not ES:
+    sys.exit("set ES (the Epidemic Sound WAVs)")
 
 # the foghorn's note sits 25 cents sharp of the music's F (the track is in F major): played 1.4% slower, it is on it
 PITCH = 2 ** (-25 / 1200)
@@ -36,8 +37,6 @@ JOBS = [
     ("street", ES, "street.wav", 73.90, 75.60, 0.15, 0.3, 1),    # a busy street, its steadiest 1.7 s
     ("siren", ES, "siren.wav", 4.40, 6.20, 0.45, 0.5, 1),        # one fall-and-rise of the wail
     ("bed", ES, "bed.wav", 0.0, 1.65, 0.0, 0.25, 1),             # the bed creaks (0.16 s), a foot on the floor (1.33 s)
-    ("riser", TEAM, "cinematic_riser.wav", 0.0, 2.468, 0.0, 0.005, 1),   # up to its peak: the film ends on it
-    ("riser_air", TEAM, "riser_layered.wav", 0.0, 2.100, 0.0, 0.005, 1),
 ]
 
 

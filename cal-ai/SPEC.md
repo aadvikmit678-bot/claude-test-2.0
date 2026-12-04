@@ -34,13 +34,20 @@ music used so the film ends on its high point.
 "add a riser at the end". The sound effects stay literal (what is on screen or said) and quiet, with nothing the team
 has turned down: no transition sounds, pens, papers, pops, clicks, or sounds on "Series A", "broken" or "die".
 
-**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 76.8 s (2304 frames). The last word ends at 75.01 s; the music
-comes up under two risers that peak on the last frame, and the film stops in the track's breath just before its next
-downbeat.
+**v6:** the user's notes on v5: "remove the riser", and for the end card "instead of half screen use the full visual
+of the b roll and put the text in the center in big bold letters"; with the team's 16 Frame.io comments on v4.1
+(https://f.io/L7Q_2Mqf), all about where the type sits: centred in the frame (#1 #2 #4 #8 #9 #13 #14), in the
+frame's empty side and bigger (#6 #7 #12 #15), the whole line on one line (#10 #11), quote marks on the narrator's
+quote (#5), room on the left of Seth's breakfast shot so the text never meets his face (#3), and "can make it
+better" on the end card (#16).
+
+**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 77.7 s (2332 frames). The last word ends at 75.01 s; the music
+comes up, plays through the track's next downbeat (76.83 s) to the peak of its swell (77.00 s) and fades out by the
+last frame.
 
 ## Pace
 Cuts counted the same way on every file: ffmpeg `scdet` (threshold 10) on a 320 px copy (hard cuts and flash frames
-alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md`).
+alike). The v3.2, v4.1, v5 and v6 rows are measured on their renders (see `REVIEW.md`).
 
 | Film | Length | Cuts | Mean shot | Median shot |
 | --- | --- | --- | --- | --- |
@@ -50,6 +57,7 @@ alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md
 | v3.2 | 68.6 s | 95 | 0.71 s | 0.60 s |
 | v4.1 | 76.9 s | 100 | 0.76 s | 0.63 s |
 | v5 | 76.8 s | 100 | 0.76 s | 0.63 s |
+| v6 | 77.7 s | 100 | 0.77 s | 0.63 s |
 
 ## Audio clock (narrated: the voice is the clock)
 `tools/clock.py` is the source of truth; run it to print every word in film time.
@@ -71,26 +79,26 @@ alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md
 | 59.52–61.84 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k\*lling people?" |
 | 61.86–65.32 | `seth_5` 4.46–7.92 | "You could k\*ll someone … you will k\*ll them if you don't." |
 | 65.36–75.10 | VO 52.05–62.20, 6 pieces | "85% of their customers … the largest in-home care network in the world." |
-| 75.10–76.80 | no voice | the music comes up 10 dB under two risers that peak on the last frame; the film stops 30 ms before the track's next downbeat. |
+| 75.10–77.73 | no voice | the music comes up 10 dB, plays through the track's next downbeat (76.83) to its swell's peak (77.00), then fades out by the last frame. |
 
 ## Music and sound
 - **Music:** "Every Living Breathing Moment" (the user's upload; it replaced v3's "Power Pulse"). The track drops out
   and comes back in four times (track 60.98, 69.08, 76.54, 83.42 s). It enters at track 12.2 s so the last and
   biggest re-entry lands on "Today" (71.22 s); the others land on "so broken", "the homes" and in Seth's "you will
   k\*ll them if you don't".
-- **Straight through** (v5, the user's note): one `<audio>` clip plays the track uncut from 12.2 s to 89.0 s. v4's
-  jump at 1:12 (track 84.91 → 97.42, to land the track's final hit after the last word) is gone.
-- **The ending** (v5): the film stops at 76.80 s (track 89.00), inside the track's 0.1 s breath before its next
-  downbeat (track 89.03), so it ends on the build, not on a cut-off note. Two of the team's risers (cinematic_riser
-  and riser_layered, trimmed to their peaks) start at 74.33 and 74.70 s so both peak on the last frame; they are
-  heard from about 75.15 s, just after "world." (75.01). The lane lifts the music 10 dB as the voice ends (0.09 →
-  0.30 over 75.05–75.45 s). The mix rises from −26 LUFS (momentary) in the breath after "world" to −14 at 76.4 s,
-  about the voice's own level. A 20 ms fade on the music and a 5 ms fade at each riser's end: no click at the stop.
+- **Straight through** (v5, the user's note): one `<audio>` clip plays the track uncut from 12.2 s (v6: to 89.93 s).
+  v4's jump at 1:12 (track 84.91 → 97.42, to land the track's final hit after the last word) is gone.
+- **The ending** (v6, the user's note "remove the riser"): no riser. As the voice ends, the lane lifts the music
+  10 dB (0.09 → 0.30 over 75.05–75.45 s); it holds through the track's next downbeat (76.83 s, track 89.03) to the
+  peak of the swell after it (77.00 s, track 89.20), then fades to silence over the last 0.73 s (`MUSIC_DOWNBEAT`,
+  `MUSIC_SWELL` and `MUSIC_TAIL` in `tools/build.py`). The film is 77.73 s, so the end card holds 2.7 s after
+  "world." (75.01). v5 stopped at 76.80 s, in the breath before that downbeat, on two of the team's risers that
+  peaked on the last frame (in git at `36b424a`).
 - **Music level:** gain 0.11, about −29 LUFS in the mix. The track opens sparse, so a lane (`MUSIC_LANE` in
   `tools/build.py`) holds it at 0.30 to 21.5 s, steps it down through the build ("jealous" to "rules") and eases it
   to 0.085 under "most likely to die" and "Oh my God", where the voice is 2 dB quieter. It sits 8–18 dB under the
   voice (3 s short-term), 9–15 dB for most of the film. 0.2 s fade in.
-- **25 sound effects**, all on words and on-screen actions:
+- **23 sound effects**, all on words and on-screen actions:
   - an impact on the opening frame;
   - low hits on "second" and "jealous";
   - cinematic hits on "Millions" and "Today";
@@ -106,8 +114,7 @@ alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md
     foghorn blast under the Golden Gate Bridge (from 44.55 s, tuned 25 cents down to the music's F); a front door,
     its latch on the house cut and its swing into the hug (46.68 s); a busy city street under the three masked crowds
     (54.66–56.34 s); a distant siren that fades in to the ambulance and away under "Oh my God" (58.29–60.09 s, a
-    pre-lap, not a hit on "die"); a bed creak on the feet shot and a footstep on "out of bed" (69.44 s);
-  - the two risers at the end (v5, the team's).
+    pre-lap, not a hit on "die"); a bed creak on the feet shot and a footstep on "out of bed" (69.44 s).
 
   v5's levels (K-weighted, against the voice's 3 s short-term): the cup, the door and the phone ring 10–12 dB under
   the voice at their loudest; the bed, the foghorn, the siren and the street 15–18 dB under. Each pokes out of the
@@ -119,7 +126,8 @@ alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md
 - **No transition sounds** (the user's v3.2 note): no whooshes, swings, flashes, riser, glitch or sub drops.
   No pen on the rules page, and no sound on "Series A", "broken" or "die" (the team's notes on v3). v4 removed the
   paper on the rules page and the pops on the map pins; the shutter on "Seth" is the camera click the user asked for.
-  v5's risers are the one exception, at the end only, because the user asked for them.
+  v5's two risers at the end were the one exception, because the user asked for them; v6 removed them (the user's
+  note).
 
 ## Set pieces
 - **The hook** (#11 #12 #13): Marc Andreessen's head tracked frame by frame (`tools/track_marc.py`, OpenCV template
@@ -158,8 +166,12 @@ alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md
   pushing 1.03 → 1.08. The van sits in the right third with its red lights on the wet street, so the type sits on the
   dark street and house.
 - **Honor** (#46): the real Honor sign, as video, after its rack focus lands, the word moved to the centre of the frame.
-- **The end card** (#9 #10): "is the / largest / in-home care network / in the / world" as one left-aligned lockup
-  on the dark ground, the footage in a panel at the right (Seth on stage, a CarePro's hands, Seth smiling).
+- **The end card** (v6, the user's note and the team's #16): the B-roll full frame, no panel: Seth on stage
+  (72.14 s), a CarePro's hands (73.50 s), Seth smiling (74.14 s to the last frame), each pushing slowly and graded
+  down (`dark`, `dim`). "is the largest / in-home care network / in the world" is centred in TeX Gyre Heros Bold at
+  144 px, three lines, the block's centre at y 572 so its top clears Seth's chin. Its words land as they are said
+  and it stays up to the last frame. (v3–v5: a left-aligned lockup on the dark ground, the footage in a panel at the
+  right.)
 
 ## LOOK
 - **Ground:** the footage; two Higgsfield textures (dark plaster `ground_a`, dark rag paper `ground_b`) wherever
@@ -171,7 +183,10 @@ alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md
 - **Type:** TeX Gyre Heros Bold 76 px for the running words; Instrument Serif 172 px for key words, Instrument Serif
   Italic 132 px for the narrator's quoted line and "actual"; hero words 230–400 px. Lines set tight (sans 1.02, serif
   0.9, hero 0.86 line height), stacks left- or right-aligned to x 200 / 1720 at the bottom (112 px up), centred only
-  for lockups. Never serif and sans in one line; no commas or full stops in captions; no quote marks.
+  for lockups. Never serif and sans in one line; no commas or full stops in captions; no quote marks but the
+  narrator's quoted line. v6 (the team's notes on v4.1): where the shot leaves room, a line is centred in the frame
+  (sans 88–110 px; `at="c"`, with `cy` / `cx` to move the block's centre off a face), or set bigger in the frame's
+  empty side (bottom left, bottom right, top left; sans up to 100 px, serif up to 220 px).
 - **Grade:** contrast +0.16, highlights −0.16, saturation −0.2, warm +0.05, vignette 0.34, grain 0.07, scanlines 0.08,
   chromatic aberration 0.03 (from `jpm-dimon/compositions/s01.html`), with `dim`, `dark`, black-and-white, `mom`
   (heavy vignette) and `glitch` variants.
@@ -191,12 +206,17 @@ alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md
 
 ## BANNED
 - Black shadows, scrims or dark plates behind text; dark or black text.
-- Photo cards ("polaroids"), paper cards, monospace type, quote marks, flat black frames.
+- Photo cards ("polaroids"), paper cards, monospace type, flat black frames. Quote marks, except on the narrator's
+  quoted line "We're not even raising money yet" (v6, the team's #5).
 - Pop, bounce or slide-up text; slides or tilts between shots.
 - Burned-in subtitles, channel bugs and lower thirds from the sources.
 - Text over a speaker's face. A source moment shown twice.
 
 ## QA frames
+v6, each note's moment, looked at before the render: 2.55, 2.68, 3.45, 3.5, 4.2, 4.4, 4.55, 5.6, 5.8, 6.62, 6.7,
+7.1, 9.7, 9.85, 13.6, 13.7, 14.1, 14.25, 14.3, 17.15, 17.2, 26.5, 27.05, 27.1, 27.35, 30.75, 30.9, 35.2, 35.3, 41.9,
+42.1, 42.2, 45.75, 45.8, 46.1, 46.6, 46.7, 47.2, 47.25, 47.8, 47.95, 48.1, 52.15, 52.2, 52.45, 53.05, 53.15, 56.1,
+56.25, 67.15, 67.2, 72.6, 72.95, 73.7, 73.95, 74.95, 77.48, 77.7.
 v4, the moments it changed: 7.95, 8.5, 12.03, 12.06, 12.4, 33.0, 37.62, 38.0, 39.3, 40.0, 44.7, 45.1, 45.4, 47.1,
 47.8, 54.8, 55.5, 56.1, 74.5, 75.5, 76.5. The whole render was then looked at 2 frames a second (`REVIEW.md`).
 v3.2's list (its timing, at 115%) is in git at `c375c08`.

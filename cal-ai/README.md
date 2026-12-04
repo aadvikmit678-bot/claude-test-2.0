@@ -1,6 +1,6 @@
 # cal-ai: Seth Sternberg / Honor edit
 
-A 76.8 s 16:9 documentary reel built in HyperFrames from the user's script, voiceover (`david_1.mp3`), the five
+A 77.7 s 16:9 documentary reel built in HyperFrames from the user's script, voiceover (`david_1.mp3`), the five
 Not Another CEO podcast clips of Seth Sternberg and the B-roll in the Drive folder "Seth Sternberg Edit".
 v3 answers the team's 51 Frame.io comments on v2 (https://f.io/omey7089): no photo cards, white glowing type that is
 bigger and set tighter, a tracked name box on the hook, the chart in the film's style, a handwritten rules page, a
@@ -41,19 +41,31 @@ v5 answers the user's notes on v4.1 ("add SFX … at 1:12 play the BGM normally 
   risers (74.3 s). Still no transition sounds, pens, papers, pops or clicks, and nothing on "Series A" or "broken"; the
   siren is a pre-lap under the ambulance, not a hit on "die".
 
+v6 answers the user's notes on v5 ("remove the riser … the last frame instead of half screen use the full visual of
+the b roll and put the text in the center in big bold letters") and the team's 16 Frame.io comments on v4.1
+(https://f.io/L7Q_2Mqf):
+- no riser: the music plays on through the track's next downbeat (76.83 s) to the peak of its swell (77.00 s) and
+  fades out by the last frame, so the film is 77.7 s;
+- the end card is the B-roll full frame (Seth on stage, a CarePro's hands, Seth smiling), graded down, with "is the
+  largest / in-home care network / in the world" centred in bold white type at 144 px; no panel, no half screen;
+- the captions the team marked are centred, moved into the frame's empty side and set bigger, or put on one line,
+  and the narrator's quote "We're not even raising money yet" has its quote marks;
+- the breakfast shot (3 s) is reframed with room on the left, so the caption is clear of Seth's face, and "So when
+  he picked" (26.4 s) plays over a wider moment of the same stage take, so the centred line sits beside him.
+
 `SPEC.md` has the brief, the audio clock, the set pieces and the type system; `REVIEW.md` has the delivery note.
-v4.1 is in git at `d9d3f9a`, v3.2 at `c375c08`, v3 (Power Pulse, 96 effects) at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at
+v5 is in git at `36b424a`, v4.1 at `d9d3f9a`, v3.2 at `c375c08`, v3 (Power Pulse, 96 effects) at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at
 `82caa29`.
 
 ## Render
 
 ```bash
 cd cal-ai
-npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v5.mp4
+npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v6.mp4
 ```
 
 `npm run check` validates the project first. In a container without a GPU the full check can time out; run it in
-ranges instead (`check --range 0,27`, `27,54`, `54,76.8`).
+ranges instead (`check --range 0,27`, `27,54`, `54,77.7`).
 
 ## Rebuild from the sources
 
@@ -63,10 +75,10 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 2. Audio: `SRC=<folder> VO=<path to david_1.mp3> python3 -I tools/prep_audio.py` levels the VO and Seth's lines and
    makes the 115% voiceover that v3 played (`--fast` remakes only that, from `vo.wav`; needs ffmpeg with rubberband).
    v4 plays `vo.wav` at normal speed (`SPEED` in `tools/clock.py`).
-   Sound effects (v5): `ES=<folder> TEAM=<folder> python3 -I tools/prep_sfx.py` cuts the nine v5 effects (trims, baked
-   fades, the foghorn tuned 25 cents down to the music's F, the office filtered to its phone ring) from the Epidemic
-   Sound WAVs (`$ES`, saved under the names its docstring lists) and the team's two risers (`$TEAM`, the Drive "SFX"
-   folder).
+   Sound effects (v5): `ES=<folder> python3 -I tools/prep_sfx.py` cuts v5's seven Epidemic Sound effects (trims,
+   baked fades, the foghorn tuned 25 cents down to the music's F, the office filtered to its phone ring) from the
+   WAVs (`$ES`, saved under the names its docstring lists). v6 dropped the two risers it also cut from the team's
+   library (in git at `36b424a`).
 3. Pictures: v4's six stock shots come from Pexels (the free Pexels licence; no attribution required). Save each in
    `$SRC` as `pexels_<id>.mp4` from `https://videos.pexels.com/video-files/<id>/<id>-<size>_<fps>fps.mp4`:
 
@@ -80,7 +92,10 @@ Everything under `assets/` is committed, so the steps below are only needed to c
    | 10689266 | hd_1920_1080_30 | the Transamerica Pyramid (aerial) | https://www.pexels.com/video/aerial-cityscape-of-san-francisco-10689266/ |
 
    Then `SRC=<folder> python3 -I tools/prep_media.py --v4` cuts the v4 clips (`--v3`, `--v2` the earlier lists; crops
-   are in source pixels); with no flag it makes every list, `--only=id,id` just the named ones.
+   are in source pixels); with no flag it makes every list, `--only=id,id` just the named ones. `--v6` makes v6's
+   two: `rb_wide3` (the stage wide, 4.8 s earlier in the take than `rb_wide2`) and `sf3_right`, the breakfast shot
+   with Seth moved to the right of the frame and his wall carried out to the left edge (its own left strip, mirrored,
+   stretched and blurred, feathered into the shot over 240 px), then `--only=next` for its preview still.
 4. AI plates: generate the five images below with Higgsfield (GPT Image 2.6, 16:9, high, 2k), save them as
    `rules_page.png`, `ground_a.png`, `ground_b.png`, `faces.png`, `ambulance.png` in one folder, then
    `HF=<folder> python3 -I tools/make_plates.py` (the rules page with and without its ink, the two grounds, the faces
@@ -99,28 +114,30 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | the voice, Seth's lines, the music (one clip, uncut, with its volume lane), the 25 sound effects, and one host per scene |
+| `index.html` | the voice, Seth's lines, the music (one clip, uncut, with its volume lane), the 23 sound effects, and one host per scene |
 | `compositions/s01.html` … `s12.html` | one scene per section of the script (footage, set pieces, counters) |
 | `compositions/captions.html` | every caption group, on the captions track |
 | `assets/clips`, `assets/img` | the cut shots, stills and plates (graded in the composition with `data-color-grading`) |
 | `assets/audio` | `vo.wav` (v4), `vo_fast.wav` (115%, v3), `seth_1-5.wav` (levelled), `music_elbm.mp3` |
-| `assets/sfx` | the team's sound effects and two risers, a cash register, a digital camera, a jet taking off, and v5's cup, phone, foghorn, door, street, siren and bed |
+| `assets/sfx` | the team's sound effects, a cash register, a digital camera, a jet taking off, and v5's cup, phone, foghorn, door, street, siren and bed |
 | `assets/fonts` | Instrument Serif, TeX Gyre Heros Bold, Inter Tight 800 (copied from `../jpm-dimon`) |
 | `tools/data` | word times, the head track, the globe's pin positions, the rules page's line bands |
 
 ## Credits
 
 **Music:** "Every Living Breathing Moment", the user's upload (`audio/music_elbm.mp3`, the file as given; its tags
-name no artist). v5 plays it from 12.2 s straight through, uncut, so its biggest re-entry (83.42 s in the track) lands
-on "Today", and the film stops at 89.0 s in the track, in its breath just before the next downbeat (89.03 s), on the
-risers. v4 cut from 84.91 s to 97.42 s at 1:12 so the final hit landed after the last word (in git at `d9d3f9a`). v3
-used "Power Pulse" by Christoffer Moe Ditlevsen (Epidemic Sound), in git at `797c965`.
+name no artist). v5 and v6 play it from 12.2 s straight through, uncut, so its biggest re-entry (83.42 s in the
+track) lands on "Today". v6 plays on through the next downbeat (89.03 s) to the peak of the swell after it (89.20 s)
+and fades out by 89.93 s; v5 stopped at 89.0 s, in the breath just before that downbeat, on two risers. v4 cut
+from 84.91 s to 97.42 s at 1:12 so the final hit landed after the last word (in git at `d9d3f9a`). v3 used "Power
+Pulse" by Christoffer Moe Ditlevsen (Epidemic Sound), in git at `797c965`.
 
 **Sound effects:** the team's library (the Drive "SFX" folder), trimmed and converted to MP3, and ten effects from the
 user's Epidemic Sound account (v5's are cut by `tools/prep_sfx.py`). v3.2 uses no transition sounds, so the whooshes,
 swings, flashes, shutters, riser, glitch, sub drop and pencil of v3 are gone from `assets/sfx` (they are in git at
-`797c965`); v4 removed the paper and the pops (in git at `c375c08`). v5 brings a riser back only at the end, where the
-user asked for one.
+`797c965`); v4 removed the paper and the pops (in git at `c375c08`). v5 brought a riser back only at the end, where
+the user asked for one; v6 removed it at the user's request (`riser.mp3` and `riser_air.mp3` are in git at
+`36b424a`).
 
 | File | Source file |
 | --- | --- |
@@ -140,8 +157,6 @@ user asked for one.
 | `sfx/street.mp3` | "Ambience, Urban, City, Street, Pedestrians, Busy, Queen Street, Brisbane" (Epidemic Sound), 73.9–75.6 s, under the masked crowds (v5) |
 | `sfx/siren.mp3` | "Vehicles, Siren, Ambulance, Siren Wailing, Clean, Medium, Distant" (Epidemic Sound), 4.4–6.2 s, faded in to the ambulance (v5) |
 | `sfx/bed.mp3` | "Bed, Person Getting Out" (Epidemic Sound), 0–1.65 s, the feet shot (v5) |
-| `sfx/riser.mp3` | cinematic_riser.wav (team), to its peak at 2.47 s, ending on the last frame (v5) |
-| `sfx/riser_air.mp3` | riser_layered.wav (team), the same (v5) |
 
 **Stock footage** (v4): six Pexels videos under the free Pexels licence, listed with their pages in "Rebuild from
 the sources" above.
@@ -190,6 +205,7 @@ The faces are generated people, not Honor's clients or caregivers.
   curve between those points is illustrative, not data. "2,600 miles" is the great-circle distance San Francisco →
   Hartford (2,619 mi), rounded.
 - The team's note #48 asked for a faster pace; v3 was 8 s shorter than v2 from the 115% voiceover and tighter gaps.
-  v4 has the narrator back at normal speed (the user's note), so it is 76.9 s (v5: 76.8 s); the gaps stay tight.
+  v4 has the narrator back at normal speed (the user's note), so it is 76.9 s (v5: 76.8 s; v6, which lets the music
+  finish its phrase, 77.7 s); the gaps stay tight.
 - The COVID shots are Pexels stock of people in masks in London, Hong Kong and Nara, not Honor's own; their pages
   give no dates.

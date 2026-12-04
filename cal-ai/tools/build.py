@@ -1,4 +1,4 @@
-"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v5.
+"""Write index.html and compositions/ for the cal-ai film (Seth Sternberg / Honor), v6.
 
 Usage (from cal-ai/):  python3 -I tools/build.py
 
@@ -25,7 +25,11 @@ v5 answers the user's notes on v4: the music plays straight through (no jump in 
 a riser that peaks on its last frame, and a pass of quiet, literal sounds for what is on screen or said (a cup on
 "breakfast", office walla and a phone, a foghorn under the Golden Gate Bridge, a front door on "going into real homes",
 a city street under the masked crowds, a siren under the ambulance, a bed creak and a footstep on "get out of bed"). Still no transition sounds, pens, papers, pops or clicks, and nothing on "Series A" or "broken".
-Every time comes from the audio clock in tools/clock.py (film seconds). v2, v3, v3.2 and v4 are in git.
+v6 answers the user's notes on v5 and the team's 16 Frame.io notes on v4.1: the riser is gone (the music hits its next
+downbeat after "in the world" and fades out with the film); the end card is the B-roll full frame with the line centred
+in big bold letters; the captions the team marked are centred, moved left or right, set bigger, or put in one line, the
+quote gets its quote marks, and the breakfast shot is reframed so Seth sits right with room on the left for the text.
+Every time comes from the audio clock in tools/clock.py (film seconds). v2, v3, v3.2, v4 and v5 are in git.
 """
 import html, json, math, os, re, sys
 
@@ -59,13 +63,16 @@ def r3(x):
 # --- the music (index.html) and the film's length. "Every Living Breathing Moment" (the user's upload, v3.2): its
 # biggest re-entry (83.42 s in the track) lands on "Today". v5 (the user: "at 1:12 play the BGM normally"): one
 # clip plays the track straight through, with no cut in it (v4 jumped from 84.91 to 97.42 s in the track at 1:12 to
-# end on its final hit). The film ends in the track's short breath before its next downbeat (89.03 s in the track,
-# film 76.83 s): the last frame is the one before that downbeat, and a riser peaks on it (tools/prep_sfx.py).
+# end on its final hit). v5 stopped in the track's short breath before its next downbeat, under a riser. v6 (the
+# user: "remove the riser"): the film plays through that downbeat (89.03 s in the track, film 76.83 s; it swells to
+# 89.20 s) and the music fades out from there to the last frame, 0.92 s after the downbeat (MUSIC_LANE).
 MUSIC_SRC = "assets/audio/music_elbm.mp3"
 MUSIC_CLIMAX = 83.42
 MUSIC_IN = round(MUSIC_CLIMAX - W[261]["start"], 3)        # track time at film 0
 MUSIC_DOWNBEAT = 89.03                                     # the track's next downbeat after "in the world"
-DURATION = round(math.floor((MUSIC_DOWNBEAT - MUSIC_IN) * 30) / 30, 3)   # the film stops just before it
+MUSIC_SWELL = 89.20                                        # the downbeat's peak: the fade starts here
+MUSIC_TAIL = 0.92                                          # the film ends this long after the downbeat
+DURATION = round(math.floor((MUSIC_DOWNBEAT + MUSIC_TAIL - MUSIC_IN) * 30) / 30, 3)
 assert DURATION >= VOICE_DURATION, (DURATION, VOICE_DURATION)
 
 
@@ -335,23 +342,20 @@ def blur_in(s_, sel, tt, dur=0.24):
 # no hit on "Series A", "Seth", "broken" or "die"; a cash register on "Google". v4: the paper and the pops are gone; a
 # camera click (the team's shutter) on the flash that introduces Seth, a digital camera click (Epidemic Sound,
 # "Digital, Take Picture, Shutter 02", its first shot) on his mom, and a Boeing 737 taking off (Epidemic Sound,
-# 6.2-8.6 s of the recording, faded) very low under the globe. v5 (the user: "add SFX to this video"): nine more, cut
-# by tools/prep_sfx.py (Epidemic Sound, and the team's two risers for the end). They are literal sounds for what is on
-# screen or said, set low, about 12 dB (the cup, the door, the bed) to 18-22 dB (the ambiences) under the voice; none
-# is a transition sound, and nothing lands on "Series A", "broken" or "die".
+# 6.2-8.6 s of the recording, faded) very low under the globe. v5 (the user: "add SFX to this video"): seven more, cut
+# by tools/prep_sfx.py from Epidemic Sound. They are literal sounds for what is on screen or said, set low, about 12 dB
+# (the cup, the door, the bed) to 18-22 dB (the ambiences) under the voice; none is a transition sound, and nothing
+# lands on "Series A", "broken" or "die". v6 (the user: "remove the riser"): the two risers at the end are gone.
 # Peak = seconds from the file's start to its transient, so a sound's hit lands on its word; volumes level them.
 SFX_PEAK = {"hit_cine": 0.05, "impact": 0.03, "hit_low": 0.05, "digital": 0.0, "clock": 0.0, "cash": 0.30,
             "shutter": 0.11, "digicam": 0.04, "plane": 0.0,
-            "cup": 0.0, "door": 0.20, "bed": 0.16, "foghorn": 0.0, "office": 0.0, "street": 0.0, "siren": 0.0,
-            "riser": 0.0, "riser_air": 0.0}
+            "cup": 0.0, "door": 0.20, "bed": 0.16, "foghorn": 0.0, "office": 0.0, "street": 0.0, "siren": 0.0}
 SFX_LEN = {"hit_cine": 3.5, "impact": 3.0, "hit_low": 2.64, "digital": 1.72, "clock": 3.26, "cash": 2.25,
            "shutter": 1.0, "digicam": 0.5, "plane": 2.4,
-           "cup": 0.495, "door": 1.038, "bed": 1.65, "foghorn": 1.471, "office": 1.52, "street": 1.7, "siren": 1.8,
-           "riser": 2.468, "riser_air": 2.1}
+           "cup": 0.495, "door": 1.038, "bed": 1.65, "foghorn": 1.471, "office": 1.52, "street": 1.7, "siren": 1.8}
 SFX_VOL = {"hit_cine": 0.38, "impact": 0.4, "hit_low": 0.8, "digital": 0.3, "clock": 0.5, "cash": 0.9,
            "shutter": 0.45, "digicam": 0.6, "plane": 0.25,
-           "cup": 0.55, "door": 0.28, "bed": 0.38, "foghorn": 0.12, "office": 0.9, "street": 0.24, "siren": 0.55,
-           "riser": 0.5, "riser_air": 0.6}
+           "cup": 0.55, "door": 0.28, "bed": 0.38, "foghorn": 0.12, "office": 0.9, "street": 0.24, "siren": 0.55}
 SFX_SKIP = {}   # seconds of silence at the head of a file: played from there
 
 
@@ -382,7 +386,10 @@ s.flash(0.0, 1)
 sfx("impact", F, 0.45)
 s.shot("assets/clips/meebo_tc.mp4", c(2), c(6), 0.4, ("punch", [(c(2), 1.06, 0, 0), (c(4), 1.3, 120, 60)]), origin="40% 38%")
 s.shot("assets/clips/sch_b.mp4", c(6), c(11), 0.4, ("punch", [(c(6), 1.06, 0, 0), (c(9), 1.2, 60, 30)]), origin="30% 35%")
-s.shot("assets/clips/sf3_mic.mp4", c(11), c(17), 0.0, ("punch", [(c(11), 1.04, 0, 0), (c(14), 1.18, 40, 30)]), origin="45% 35%", kind="dim")
+# v6 (the team's note at 3.5 s: room on the left so the text never meets his face): the reframed shot
+# (tools/prep_media.py, sf3_right): his face at x ~870-1470, a soft wall on the left. The punch-in on "advice" grows
+# from his face, so the left stays clear.
+s.shot("assets/clips/sf3_right.mp4", c(11), c(17), 0.0, ("punch", [(c(11), 1.0, 0, 0), (c(14), 1.1, 0, 0)]), origin="1170px 420px", kind="dim")
 # "second" as a type beat on the textured ground
 s.ground_block(c(17), c(18), "ground_a")
 sfx("hit_low", t(17), 0.7)
@@ -536,13 +543,15 @@ a3 = seg_span("s2b")[0]
 s.shot("assets/clips/seth3.mp4", a3, seg_span("s2c")[0], 4.26, ("punch", [(a3, 1.08, -40, 0), (c(82), 1.3, -150, 30)]), origin="820px 470px")
 a4 = seg_span("s2c")[0]
 s.shot("assets/clips/seth2.mp4", a4, S4_END, 3.18, ("punch", [(a4, 1.06, 50, 0), (c(91), 1.22, 170, 10)]), origin="1010px 470px")
-s.squares(S4_END, "assets/img/next_rbwide2.jpg")
+s.squares(S4_END, "assets/img/next_rbwide3.jpg")
 sfx("hit_low", t(82), 0.6)
 
 # =============================================================== s05: company number two, the rules
 S5_END = c(127)
 s = scene("s05", S4_END, S5_END)
-s.shot("assets/clips/rb_wide2.mp4", c(93), c(97), 0.2, ("push", 1.0, 1.05))
+# v6 (#1: "So when he picked" centred and bigger): the same stage wide 4.8 s earlier in the take (tools/prep_media.py,
+# rb_wide3), Seth at the left third, so the line sits in the middle beside him; a stop down for the white type
+s.shot("assets/clips/rb_wide3.mp4", c(93), c(97), 0.0, ("push", 1.0, 1.05), kind="dim")
 
 # The rules (#21 #24): a handwritten page (Higgsfield, GPT Image 2.6; prompt in README.md) and the same page with
 # its ink lifted out (tools/make_plates.py). Each line is the inked page clipped to its band and uncovered left to
@@ -665,7 +674,7 @@ sfx_at("plane", GA - 0.2, None, round(GB - GA + 0.45, 3))
 # =============================================================== s07: not an app; an agency; caregivers; broken
 S7_END = seth_start("s3")
 s = scene("s07", S6_END, S7_END)
-s.shot("assets/clips/phone2.mp4", c(144), c(150), 0.0, ("punch", [(c(144), 1.04, 0, 0), (c(147), 1.22, -60, -40)]), origin="45% 60%")
+s.shot("assets/clips/phone2.mp4", c(144), c(150), 0.0, ("punch", [(c(144), 1.04, 0, 0), (c(147), 1.22, -60, -40)]), origin="45% 60%", kind="dim")   # v6: dimmed under the centred line (#10)
 s.shot("assets/clips/sv_int_c.mp4", c(150), c(153), 0.3, ("push", 1.1, 1.15), origin="50% 45%", kind="dark")
 s.shot("assets/clips/office.mp4", c(153), c(157), 0.0, ("push", 1.04, 1.1), kind="dim")
 sfx_at("office", c(153), None, round(c(157) - c(153), 3))   # v5: the office: walla, and a phone rings
@@ -811,16 +820,13 @@ sfx("hit_cine", t(261), 0.42)
 s.shot("assets/clips/honor_sign.mp4", c(262), c(263), 5.6, ("ease", {"scale": 1.14, "x": -95, "y": 22}, {"scale": 1.16, "x": -115, "y": 22}, "expo.out"))   # the whole word in frame, the wall's dark edge (top right) kept out
 s.flash(c(262), 1)
 sfx("impact", t(262), 0.45)
-# the end card (#10 #9): the words set as one lockup on the textured ground at the left, the footage at the right
+# the end card. v6 (the user: "instead of half screen use the full visual of the b roll and put the text in the
+# center in big bold letters"): the three shots full frame, graded down a stop or more so the white line in the middle
+# reads without any plate or shadow; Seth's face stays above the line (y < 300) in both stage shots.
 END_A = c(263)
-s.ground_block(END_A, DURATION, "ground_b", push=(1.0, 1.03))
-PANEL = (1010, 910)
-s.shot("assets/clips/stage.mp4", END_A, c(267), 0.5, ("push", 1.0, 1.05), origin="56% 40%", kind="doc", panel=(*PANEL, 625))   # Seth mid-panel
-s.shot("assets/clips/cg_hands.mp4", c(267), c(269), 0.05, ("push", 1.04, 1.09), origin="45% 45%", panel=(*PANEL, 430))
-s.shot("assets/img/stage_red.jpg", c(269), DURATION, move=("push", 1.06, 1.12), origin="47% 30%", panel=(*PANEL, 450))
-# v5: the end: two of the team's risers build from "in the world" and peak on the last frame (the film stops there)
-sfx_at("riser", round(DURATION - SFX_LEN["riser"], 3))
-sfx_at("riser_air", round(DURATION - SFX_LEN["riser_air"], 3))
+s.shot("assets/clips/stage.mp4", END_A, c(267), 0.5, ("push", 1.0, 1.05), origin="54% 20%", kind="dark")
+s.shot("assets/clips/cg_hands.mp4", c(267), c(269), 0.05, ("push", 1.04, 1.09), origin="45% 45%", kind="dim")
+s.shot("assets/img/stage_red.jpg", c(269), DURATION, move=("push", 1.03, 1.1), origin="47% 18%", kind="dark")
 
 
 # ================================================================ captions
@@ -831,29 +837,33 @@ sfx_at("riser_air", round(DURATION - SFX_LEN["riser_air"], 3))
 # changes with the beat: left-aligned stacks low on Seth's lines, a big word for "jealous" and "k*lling",
 # karaoke for "shut the company down", lockups for "die" and the end card.
 #   at: bl bc br tl tc tr l c r   (bottom/top/middle x left/centre/right; left and right edges at x 200 / 1720)
+#   x / cx / top / bottom / cy: a group's left edge, centre line, top, bottom or middle (px), where it must move
 #   mode: "pop" (each word lands on its onset) or "karaoke" (the line shows dim, each word lights on its onset)
+# v6: the team's 16 Frame.io notes on v4.1 (their numbers: #n); captions they asked to centre sit in the middle of the
+# frame, set a little bigger (sans 88), and lines they asked for "in one line" are one line of the bold sans.
 GROUPS = [
     # v1
     ("~ ~", {}),                                                # "Marc Andreessen": the name tag in s01
     ("backed his", dict(at="bc")),
     ("*first *company.", dict(at="bc")),
-    ("So when he", dict(at="bl")),
-    ("went to / *breakfast", dict(at="bl")),
+    ("So when he", dict(at="c", sans=88)),                     # #2: "would be better centered"
+    ("went to / *breakfast", dict(at="bl")),                    # #3: the shot under it is reframed (s01)
     ("to ask advice on his", dict(at="bl")),
     ("**second,", dict(at="c", hero=300)),
-    ("*Andreessen / told him they were", dict(at="bl")),
-    ("doing his", dict(at="bl")),
+    ("*Andreessen / told him they were", dict(at="c", sans=88)),   # #4: "text should be centered in the frame"
+    ("doing his", dict(at="c", sans=88)),
     ("**series=Series **A.", dict(at="c", hero=260)),
     ("~ ~", {}),                                                # "He said": young Seth, no words on him
-    ("_We're _not _even / _raising _money _yet.", dict(at="bc")),
+    ("_We're=“We're _not _even / _raising _money _yet.=yet”", dict(at="bc")),   # #5: "add quotes"
     # s1
     ("No,=No no,=no w=no / we are doing your / *series=Series *A.", dict(at="bl")),
     # v2
     ("~ ~ ~ ~", {}),                                            # "This is Seth Sternberg": the name mosaic
-    ("He'd built a", dict(at="br")),
-    ("*chat *app", dict(at="br")),
+    ("He'd built a", dict(at="bl", sans=88)),                  # #6: "on the left side of the frame" (the dark bezel
+    ("*chat *app", dict(at="bl", serif=180)),                   #     under the Meebo screen, clear of his face)
     ("~ ~ ~ ~", {}),                                            # "with 100 million users": the chart
-    ("sold it to / *Google,", dict(at="bc")),
+    ("sold it to / *Google,", dict(at="br", sans=100, serif=196)),   # #7: "right aligned ... size of text bigger"
+    #                                                                     (under the Wharton logo's small line)
     ("then walked out", dict(at="bc")),
     ("~ ~ ~", {}),                                              # "18 months later": the lockup in s03
     # s2a / s2b / s2c
@@ -861,33 +871,36 @@ GROUPS = [
     ("I'm just like / **jealous.", dict(at="br", hero=250)),
     ("I just have to / get back on the / *playing *field.", dict(at="bl")),
     # v3
-    ("So when he picked", dict(at="tc")),
+    ("So when / he picked", dict(at="c", cy=700, sans=110)),   # #1: "centered and with increased size" (Seth stands
+    #                                                             left of it, the screen's sign above it: s05)
     ("~ ~ ~ ~ ~ ~ ~", {}),                                      # "company number two, he gave himself rules": the page
-    ("You had to know you were", dict(at="bc")),
+    ("You had to / know you were", dict(at="c", cx=500, sans=92)),   # #9: "text in the centre of frame": the middle
+    #                                                    of the frame's height, in the clear half left of his face
     ("~ ~ ~ ~", {}),                                            # "making people's lives better": the page writes it
     ("**Millions", dict(at="c", hero=280)),
     ("~ ~ ~ ~", {}),                                            # "of people, not one": the page
-    ("And it had to be a", dict(at="bl")),
+    ("And it had to be a", dict(at="c", sans=88)),             # #8: "text in the centre of frame"
     ("~ ~", {}),                                                # "hard problem": the page
     ("Then he watched his own / *mom", dict(at="bl")),
     ("start to / *need *help", dict(at="bl")),
     ("from the other side of the / *country.", dict(at="bl")),
-    ("So they didn't build an / *app.", dict(at="tl")),
+    ("So they didn't build an app.", dict(at="c", sans=92)),   # #10: "centered and in one line"
     ("They opened an", dict(at="bc")),
     ("_actual / *home *care *agency", dict(at="bc")),
     ("~ ~ ~ ~", {}),                                            # "in the Bay Area": the landmarks
-    ("with real / *caregivers", dict(at="bl")),
-    ("going into real / *homes.", dict(at="bl")),
+    ("with real caregivers", dict(at="c", sans=92)),           # #11: "in one line and in centre"
+    ("going into real homes.", dict(at="c", cy=650, sans=92)),   # under the kiss in the hug shot
     ("And it was so / **broken,", dict(at="bl", hero=250)),
     ("they nearly / *quit.", dict(at="bl")),
     # s3
-    ("We actually thought / we might have to / *shut *the *company *down.", dict(at="bl", mode="karaoke")),
+    # #12: "occupy much of the empty space on top left, shouldn't overlap with seth's face" (his face: x > ~1000)
+    ("We actually thought / we might have to / *shut *the / *company / *down.", dict(at="tl", mode="karaoke", sans=84, serif=180)),
     # v4
-    ("They / *stayed.", dict(at="bl")),
+    ("They / *stayed.", dict(at="c", sans=88)),                # #13: "in center of frame"
     ("Then", dict(at="bc", bottom=160)),
     ("*COVID *hit,", dict(at="bc", bottom=160)),
     ("and the", dict(at="bc", bottom=160)),
-    ("whole business / was sending a person", dict(at="bl")),
+    ("whole business / was sending a person", dict(at="c", sans=88)),   # #14: "in center of frame"
     ("into the / homes of / the people", dict(at="l")),
     ("most likely to / **die / from it.", dict(at="c", hero=380)),
     # s4a / s4b
@@ -896,13 +909,14 @@ GROUPS = [
     ("by sending a personal / carried=care_aide into their home.", dict(at="bl")),
     ("However, you will / *kill=k*ll *them *if *you *don't.", dict(at="bl", mode="karaoke")),
     # v5
-    ("~ ~ / of their customers", dict(at="bl")),
+    ("~ ~ / of their / *customers", dict(at="tl", top=290, sans=96, serif=220)),   # #15: "occupy much of the left side"
     ("*kept *the *service.", dict(at="bl")),
     ("They couldn't / *switch *it *off.", dict(at="tl")),
     ("They needed it to / *get *out *of *bed.", dict(at="bl")),
     ("**Today,", dict(at="c", hero=320)),
     ("~", {}),                                                  # "Honor": the sign
-    ("is the / *largest / in-home care network / in the / *world.", dict(at="l", serif=210, sans=64, end=True)),
+    # #16 and the user: the end card's line in the centre, big and bold, over the full-frame B-roll
+    ("is the largest / in-home care network / in the world.", dict(at="c", cy=572, sans=144, end=True)),   # below his chin
 ]
 SIZE = {"sans": 76, "serif": 172, "ital": 132, "hero": 260}
 LH = {"sans": 1.02, "serif": 0.9, "ital": 0.98, "hero": 0.86}    # line box = size x this: lines sit tight (#17 #27 #44)
@@ -994,7 +1008,7 @@ def captions_html():
         elif val == "top":
             vcss = f"top:{opt.get('top', EDGE_T)}px;"
         else:
-            vcss = "top:540px;transform:translateY(-50%);"
+            vcss = f"top:{opt.get('cy', 540)}px;transform:translateY(-50%);"
         col = f'<div class="col" style="position:absolute;{hcss}{vcss}display:flex;flex-direction:column;align-items:{items};">'
         line_html = ""
         wk = 0
@@ -1085,16 +1099,17 @@ def captions_html():
 # The music (constants at the top): the track drops out and comes back in four times (60.98, 69.08, 76.54, 83.42 s
 # in the track); with the last and biggest re-entry on "Today", the others land on "broken", "into the homes" and in
 # Seth's "you will k*ll them if you don't". v5: one <audio> clip plays it from film 0 to the end, uncut. The lane
-# (film seconds) keeps the music about 9-15 dB under the voice (3 s short-term) and lifts it once the voice ends,
-# under the riser.
+# (film seconds) keeps the music about 9-15 dB under the voice (3 s short-term) and lifts it once the voice ends.
+# v6: no riser; it lifts into the track's next downbeat and fades out from the downbeat's peak to the last frame.
 MUSIC_GAIN = 0.11   # its film section measures -10.0 LUFS at full level (Power Pulse's sat at -29 LUFS in the mix)
 MUSIC_LANE = [(0, 0.30), (21.5, 0.30),            # the intro is quiet in the track: up, to sit ~12-15 dB under the voice
               (24.0, 0.16), (29.5, MUSIC_GAIN),   # the build ("jealous" to "rules") comes down in two steps
               (57.3, MUSIC_GAIN), (57.8, 0.085),  # "most likely to die" / "Oh my God": the voice drops ~2 dB, so does the music
               (61.3, 0.085), (61.8, MUSIC_GAIN),
               (74.15, MUSIC_GAIN), (74.4, 0.09),  # "in the world" is said softer: the music gives it 1.7 dB
-              (75.05, 0.09), (75.45, 0.30),       # the voice ends ("world." 75.01): the music comes up 10 dB under
-              (DURATION, 0.30)]                   # the riser, to the last frame
+              (75.05, 0.09), (75.45, 0.30),       # the voice ends ("world." 75.01): the music comes up 10 dB
+              (round(MUSIC_SWELL - MUSIC_IN, 3), 0.30),   # through the downbeat (film 76.83) to its peak (77.00)
+              (DURATION, 0.0)]                    # and fades out by the last frame
 
 
 def lane_points(a, b):
