@@ -1,6 +1,6 @@
 # cal-ai: Seth Sternberg / Honor edit
 
-A 76.9 s 16:9 documentary reel built in HyperFrames from the user's script, voiceover (`david_1.mp3`), the five
+A 76.8 s 16:9 documentary reel built in HyperFrames from the user's script, voiceover (`david_1.mp3`), the five
 Not Another CEO podcast clips of Seth Sternberg and the B-roll in the Drive folder "Seth Sternberg Edit".
 v3 answers the team's 51 Frame.io comments on v2 (https://f.io/omey7089): no photo cards, white glowing type that is
 bigger and set tighter, a tracked name box on the hook, the chart in the film's style, a handwritten rules page, a
@@ -29,19 +29,31 @@ v4 answers the user's notes on the v3.2 render:
 v4.1 fixes what the review of the v4 render found: the new shot at 7 s made a jump cut into a second two-shot from
 the same interview, so "He said, 'We're not even raising money yet'" is now one take of Seth talking.
 
+v5 answers the user's notes on v4.1 ("add SFX … at 1:12 play the BGM normally … add a riser at the end"):
+- the music plays straight through: v4's jump in the track at 1:12 (84.91 → 97.42 s) is gone, so the film is one
+  uncut stretch of the track (12.2–89.0 s) and is 76.8 s long;
+- the end: two of the team's risers build from "in the world" and peak on the last frame, and the film stops in the
+  track's breath just before its next downbeat (v4's end flash and the final hit are gone);
+- nine more sound effects, each a quiet, literal sound for what is on screen or said: a cup on its saucer on
+  "breakfast" (3.1 s), a desk phone ringing in the office (43.2 s), a foghorn under the Golden Gate Bridge (44.6 s), a
+  front door opening on "going into real homes" (46.8 s), a city street under the masked crowds (54.7 s), a distant
+  siren fading in to the ambulance (58.3 s), a bed creak and a footstep on "get out of bed" (69.6 s), and the two
+  risers (74.3 s). Still no transition sounds, pens, papers, pops or clicks, and nothing on "Series A" or "broken"; the
+  siren is a pre-lap under the ambulance, not a hit on "die".
+
 `SPEC.md` has the brief, the audio clock, the set pieces and the type system; `REVIEW.md` has the delivery note.
-v3.2 is in git at `c375c08`, v3 (Power Pulse, 96 effects) at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at
+v4.1 is in git at `d9d3f9a`, v3.2 at `c375c08`, v3 (Power Pulse, 96 effects) at `797c965`, v2 (76.6 s) at `d634f62`, v1 (95 s) at
 `82caa29`.
 
 ## Render
 
 ```bash
 cd cal-ai
-npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v4.1.mp4
+npx --yes hyperframes@0.9.2 render --fps 30 --workers 3 -o renders/seth-sternberg-v5.mp4
 ```
 
 `npm run check` validates the project first. In a container without a GPU the full check can time out; run it in
-ranges instead (`check --range 0,27`, `27,54`, `54,76.9`).
+ranges instead (`check --range 0,27`, `27,54`, `54,76.8`).
 
 ## Rebuild from the sources
 
@@ -51,6 +63,10 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 2. Audio: `SRC=<folder> VO=<path to david_1.mp3> python3 -I tools/prep_audio.py` levels the VO and Seth's lines and
    makes the 115% voiceover that v3 played (`--fast` remakes only that, from `vo.wav`; needs ffmpeg with rubberband).
    v4 plays `vo.wav` at normal speed (`SPEED` in `tools/clock.py`).
+   Sound effects (v5): `ES=<folder> TEAM=<folder> python3 -I tools/prep_sfx.py` cuts the nine v5 effects (trims, baked
+   fades, the foghorn tuned 25 cents down to the music's F, the office filtered to its phone ring) from the Epidemic
+   Sound WAVs (`$ES`, saved under the names its docstring lists) and the team's two risers (`$TEAM`, the Drive "SFX"
+   folder).
 3. Pictures: v4's six stock shots come from Pexels (the free Pexels licence; no attribution required). Save each in
    `$SRC` as `pexels_<id>.mp4` from `https://videos.pexels.com/video-files/<id>/<id>-<size>_<fps>fps.mp4`:
 
@@ -83,27 +99,28 @@ Everything under `assets/` is committed, so the steps below are only needed to c
 
 | File | What it holds |
 | --- | --- |
-| `index.html` | the voice, Seth's lines, the music (two clips cut on the beat, each with its volume lane), the 16 sound effects, and one host per scene |
+| `index.html` | the voice, Seth's lines, the music (one clip, uncut, with its volume lane), the 25 sound effects, and one host per scene |
 | `compositions/s01.html` … `s12.html` | one scene per section of the script (footage, set pieces, counters) |
 | `compositions/captions.html` | every caption group, on the captions track |
 | `assets/clips`, `assets/img` | the cut shots, stills and plates (graded in the composition with `data-color-grading`) |
 | `assets/audio` | `vo.wav` (v4), `vo_fast.wav` (115%, v3), `seth_1-5.wav` (levelled), `music_elbm.mp3` |
-| `assets/sfx` | the team's sound effects, a cash register, a digital camera and a jet taking off |
+| `assets/sfx` | the team's sound effects and two risers, a cash register, a digital camera, a jet taking off, and v5's cup, phone, foghorn, door, street, siren and bed |
 | `assets/fonts` | Instrument Serif, TeX Gyre Heros Bold, Inter Tight 800 (copied from `../jpm-dimon`) |
 | `tools/data` | word times, the head track, the globe's pin positions, the rules page's line bands |
 
 ## Credits
 
 **Music:** "Every Living Breathing Moment", the user's upload (`audio/music_elbm.mp3`, the file as given; its tags
-name no artist). v4 plays it from 12.2 s, so its biggest re-entry (83.42 s in the track) lands on "Today", then cuts
-from 84.91 s to 97.42 s (both on the downbeat, a 10 ms crossfade) so its final hit (100.21 s) lands 0.4 s after the
-last word and rings out for 1.4 s. v3 used "Power Pulse" by Christoffer Moe Ditlevsen (Epidemic Sound), in git at
-`797c965`.
+name no artist). v5 plays it from 12.2 s straight through, uncut, so its biggest re-entry (83.42 s in the track) lands
+on "Today", and the film stops at 89.0 s in the track, in its breath just before the next downbeat (89.03 s), on the
+risers. v4 cut from 84.91 s to 97.42 s at 1:12 so the final hit landed after the last word (in git at `d9d3f9a`). v3
+used "Power Pulse" by Christoffer Moe Ditlevsen (Epidemic Sound), in git at `797c965`.
 
-**Sound effects:** the team's library (the Drive "SFX" folder), trimmed and converted to MP3, and three effects from
-the user's Epidemic Sound account. v3.2 uses no transition sounds, so the whooshes, swings, flashes, shutters, riser,
-glitch, sub drop and pencil of v3 are gone from `assets/sfx` (they are in git at `797c965`); v4 removed the paper
-and the pops (in git at `c375c08`).
+**Sound effects:** the team's library (the Drive "SFX" folder), trimmed and converted to MP3, and ten effects from the
+user's Epidemic Sound account (v5's are cut by `tools/prep_sfx.py`). v3.2 uses no transition sounds, so the whooshes,
+swings, flashes, shutters, riser, glitch, sub drop and pencil of v3 are gone from `assets/sfx` (they are in git at
+`797c965`); v4 removed the paper and the pops (in git at `c375c08`). v5 brings a riser back only at the end, where the
+user asked for one.
 
 | File | Source file |
 | --- | --- |
@@ -116,6 +133,15 @@ and the pops (in git at `c375c08`).
 | `sfx/cash.mp3` | "Cash Register, Kaching, Money" (Epidemic Sound) |
 | `sfx/digicam.mp3` | "Communications, Camera, Digital, Take Picture, Shutter 02" (Epidemic Sound), its first 0.5 s, on the mom highlight (v4) |
 | `sfx/plane.mp3` | "Aircraft, Jet, Boeing 737, Take Off" (Epidemic Sound), 6.2–8.6 s of it with fades, under the globe (v4) |
+| `sfx/cup.mp3` | "Food & Drink, Glassware, Cup, Placed On Saucer 01" (Epidemic Sound), on "breakfast" (v5) |
+| `sfx/office.mp3` | "Ambience, Office, Walla, Phones Ringing, Low Activity 03" (Epidemic Sound), 1.44–2.96 s, high-passed to its phone ring, the office shot (v5) |
+| `sfx/foghorn.mp3` | "Boats, Horn, Light House, Blasts" (Epidemic Sound), one blast (0.10–1.55 s), 25 cents down, under the Golden Gate Bridge (v5) |
+| `sfx/door.mp3` | "Doors, Wood, Front, Open, Internal" (Epidemic Sound), its latch on the house cut (v5) |
+| `sfx/street.mp3` | "Ambience, Urban, City, Street, Pedestrians, Busy, Queen Street, Brisbane" (Epidemic Sound), 73.9–75.6 s, under the masked crowds (v5) |
+| `sfx/siren.mp3` | "Vehicles, Siren, Ambulance, Siren Wailing, Clean, Medium, Distant" (Epidemic Sound), 4.4–6.2 s, faded in to the ambulance (v5) |
+| `sfx/bed.mp3` | "Bed, Person Getting Out" (Epidemic Sound), 0–1.65 s, the feet shot (v5) |
+| `sfx/riser.mp3` | cinematic_riser.wav (team), to its peak at 2.47 s, ending on the last frame (v5) |
+| `sfx/riser_air.mp3` | riser_layered.wav (team), the same (v5) |
 
 **Stock footage** (v4): six Pexels videos under the free Pexels licence, listed with their pages in "Rebuild from
 the sources" above.
@@ -164,6 +190,6 @@ The faces are generated people, not Honor's clients or caregivers.
   curve between those points is illustrative, not data. "2,600 miles" is the great-circle distance San Francisco →
   Hartford (2,619 mi), rounded.
 - The team's note #48 asked for a faster pace; v3 was 8 s shorter than v2 from the 115% voiceover and tighter gaps.
-  v4 has the narrator back at normal speed (the user's note), so it is 76.9 s; the gaps stay tight.
+  v4 has the narrator back at normal speed (the user's note), so it is 76.9 s (v5: 76.8 s); the gaps stay tight.
 - The COVID shots are Pexels stock of people in masks in London, Hong Kong and Nara, not Honor's own; their pages
   give no dates.

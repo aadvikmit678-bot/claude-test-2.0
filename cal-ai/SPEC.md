@@ -30,12 +30,17 @@ sound, and no bubble pops: a jet taking off, very low, under the line to his mom
 world-famous landmarks. In place of the 2015 slide, people in masks walking around the world during COVID. And the
 music used so the film ends on its high point.
 
-**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 76.9 s (2307 frames). The last word ends at 75.01 s, the
-music's final hit lands at 75.50 s, and the film holds 1.4 s while it rings out.
+**v5:** the user's notes on v4.1: "add SFX to this video", "at 1:12 play the BGM normally" (no jump in the track),
+"add a riser at the end". The sound effects stay literal (what is on screen or said) and quiet, with nothing the team
+has turned down: no transition sounds, pens, papers, pops, clicks, or sounds on "Series A", "broken" or "die".
+
+**OUTPUT:** HyperFrames, 1920x1080 (16:9), 30 fps, 76.8 s (2304 frames). The last word ends at 75.01 s; the music
+comes up under two risers that peak on the last frame, and the film stops in the track's breath just before its next
+downbeat.
 
 ## Pace
 Cuts counted the same way on every file: ffmpeg `scdet` (threshold 10) on a 320 px copy (hard cuts and flash frames
-alike). The v3.2 and v4.1 rows are measured on their renders (see `REVIEW.md`).
+alike). The v3.2, v4.1 and v5 rows are measured on their renders (see `REVIEW.md`).
 
 | Film | Length | Cuts | Mean shot | Median shot |
 | --- | --- | --- | --- | --- |
@@ -44,6 +49,7 @@ alike). The v3.2 and v4.1 rows are measured on their renders (see `REVIEW.md`).
 | v2 | 76.6 s | 93 | 0.81 s | 0.67 s |
 | v3.2 | 68.6 s | 95 | 0.71 s | 0.60 s |
 | v4.1 | 76.9 s | 100 | 0.76 s | 0.63 s |
+| v5 | 76.8 s | 100 | 0.76 s | 0.63 s |
 
 ## Audio clock (narrated: the voice is the clock)
 `tools/clock.py` is the source of truth; run it to print every word in film time.
@@ -65,22 +71,26 @@ alike). The v3.2 and v4.1 rows are measured on their renders (see `REVIEW.md`).
 | 59.52–61.84 | `seth_5` 0.40–2.72 | "Oh my God, are we potentially k\*lling people?" |
 | 61.86–65.32 | `seth_5` 4.46–7.92 | "You could k\*ll someone … you will k\*ll them if you don't." |
 | 65.36–75.10 | VO 52.05–62.20, 6 pieces | "85% of their customers … the largest in-home care network in the world." |
-| 75.10–76.90 | no voice | the music's final hit (75.50) rings out under the end card; 0.6 s fade at the end. |
+| 75.10–76.80 | no voice | the music comes up 10 dB under two risers that peak on the last frame; the film stops 30 ms before the track's next downbeat. |
 
 ## Music and sound
 - **Music:** "Every Living Breathing Moment" (the user's upload; it replaced v3's "Power Pulse"). The track drops out
   and comes back in four times (track 60.98, 69.08, 76.54, 83.42 s). It enters at track 12.2 s so the last and
   biggest re-entry lands on "Today" (71.22 s); the others land on "so broken", "the homes" and in Seth's "you will
   k\*ll them if you don't".
-- **The ending on a high point** (v4): two `<audio>` clips of the track. The first plays to 72.71 s (track 84.91);
-  the second picks up at track 97.42, the same beat 12.5 s later, through a 10 ms crossfade, so the track's own final
-  hit (track 100.21) lands at 75.50 s, 0.49 s after "world." ends. The lane lifts the music 12 dB as the voice ends,
-  into the hit (about 2 dB under the voice's level), then it rings out for 1.4 s with a 0.6 s fade at the very end.
+- **Straight through** (v5, the user's note): one `<audio>` clip plays the track uncut from 12.2 s to 89.0 s. v4's
+  jump at 1:12 (track 84.91 → 97.42, to land the track's final hit after the last word) is gone.
+- **The ending** (v5): the film stops at 76.80 s (track 89.00), inside the track's 0.1 s breath before its next
+  downbeat (track 89.03), so it ends on the build, not on a cut-off note. Two of the team's risers (cinematic_riser
+  and riser_layered, trimmed to their peaks) start at 74.33 and 74.70 s so both peak on the last frame; they are
+  heard from about 75.15 s, just after "world." (75.01). The lane lifts the music 10 dB as the voice ends (0.09 →
+  0.30 over 75.05–75.45 s). The mix rises from −26 LUFS (momentary) in the breath after "world" to −14 at 76.4 s,
+  about the voice's own level. A 20 ms fade on the music and a 5 ms fade at each riser's end: no click at the stop.
 - **Music level:** gain 0.11, about −29 LUFS in the mix. The track opens sparse, so a lane (`MUSIC_LANE` in
   `tools/build.py`) holds it at 0.30 to 21.5 s, steps it down through the build ("jealous" to "rules") and eases it
   to 0.085 under "most likely to die" and "Oh my God", where the voice is 2 dB quieter. It sits 8–18 dB under the
   voice (3 s short-term), 9–15 dB for most of the film. 0.2 s fade in.
-- **16 sound effects**, all on words and on-screen actions:
+- **25 sound effects**, all on words and on-screen actions:
   - an impact on the opening frame;
   - low hits on "second" and "jealous";
   - cinematic hits on "Millions" and "Today";
@@ -90,12 +100,26 @@ alike). The v3.2 and v4.1 rows are measured on their renders (see `REVIEW.md`).
   - digital ticks under the 100M and 85% counters;
   - a camera shutter (the team's) on the white flash as "Seth" is named (v4);
   - a digital camera click on his mom's first, brightest white flicker (v4, Epidemic Sound);
-  - a jet taking off, very low (0.25), under the line from San Francisco to Connecticut (v4, Epidemic Sound).
+  - a jet taking off, very low (0.25), under the line from San Francisco to Connecticut (v4, Epidemic Sound);
+  - v5 (Epidemic Sound, cut by `tools/prep_sfx.py`): a cup set on its saucer on "breakfast" (3.13 s); a desk phone
+    ringing over the office shot (43.08–44.60 s, high-passed so the office's walla does not muddy the voice); one
+    foghorn blast under the Golden Gate Bridge (from 44.55 s, tuned 25 cents down to the music's F); a front door,
+    its latch on the house cut and its swing into the hug (46.68 s); a busy city street under the three masked crowds
+    (54.66–56.34 s); a distant siren that fades in to the ambulance and away under "Oh my God" (58.29–60.09 s, a
+    pre-lap, not a hit on "die"); a bed creak on the feet shot and a footstep on "out of bed" (69.44 s);
+  - the two risers at the end (v5, the team's).
+
+  v5's levels (K-weighted, against the voice's 3 s short-term): the cup, the door and the phone ring 10–12 dB under
+  the voice at their loudest; the bed, the foghorn, the siren and the street 15–18 dB under. Each pokes out of the
+  mix in its own band (the cup at 4 kHz, the ring at 3 kHz, the siren at 800 Hz, the door and the bed below 250 Hz).
+  Typing on the phone was tried and dropped: it is masked by the voice unless it is about 10 dB under it, and it is
+  a click sound like the Meebo clicks the team turned down.
 
   Each is placed so its transient lands one frame after its word (`SFX_PEAK` in `tools/build.py`).
 - **No transition sounds** (the user's v3.2 note): no whooshes, swings, flashes, riser, glitch or sub drops.
   No pen on the rules page, and no sound on "Series A", "broken" or "die" (the team's notes on v3). v4 removed the
   paper on the rules page and the pops on the map pins; the shutter on "Seth" is the camera click the user asked for.
+  v5's risers are the one exception, at the end only, because the user asked for them.
 
 ## Set pieces
 - **The hook** (#11 #12 #13): Marc Andreessen's head tracked frame by frame (`tools/track_marc.py`, OpenCV template

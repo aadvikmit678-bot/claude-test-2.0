@@ -1,6 +1,70 @@
-# Review: Seth Sternberg / Honor v4.1
+# Review: Seth Sternberg / Honor v5
 
-## What changed from v3.2, and why
+## What changed from v4.1 to v5, and why
+v5 answers the user's three notes on v4.1: "add SFX to this video", "the BGM changes from one point to another point
+at 1:12: play the BGM normally", and "add a riser at the end".
+- **"At 1:12 play the BGM normally":** v4 cut the track at 72.71 s (1:12), jumping from 84.91 s to 97.42 s in it so
+  the track's final hit landed after the last word. That jump is gone: one `<audio>` clip plays the track from 12.2 s
+  to 89.0 s without a cut. Its biggest re-entry still lands on "Today" (71.22 s).
+- **"Add a riser at the end":** with the track uncut, its ending falls after the film, so the film ends on a build.
+  Two of the team's risers (cinematic_riser and riser_layered, from the Drive "SFX" folder like the other team sounds)
+  start at 74.33 and 74.70 s, are heard from just after "world." (75.01 s), and peak on the last frame. As the voice
+  ends, the lane brings the music up 10 dB under them. The film stops at 76.80 s, inside the track's 0.1 s breath
+  before its next downbeat (89.03 s in the track), so the last thing heard is the risers at their peak, not a chord
+  cut in half. v4's end flash went with the final hit. The film is 76.8 s (v4.1: 76.9 s).
+- **"Add SFX":** nine sounds, each a literal sound for what is on screen or being said, set under the voice:
+  - 3.13 s, "breakfast": a cup set down on its saucer;
+  - 43.08–44.60 s, the office ("an actual home care agency"): a desk phone ringing, high-passed so the office's walla
+    under it does not muddy the voice;
+  - 44.55 s, the Golden Gate Bridge: one foghorn blast, tuned 25 cents down so it sits on the music's F, its tail
+    under the caregivers;
+  - 46.68 s, "going into real homes": a front door, its latch on the house cut and its swing into the hug;
+  - 54.66–56.34 s, the masked crowds in London, Hong Kong and Nara: a busy city street;
+  - 58.29–60.09 s, the ambulance: a distant siren that fades in to the cut and away under "Oh my God";
+  - 69.44 s, the feet shot: a bed creak as it cuts in, and a footstep on "out of bed";
+  - 74.33 and 74.70 s: the two risers.
+- **Left out on purpose:** anything the team has already turned down. No transition sounds, pens, papers, pops or
+  clicks (the Meebo screens stay silent), and nothing on "Series A" or "broken". The siren is not a hit on "die":
+  it is a pre-lap that starts in "most likely" and is full only as the picture cuts to the ambulance. Typing on the
+  phone (68.3 s) was tried and dropped: the voice masks it unless it sits only about 10 dB under, and it is a click
+  sound. Also not used: taps on the stars screen, a door on "walked out", applause under the stage.
+
+### What was measured for v5
+- `npx hyperframes check --range 66,76.8` (the only picture change is at the end): ok, no errors, the same warnings
+  as v4 (below). Snapshots at 74.6, 75.5, 76.2 and 76.77 s: the end card holds to the last frame, with no flash.
+- Each new effect against the voice (K-weighted, the voice's 3 s short-term around it) and in its own frequency band
+  against everything else playing:
+
+  | Effect | Loudest 400 ms vs the voice | Where it clears the mix |
+  | --- | --- | --- |
+  | cup | −12 dB | +17 dB at 4 kHz (the clink) |
+  | phone ring | −10 dB | +5 dB at 3.2 kHz |
+  | foghorn | −15 dB | +8 dB at 1 kHz |
+  | door | −12 dB | +18 dB at 100 Hz (the swing) |
+  | street | −15 dB | +4 dB at 2.5 kHz, in moments |
+  | siren | −16 dB | +16 dB at 800 Hz |
+  | bed | −15 dB | +24 dB at 126 Hz (the creak) |
+
+- The music, uncut, sits 7.8–22.1 dB under the voice in 3 s short-term loudness (median 12.4), 9–15 dB in 86% of
+  the film; the closest is "in the world", said softer, where the lane already gives it 1.7 dB.
+- The ending in the simulated mix (400 ms momentary): −20 LUFS on "in the world", −26 in the breath after "world.",
+  then −16.5, −15.5 and −14.3 at 75.6, 76.2 and 76.6 s, about the level of the voice's own words. The last 5 ms
+  peak at −13.7 dBFS; the music has a 20 ms fade and each riser a 5 ms fade at its end, so the stop has no click.
+- The v5 render, `renders/seth-sternberg-v5.mp4` (not in git): 1920x1080, 30 fps, 76.8 s (2304 frames), 94.2 MB,
+  AAC stereo, 10.4 min on this machine's software GPU with 3 workers. −14.4 LUFS integrated, LRA 2.0 LU, true peak
+  −2.7 dBFS. 100 cuts, mean shot 0.76 s, median 0.63 s (as v4.1). No black frames, no frozen picture. Frames pulled
+  from it at 72.7, 75.5 and 76.5 s and its last frame: the end card, and no flash where v4's final hit was.
+- The render's sound against the simulated stems (no lag): every new effect is in it at its set level (its gain in
+  its own window 0.94–1.01, correlation 0.71–0.99), and the music runs straight through v4's old cut point (from
+  72.7 s to the end it matches the uncut music stem: correlation 0.97–0.99, level within 0.4 dB). The renderer lifts
+  the voice 2.4 dB (×1.31) and leaves the effects and the music at their set levels, so in the render each new
+  effect sits about 2.5 dB further under the voice than the table above: the cup −14.6, the phone ring −12.6, the
+  foghorn −17.6, the door −14.4, the street −17.1, the siren −18.4 and the bed −17.4 dB. They still clear the mix in
+  their bands; the ring by about 2.6 dB and the street by about 1.6 dB in moments are the faintest.
+- The ending in the render peaks at −14.5 LUFS momentary (76.4–76.6 s), against a speech median of −14.7: the risers
+  land at the voice's own level, as planned.
+
+## What changed from v3.2 to v4, and why
 v4 answers the user's notes on the v3.2 render. Their times are v3.2's (the narrator at 115%); at normal speed the
 same moments sit later, so each note below gives both.
 - **"Push the voiceover speed back to normal":** the narrator plays `vo.wav` (v3.2: `vo_fast.wav` at 115%). Every
@@ -131,7 +195,7 @@ stray white or black frames. Three things were wrong; each fix was checked in a 
 - **The rules page** is one generated page, filmed five times: the page keeps what was written while the camera was away.
 - **The faces** are generated people (stated in `README.md`), not Honor's clients.
 
-## What was measured, what was only looked at
+## What was measured for v4, what was only looked at
 - `npx hyperframes check` in three ranges (0–27, 27–54, 54–76.9 s), on v4 (0–27 again on v4.1): ok, no errors.
   Warnings kept on purpose:
   - `nested_media_start_basis_ambiguous` (every scene's `data-start` is scene-local, as intended);
@@ -161,12 +225,17 @@ stray white or black frames. Three things were wrong; each fix was checked in a 
 - No black frames (`blackdetect`, 0.06 s) and no frozen picture (`freezedetect`, 0.6 s), in v4 or v4.1.
 
 ## Weakest moments and what I would change with more time
+- v5's film stops on the risers' peak: a hard stop, by design, so it ends on the build. If the team would rather it
+  land, the film can run on through the track's downbeat at 76.83 s and ring out on the next bar (`MUSIC_DOWNBEAT`
+  and the two riser lines in `tools/build.py`).
+- The street under the masked crowds is the quietest of v5's sounds: it clears the mix only in moments, so on a
+  phone speaker it may not be heard. Any one of the nine can go, or come up, with one line in `tools/build.py`.
 - The film keeps eight hits on words ("second", "jealous", "Millions", "COVID hit", "k\*lling", "Today", "Honor"
   and the opening frame). If the team hears them as the same family as the ones they flagged, they can go the same
   way: each is one line in `tools/build.py`.
 - The track's first 20 s are sparse, a hit about every 4 s, slower than the cut. The lane lifts them, but the
   opening's energy comes from the cut and the voice, not the music.
-- The narrator at normal speed makes the film 8 s longer than v3.2 (76.9 s); the cut stays nearly as fast (median
+- The narrator at normal speed makes the film 8 s longer than v3.2 (76.8 s); the cut stays nearly as fast (median
   shot 0.63 s against 0.60 s).
 - In the render the music sits about 3 dB further under the voice than the mix was set for (the renderer lifts only
   the voice). If the team wants the bed more present, `MUSIC_GAIN` and the lane in `tools/build.py` go up together.
