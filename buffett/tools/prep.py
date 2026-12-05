@@ -1,0 +1,906 @@
+#!/usr/bin/env python3
+"""Bake the Warren Buffett film's pictures and sound.
+
+Pictures: each scene of tools/edl.py becomes one clip, assets/bg/<scene>.mp4 (1920x1080, 60 fps, x264 CRF 18), as the
+BlackRock film's backgrounds were, so the one slow push moves on every one of the 60 frames a second.
+
+  frames     every film frame is read at its own time: a 24, 25 or 29.97 fps source is blended between the two source
+             frames either side of that time (as the Ashton edit's clips were), never repeated, so its motion stays
+             even; a 60 fps source lands on its own frames
+  cleaning   burned-in captions out (byint's words and the Charlie reel's yellow name: their box refilled column by
+             column from the curtain above and below it); logos, channel bugs and subtitles are cropped off
+  framing    the crop, then one slow push at the same speed in every shot (1.2 % a second), sub-pixel (Lanczos)
+  levels     black and white points from the shot's own frames
+  devices    a white bloom at each section change (r1 / r2's flash frames), the 3x3 squares into Munger (preset
+             founder-squares), dim, the counters (preset counter-roll) and the name mosaic (preset name-mosaic); no
+             zoom-throughs, whips or negatives: the film is one continuous drift
+  the look   of the reference reels r1 / r2: warm faded grade, mist and bloom, soft sides, a little lens fringe and
+             vignette, then paper fibre, dust (15 Hz) and fine grain (30 Hz)
+
+Sound: assets/audio/dialogue.wav (every spoken piece, levelled), assets/audio/music.wav (Leanin (Slowed) to the Yahoo
+clip, then My Way to the end, ducked under speech) and assets/audio/mix.wav (the two, at -14 LUFS).
+
+usage: python3 -I tools/prep.py <scratch>/wb [scene ...] [--audio] [--sheet] [--jobs N]
+"""
+import json
+import os
+import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from edl import (COUNTERS, DIALOGUE, FPS, H, LEANIN_IN, LEANIN_OUT, MOSAIC_FLIP, MOSAIC_RECTS,  # noqa: E402
+                 MOSAIC_TILES, MW_CODA, MW_CODA_FILM, MW_END, MW_FACED, MW_FACED_FILM, MW_P2_END, MW_SHIFT,
+                 MW_WAY_END, SCENES, SOURCES, TOTAL, W, film_words)
+
+args = [a for a in sys.argv[1:] if not a.startswith("--")]
+JOBS = 3
+if "--jobs" in sys.argv:
+    JOBS = int(sys.argv[sys.argv.index("--jobs") + 1])
+    args.remove(sys.argv[sys.argv.index("--jobs") + 1])
+SCR = os.path.abspath(args[0]) if args else ""
+ONLY = args[1:]
+CRF = 18
+cv2.setNumThreads(2)
+ISF = f"{ROOT}/assets/fonts/InstrumentSerif-Regular.woff2"
+
+
+def f_of(t):
+    return int(round(t * FPS))
+
+
+def ease_s(v, p=3.0):
+    """mirrored power ease in-out, 0..1"""
+    v = min(1.0, max(0.0, v))
+    return 0.5 * (2 * v) ** p if v < 0.5 else 1 - 0.5 * (2 * (1 - v)) ** p
+
+
+# ------------------------------------------------------------------------------------------------------ sources
+_PROBE = {}
+
+
+def probe(path):
+    if path not in _PROBE:
+        out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                              "stream=width,height,r_frame_rate", "-of", "csv=p=0", path],
+                             capture_output=True, text=True, check=True).stdout.strip().split(",")
+        n, d = out[2].split("/")
+        _PROBE[path] = (int(out[0]), int(out[1]), float(n) / float(d))
+    return _PROBE[path]
+
+
+def src_path(key):
+    return f"{SCR}/{SOURCES[key][0]}"
+
+
+class Reader:
+    """a source's frames from `at`, decoded once and in order. frame(q) is the picture at source position q (in source
+    frames from the first decoded one): the two frames either side of q blended by their distance to it"""
+
+    def __init__(self, key, at, dur, clean=None):
+        self.path = src_path(key)
+        self.sw, self.sh, self.r = probe(self.path)
+        self.proc = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{max(0.0, at):.4f}", "-i", self.path,
+                                      "-t", f"{dur + 4.0 / self.r:.4f}", "-map", "0:v:0", "-f", "rawvideo",
+                                      "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.size = self.sw * self.sh * 3
+        self.buf, self.n, self.eof, self.clean, self.t0 = {}, 0, False, clean, max(0.0, at)
+
+    def _get(self, j):
+        while self.n <= j and not self.eof:
+            b = self.proc.stdout.read(self.size)
+            if len(b) < self.size:
+                self.eof = True
+                break
+            fr = np.frombuffer(b, np.uint8).reshape(self.sh, self.sw, 3)
+            if self.clean:
+                fr = self.clean(fr, self.t0 + self.n / self.r)
+            self.buf[self.n] = fr
+            self.n += 1
+            for old in [k for k in self.buf if k < self.n - 3]:
+                del self.buf[old]
+        if not self.buf:
+            raise RuntimeError(f"no frames from {self.path}")
+        j = max(min(j, self.n - 1), min(self.buf))
+        return self.buf[j]
+
+    def frame(self, q):
+        q = max(0.0, q)
+        j = int(np.floor(q))
+        w = q - j
+        a = self._get(j).astype(np.float32)
+        if w < 0.02:
+            return a
+        b = self._get(j + 1).astype(np.float32)
+        if w > 0.98:
+            return b
+        return a * (1 - w) + b * w
+
+    def close(self):
+        self.proc.stdout.close()
+        self.proc.kill()
+        self.proc.wait()
+
+
+def grab_one(key, t, clean=None):
+    """one source frame (uint8 RGB) at source time t"""
+    path = src_path(key)
+    sw, sh, _ = probe(path)
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{t:.4f}", "-i", path, "-frames:v", "1",
+                          "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    fr = np.frombuffer(raw[:sw * sh * 3], np.uint8).reshape(sh, sw, 3)
+    return clean(fr, t) if clean else fr
+
+
+# ------------------------------------------------------------------------------------------------------ cleaning
+def colfill(fr, box, seed):
+    """the rectangle box = (x0, y0, x1, y1) refilled from the rows just above and below it, column by column (the
+    curtains behind these captions fold vertically, so each column keeps its own fold), with the cloth's fine noise
+    and a 5 px feathered edge"""
+    x0, y0, x1, y1 = box
+    a = 6
+    top = np.median(fr[y0 - a:y0, x0:x1].astype(np.float32), axis=0)
+    bot = np.median(fr[y1:y1 + a, x0:x1].astype(np.float32), axis=0)
+    h, w = y1 - y0, x1 - x0
+    u = ((np.arange(h, dtype=np.float32) + 0.5) / h)[:, None, None]
+    fill = top[None] * (1 - u) + bot[None] * u
+    ref = fr[max(0, y0 - 30):y0, x0:x1].astype(np.float32)
+    sd = float(np.std(ref - cv2.GaussianBlur(ref, (0, 0), 2.0)))
+    n = np.random.default_rng(seed).normal(0, sd, (h, w)).astype(np.float32)
+    fill = fill + cv2.GaussianBlur(n, (0, 0), 0.8)[..., None] * 1.6
+    ry = np.minimum(np.arange(h) + 0.5, h - np.arange(h) - 0.5)[:, None] / 5.0
+    rx = np.minimum(np.arange(w) + 0.5, w - np.arange(w) - 0.5)[None, :] / 5.0
+    m = np.clip(np.minimum(ry, rx), 0, 1)[..., None]
+    out = fr.copy()
+    out[y0:y1, x0:x1] = np.clip(fr[y0:y1, x0:x1] * (1 - m) + fill * m, 0, 255).astype(np.uint8)
+    return out
+
+
+BYINT_BOX = (1056, 492, 1624, 602)      # every caption of the two byint windows (x 1073-1601, y 504-583) and its edge
+
+
+def clean_byint(fr, t):
+    """byint's white words, right of Buffett's head over the plain curtain: that rectangle refilled (the camera is
+    locked off and nothing else ever enters it in the windows the film uses, 0-1.6 s and 15.9-18.2 s)"""
+    return colfill(fr, BYINT_BOX, int(round(t * 30)))
+
+
+_CBOX = {}
+
+
+def charlie_boxes():
+    """the Charlie reel's pale yellow name, per source frame (30 fps): the box of its letters (the row band with the
+    most letter pixels, so the See's boxes on the table don't count), joined over +-2 frames so the frames where it
+    jumps to its second place are covered, plus its dark halo"""
+    if not _CBOX:
+        ry0, ry1, rx0, rx1 = 600, 790, 200, 520
+        raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", f"{SCR}/src/charlie.mp4", "-t", "9.0", "-vf",
+                              f"crop={rx1 - rx0}:{ry1 - ry0}:{rx0}:{ry0}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                             capture_output=True, check=True).stdout
+        zs = np.frombuffer(raw, np.uint8).reshape(-1, ry1 - ry0, rx1 - rx0, 3)
+        found = {}
+        for k, z in enumerate(zs):
+            r, g, b = [z[..., i].astype(np.int16) for i in range(3)]
+            let = ((r > 180) & (g > 170) & (b > 100) & (b < r - 35) & (np.abs(r - g) < 25)).astype(np.uint8)
+            n, lab, st, cen = cv2.connectedComponentsWithStats(let, 8)
+            ok = (st[:, cv2.CC_STAT_AREA] >= 6) & (st[:, cv2.CC_STAT_HEIGHT] <= 34) & (st[:, cv2.CC_STAT_WIDTH] <= 40)
+            ok[0] = False
+            if st[ok, cv2.CC_STAT_AREA].sum() < 60:
+                continue
+            cy = cen[:, 1]
+            best = max(range(0, ry1 - ry0 - 36), key=lambda y: st[ok & (cy >= y) & (cy < y + 36), cv2.CC_STAT_AREA].sum())
+            ok &= (cy >= best) & (cy < best + 36)
+            ys, xs = np.nonzero(ok[lab])
+            found[k] = (xs.min() + rx0, ys.min() + ry0, xs.max() + rx0 + 1, ys.max() + ry0 + 1)
+        for k in range(len(zs)):
+            near = [found[j] for j in range(k - 2, k + 3) if j in found]
+            if near:
+                _CBOX[k] = (min(n[0] for n in near) - 14, min(n[1] for n in near) - 13,
+                            max(n[2] for n in near) + 14, max(n[3] for n in near) + 13)
+    return _CBOX
+
+
+def clean_charlie(fr, t):
+    k = int(round(t * 30))
+    box = charlie_boxes().get(k)
+    return colfill(fr, box, k) if box else fr
+
+
+CLEAN = {"byint": clean_byint, "charlie": clean_charlie}
+
+
+# ------------------------------------------------------------------------------------------------------ framing
+PUSH, PUSH_MAX = 0.012, 0.06     # every shot's one slow push: 1.2 % a second (6 % at most), linear and the same in every
+                                 # shot, so the drift runs on through the cuts and never starts, stops or zooms
+
+
+def frame_geometry(shot, sw, sh, u):
+    """the source rectangle shown at shot progress u (0..1): the crop (zoom[0] its starting scale), pushed in about the
+    focus point at the film's one push speed"""
+    x, y, w, h = shot.get("crop") or SOURCES[shot["src"]][1] or (0, 0, sw, sh)
+    if w / h > W / H + 1e-3:                         # make it 16:9 (trim the sides) if a crop is not
+        nw = h * W / H
+        x, w = x + (w - nw) / 2, nw
+    elif w / h < W / H - 1e-3:
+        nh = w * H / W
+        y, h = y + (h - nh) / 2, nh
+    z0 = shot.get("zoom", (1.0, 1.0))[0]
+    z = z0 * (1.0 + min(PUSH_MAX, PUSH * (shot["t1"] - shot["t0"])) * u)
+    fx, fy = shot.get("focus", (0.5, 0.5))
+    cx, cy = x + fx * w, y + fy * h
+    nw, nh = w / z, h / z
+    return cx - fx * nw, cy - fy * nh, nw, nh
+
+
+def framed(src, rect, f=1):
+    """src (float32 RGB 0..255) through the rectangle onto the frame (1/f size), sub-pixel, Lanczos"""
+    x, y, w, h = rect
+    s = (W / f) / w
+    m = np.float32([[s, 0, -x * s], [0, s, -y * s]])
+    return cv2.warpAffine(src, m, (W // f, H // f), flags=cv2.INTER_LANCZOS4 if f == 1 else cv2.INTER_LINEAR,
+                          borderMode=cv2.BORDER_REFLECT)
+
+
+# ------------------------------------------------------------------------------------------------------ the look
+LUMA = np.float32([0.2126, 0.7152, 0.0722])
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
+DX, DY = (XX + 0.5) / W - 0.5, (YY + 0.5) / H - 0.5
+R_EDGE = np.sqrt((DX / 0.5) ** 2 + 0.30 * (DY / 0.5) ** 2)               # mostly the sides
+SIDE = np.clip((R_EDGE - 0.40) / (1.00 - 0.40), 0, 1)
+SIDE = (SIDE * SIDE * (3 - 2 * SIDE))[..., None].astype(np.float32)
+R_VIG = np.sqrt((DX / 0.5) ** 2 + (DY / 0.5) ** 2) / np.sqrt(2)
+VIG = (1.0 - 0.20 * np.clip(R_VIG, 0, 1) ** 2.4)[..., None].astype(np.float32)
+del YY, XX, DX, DY, R_EDGE, R_VIG
+CA = 0.0030                                                              # lateral colour: R out, B in, at the edges
+
+
+def _tex(name, shape=(H, W)):
+    im = cv2.imread(f"{ROOT}/assets/tex/{name}.jpg", cv2.IMREAD_COLOR)
+    im = cv2.resize(im, (shape[1], shape[0]), interpolation=cv2.INTER_AREA)
+    return cv2.cvtColor(im, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+
+
+TEX = {}
+
+
+def textures():
+    if not TEX:
+        TEX["dust"] = _tex("dust")
+        p = _tex("paper") @ LUMA
+        TEX["paper_hp"] = (p - cv2.GaussianBlur(p, (0, 0), 25))[..., None]        # the paper's fibre, mean zero
+        rng = np.random.default_rng(1930)
+        TEX["grain"] = []
+        for _ in range(12):
+            g = rng.standard_normal((H, W)).astype(np.float32)
+            TEX["grain"].append(cv2.GaussianBlur(g, (0, 0), 0.65)[..., None])
+    return TEX
+
+
+def blur_small(img, f, sigma):
+    """a wide Gaussian blur done at 1/f size"""
+    s = cv2.resize(img, (W // f, H // f), interpolation=cv2.INTER_AREA)
+    s = cv2.GaussianBlur(s, (0, 0), sigma)
+    return cv2.resize(s, (W, H), interpolation=cv2.INTER_LINEAR)
+
+
+def lateral_ca(img):
+    out = img.copy()
+    for ch, s in ((0, 1 + CA), (2, 1 - CA)):
+        m = np.float32([[s, 0, (1 - s) * W / 2], [0, s, (1 - s) * H / 2]])
+        out[..., ch] = cv2.warpAffine(img[..., ch], m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    return out
+
+
+def grain_at(k):
+    """the grain for film frame k: a new pattern 30 times a second (every 2nd frame), never a short loop"""
+    g = k // 2
+    t = textures()["grain"][g % 12]
+    return np.roll(np.roll(t, (g * 389) % H, axis=0), (g * 1201) % W, axis=1)
+
+
+def look(x, k, bw=False, side=1.0):
+    """x: float32 RGB 0..1 (levelled). k: film frame number (grain and dust)"""
+    t = textures()
+    y = x @ LUMA
+    if bw:
+        x = np.repeat(y[..., None], 3, axis=2)
+    # warm faded grade
+    x = y[..., None] + (x - y[..., None]) * (0.86 if not bw else 1.0)
+    x = x + 0.22 * (x * x * (3 - 2 * x) - x)                                   # a gentle S
+    y = x @ LUMA
+    warm = np.stack([0.030 * y, 0.008 * y, -0.040 * y], axis=-1)              # cream highlights
+    cool = np.stack([-0.010 * (1 - y), 0.006 * (1 - y), 0.016 * (1 - y)], axis=-1)   # a little teal in the shadows
+    x = np.clip(x + warm + cool, 0, 1)
+    x = 0.055 + x * (0.945 - 0.055)                                            # lifted blacks, soft whites
+    # diffusion: mist and bloom
+    mist = blur_small(x, 4, 5.0)
+    x = x + 0.30 * np.clip(mist - x, 0, None)
+    hl = np.clip((x @ LUMA - 0.60) / 0.40, 0, 1)[..., None] ** 1.6 * x
+    x = x + 0.38 * blur_small(hl, 4, 9.0) * np.float32([1.0, 0.86, 0.66])
+    # soft sides and the lens
+    soft = blur_small(x, 2, 4.5)
+    sd = SIDE * side
+    x = x * (1 - sd) + soft * sd
+    x = lateral_ca(x) * VIG
+    # texture: paper fibre, dust flicker (15 Hz), grain (30 Hz)
+    x = x + 0.035 * t["paper_hp"]
+    j = (k // 4) * 7919
+    dx, dy = (j % 997) - 498, ((j // 997) % 563) - 281
+    d = np.roll(np.roll(t["dust"], dy, axis=0), dx, axis=1)
+    if (k // 4) % 2:
+        d = d[::-1]
+    x = 1 - (1 - x) * (1 - 0.07 * d)                                           # screen, 7%
+    x = x + grain_at(k) * (0.016 + 0.018 * (1 - np.abs(x @ LUMA - 0.5)[..., None] * 2) * 0.5)
+    return np.clip(x, 0, 1)
+
+
+def shot_levels(shot):
+    """black and white points from the shot's own luminance (8 frames a second, small), kept gentle"""
+    path = src_path(shot["src"])
+    sw, sh, _ = probe(path)
+    dur = max(0.2, (shot["t1"] - shot["t0"]) * shot.get("speed", 1.0))
+    h2 = int(round(sh * 480 / sw / 2)) * 2
+    raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-ss", f"{shot['at']:.4f}", "-i", path, "-t", f"{dur:.4f}",
+                          "-vf", f"fps=8,scale=480:{h2}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                         capture_output=True, check=True).stdout
+    fr = np.frombuffer(raw, np.uint8).reshape(-1, h2, 480, 3)
+    x, y, w, h = frame_geometry(shot, sw, sh, 0.5)
+    s = 480 / sw
+    x0, y0 = max(0, int(x * s)), max(0, int(y * s))
+    crop = fr[:, y0:int((y + h) * s), x0:int((x + w) * s)].astype(np.float32) / 255.0
+    ys = (crop @ LUMA).ravel()
+    lo, hi = np.percentile(ys, [0.5, 99.6])
+    return min(lo, 0.10) * 0.8, float(np.clip(hi, 0.78, 1.0))
+
+
+def levelled(fr, shot, lv):
+    """float32 0..255 picture -> levelled 0..1 (the shot's black and white points, its own lift / gain / gamma, dim)"""
+    black, white = lv
+    x = (fr / 255.0 - black) / (white - black)
+    x = np.clip(x * shot.get("gain", 1.0) + shot.get("lift", 0.0), 0, 1) ** shot.get("gamma", 1.0)
+    k = shot.get("dim")
+    if k:                                        # under a counter or a card: darker, a little less colour
+        y = (x @ LUMA)[..., None]
+        x = (y + (x - y) * (1 - 0.7 * (1 - k))) * k
+    g = shot.get("grad")
+    if g:                                        # a graduated filter: the lower frame darker under the words, the
+        x = x * _grad(x.shape[0], g)             # faces above it as they were
+    return x.astype(np.float32)
+
+
+_GRADS = {}
+
+
+def _grad(h, k):
+    """1 down to 42% of the height, easing to k at 92% and below (smoothstep)"""
+    if (h, k) not in _GRADS:
+        u = np.clip((np.linspace(0, 1, h, dtype=np.float32) - 0.42) / 0.50, 0, 1)
+        u = u * u * (3 - 2 * u)
+        _GRADS[(h, k)] = (1 - (1 - k) * u)[:, None, None].astype(np.float32)
+    return _GRADS[(h, k)]
+
+
+# ------------------------------------------------------------------------------------------------------ type (counters)
+def text_mask(text, path, size, track=-0.045):
+    f = ImageFont.truetype(path, size)
+    widths = [f.getlength(ch) for ch in text]
+    tw = int(sum(widths) + track * size * (len(text) - 1)) + 40
+    im = Image.new("L", (tw, int(size * 1.35)), 0)
+    d = ImageDraw.Draw(im)
+    x = 20
+    for ch, w in zip(text, widths):
+        d.text((x, int(size * 0.08)), ch, fill=255, font=f)
+        x += w + track * size
+    a = np.asarray(im).astype(np.float32) / 255.0
+    cols = np.where(a.max(axis=0) > 0.02)[0]
+    return a[:, cols.min():cols.max() + 1]
+
+
+def glow_white(base, a, k_glow=1.0, bloom=0.0):
+    """white type with a white halo (a soft one, wider and brighter when it blooms); base 0..255"""
+    g1 = cv2.GaussianBlur(a, (0, 0), 6 + 10 * bloom)
+    g2 = cv2.GaussianBlur(a, (0, 0), 22 + 40 * bloom)
+    halo = np.clip(0.55 * g1 + 0.35 * g2, 0, 1) * (k_glow + 1.4 * bloom)
+    out = base * (1 - np.clip(halo, 0, 0.9)[..., None]) + 255 * np.clip(halo, 0, 0.9)[..., None]
+    return out * (1 - a[..., None]) + np.float32([248, 244, 236]) * a[..., None]
+
+
+STEP = 5                                  # a counter state holds 5 frames (12 fps)
+
+
+class Counter:
+    """preset counter-roll: a soft white frame, the first value sharp, then the figure rolls up on 12 fps steps (an
+    ease-out cubic, smeared along the roll) and lands on its word; the last two steps slide off to the left"""
+
+    def __init__(self, key, t0, t1):
+        c = COUNTERS[key]
+        self.t0, self.n = t0, f_of(t1) - f_of(t0)
+        self.t_land = c["t_land"]
+        self.size = 250
+        self.masks = [text_mask(f"{v}{c['suffix']}", ISF, self.size) for v in c["values"]]
+        self.L = int(self.size * 1.08)
+        self.cy = 470
+        self.band = (self.cy - int(0.62 * self.L), self.cy + int(0.62 * self.L))
+        self.N = len(self.masks) - 1
+        self.t_roll = t0 + 2 * STEP / FPS
+        yy = np.arange(H, dtype=np.float32)[:, None]
+        self.bm = np.clip(np.minimum(yy - self.band[0], self.band[1] - yy) / 18.0, 0, 1)
+
+    def pos(self, ts):
+        u = min(1.0, max(0.0, (ts - self.t_roll) / max(0.1, self.t_land - self.t_roll)))
+        return self.N * (1 - (1 - u) ** 3)
+
+    def apply(self, img, i):
+        """img: the looked frame, 0..1; i: frame within the shot"""
+        st = i // STEP
+        base = img * 255.0
+        if st == 0:                                              # the reel's soft white frame
+            return np.clip((cv2.GaussianBlur(base, (0, 0), 20) * 0.25 + 205) / 255.0, 0, 1)
+        ts = self.t0 + st * STEP / FPS
+        pos = self.pos(ts)
+        speed = abs(self.pos(ts + STEP / FPS) - pos)              # values per step
+        k0 = int(np.floor(pos))
+        frac = pos - k0
+        canvas = np.zeros((H, W), np.float32)
+        for k, off in ((k0, -frac * self.L), (min(self.N, k0 + 1), (1 - frac) * self.L)):
+            if k0 >= self.N and k != k0:
+                continue
+            m = self.masks[k]
+            mh, mw = m.shape
+            x0 = (W - mw) // 2
+            y0 = int(self.cy - mh / 2 + off)
+            ys0, ys1 = max(0, y0), min(H, y0 + mh)
+            if ys1 > ys0:
+                canvas[ys0:ys1, x0:x0 + mw] = np.maximum(canvas[ys0:ys1, x0:x0 + mw], m[ys0 - y0:ys1 - y0])
+        blur = int(min(140, speed * self.L * 0.9))              # the roll's vertical smear
+        if blur > 2:
+            canvas = cv2.filter2D(canvas, -1, np.full((blur, 1), 1.0 / blur, np.float32))
+        canvas *= self.bm
+        steps_left = (self.n - 1) // STEP - st                    # the exit: the last two steps slide to the left
+        if steps_left <= 1:
+            dx = -340 if steps_left == 1 else -980
+            canvas = cv2.warpAffine(canvas, np.float32([[1, 0, dx], [0, 1, 0]]), (W, H))
+            canvas = cv2.filter2D(canvas, -1, np.full((1, 60), 1 / 60, np.float32))
+        out = glow_white(base, canvas, k_glow=0.9)
+        out = out + grain_at(2 * st) * 4.0                         # the preset's grain on the type, per step
+        return np.clip(out / 255.0, 0, 1)
+
+
+# ------------------------------------------------------------------------------------------------------ devices
+TILE_SEQ = ["CWCCBCCWC", "WCBNCWBCN", "NWNBNNWNB", "NNWNNBNNN"]     # preset founder-squares, 3 frames each
+
+
+def tiles2(cur, nxt, pat, gap=6):
+    out = np.full((H, W, 3), 10 / 255.0, np.float32)
+    tw, th = W // 3, H // 3
+    for k, c in enumerate(pat):
+        r, q = divmod(k, 3)
+        x, y = q * tw + gap // 2, r * th + gap // 2
+        src = {"C": cur, "N": nxt}.get(c)
+        if src is None:
+            out[y:y + th - gap, x:x + tw - gap] = (246 if c == "W" else 6) / 255.0
+        else:
+            out[y:y + th - gap, x:x + tw - gap] = src[y:y + th - gap, x:x + tw - gap]
+    return out
+
+
+def is_neg(shot, i, t_frame):
+    """preset founder-squares' negatives: neg=N inverts the even 24 fps frames 2..N after the shot's cut"""
+    n = shot.get("neg", 0)
+    if not n:
+        return False
+    f24 = int((t_frame - shot["t0"]) * 24 + 1e-6)
+    return 2 <= f24 <= n and f24 % 2 == 0
+
+
+def bloom_w(shot, tc):
+    """r1 / r2's white flash at a section change: the outgoing shot blooms to white into the cut (bloom_out seconds) and
+    the incoming one clears out of it (bloom_in seconds); 0..1 at film time tc"""
+    w = 0.0
+    d = shot.get("bloom_out")
+    if d:
+        u = (tc - (shot["t1"] - d)) / d
+        if u > 0:
+            w = max(w, min(1.0, u) ** 2)
+    d = shot.get("bloom_in")
+    if d:
+        u = (tc - shot["t0"]) / d
+        if u < 1:
+            w = max(w, (1.0 - max(0.0, u)) ** 1.5)
+    return w
+
+
+def bloomed(x, w):
+    """x (0..1) blown out toward white by w: softened first, then screened up, so the highlights go before the shadows"""
+    if w <= 0.0:
+        return x
+    soft = cv2.GaussianBlur(x, (0, 0), 1.0 + 24.0 * w)
+    x = x + (soft - x) * min(1.0, 1.6 * w)
+    return 1.0 - (1.0 - x) * (1.0 - 0.94 * w)
+
+
+def scene_shots():
+    """every shot in film order, with its scene"""
+    out = []
+    for name, t0, t1, shots in SCENES:
+        if isinstance(shots, str):
+            out.append(dict(t0=t0, t1=t1, src=None, at=0, scene=name, special=shots))
+            continue
+        for s in shots:
+            out.append(dict(s, scene=name))
+    return out
+
+
+def neighbour(shot, d):
+    """the shot before (d=-1) or after (d=+1) this one in the film"""
+    allx = scene_shots()
+    i = next(k for k, s in enumerate(allx) if abs(s["t0"] - shot["t0"]) < 1e-6 and s["src"] == shot["src"])
+    j = i + d
+    return allx[j] if 0 <= j < len(allx) else None
+
+
+def still_of(shot, last=False):
+    """a shot's first (or last) film frame, framed and levelled (0..1): the other side of a whip or the squares"""
+    sw, sh, r = probe(src_path(shot["src"]))
+    speed = shot.get("speed", 1.0)
+    t = shot["at"] + ((shot["t1"] - shot["t0"]) * speed - 1.0 / r if last else 0.0)
+    fr = grab_one(shot["src"], max(0.0, t), CLEAN.get(shot.get("clean"))).astype(np.float32)
+    rect = frame_geometry(shot, sw, sh, 1.0 if last else 0.0)
+    return levelled(framed(fr, rect), shot, shot_levels(shot))
+
+
+# ------------------------------------------------------------------------------------------------------ scenes
+def encoder(name):
+    out = f"{ROOT}/assets/bg/{name}.mp4"
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    return subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", str(CRF),
+                             "-pix_fmt", "yuv420p", "-g", "60", "-threads", "2", "-movflags", "+faststart", out],
+                            stdin=subprocess.PIPE)
+
+
+def shot_frames(shot):
+    """the shot's film frames, framed and levelled (0..1), with its devices that act before the look"""
+    a, b = f_of(shot["t0"]), f_of(shot["t1"])
+    n = b - a
+    speed = shot.get("speed", 1.0)
+    rd = Reader(shot["src"], shot["at"], (n / FPS) * speed, CLEAN.get(shot.get("clean")))
+    sw, sh, r = rd.sw, rd.sh, rd.r
+    lv = shot_levels(shot)
+    nxt = neighbour(shot, +1) if shot.get("squares") else None
+    nxt_still = still_of(nxt) if nxt is not None else None
+    for i in range(n):
+        tc = (a + i + 0.5) / FPS                                   # the frame's centre on the film clock
+        src = rd.frame((tc - shot["t0"]) * speed * r - 0.5)
+        u = (i + 0.5) / n
+        x = levelled(framed(src, frame_geometry(shot, sw, sh, u)), shot, lv)
+        x = bloomed(x, bloom_w(shot, tc))
+        if shot.get("squares"):
+            k0 = n - 3 * len(TILE_SEQ)
+            if i >= k0:
+                x = tiles2(x, nxt_still, TILE_SEQ[min(len(TILE_SEQ) - 1, (i - k0) // 3)])
+        if is_neg(shot, i, tc):
+            x = 1.0 - x
+        yield i, a + i, x
+    rd.close()
+
+
+def bake_scene(scene):
+    name, t0, t1, shots = scene
+    if shots == "mosaic":
+        return bake_mosaic(scene)
+    enc = encoder(name)
+    written = 0
+    for shot in shots:
+        counter = Counter(shot["counter"], shot["t0"], shot["t1"]) if shot.get("counter") else None
+        n = 0
+        for i, k, x in shot_frames(shot):
+            img = look(x, k, shot.get("bw", False))
+            if counter:
+                img = counter.apply(img, i)
+            if shot.get("fade_in"):
+                u = min(1.0, (k / FPS - shot["t0"]) / shot["fade_in"])
+                img = img * (u * u * (3 - 2 * u))
+            enc.stdin.write((img * 255.0 + 0.5).astype(np.uint8).tobytes())
+            written += 1
+            n += 1
+        print(f"  {name}: {shot['src']} {shot['at']:.2f} -> film {shot['t0']:.2f}-{shot['t1']:.2f} ({n} frames)", flush=True)
+    enc.stdin.close()
+    enc.wait()
+    assert written == f_of(t1) - f_of(t0), (name, written, f_of(t1) - f_of(t0))
+    return name, written
+
+
+# ------------------------------------------------------------------------------------------------------ the mosaic
+MG = 6
+
+
+def word_at(text, after=0.0):
+    return next(a for t, a, b, p in film_words() if t.strip(".,?!\"").lower() == text.lower() and a >= after)
+
+
+def tile_clip(key, sec, crop, k_from, k_to, tw, th):
+    """a tile's clip: source frames at 60 fps (blended), cut to the tile (crop centre x, y and width in source px),
+    graded as the preset does (saturation 0.92, contrast 1.08)"""
+    cx, cy, span = crop
+    rd = Reader(key, sec, (k_to - k_from) / FPS + 0.2)
+    sw, sh, r = rd.sw, rd.sh, rd.r
+    ch = span * th / tw
+    x0 = int(round(min(max(cx - span / 2, 0), max(0, sw - span))))
+    y0 = int(round(min(max(cy - ch / 2, 0), max(0, sh - ch))))
+    x1, y1 = min(sw, x0 + int(round(span))), min(sh, y0 + int(round(ch)))
+    interp = cv2.INTER_AREA if (x1 - x0) > tw else cv2.INTER_LANCZOS4
+    out = []
+    for i in range(k_to - k_from):
+        fr = rd.frame((i + 0.5) / FPS * r - 0.5)
+        im = cv2.resize(np.ascontiguousarray(fr[y0:y1, x0:x1]), (tw, th), interpolation=interp)
+        g = im.mean(axis=2, keepdims=True)
+        im = (g + (im - g) * 0.92 - 128) * 1.08 + 128
+        out.append(np.clip(im / 255.0, 0, 1).astype(np.float32))
+    rd.close()
+    return out
+
+
+def bake_mosaic(scene):
+    """preset name-mosaic: a big tile in the middle and three small ones down each side arrive one every 4 frames,
+    each a white card for 3 frames then a different Buffett clip; the frame washes white as "Warren" lands (the name
+    itself is type in the composition); on "all time" every tile flips to another clip, one after another"""
+    name, t0, t1, _ = scene
+    k0 = f_of(t0)
+    n = f_of(t1) - k0
+    k_name = f_of(word_at("Warren") - 0.03) - k0
+    k_flip = f_of(word_at("all", after=t0) - 0.03) - k0
+    segs = {}
+    for tile, lst in MOSAIC_TILES.items():
+        x, y, w, h = MOSAIC_RECTS[tile]
+        tw, th = w - MG, h - MG
+        out = []
+        for j, (f0, key, sec, crop) in enumerate(lst):
+            f1 = lst[j + 1][0] if j + 1 < len(lst) else k_flip + MOSAIC_FLIP[tile][0]
+            out.append((f0, f1, tile_clip(key, sec, crop, f0 + 3, f1, tw, th)))
+        d, key, sec, crop = MOSAIC_FLIP[tile]
+        out.append((k_flip + d, n, tile_clip(key, sec, crop, k_flip + d + 3, n, tw, th)))
+        segs[tile] = out
+    wash = {k_name - 2: 0.55, k_name - 1: 0.85, k_name: 0.35}
+    enc = encoder(name)
+    for i in range(n):
+        fr = np.full((H, W, 3), 10 / 255.0, np.float32)
+        for tile, (x, y, w, h) in MOSAIC_RECTS.items():
+            tw, th = w - MG, h - MG
+            cur = [sg for sg in segs[tile] if sg[0] <= i < sg[1]]
+            if not cur:
+                continue
+            f0, _, clip = cur[-1]
+            img = np.full((th, tw, 3), 246 / 255.0, np.float32) if i - f0 < 3 else clip[min(i - f0 - 3, len(clip) - 1)]
+            fr[y + MG // 2:y + MG // 2 + th, x + MG // 2:x + MG // 2 + tw] = img
+        img = look(fr, k0 + i, side=0.45)
+        k = wash.get(i, 0.0)
+        if k:
+            img = img * (1 - k) + k
+        enc.stdin.write((img * 255.0 + 0.5).astype(np.uint8).tobytes())
+    enc.stdin.close()
+    enc.wait()
+    print(f"  {name}: mosaic, {n} frames; the name at frame {k_name}, the flip at {k_flip}", flush=True)
+    return name, n
+
+
+# ------------------------------------------------------------------------------------------------------ the sheet
+def sheet():
+    """one frame from the middle of every shot and every mosaic tile, framed and levelled, no look: to check content
+    and burned-in marks before baking"""
+    tiles = []
+
+    def label(im, text):
+        im = cv2.cvtColor(np.clip(im, 0, 255).astype(np.uint8), cv2.COLOR_RGB2BGR)
+        cv2.putText(im, text, (6, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 255), 2)
+        return im
+
+    for shot in scene_shots():
+        if shot["src"] is None:
+            for tile, lst in MOSAIC_TILES.items():
+                for spec in lst + [MOSAIC_FLIP[tile]]:
+                    _, key, sec, crop = spec
+                    _, _, w, h = MOSAIC_RECTS[tile]
+                    clip = tile_clip(key, sec + 0.5, crop, 0, 1, w - MG, h - MG)[0] * 255
+                    im = np.zeros((270, 480, 3), np.float32)
+                    sc = min(470 / clip.shape[1], 240 / clip.shape[0])
+                    c = cv2.resize(clip, (int(clip.shape[1] * sc), int(clip.shape[0] * sc)), interpolation=cv2.INTER_AREA)
+                    im[28:28 + c.shape[0], (480 - c.shape[1]) // 2:(480 - c.shape[1]) // 2 + c.shape[1]] = c
+                    tiles.append(label(im, f"mosaic {tile} {key} {sec:.1f}"))
+            continue
+        sw, sh, _ = probe(src_path(shot["src"]))
+        mid = shot["at"] + 0.5 * (shot["t1"] - shot["t0"]) * shot.get("speed", 1.0)
+        fr = grab_one(shot["src"], mid, CLEAN.get(shot.get("clean"))).astype(np.float32)
+        im = levelled(framed(fr, frame_geometry(shot, sw, sh, 0.5)), shot, shot_levels(shot)) * 255
+        im = cv2.resize(im, (480, 270), interpolation=cv2.INTER_AREA)
+        tiles.append(label(im, f"{shot['t0']:.2f} {shot['src']} {shot['at']:.1f}"))
+    cols = 6
+    while len(tiles) % cols:
+        tiles.append(np.zeros_like(tiles[0]))
+    rows = [np.hstack(tiles[i:i + cols]) for i in range(0, len(tiles), cols)]
+    os.makedirs(f"{SCR}/meas", exist_ok=True)
+    for part in range(0, len(rows), 8):
+        path = f"{SCR}/meas/shots_sheet_{part // 8}.jpg"
+        cv2.imwrite(path, np.vstack(rows[part:part + 8]), [cv2.IMWRITE_JPEG_QUALITY, 85])
+        print("wrote", path)
+
+
+# ------------------------------------------------------------------------------------------------------ sound
+SR = 48000
+
+
+def read_audio(path, t0=None, t1=None, tempo=1.0):
+    cmd = ["ffmpeg", "-nostdin", "-v", "error"]
+    if t0 is not None:
+        cmd += ["-ss", f"{max(0.0, t0):.4f}"]
+    cmd += ["-i", path]
+    if t1 is not None:
+        cmd += ["-t", f"{t1 - max(0.0, t0):.4f}"]
+    af = [] if abs(tempo - 1.0) < 1e-6 else [f"atempo={tempo:.6f}"]
+    cmd += (["-af", ",".join(af)] if af else []) + ["-ac", "2", "-ar", str(SR), "-f", "f32le", "-"]
+    raw = subprocess.run(cmd, capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+
+AUDIO_SRC = {   # key -> file under the scratch folder, and the source time the file starts at
+    "bestthing": ("src/bestthing.mp4", 0.0), "funniest": ("src/funniest.mp4", 0.0), "favs": ("src/favs.mp4", 0.0),
+    "vo": ("vo/vo.mp3", 0.0),
+    "consider_voc": ("sep/out/htdemucs/consider_mix/vocals.wav", 0.0),     # the consider clip 0-14.2
+    "funny_voc": ("sep/out/htdemucs/funny_mix/vocals.wav", 277.50),       # funniest 277.5-292.0 (GCC-PHAT, ratio 97)
+    "test_voc": ("sep/out/htdemucs/test_mix/vocals.wav", 254.0),          # testing 254-264
+    "job_voc": ("sep/out/htdemucs/job_mix/vocals.wav", 0.0),              # the job clip
+    "charlie_voc": ("sep/out/htdemucs/charlie_mix/vocals.wav", 0.0),      # charlie 0-10
+}
+MW = "music/myway.mp3"
+MW_STEMS = ("sep/out/htdemucs/mw_mix/no_vocals.wav", 88.0)               # My Way 88-148 without its vocal
+
+
+def rms_db(x):
+    v = x[np.abs(x).max(axis=1) > 1e-4]
+    return 20 * np.log10(np.sqrt(np.mean(v ** 2)) + 1e-9)
+
+
+def fade(x, a=0.012, b=0.03):
+    n = len(x)
+    na, nb = min(n, int(a * SR)), min(n, int(b * SR))
+    if na:
+        x[:na] *= np.linspace(0, 1, na)[:, None]
+    if nb:
+        x[n - nb:] *= np.linspace(1, 0, nb)[:, None]
+    return x
+
+
+def speech_level(x):
+    """loudness of the voiced part (frames within 20 dB of the loudest), dB"""
+    hop = SR // 50
+    e = np.array([np.sqrt(np.mean(x[i:i + hop] ** 2)) for i in range(0, len(x) - hop, hop)]) + 1e-9
+    d = 20 * np.log10(e)
+    return float(np.mean(d[d > d.max() - 20]))
+
+
+def place(buf, start, x):
+    i = int(round(start * SR))
+    j = min(len(buf), i + len(x))
+    if j > i:
+        buf[i:j] += x[:j - i]
+
+
+def build_audio():
+    n = int(TOTAL * SR) + SR
+    dia = np.zeros((n, 2), np.float32)
+    speech = np.zeros(n, np.float32)                   # where someone speaks (for ducking)
+    target = -20.0                                       # voiced level, dB
+    for start, key, s0, s1, gain, tempo in DIALOGUE:
+        path, off = AUDIO_SRC[key]
+        x = fade(read_audio(f"{SCR}/{path}", s0 - off, s1 - off, tempo))
+        x *= 10 ** ((target - speech_level(x) + gain) / 20)
+        place(dia, start, x)
+        i = int(round(start * SR))
+        voiced = (np.abs(x).max(axis=1) > 0.003).astype(np.float32)
+        speech[i:i + len(x)] = np.maximum(speech[i:i + len(x)], voiced[:max(0, min(len(x), n - i))])
+    mus = np.zeros((n, 2), np.float32)
+    # Leanin (Slowed): film 0 = track LEANIN_IN, out under the Yahoo question
+    le = read_audio(f"{SCR}/music/leanin.mp3", LEANIN_IN, LEANIN_IN + LEANIN_OUT[1] + 0.5)
+    le *= 10 ** ((-21.0 - rms_db(le[int(30 * SR):int(60 * SR)])) / 20)
+    env = np.ones(len(le), np.float32)
+    a, b = int(LEANIN_OUT[0] * SR), int(LEANIN_OUT[1] * SR)
+    env[a:b] = np.linspace(1, 0, b - a) ** 1.5
+    env[b:] = 0
+    place(mus, 0.0, le * env[:, None])
+    # My Way, song time -> film time:
+    #   p1  the instrumental (its vocal taken out) under the Yahoo answer, from song 93.4
+    #   p2  the song itself for "I did it my way" (song 99.22 = film 84.10), to the end of "way" (104.9)
+    #   p3  the instrumental under the voiceover, 104.9 -> 130.5, slowed a little to land "I faced it all" on 118.11
+    #   p4  the song: "I faced it all, and I stood tall, and did it my way" (130.5 -> 143.5)
+    #   p5  the last chord (266.1 ->) to the end
+    stem, s_off = MW_STEMS
+    mw_full = f"{SCR}/{MW}"
+    lvl = 10 ** ((-19.0 - rms_db(read_audio(mw_full, 98.0, 106.0))) / 20)
+    p1_in, p2_in = 93.4, 99.05
+    p4_in = MW_FACED - (MW_FACED_FILM - MW_P2_END)                     # 130.50: song time at film MW_P2_END
+    tempo3 = (p4_in - MW_WAY_END) / (MW_P2_END - (MW_WAY_END + MW_SHIFT))
+    xf = 0.06
+    parts = [
+        (p1_in + MW_SHIFT, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf),
+        (p2_in + MW_SHIFT, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf),
+        (MW_WAY_END + MW_SHIFT, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3), xf, xf),
+        (MW_P2_END, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35),
+        (MW_CODA_FILM, read_audio(mw_full, MW_CODA, 274.0), 0.30, 1.2),
+    ]
+    mw = np.zeros((n, 2), np.float32)
+    for st, x, fa, fb in parts:
+        place(mw, st, fade(x * lvl, fa, fb))
+    # the song comes up under the Yahoo answer: low until Buffett says "My Way", full on "I did it my way"
+    a, c = int((p1_in + MW_SHIFT) * SR), int((p2_in + MW_SHIFT) * SR)
+    b = min(int(word_at("My", after=78.0) * SR), c - int(0.3 * SR))
+    env = np.ones(n, np.float32)
+    env[a:b] = 0.18
+    env[b:c] = np.linspace(0.18, 1.0, c - b)
+    mus += mw * env[:, None]
+    print(f"  My Way: p1 from film {p1_in + MW_SHIFT:.2f}, 'I did it my way' {p2_in + MW_SHIFT:.2f}, the middle slowed "
+          f"x{tempo3:.4f} to {MW_P2_END:.2f}, 'I faced it all' at {MW_FACED_FILM:.2f}, the chord at {MW_CODA_FILM:.2f}")
+    # ducking under speech (attack 60 ms, release 350 ms); the cold open a little higher; the Yahoo clip sets its own
+    hop = SR // 100
+    d = speech[::hop]
+    sm = np.zeros_like(d)
+    for i in range(1, len(d)):
+        coef = 0.30 if d[i] > sm[i - 1] else 0.045
+        sm[i] = sm[i - 1] + coef * (d[i] - sm[i - 1])
+    sm = np.repeat(sm, hop)[:n]
+    depth = np.full(n, 10 ** (-11 / 20), np.float32)
+    depth[: int(24.2 * SR)] = 10 ** (-7 / 20)
+    depth[int(78.2 * SR): int(84.0 * SR)] = 1.0
+    mus *= (1 - sm * (1 - depth))[:, None]
+    end = int(TOTAL * SR)
+    dia, mus = dia[:end], mus[:end]
+    tail = int(0.6 * SR)                                  # the last chord to silence with the picture
+    mus[-tail:] *= np.linspace(1, 0, tail)[:, None] ** 2
+    os.makedirs(f"{ROOT}/assets/audio", exist_ok=True)
+
+    def write(name, x):
+        tmp = f"{ROOT}/assets/audio/{name}.f32"
+        x.astype(np.float32).tofile(tmp)
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", tmp,
+                        "-c:a", "pcm_s16le", f"{ROOT}/assets/audio/{name}.wav"], check=True)
+        os.remove(tmp)
+
+    # the mix to -14 LUFS (integrated), the two stems scaled by the same gain so they sum to it
+    write("mix_raw", dia + mus)
+    meas = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", f"{ROOT}/assets/audio/mix_raw.wav", "-af",
+                           "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                          capture_output=True, text=True).stderr
+    js = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
+    g = 10 ** ((-14.0 - float(js["input_i"])) / 20)
+    os.remove(f"{ROOT}/assets/audio/mix_raw.wav")
+    dia, mus = dia * g, mus * g
+    mix = dia + mus
+    pk = np.abs(mix).max()
+    lim = 10 ** (-1.5 / 20)
+    if pk > lim:                                          # a soft knee on the few peaks above -1.5 dBFS
+        a_ = np.abs(mix)
+        over = a_ > 0.7 * lim
+        mix[over] = np.sign(mix[over]) * (0.7 * lim + (lim - 0.7 * lim) * np.tanh((a_[over] - 0.7 * lim) / (lim - 0.7 * lim)))
+    write("dialogue", dia)
+    write("music", mus)
+    write("mix", mix)
+    print(f"audio: gain {20 * np.log10(g):+.1f} dB to -14 LUFS (was {float(js['input_i']):.1f}); "
+          f"dialogue peak {np.abs(dia).max():.2f}, music peak {np.abs(mus).max():.2f}, mix peak {np.abs(mix).max():.2f}")
+
+
+if __name__ == "__main__":
+    assert SCR and os.path.isdir(SCR), "usage: prep.py <scratch>/wb [scene ...] [--audio] [--sheet] [--jobs N]"
+    if "--sheet" in sys.argv:
+        sheet()
+    if "--audio" in sys.argv:
+        build_audio()
+    todo = [s for s in SCENES if (not ONLY or s[0] in ONLY)] if (ONLY or not ({"--sheet", "--audio"} & set(sys.argv))) else []
+    if todo:
+        todo.sort(key=lambda s: -(s[2] - s[1]))            # the longest first
+        with ProcessPoolExecutor(min(JOBS, len(todo))) as ex:
+            for name, k in ex.map(bake_scene, todo):
+                print(f"baked {name}: {k} frames", flush=True)

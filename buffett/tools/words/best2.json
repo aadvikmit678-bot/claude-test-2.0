@@ -1,0 +1,90 @@
+[
+{
+"text": "So",
+"start": 0.1,
+"end": 0.18,
+"score": 0.915,
+"src_start": 123.9,
+"src_end": 123.98
+},
+{
+"text": "the",
+"start": 0.26,
+"end": 0.32,
+"score": 0.99,
+"src_start": 124.06,
+"src_end": 124.12
+},
+{
+"text": "best",
+"start": 0.361,
+"end": 0.561,
+"score": 0.999,
+"src_start": 124.161,
+"src_end": 124.361
+},
+{
+"text": "investment,",
+"start": 0.661,
+"end": 1.162,
+"score": 0.955,
+"src_start": 124.461,
+"src_end": 124.962
+},
+{
+"text": "by",
+"start": 2.243,
+"end": 2.364,
+"score": 0.999,
+"src_start": 126.043,
+"src_end": 126.164
+},
+{
+"text": "far,",
+"start": 2.484,
+"end": 2.884,
+"score": 0.961,
+"src_start": 126.284,
+"src_end": 126.684
+},
+{
+"text": "is",
+"start": 3.085,
+"end": 3.145,
+"score": 0.809,
+"src_start": 126.885,
+"src_end": 126.945
+},
+{
+"text": "anything",
+"start": 3.345,
+"end": 3.766,
+"score": 0.965,
+"src_start": 127.145,
+"src_end": 127.566
+},
+{
+"text": "that",
+"start": 4.627,
+"end": 4.727,
+"score": 0.496,
+"src_start": 128.427,
+"src_end": 128.527
+},
+{
+"text": "develops",
+"start": 4.787,
+"end": 5.168,
+"score": 0.948,
+"src_start": 128.587,
+"src_end": 128.968
+},
+{
+"text": "yourself.",
+"start": 5.208,
+"end": 5.569,
+"score": 0.999,
+"src_start": 129.008,
+"src_end": 129.369
+}
+]

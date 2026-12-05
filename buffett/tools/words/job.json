@@ -1,0 +1,474 @@
+[
+{
+"text": "The",
+"start": 2.002,
+"end": 2.082,
+"score": 0.993,
+"src_start": 2.002,
+"src_end": 2.082
+},
+{
+"text": "world",
+"start": 2.122,
+"end": 2.343,
+"score": 0.935,
+"src_start": 2.122,
+"src_end": 2.343
+},
+{
+"text": "is",
+"start": 2.423,
+"end": 2.463,
+"score": 0.832,
+"src_start": 2.423,
+"src_end": 2.463
+},
+{
+"text": "a",
+"start": 2.543,
+"end": 2.563,
+"score": 0.995,
+"src_start": 2.543,
+"src_end": 2.563
+},
+{
+"text": "great",
+"start": 2.603,
+"end": 2.763,
+"score": 0.997,
+"src_start": 2.603,
+"src_end": 2.763
+},
+{
+"text": "movie",
+"start": 2.843,
+"end": 3.063,
+"score": 0.784,
+"src_start": 2.843,
+"src_end": 3.063
+},
+{
+"text": "to",
+"start": 3.123,
+"end": 3.183,
+"score": 0.972,
+"src_start": 3.123,
+"src_end": 3.183
+},
+{
+"text": "watch,",
+"start": 3.244,
+"end": 3.484,
+"score": 1.0,
+"src_start": 3.244,
+"src_end": 3.484
+},
+{
+"text": "but",
+"start": 3.924,
+"end": 4.084,
+"score": 1.0,
+"src_start": 3.924,
+"src_end": 4.084
+},
+{
+"text": "you",
+"start": 4.445,
+"end": 4.525,
+"score": 0.996,
+"src_start": 4.445,
+"src_end": 4.525
+},
+{
+"text": "don't",
+"start": 4.585,
+"end": 4.725,
+"score": 0.985,
+"src_start": 4.585,
+"src_end": 4.725
+},
+{
+"text": "want",
+"start": 4.765,
+"end": 4.865,
+"score": 0.943,
+"src_start": 4.765,
+"src_end": 4.865
+},
+{
+"text": "to",
+"start": 4.905,
+"end": 4.945,
+"score": 0.95,
+"src_start": 4.905,
+"src_end": 4.945
+},
+{
+"text": "sleepwalk",
+"start": 5.005,
+"end": 5.526,
+"score": 0.965,
+"src_start": 5.005,
+"src_end": 5.526
+},
+{
+"text": "through",
+"start": 5.586,
+"end": 5.786,
+"score": 0.963,
+"src_start": 5.586,
+"src_end": 5.786
+},
+{
+"text": "life.",
+"start": 5.846,
+"end": 6.047,
+"score": 0.999,
+"src_start": 5.846,
+"src_end": 6.047
+},
+{
+"text": "The",
+"start": 6.447,
+"end": 6.527,
+"score": 0.995,
+"src_start": 6.447,
+"src_end": 6.527
+},
+{
+"text": "important",
+"start": 6.567,
+"end": 6.908,
+"score": 0.958,
+"src_start": 6.567,
+"src_end": 6.908
+},
+{
+"text": "thing",
+"start": 6.928,
+"end": 7.048,
+"score": 0.998,
+"src_start": 6.928,
+"src_end": 7.048
+},
+{
+"text": "to",
+"start": 7.088,
+"end": 7.148,
+"score": 0.994,
+"src_start": 7.088,
+"src_end": 7.148
+},
+{
+"text": "do",
+"start": 7.208,
+"end": 7.328,
+"score": 0.951,
+"src_start": 7.208,
+"src_end": 7.328
+},
+{
+"text": "is",
+"start": 7.909,
+"end": 7.969,
+"score": 0.953,
+"src_start": 7.909,
+"src_end": 7.969
+},
+{
+"text": "to",
+"start": 8.009,
+"end": 8.069,
+"score": 0.99,
+"src_start": 8.009,
+"src_end": 8.069
+},
+{
+"text": "look",
+"start": 8.109,
+"end": 8.249,
+"score": 0.998,
+"src_start": 8.109,
+"src_end": 8.249
+},
+{
+"text": "for",
+"start": 8.309,
+"end": 8.409,
+"score": 0.997,
+"src_start": 8.309,
+"src_end": 8.409
+},
+{
+"text": "the",
+"start": 8.469,
+"end": 8.529,
+"score": 0.998,
+"src_start": 8.469,
+"src_end": 8.529
+},
+{
+"text": "job",
+"start": 8.589,
+"end": 8.83,
+"score": 1.0,
+"src_start": 8.589,
+"src_end": 8.83
+},
+{
+"text": "you",
+"start": 8.89,
+"end": 8.97,
+"score": 0.998,
+"src_start": 8.89,
+"src_end": 8.97
+},
+{
+"text": "would",
+"start": 9.03,
+"end": 9.17,
+"score": 0.961,
+"src_start": 9.03,
+"src_end": 9.17
+},
+{
+"text": "take",
+"start": 9.21,
+"end": 9.41,
+"score": 0.997,
+"src_start": 9.21,
+"src_end": 9.41
+},
+{
+"text": "if",
+"start": 9.53,
+"end": 9.57,
+"score": 0.998,
+"src_start": 9.53,
+"src_end": 9.57
+},
+{
+"text": "you",
+"start": 9.63,
+"end": 9.711,
+"score": 0.98,
+"src_start": 9.63,
+"src_end": 9.711
+},
+{
+"text": "didn't",
+"start": 9.811,
+"end": 10.071,
+"score": 0.952,
+"src_start": 9.811,
+"src_end": 10.071
+},
+{
+"text": "need",
+"start": 10.111,
+"end": 10.251,
+"score": 0.995,
+"src_start": 10.111,
+"src_end": 10.251
+},
+{
+"text": "a",
+"start": 10.331,
+"end": 10.351,
+"score": 0.997,
+"src_start": 10.331,
+"src_end": 10.351
+},
+{
+"text": "job.",
+"start": 10.411,
+"end": 10.692,
+"score": 1.0,
+"src_start": 10.411,
+"src_end": 10.692
+},
+{
+"text": "And",
+"start": 11.292,
+"end": 11.392,
+"score": 0.96,
+"src_start": 11.292,
+"src_end": 11.392
+},
+{
+"text": "life",
+"start": 11.953,
+"end": 12.133,
+"score": 0.981,
+"src_start": 11.953,
+"src_end": 12.133
+},
+{
+"text": "is",
+"start": 12.193,
+"end": 12.253,
+"score": 0.929,
+"src_start": 12.193,
+"src_end": 12.253
+},
+{
+"text": "wonderful",
+"start": 12.333,
+"end": 12.654,
+"score": 0.997,
+"src_start": 12.333,
+"src_end": 12.654
+},
+{
+"text": "then.",
+"start": 12.734,
+"end": 12.874,
+"score": 0.932,
+"src_start": 12.734,
+"src_end": 12.874
+},
+{
+"text": "I",
+"start": 13.034,
+"end": 13.054,
+"score": 0.989,
+"src_start": 13.034,
+"src_end": 13.054
+},
+{
+"text": "mean,",
+"start": 13.114,
+"end": 13.234,
+"score": 0.685,
+"src_start": 13.114,
+"src_end": 13.234
+},
+{
+"text": "you",
+"start": 13.294,
+"end": 13.375,
+"score": 0.542,
+"src_start": 13.294,
+"src_end": 13.375
+},
+{
+"text": "know,",
+"start": 13.435,
+"end": 13.555,
+"score": 0.952,
+"src_start": 13.435,
+"src_end": 13.555
+},
+{
+"text": "you,",
+"start": 13.635,
+"end": 13.715,
+"score": 0.896,
+"src_start": 13.635,
+"src_end": 13.715
+},
+{
+"text": "you",
+"start": 14.235,
+"end": 14.316,
+"score": 0.99,
+"src_start": 14.235,
+"src_end": 14.316
+},
+{
+"text": "jump",
+"start": 14.416,
+"end": 14.576,
+"score": 0.972,
+"src_start": 14.416,
+"src_end": 14.576
+},
+{
+"text": "out",
+"start": 14.656,
+"end": 14.736,
+"score": 0.998,
+"src_start": 14.656,
+"src_end": 14.736
+},
+{
+"text": "of",
+"start": 14.776,
+"end": 14.816,
+"score": 0.847,
+"src_start": 14.776,
+"src_end": 14.816
+},
+{
+"text": "bed",
+"start": 14.876,
+"end": 14.976,
+"score": 1.0,
+"src_start": 14.876,
+"src_end": 14.976
+},
+{
+"text": "in",
+"start": 15.036,
+"end": 15.076,
+"score": 0.995,
+"src_start": 15.036,
+"src_end": 15.076
+},
+{
+"text": "the",
+"start": 15.116,
+"end": 15.176,
+"score": 0.999,
+"src_start": 15.116,
+"src_end": 15.176
+},
+{
+"text": "morning",
+"start": 15.217,
+"end": 15.497,
+"score": 0.991,
+"src_start": 15.217,
+"src_end": 15.497
+},
+{
+"text": "because",
+"start": 15.777,
+"end": 16.017,
+"score": 1.0,
+"src_start": 15.777,
+"src_end": 16.017
+},
+{
+"text": "you're",
+"start": 16.037,
+"end": 16.218,
+"score": 0.947,
+"src_start": 16.037,
+"src_end": 16.218
+},
+{
+"text": "really",
+"start": 16.258,
+"end": 16.418,
+"score": 0.38,
+"src_start": 16.258,
+"src_end": 16.418
+},
+{
+"text": "looking",
+"start": 16.478,
+"end": 16.738,
+"score": 0.989,
+"src_start": 16.478,
+"src_end": 16.738
+},
+{
+"text": "forward",
+"start": 16.858,
+"end": 17.499,
+"score": 0.826,
+"src_start": 16.858,
+"src_end": 17.499
+}
+]

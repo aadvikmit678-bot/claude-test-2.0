@@ -1,0 +1,58 @@
+[
+{
+"text": "Well,",
+"start": 1.51,
+"end": 1.651,
+"score": 0.972,
+"src_start": 287.41,
+"src_end": 287.551
+},
+{
+"text": "usually",
+"start": 1.731,
+"end": 1.953,
+"score": 0.972,
+"src_start": 287.631,
+"src_end": 287.853
+},
+{
+"text": "I",
+"start": 1.973,
+"end": 1.993,
+"score": 0.614,
+"src_start": 287.873,
+"src_end": 287.893
+},
+{
+"text": "look",
+"start": 2.053,
+"end": 2.174,
+"score": 0.927,
+"src_start": 287.953,
+"src_end": 288.074
+},
+{
+"text": "in",
+"start": 2.214,
+"end": 2.255,
+"score": 0.99,
+"src_start": 288.114,
+"src_end": 288.155
+},
+{
+"text": "the",
+"start": 2.295,
+"end": 2.355,
+"score": 0.994,
+"src_start": 288.195,
+"src_end": 288.255
+},
+{
+"text": "mirror.",
+"start": 2.416,
+"end": 2.697,
+"score": 0.895,
+"src_start": 288.316,
+"src_end": 288.597
+}
+]

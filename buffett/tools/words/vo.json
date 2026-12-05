@@ -1,0 +1,1362 @@
+[
+{
+"text": "Warren",
+"start": 0.1,
+"end": 0.4,
+"score": 0.882,
+"src_start": 0.1,
+"src_end": 0.4
+},
+{
+"text": "Buffett",
+"start": 0.46,
+"end": 0.78,
+"score": 0.96,
+"src_start": 0.46,
+"src_end": 0.78
+},
+{
+"text": "was",
+"start": 0.88,
+"end": 1.0,
+"score": 0.919,
+"src_start": 0.88,
+"src_end": 1.0
+},
+{
+"text": "the",
+"start": 1.06,
+"end": 1.16,
+"score": 0.973,
+"src_start": 1.06,
+"src_end": 1.16
+},
+{
+"text": "greatest",
+"start": 1.24,
+"end": 1.66,
+"score": 0.971,
+"src_start": 1.24,
+"src_end": 1.66
+},
+{
+"text": "investor",
+"start": 1.74,
+"end": 2.201,
+"score": 0.981,
+"src_start": 1.74,
+"src_end": 2.201
+},
+{
+"text": "of",
+"start": 2.341,
+"end": 2.381,
+"score": 1.0,
+"src_start": 2.341,
+"src_end": 2.381
+},
+{
+"text": "all",
+"start": 2.621,
+"end": 2.741,
+"score": 1.0,
+"src_start": 2.621,
+"src_end": 2.741
+},
+{
+"text": "time.",
+"start": 2.821,
+"end": 3.121,
+"score": 0.938,
+"src_start": 2.821,
+"src_end": 3.121
+},
+{
+"text": "The",
+"start": 3.661,
+"end": 3.761,
+"score": 0.954,
+"src_start": 3.661,
+"src_end": 3.761
+},
+{
+"text": "Oracle",
+"start": 3.941,
+"end": 4.301,
+"score": 0.988,
+"src_start": 3.941,
+"src_end": 4.301
+},
+{
+"text": "of",
+"start": 4.461,
+"end": 4.501,
+"score": 1.0,
+"src_start": 4.461,
+"src_end": 4.501
+},
+{
+"text": "Omaha.",
+"start": 4.701,
+"end": 5.041,
+"score": 0.989,
+"src_start": 4.701,
+"src_end": 5.041
+},
+{
+"text": "A",
+"start": 5.702,
+"end": 5.722,
+"score": 1.0,
+"src_start": 5.702,
+"src_end": 5.722
+},
+{
+"text": "man",
+"start": 5.762,
+"end": 5.942,
+"score": 0.885,
+"src_start": 5.762,
+"src_end": 5.942
+},
+{
+"text": "worth",
+"start": 6.002,
+"end": 6.202,
+"score": 0.997,
+"src_start": 6.002,
+"src_end": 6.202
+},
+{
+"text": "around",
+"start": 6.282,
+"end": 6.502,
+"score": 0.987,
+"src_start": 6.282,
+"src_end": 6.502
+},
+{
+"text": "$150",
+"start": 6.682,
+"end": 7.502,
+"score": 0.966,
+"src_start": 6.682,
+"src_end": 7.502
+},
+{
+"text": "billion,",
+"start": 7.682,
+"end": 8.542,
+"score": 0.975,
+"src_start": 7.682,
+"src_end": 8.542
+},
+{
+"text": "who",
+"start": 8.782,
+"end": 8.863,
+"score": 1.0,
+"src_start": 8.782,
+"src_end": 8.863
+},
+{
+"text": "still",
+"start": 8.983,
+"end": 9.203,
+"score": 1.0,
+"src_start": 8.983,
+"src_end": 9.203
+},
+{
+"text": "counted",
+"start": 9.263,
+"end": 9.543,
+"score": 0.958,
+"src_start": 9.263,
+"src_end": 9.543
+},
+{
+"text": "his",
+"start": 9.603,
+"end": 9.703,
+"score": 0.931,
+"src_start": 9.603,
+"src_end": 9.703
+},
+{
+"text": "change",
+"start": 9.763,
+"end": 10.063,
+"score": 0.957,
+"src_start": 9.763,
+"src_end": 10.063
+},
+{
+"text": "at",
+"start": 10.123,
+"end": 10.163,
+"score": 0.996,
+"src_start": 10.123,
+"src_end": 10.163
+},
+{
+"text": "a",
+"start": 10.203,
+"end": 10.223,
+"score": 0.987,
+"src_start": 10.203,
+"src_end": 10.223
+},
+{
+"text": "McDonald's",
+"start": 10.263,
+"end": 10.743,
+"score": 0.935,
+"src_start": 10.263,
+"src_end": 10.743
+},
+{
+"text": "drive-thru,",
+"start": 10.783,
+"end": 11.283,
+"score": 0.983,
+"src_start": 10.783,
+"src_end": 11.283
+},
+{
+"text": "with",
+"start": 11.643,
+"end": 11.763,
+"score": 0.956,
+"src_start": 11.643,
+"src_end": 11.763
+},
+{
+"text": "a",
+"start": 11.823,
+"end": 11.843,
+"score": 0.998,
+"src_start": 11.823,
+"src_end": 11.843
+},
+{
+"text": "cherry",
+"start": 11.883,
+"end": 12.123,
+"score": 0.947,
+"src_start": 11.883,
+"src_end": 12.123
+},
+{
+"text": "coke",
+"start": 12.183,
+"end": 12.383,
+"score": 0.878,
+"src_start": 12.183,
+"src_end": 12.383
+},
+{
+"text": "in",
+"start": 12.424,
+"end": 12.464,
+"score": 0.999,
+"src_start": 12.424,
+"src_end": 12.464
+},
+{
+"text": "one",
+"start": 12.584,
+"end": 12.684,
+"score": 0.991,
+"src_start": 12.584,
+"src_end": 12.684
+},
+{
+"text": "hand",
+"start": 12.724,
+"end": 12.944,
+"score": 1.0,
+"src_start": 12.724,
+"src_end": 12.944
+},
+{
+"text": "and",
+"start": 13.204,
+"end": 13.284,
+"score": 0.963,
+"src_start": 13.204,
+"src_end": 13.284
+},
+{
+"text": "a",
+"start": 13.324,
+"end": 13.344,
+"score": 0.998,
+"src_start": 13.324,
+"src_end": 13.344
+},
+{
+"text": "$20",
+"start": 13.424,
+"end": 13.904,
+"score": 0.97,
+"src_start": 13.424,
+"src_end": 13.904
+},
+{
+"text": "flip",
+"start": 14.004,
+"end": 14.204,
+"score": 0.868,
+"src_start": 14.004,
+"src_end": 14.204
+},
+{
+"text": "phone",
+"start": 14.264,
+"end": 14.504,
+"score": 0.945,
+"src_start": 14.264,
+"src_end": 14.504
+},
+{
+"text": "in",
+"start": 14.544,
+"end": 14.584,
+"score": 0.998,
+"src_start": 14.544,
+"src_end": 14.584
+},
+{
+"text": "the",
+"start": 14.644,
+"end": 14.704,
+"score": 1.0,
+"src_start": 14.644,
+"src_end": 14.704
+},
+{
+"text": "other.",
+"start": 14.784,
+"end": 14.964,
+"score": 0.982,
+"src_start": 14.784,
+"src_end": 14.964
+},
+{
+"text": "The",
+"start": 15.584,
+"end": 15.684,
+"score": 0.997,
+"src_start": 15.584,
+"src_end": 15.684
+},
+{
+"text": "same",
+"start": 15.764,
+"end": 15.965,
+"score": 0.97,
+"src_start": 15.764,
+"src_end": 15.965
+},
+{
+"text": "man",
+"start": 16.025,
+"end": 16.245,
+"score": 0.979,
+"src_start": 16.025,
+"src_end": 16.245
+},
+{
+"text": "took",
+"start": 16.365,
+"end": 16.505,
+"score": 0.995,
+"src_start": 16.365,
+"src_end": 16.505
+},
+{
+"text": "Berkshire",
+"start": 16.605,
+"end": 16.965,
+"score": 0.985,
+"src_start": 16.605,
+"src_end": 16.965
+},
+{
+"text": "Hathaway,",
+"start": 17.005,
+"end": 17.445,
+"score": 0.988,
+"src_start": 17.005,
+"src_end": 17.445
+},
+{
+"text": "a",
+"start": 17.785,
+"end": 17.805,
+"score": 1.0,
+"src_start": 17.785,
+"src_end": 17.805
+},
+{
+"text": "failing",
+"start": 17.925,
+"end": 18.245,
+"score": 0.999,
+"src_start": 17.925,
+"src_end": 18.245
+},
+{
+"text": "textile",
+"start": 18.305,
+"end": 18.805,
+"score": 0.919,
+"src_start": 18.305,
+"src_end": 18.805
+},
+{
+"text": "mill,",
+"start": 18.845,
+"end": 19.025,
+"score": 0.994,
+"src_start": 18.845,
+"src_end": 19.025
+},
+{
+"text": "and",
+"start": 19.405,
+"end": 19.486,
+"score": 0.995,
+"src_start": 19.405,
+"src_end": 19.486
+},
+{
+"text": "turned",
+"start": 19.526,
+"end": 19.746,
+"score": 0.998,
+"src_start": 19.526,
+"src_end": 19.746
+},
+{
+"text": "it",
+"start": 19.786,
+"end": 19.826,
+"score": 1.0,
+"src_start": 19.786,
+"src_end": 19.826
+},
+{
+"text": "into",
+"start": 19.906,
+"end": 20.086,
+"score": 0.958,
+"src_start": 19.906,
+"src_end": 20.086
+},
+{
+"text": "a",
+"start": 20.166,
+"end": 20.186,
+"score": 0.998,
+"src_start": 20.166,
+"src_end": 20.186
+},
+{
+"text": "trillion-dollar",
+"start": 20.306,
+"end": 21.066,
+"score": 0.983,
+"src_start": 20.306,
+"src_end": 21.066
+},
+{
+"text": "empire",
+"start": 21.226,
+"end": 21.626,
+"score": 0.983,
+"src_start": 21.226,
+"src_end": 21.626
+},
+{
+"text": "with",
+"start": 21.706,
+"end": 21.826,
+"score": 0.907,
+"src_start": 21.706,
+"src_end": 21.826
+},
+{
+"text": "his",
+"start": 21.866,
+"end": 21.966,
+"score": 0.996,
+"src_start": 21.866,
+"src_end": 21.966
+},
+{
+"text": "longtime",
+"start": 22.006,
+"end": 22.446,
+"score": 0.977,
+"src_start": 22.006,
+"src_end": 22.446
+},
+{
+"text": "partner,",
+"start": 22.506,
+"end": 22.846,
+"score": 0.923,
+"src_start": 22.506,
+"src_end": 22.846
+},
+{
+"text": "Charlie",
+"start": 22.966,
+"end": 23.267,
+"score": 0.625,
+"src_start": 22.966,
+"src_end": 23.267
+},
+{
+"text": "Munger.",
+"start": 23.327,
+"end": 23.607,
+"score": 0.822,
+"src_start": 23.327,
+"src_end": 23.607
+},
+{
+"text": "A",
+"start": 24.187,
+"end": 24.207,
+"score": 1.0,
+"src_start": 24.187,
+"src_end": 24.207
+},
+{
+"text": "$10,000",
+"start": 24.287,
+"end": 25.147,
+"score": 0.971,
+"src_start": 24.287,
+"src_end": 25.147
+},
+{
+"text": "investment",
+"start": 25.207,
+"end": 25.647,
+"score": 0.966,
+"src_start": 25.207,
+"src_end": 25.647
+},
+{
+"text": "in",
+"start": 25.687,
+"end": 25.727,
+"score": 0.994,
+"src_start": 25.687,
+"src_end": 25.727
+},
+{
+"text": "Berkshire",
+"start": 25.787,
+"end": 26.167,
+"score": 0.978,
+"src_start": 25.787,
+"src_end": 26.167
+},
+{
+"text": "in",
+"start": 26.247,
+"end": 26.287,
+"score": 1.0,
+"src_start": 26.247,
+"src_end": 26.287
+},
+{
+"text": "1965",
+"start": 26.387,
+"end": 27.448,
+"score": 0.995,
+"src_start": 26.387,
+"src_end": 27.448
+},
+{
+"text": "grew",
+"start": 27.748,
+"end": 27.888,
+"score": 0.969,
+"src_start": 27.748,
+"src_end": 27.888
+},
+{
+"text": "into",
+"start": 27.948,
+"end": 28.108,
+"score": 0.999,
+"src_start": 27.948,
+"src_end": 28.108
+},
+{
+"text": "a",
+"start": 28.188,
+"end": 28.208,
+"score": 0.983,
+"src_start": 28.188,
+"src_end": 28.208
+},
+{
+"text": "stake",
+"start": 28.288,
+"end": 28.548,
+"score": 0.933,
+"src_start": 28.288,
+"src_end": 28.548
+},
+{
+"text": "worth",
+"start": 28.588,
+"end": 28.788,
+"score": 0.918,
+"src_start": 28.588,
+"src_end": 28.788
+},
+{
+"text": "over",
+"start": 28.888,
+"end": 29.068,
+"score": 0.962,
+"src_start": 28.888,
+"src_end": 29.068
+},
+{
+"text": "$600",
+"start": 29.228,
+"end": 29.808,
+"score": 0.974,
+"src_start": 29.228,
+"src_end": 29.808
+},
+{
+"text": "million",
+"start": 29.948,
+"end": 30.789,
+"score": 0.957,
+"src_start": 29.948,
+"src_end": 30.789
+},
+{
+"text": "over",
+"start": 30.889,
+"end": 31.009,
+"score": 0.998,
+"src_start": 30.889,
+"src_end": 31.009
+},
+{
+"text": "the",
+"start": 31.049,
+"end": 31.129,
+"score": 0.99,
+"src_start": 31.049,
+"src_end": 31.129
+},
+{
+"text": "next",
+"start": 31.189,
+"end": 31.329,
+"score": 0.996,
+"src_start": 31.189,
+"src_end": 31.329
+},
+{
+"text": "60",
+"start": 31.429,
+"end": 31.749,
+"score": 0.968,
+"src_start": 31.429,
+"src_end": 31.749
+},
+{
+"text": "years.",
+"start": 31.829,
+"end": 32.109,
+"score": 0.958,
+"src_start": 31.829,
+"src_end": 32.109
+},
+{
+"text": "Through",
+"start": 32.669,
+"end": 32.889,
+"score": 0.947,
+"src_start": 32.669,
+"src_end": 32.889
+},
+{
+"text": "all",
+"start": 32.989,
+"end": 33.089,
+"score": 1.0,
+"src_start": 32.989,
+"src_end": 33.089
+},
+{
+"text": "of",
+"start": 33.149,
+"end": 33.189,
+"score": 0.995,
+"src_start": 33.149,
+"src_end": 33.189
+},
+{
+"text": "it,",
+"start": 33.269,
+"end": 33.309,
+"score": 1.0,
+"src_start": 33.269,
+"src_end": 33.309
+},
+{
+"text": "he",
+"start": 33.67,
+"end": 33.75,
+"score": 0.961,
+"src_start": 33.67,
+"src_end": 33.75
+},
+{
+"text": "never",
+"start": 33.85,
+"end": 34.05,
+"score": 0.998,
+"src_start": 33.85,
+"src_end": 34.05
+},
+{
+"text": "changed.",
+"start": 34.11,
+"end": 34.51,
+"score": 0.983,
+"src_start": 34.11,
+"src_end": 34.51
+},
+{
+"text": "He",
+"start": 35.05,
+"end": 35.11,
+"score": 1.0,
+"src_start": 35.05,
+"src_end": 35.11
+},
+{
+"text": "lived",
+"start": 35.17,
+"end": 35.35,
+"score": 1.0,
+"src_start": 35.17,
+"src_end": 35.35
+},
+{
+"text": "in",
+"start": 35.39,
+"end": 35.43,
+"score": 1.0,
+"src_start": 35.39,
+"src_end": 35.43
+},
+{
+"text": "the",
+"start": 35.47,
+"end": 35.55,
+"score": 0.999,
+"src_start": 35.47,
+"src_end": 35.55
+},
+{
+"text": "same",
+"start": 35.63,
+"end": 35.85,
+"score": 0.944,
+"src_start": 35.63,
+"src_end": 35.85
+},
+{
+"text": "house",
+"start": 35.91,
+"end": 36.13,
+"score": 0.999,
+"src_start": 35.91,
+"src_end": 36.13
+},
+{
+"text": "he",
+"start": 36.17,
+"end": 36.25,
+"score": 0.987,
+"src_start": 36.17,
+"src_end": 36.25
+},
+{
+"text": "bought",
+"start": 36.31,
+"end": 36.51,
+"score": 0.96,
+"src_start": 36.31,
+"src_end": 36.51
+},
+{
+"text": "in",
+"start": 36.59,
+"end": 36.65,
+"score": 0.991,
+"src_start": 36.59,
+"src_end": 36.65
+},
+{
+"text": "1958",
+"start": 36.73,
+"end": 37.651,
+"score": 0.98,
+"src_start": 36.73,
+"src_end": 37.651
+},
+{
+"text": "for",
+"start": 37.751,
+"end": 37.851,
+"score": 0.996,
+"src_start": 37.751,
+"src_end": 37.851
+},
+{
+"text": "$31,500.",
+"start": 37.991,
+"end": 39.831,
+"score": 0.997,
+"src_start": 37.991,
+"src_end": 39.831
+},
+{
+"text": "He",
+"start": 40.331,
+"end": 40.391,
+"score": 1.0,
+"src_start": 40.331,
+"src_end": 40.391
+},
+{
+"text": "drove",
+"start": 40.431,
+"end": 40.631,
+"score": 0.948,
+"src_start": 40.431,
+"src_end": 40.631
+},
+{
+"text": "himself",
+"start": 40.671,
+"end": 40.952,
+"score": 0.965,
+"src_start": 40.671,
+"src_end": 40.952
+},
+{
+"text": "to",
+"start": 41.032,
+"end": 41.112,
+"score": 0.996,
+"src_start": 41.032,
+"src_end": 41.112
+},
+{
+"text": "work",
+"start": 41.172,
+"end": 41.372,
+"score": 0.994,
+"src_start": 41.172,
+"src_end": 41.372
+},
+{
+"text": "and",
+"start": 41.632,
+"end": 41.712,
+"score": 0.948,
+"src_start": 41.632,
+"src_end": 41.712
+},
+{
+"text": "wrote",
+"start": 41.752,
+"end": 41.912,
+"score": 1.0,
+"src_start": 41.752,
+"src_end": 41.912
+},
+{
+"text": "his",
+"start": 41.952,
+"end": 42.052,
+"score": 0.999,
+"src_start": 41.952,
+"src_end": 42.052
+},
+{
+"text": "own",
+"start": 42.212,
+"end": 42.312,
+"score": 0.989,
+"src_start": 42.212,
+"src_end": 42.312
+},
+{
+"text": "letters",
+"start": 42.392,
+"end": 42.672,
+"score": 0.997,
+"src_start": 42.392,
+"src_end": 42.672
+},
+{
+"text": "to",
+"start": 42.732,
+"end": 42.812,
+"score": 0.971,
+"src_start": 42.732,
+"src_end": 42.812
+},
+{
+"text": "shareholders.",
+"start": 42.872,
+"end": 43.412,
+"score": 0.947,
+"src_start": 42.872,
+"src_end": 43.412
+},
+{
+"text": "Same",
+"start": 44.012,
+"end": 44.212,
+"score": 0.998,
+"src_start": 44.012,
+"src_end": 44.212
+},
+{
+"text": "Cadillac,",
+"start": 44.252,
+"end": 44.673,
+"score": 0.626,
+"src_start": 44.252,
+"src_end": 44.673
+},
+{
+"text": "same",
+"start": 45.173,
+"end": 45.373,
+"score": 1.0,
+"src_start": 45.173,
+"src_end": 45.373
+},
+{
+"text": "cherry",
+"start": 45.453,
+"end": 45.713,
+"score": 0.997,
+"src_start": 45.453,
+"src_end": 45.713
+},
+{
+"text": "coke",
+"start": 45.773,
+"end": 46.013,
+"score": 0.893,
+"src_start": 45.773,
+"src_end": 46.013
+},
+{
+"text": "for",
+"start": 46.093,
+"end": 46.193,
+"score": 0.999,
+"src_start": 46.093,
+"src_end": 46.193
+},
+{
+"text": "decades.",
+"start": 46.313,
+"end": 46.753,
+"score": 0.983,
+"src_start": 46.313,
+"src_end": 46.753
+},
+{
+"text": "And",
+"start": 47.273,
+"end": 47.353,
+"score": 1.0,
+"src_start": 47.273,
+"src_end": 47.353
+},
+{
+"text": "in",
+"start": 47.393,
+"end": 47.433,
+"score": 1.0,
+"src_start": 47.393,
+"src_end": 47.433
+},
+{
+"text": "the",
+"start": 47.473,
+"end": 47.573,
+"score": 0.924,
+"src_start": 47.473,
+"src_end": 47.573
+},
+{
+"text": "end,",
+"start": 47.653,
+"end": 47.753,
+"score": 0.999,
+"src_start": 47.653,
+"src_end": 47.753
+},
+{
+"text": "he",
+"start": 48.154,
+"end": 48.234,
+"score": 0.952,
+"src_start": 48.154,
+"src_end": 48.234
+},
+{
+"text": "pledged",
+"start": 48.314,
+"end": 48.594,
+"score": 0.964,
+"src_start": 48.314,
+"src_end": 48.594
+},
+{
+"text": "more",
+"start": 48.654,
+"end": 48.794,
+"score": 0.954,
+"src_start": 48.654,
+"src_end": 48.794
+},
+{
+"text": "than",
+"start": 48.814,
+"end": 48.934,
+"score": 0.994,
+"src_start": 48.814,
+"src_end": 48.934
+},
+{
+"text": "99%",
+"start": 49.034,
+"end": 49.994,
+"score": 0.997,
+"src_start": 49.034,
+"src_end": 49.994
+},
+{
+"text": "of",
+"start": 50.034,
+"end": 50.074,
+"score": 1.0,
+"src_start": 50.034,
+"src_end": 50.074
+},
+{
+"text": "his",
+"start": 50.134,
+"end": 50.234,
+"score": 1.0,
+"src_start": 50.134,
+"src_end": 50.234
+},
+{
+"text": "fortune",
+"start": 50.314,
+"end": 50.654,
+"score": 0.999,
+"src_start": 50.314,
+"src_end": 50.654
+},
+{
+"text": "to",
+"start": 50.714,
+"end": 50.814,
+"score": 0.969,
+"src_start": 50.714,
+"src_end": 50.814
+},
+{
+"text": "charity.",
+"start": 50.874,
+"end": 51.254,
+"score": 0.974,
+"src_start": 50.874,
+"src_end": 51.254
+},
+{
+"text": "In",
+"start": 51.775,
+"end": 51.815,
+"score": 1.0,
+"src_start": 51.775,
+"src_end": 51.815
+},
+{
+"text": "the",
+"start": 51.855,
+"end": 51.935,
+"score": 0.975,
+"src_start": 51.855,
+"src_end": 51.935
+},
+{
+"text": "last",
+"start": 51.975,
+"end": 52.195,
+"score": 0.968,
+"src_start": 51.975,
+"src_end": 52.195
+},
+{
+"text": "of",
+"start": 52.275,
+"end": 52.315,
+"score": 1.0,
+"src_start": 52.275,
+"src_end": 52.315
+},
+{
+"text": "his",
+"start": 52.375,
+"end": 52.455,
+"score": 0.978,
+"src_start": 52.375,
+"src_end": 52.455
+},
+{
+"text": "letters,",
+"start": 52.515,
+"end": 52.815,
+"score": 0.996,
+"src_start": 52.515,
+"src_end": 52.815
+},
+{
+"text": "he",
+"start": 53.035,
+"end": 53.115,
+"score": 0.923,
+"src_start": 53.035,
+"src_end": 53.115
+},
+{
+"text": "wrote",
+"start": 53.155,
+"end": 53.355,
+"score": 0.999,
+"src_start": 53.155,
+"src_end": 53.355
+},
+{
+"text": "this.",
+"start": 53.395,
+"end": 53.595,
+"score": 0.99,
+"src_start": 53.395,
+"src_end": 53.595
+},
+{
+"text": "\"Kindness",
+"start": 54.215,
+"end": 54.675,
+"score": 0.98,
+"src_start": 54.215,
+"src_end": 54.675
+},
+{
+"text": "is",
+"start": 54.855,
+"end": 54.936,
+"score": 0.911,
+"src_start": 54.855,
+"src_end": 54.936
+},
+{
+"text": "costless,",
+"start": 55.016,
+"end": 55.536,
+"score": 0.957,
+"src_start": 55.016,
+"src_end": 55.536
+},
+{
+"text": "but",
+"start": 55.996,
+"end": 56.096,
+"score": 0.981,
+"src_start": 55.996,
+"src_end": 56.096
+},
+{
+"text": "also",
+"start": 56.216,
+"end": 56.496,
+"score": 0.965,
+"src_start": 56.216,
+"src_end": 56.496
+},
+{
+"text": "priceless.\"",
+"start": 56.716,
+"end": 57.216,
+"score": 0.986,
+"src_start": 56.716,
+"src_end": 57.216
+},
+{
+"text": "He",
+"start": 57.776,
+"end": 57.856,
+"score": 0.993,
+"src_start": 57.776,
+"src_end": 57.856
+},
+{
+"text": "taught",
+"start": 57.916,
+"end": 58.136,
+"score": 0.977,
+"src_start": 57.916,
+"src_end": 58.136
+},
+{
+"text": "the",
+"start": 58.176,
+"end": 58.256,
+"score": 0.991,
+"src_start": 58.176,
+"src_end": 58.256
+},
+{
+"text": "world",
+"start": 58.296,
+"end": 58.537,
+"score": 0.999,
+"src_start": 58.296,
+"src_end": 58.537
+},
+{
+"text": "how",
+"start": 58.637,
+"end": 58.757,
+"score": 0.999,
+"src_start": 58.637,
+"src_end": 58.757
+},
+{
+"text": "to",
+"start": 58.797,
+"end": 58.857,
+"score": 0.879,
+"src_start": 58.797,
+"src_end": 58.857
+},
+{
+"text": "invest,",
+"start": 58.957,
+"end": 59.317,
+"score": 1.0,
+"src_start": 58.957,
+"src_end": 59.317
+},
+{
+"text": "but",
+"start": 59.857,
+"end": 59.957,
+"score": 0.999,
+"src_start": 59.857,
+"src_end": 59.957
+},
+{
+"text": "more",
+"start": 59.997,
+"end": 60.137,
+"score": 0.99,
+"src_start": 59.997,
+"src_end": 60.137
+},
+{
+"text": "than",
+"start": 60.177,
+"end": 60.277,
+"score": 0.967,
+"src_start": 60.177,
+"src_end": 60.277
+},
+{
+"text": "that,",
+"start": 60.337,
+"end": 60.497,
+"score": 0.997,
+"src_start": 60.337,
+"src_end": 60.497
+},
+{
+"text": "he",
+"start": 60.957,
+"end": 61.017,
+"score": 1.0,
+"src_start": 60.957,
+"src_end": 61.017
+},
+{
+"text": "taught",
+"start": 61.077,
+"end": 61.277,
+"score": 0.954,
+"src_start": 61.077,
+"src_end": 61.277
+},
+{
+"text": "us",
+"start": 61.337,
+"end": 61.397,
+"score": 0.993,
+"src_start": 61.337,
+"src_end": 61.397
+},
+{
+"text": "how",
+"start": 61.457,
+"end": 61.537,
+"score": 1.0,
+"src_start": 61.457,
+"src_end": 61.537
+},
+{
+"text": "to",
+"start": 61.577,
+"end": 61.657,
+"score": 0.931,
+"src_start": 61.577,
+"src_end": 61.657
+},
+{
+"text": "live.",
+"start": 61.737,
+"end": 61.957,
+"score": 0.986,
+"src_start": 61.737,
+"src_end": 61.957
+}
+]

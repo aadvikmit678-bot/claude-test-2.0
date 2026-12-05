@@ -1,0 +1,106 @@
+[
+{
+"text": "The",
+"start": 0.08,
+"end": 0.161,
+"score": 0.999,
+"src_start": 64.95,
+"src_end": 65.031
+},
+{
+"text": "best",
+"start": 0.221,
+"end": 0.382,
+"score": 1.0,
+"src_start": 65.091,
+"src_end": 65.252
+},
+{
+"text": "thing",
+"start": 0.422,
+"end": 0.542,
+"score": 0.998,
+"src_start": 65.292,
+"src_end": 65.412
+},
+{
+"text": "you",
+"start": 0.583,
+"end": 0.663,
+"score": 1.0,
+"src_start": 65.453,
+"src_end": 65.533
+},
+{
+"text": "can",
+"start": 0.723,
+"end": 0.824,
+"score": 0.998,
+"src_start": 65.593,
+"src_end": 65.694
+},
+{
+"text": "do",
+"start": 0.884,
+"end": 1.024,
+"score": 0.93,
+"src_start": 65.754,
+"src_end": 65.894
+},
+{
+"text": "is",
+"start": 2.31,
+"end": 2.37,
+"score": 0.965,
+"src_start": 67.18,
+"src_end": 67.24
+},
+{
+"text": "to",
+"start": 2.41,
+"end": 2.471,
+"score": 0.968,
+"src_start": 67.28,
+"src_end": 67.341
+},
+{
+"text": "be",
+"start": 2.531,
+"end": 2.591,
+"score": 1.0,
+"src_start": 67.401,
+"src_end": 67.461
+},
+{
+"text": "exceptionally",
+"start": 2.672,
+"end": 3.234,
+"score": 0.994,
+"src_start": 67.542,
+"src_end": 68.104
+},
+{
+"text": "good",
+"start": 3.274,
+"end": 3.415,
+"score": 0.946,
+"src_start": 68.144,
+"src_end": 68.285
+},
+{
+"text": "at",
+"start": 3.475,
+"end": 3.535,
+"score": 0.829,
+"src_start": 68.345,
+"src_end": 68.405
+},
+{
+"text": "something.",
+"start": 3.596,
+"end": 3.917,
+"score": 0.997,
+"src_start": 68.466,
+"src_end": 68.787
+}
+]

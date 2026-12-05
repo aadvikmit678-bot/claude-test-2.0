@@ -1,0 +1,90 @@
+[
+{
+"text": "What",
+"start": 0.2,
+"end": 0.301,
+"score": 0.999,
+"src_start": 15.45,
+"src_end": 15.551
+},
+{
+"text": "is",
+"start": 0.361,
+"end": 0.421,
+"score": 0.944,
+"src_start": 15.611,
+"src_end": 15.671
+},
+{
+"text": "your",
+"start": 0.461,
+"end": 0.581,
+"score": 0.997,
+"src_start": 15.711,
+"src_end": 15.831
+},
+{
+"text": "favorite",
+"start": 0.882,
+"end": 1.242,
+"score": 0.989,
+"src_start": 16.132,
+"src_end": 16.492
+},
+{
+"text": "all-time",
+"start": 1.523,
+"end": 1.923,
+"score": 0.95,
+"src_start": 16.773,
+"src_end": 17.173
+},
+{
+"text": "song?",
+"start": 2.024,
+"end": 2.344,
+"score": 0.981,
+"src_start": 17.274,
+"src_end": 17.594
+},
+{
+"text": "It's",
+"start": 3.546,
+"end": 3.686,
+"score": 0.933,
+"src_start": 18.796,
+"src_end": 18.936
+},
+{
+"text": "undoubtedly,",
+"start": 3.747,
+"end": 4.247,
+"score": 0.92,
+"src_start": 18.997,
+"src_end": 19.497
+},
+{
+"text": "it's",
+"start": 4.688,
+"end": 4.808,
+"score": 0.961,
+"src_start": 19.938,
+"src_end": 20.058
+},
+{
+"text": "My",
+"start": 4.909,
+"end": 5.049,
+"score": 1.0,
+"src_start": 20.159,
+"src_end": 20.299
+},
+{
+"text": "Way.",
+"start": 5.129,
+"end": 5.309,
+"score": 0.999,
+"src_start": 20.379,
+"src_end": 20.559
+}
+]

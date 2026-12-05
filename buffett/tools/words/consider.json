@@ -1,0 +1,266 @@
+[
+{
+"text": "I'd",
+"start": 0.16,
+"end": 0.26,
+"score": 0.985,
+"src_start": 0.16,
+"src_end": 0.26
+},
+{
+"text": "like",
+"start": 0.32,
+"end": 0.441,
+"score": 0.942,
+"src_start": 0.32,
+"src_end": 0.441
+},
+{
+"text": "to",
+"start": 0.481,
+"end": 0.541,
+"score": 1.0,
+"src_start": 0.481,
+"src_end": 0.541
+},
+{
+"text": "know,",
+"start": 0.581,
+"end": 0.701,
+"score": 0.971,
+"src_start": 0.581,
+"src_end": 0.701
+},
+{
+"text": "we",
+"start": 0.861,
+"end": 0.941,
+"score": 0.9,
+"src_start": 0.861,
+"src_end": 0.941
+},
+{
+"text": "all",
+"start": 1.182,
+"end": 1.302,
+"score": 1.0,
+"src_start": 1.182,
+"src_end": 1.302
+},
+{
+"text": "consider",
+"start": 1.362,
+"end": 1.782,
+"score": 0.963,
+"src_start": 1.362,
+"src_end": 1.782
+},
+{
+"text": "you",
+"start": 1.883,
+"end": 2.063,
+"score": 0.974,
+"src_start": 1.883,
+"src_end": 2.063
+},
+{
+"text": "to",
+"start": 2.203,
+"end": 2.283,
+"score": 0.998,
+"src_start": 2.203,
+"src_end": 2.283
+},
+{
+"text": "be",
+"start": 2.323,
+"end": 2.403,
+"score": 0.983,
+"src_start": 2.323,
+"src_end": 2.403
+},
+{
+"text": "the",
+"start": 2.483,
+"end": 2.544,
+"score": 0.848,
+"src_start": 2.483,
+"src_end": 2.544
+},
+{
+"text": "financial",
+"start": 2.604,
+"end": 3.164,
+"score": 0.988,
+"src_start": 2.604,
+"src_end": 3.164
+},
+{
+"text": "business",
+"start": 3.485,
+"end": 3.885,
+"score": 0.999,
+"src_start": 3.485,
+"src_end": 3.885
+},
+{
+"text": "experts,",
+"start": 4.066,
+"end": 4.606,
+"score": 0.785,
+"src_start": 4.066,
+"src_end": 4.606
+},
+{
+"text": "and",
+"start": 4.686,
+"end": 4.747,
+"score": 0.915,
+"src_start": 4.686,
+"src_end": 4.747
+},
+{
+"text": "we",
+"start": 4.787,
+"end": 4.847,
+"score": 0.998,
+"src_start": 4.787,
+"src_end": 4.847
+},
+{
+"text": "look",
+"start": 4.927,
+"end": 5.087,
+"score": 0.994,
+"src_start": 4.927,
+"src_end": 5.087
+},
+{
+"text": "to",
+"start": 5.147,
+"end": 5.247,
+"score": 0.991,
+"src_start": 5.147,
+"src_end": 5.247
+},
+{
+"text": "you",
+"start": 5.307,
+"end": 5.407,
+"score": 1.0,
+"src_start": 5.307,
+"src_end": 5.407
+},
+{
+"text": "and",
+"start": 5.528,
+"end": 5.608,
+"score": 0.922,
+"src_start": 5.528,
+"src_end": 5.608
+},
+{
+"text": "follow",
+"start": 5.688,
+"end": 5.988,
+"score": 0.996,
+"src_start": 5.688,
+"src_end": 5.988
+},
+{
+"text": "your",
+"start": 6.068,
+"end": 6.249,
+"score": 0.992,
+"src_start": 6.068,
+"src_end": 6.249
+},
+{
+"text": "lead,",
+"start": 6.349,
+"end": 6.569,
+"score": 0.965,
+"src_start": 6.349,
+"src_end": 6.569
+},
+{
+"text": "but",
+"start": 7.07,
+"end": 7.17,
+"score": 0.997,
+"src_start": 7.07,
+"src_end": 7.17
+},
+{
+"text": "when",
+"start": 7.21,
+"end": 7.33,
+"score": 0.998,
+"src_start": 7.21,
+"src_end": 7.33
+},
+{
+"text": "you",
+"start": 7.37,
+"end": 7.47,
+"score": 0.967,
+"src_start": 7.37,
+"src_end": 7.47
+},
+{
+"text": "need",
+"start": 7.55,
+"end": 7.691,
+"score": 0.997,
+"src_start": 7.55,
+"src_end": 7.691
+},
+{
+"text": "advice,",
+"start": 7.771,
+"end": 8.211,
+"score": 0.997,
+"src_start": 7.771,
+"src_end": 8.211
+},
+{
+"text": "who",
+"start": 9.573,
+"end": 9.954,
+"score": 0.0,
+"src_start": 9.573,
+"src_end": 9.954
+},
+{
+"text": "do",
+"start": 10.234,
+"end": 10.635,
+"score": 1.0,
+"src_start": 10.234,
+"src_end": 10.635
+},
+{
+"text": "you",
+"start": 11.576,
+"end": 12.577,
+"score": 0.993,
+"src_start": 11.576,
+"src_end": 12.577
+},
+{
+"text": "go",
+"start": 12.858,
+"end": 12.918,
+"score": 0.417,
+"src_start": 12.858,
+"src_end": 12.918
+},
+{
+"text": "to?",
+"start": 13.499,
+"end": 13.539,
+"score": 0.0,
+"src_start": 13.499,
+"src_end": 13.539
+}
+]
