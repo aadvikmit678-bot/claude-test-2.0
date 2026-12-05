@@ -145,8 +145,9 @@ def scenes_local(S, CHARLIE_BAND):
             S(3.56, 4.08, "lasting", 140.0, crop=(232, 131, 1456, 819), dim=0.45, counter="c600"),
             S(4.08, 4.60, "lasting", 95.0, crop=(190, 0, 1600, 900), dim=0.45, counter="c600"),
             S(4.60, 5.12, "lasting", 215.0, crop=(134, 60, 1644, 925), dim=0.45, counter="c600"),
-            S(5.12, 5.76, "archives95", 80.0, crop=(330, 60, 1500, 844), dim=0.45, counter="c600"),
-            S(5.76, 6.63, "min60", 28.0, crop=(240, 80, 1600, 900), dim=0.45, counter="c600"),
+            # the two close-ups framed lower, so the face ends above the counter (the lower third)
+            S(5.12, 5.76, "archives95", 80.0, crop=(385, 217, 1535, 863), dim=0.45, counter="c600"),
+            S(5.76, 6.63, "min60", 28.0, crop=(320, 236, 1500, 844), dim=0.45, counter="c600"),
             S(6.63, 7.24, "life307", 72.4, **z2),
             S(7.24, 7.85, "advisor", 100.2, crop=(155, 40, 697, 392), **z2),
             S(7.85, 8.95, "e_table", 13.3, bloom_out=0.12, **z3),
@@ -274,9 +275,9 @@ def apply(g):
                      suffix=" billion", t_land=vo_film(7.68) - 0.03),
         "c600": dict(values=["$10,000", "$84,000", "$1 million", "$9 million", "$48 million", "$140 million",
                              "$290 million", "$430 million", "$530 million", "$585 million", "$600 million"],
-                     suffix="", t_land=vo_film(29.95) - 0.03),
+                     suffix="", t_land=vo_film(29.95) - 0.03, cy=900, size=200),   # lower third, off his face
         "c99": dict(values=["1%", "12%", "31%", "52%", "70%", "83%", "91%", "96%", "98%", "99%"],
-                    suffix="", t_land=vo_film(49.03) - 0.03),
+                    suffix="", t_land=vo_film(49.03) - 0.03, cy=900, size=200),
     }
     for key, scene in (("c600", "c_stake"), ("c99", "c_give")):
         counters[key]["t0"], counters[key]["t1"] = run(scene, key)

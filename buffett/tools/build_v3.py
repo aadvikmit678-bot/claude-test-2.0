@@ -32,6 +32,7 @@ V = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("BUFFETT_V3", "B")).up
 os.environ["BUFFETT_V3"] = V                 # edl.py reads it on import: it must be set before the imports below
 
 import numpy as np  # noqa: E402
+from fontTools.ttLib import TTFont  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -80,30 +81,95 @@ T.frames = frames
 # ------------------------------------------------------------------------------------------------------ Palmer type
 PAL_SIZE, PAL_PITCH = 125, 101
 PAL_RIGHT, PAL_LEFT = 1685, 235           # the block's right edge beside a speaker on the left (or its left edge)
-PAL_Y = 402                               # the block's middle: the reference's baselines 285 / 386 / 486 / 587
+PAL_Y = 385                               # the block's middle: baselines 285 / 386 / 486 / 587 as the reference
 PAL_RISE, PAL_BLUR, PAL_DUR = 34, 14, 0.75
 PAL_LEAD = 1 / 24                         # the word starts one reference frame before its onset
 PAL_SWAP, PAL_CUT = 0.18, 0.15            # the fade before the next group; the fade into a cut
+PAL_INK = {False: ("#E6E3E5", "0 0 18px rgba(255,255,255,0.14)"),   # the reference's grey-white and glow
+           True: ("#262123", "0 0 18px rgba(0,0,0,0.10)")}            # over a light picture: version 2's dark ink
+PAL_DARK = 0.62           # the picture under the block (70th percentile, 0..1) above which the type goes dark
 PAL_CSS = """
-.pal{white-space:nowrap;}
+.pal{white-space:nowrap;color:%s;text-shadow:%s;}
+.pal.pd{color:%s;text-shadow:%s;}
 .palx{display:block;transform:scaleX(1.067);}
 .pal .pl{display:block;white-space:nowrap;height:101px;line-height:101px;}
-.pw{display:inline-block;opacity:0;font-family:"Heros",sans-serif;font-weight:700;font-size:125px;letter-spacing:-0.07em;
-  color:#E6E3E5;text-shadow:0 0 18px rgba(255,255,255,0.14);}
-"""
+.pal .pl,.pw{font-family:"Heros",sans-serif;font-weight:700;font-size:125px;letter-spacing:-0.07em;}
+.pw{display:inline-block;opacity:0;}
+""" % (PAL_INK[False] + PAL_INK[True])
 # the reference's settle, measured frame by frame: 0 -> 0.5 over the reference frame before the onset, then
 # 1 - 0.5 e^(-t / 0.15 s); normalised to reach 1 at the end of the 0.75 s tween
 PAL_EASE = ("const PAL=(x)=>{const t=x*0.75;const v=t<1/24?12*t:1-0.5*Math.exp(-(t-1/24)/0.15);"
             "return Math.min(1,v/0.995552);};")
 
 
+_FONT = []
+
+
+def heros_width(text, size=PAL_SIZE, track=-0.07, sx=1.067):
+    """a line's width in the Palmer type, from the font's advances (letter-spacing and the 1.067 stretch included)"""
+    if not _FONT:
+        f = TTFont(f"{SRC}/assets/fonts/TeXGyre-heros-bold.woff2")
+        _FONT[:] = [f.getBestCmap(), f["hmtx"]]
+    cmap, hmtx = _FONT
+    adv = sum(hmtx[cmap.get(ord(ch), cmap[ord("n")])][0] for ch in text) * size / 1000
+    return (adv + track * size * len(text)) * sx
+
+
+def pal_box(lines, side, y, edge):
+    """the block's ink on the frame (x0, x1, y0, y1): cap height above the first baseline to the descenders"""
+    w = max(heros_width(t) for t in lines)
+    n = len(lines)
+    top = y - n * PAL_PITCH / 2
+    y0, y1 = top + 101.6 - 90, top + (n - 1) * PAL_PITCH + 101.6 + 25
+    return ((edge - w, edge) if side == "r" else (edge, edge + w)) + (y0, y1)
+
+
+def colour_runs(a, b, bx, thr, min_frames=6):
+    """light or dark type over [a, b] for the box bx, frame by frame from the baked picture (the clip's own cuts
+    included): [(t, dark)], one entry per run; runs under min_frames go to their longer neighbour"""
+    name, s0 = next((n, s) for n, s, e, _ in E.SCENES if s <= a + 1e-6 < e)
+    fr = T.frames(name)
+    if fr is None:
+        return [(a, False)]
+    x0, x1, y0, y1 = (min(191, max(0, int(v / 10))) for v in bx)
+    i0, i1 = round((a - s0) * FPS), min(len(fr), round((b - s0) * FPS))
+    segs = []
+    for i in range(i0, max(i0 + 1, i1)):
+        px = fr[min(i, len(fr) - 1), y0:max(y0 + 1, y1), x0:max(x0 + 1, x1)].astype(np.float32) / 255
+        f = float(np.percentile(px, 70)) > thr
+        if segs and segs[-1][2] == f:
+            segs[-1][1] = i + 1
+        else:
+            segs.append([i, i + 1, f])
+    while len(segs) > 1:
+        j = min(range(len(segs)), key=lambda k: segs[k][1] - segs[k][0])
+        if segs[j][1] - segs[j][0] >= min_frames:
+            break
+        if j == 0 or (j < len(segs) - 1 and segs[j + 1][1] - segs[j + 1][0] > segs[j - 1][1] - segs[j - 1][0]):
+            segs[j + 1][0] = segs[j][0]
+        else:
+            segs[j - 1][1] = segs[j][1]
+        del segs[j]
+        k = 0
+        while k + 1 < len(segs):
+            if segs[k][2] == segs[k + 1][2]:
+                segs[k][1] = segs[k + 1][1]
+                del segs[k + 1]
+            else:
+                k += 1
+    return [(a if j == 0 else s0 + s / FPS, f) for j, (s, e, f) in enumerate(segs)]
+
+
 def palmer(c, said, scene, spec):
-    """the Palmer Luckey reel's groups over one scene. spec: [(text, side, y)], text in lines split by ' / ', the
-    words taken from `said` in order (commas and full stops dropped); side 'r' (right-aligned at PAL_RIGHT) or 'l'"""
+    """the Palmer Luckey reel's groups over one scene. spec: [(text, side, y[, edge])], text in lines split by ' / ',
+    the words taken from `said` in order (commas and full stops dropped); side 'r' (right-aligned at PAL_RIGHT, or at
+    `edge`) or 'l' (left-aligned at PAL_LEFT or `edge`). The type is the reference's grey-white, or dark over a light
+    picture, switching where the picture under it does"""
     groups = []
-    for text, side, y in spec:
+    for text, side, y, *edge in spec:
         lines = [[(w.rstrip(".,"),) + said.take(w) for w in ln.split()] for ln in text.split(" / ")]
-        groups.append(dict(lines=lines, side=side, y=y))
+        groups.append(dict(lines=lines, side=side, y=y,
+                           edge=edge[0] if edge else (PAL_RIGHT if side == "r" else PAL_LEFT)))
     cuts = scene_cuts(scene)
     prev_end = ST[scene]
     for k, g in enumerate(groups):
@@ -128,10 +194,15 @@ def palmer(c, said, scene, spec):
                             f'filter:"blur(0px)",duration:{PAL_DUR},ease:PAL}},{c.at(t0)});')
             rows.append(f'<div class="pl">{" ".join(spans)}</div>')
         right = g["side"] == "r"
-        inner = (f'<div id="{bid}" class="pal"><div class="palx" style="text-align:{"right" if right else "left"};'
-                 f'transform-origin:{"100%" if right else "0%"} 50%;">{"".join(rows)}</div></div>')
-        c.clip(a, b, inner, z=40, cls=f'row {"r" if right else "l"}',
-               style=B.place("r", PAL_RIGHT, g["y"]) if right else B.place("l", PAL_LEFT, g["y"]))
+        g["box"] = pal_box([" ".join(w for w, *_ in ln) for ln in g["lines"]], g["side"], g["y"], g["edge"])
+        runs = colour_runs(a, b, g["box"], PAL_DARK)
+        inner = (f'<div id="{bid}" class="pal{" pd" if runs[0][1] else ""}"><div class="palx" style="text-align:'
+                 f'{"right" if right else "left"};transform-origin:{"100%" if right else "0%"} 50%;">{"".join(rows)}'
+                 f'</div></div>')
+        c.clip(a, b, inner, z=40, cls=f'row {"r" if right else "l"}', style=B.place("r" if right else "l", g["edge"], g["y"]))
+        for t, dk in runs[1:]:
+            c.js.append(f'tl.set("#{bid}",{{color:"{PAL_INK[dk][0]}",textShadow:"{PAL_INK[dk][1]}"}},{c.at(t)});')
+        g["runs"] = runs
         if into_cut:          # the reference's last frames before a cut: a linear fade that the cut ends
             c.js.append(f'tl.to("#{bid}",{{opacity:0.3,duration:{PAL_CUT},ease:"none"}},{c.at(b - PAL_CUT)});')
         else:                 # a plain fade, gone as the next group's first word lands
@@ -142,34 +213,48 @@ def palmer(c, said, scene, spec):
 
 
 COLD = [  # "The best thing you can do is to be exceptionally good at something. So the best investment, by far, is
-          # anything that develops yourself."
-    ("The best / thing you / can do", "r", PAL_Y),
-    ("is to be / exceptionally / good at / something.", "r", PAL_Y),
-    ("So the / best / investment,", "r", PAL_Y),
-    ("by far,", "r", PAL_Y),
-    ("is anything / that / develops / yourself.", "r", PAL_Y),
+          # anything that develops yourself." A group a shot or two: the cuts move his face across the frame, and
+          # each group sits beside it (checked with tools/facecheck_v3.py)
+    ("The best / thing you / can do", "l", 760),          # the office's desk, then beside him at the microphone
+    ("is to be", "r", PAL_Y, 1500),                       # his face on the left: on the grey wall, short of the window
+    ("exceptionally", "r", PAL_Y),                        # the close-up fills the left
+    ("good at / something.", "r", 760),                   # under his chin line, on his shoulder
+    ("So the / best / investment,", "r", 300, 1760),      # beside his head at the microphone
+    ("by far,", "r", PAL_Y),                              # the house: no face
+    ("is anything", "r", 760),                            # his face on the left
+    ("that / develops", "l", PAL_Y),                      # his face on the right
+    ("yourself.", "r", 760),                              # he reads, tilted down: on his dark shoulder, off his chin
 ]
 FAVS = [  # "What is your favorite all-time song?" "It's undoubtedly, it's My Way."
-    ("What is / your favorite / all-time / song?", "r", PAL_Y),
-    ("It's / undoubtedly,", "r", PAL_Y),
-    ("it's / My Way.", "r", PAL_Y),
+    ("What is / your / favorite / all-time / song?", "l", PAL_Y),   # narrow, left of the interviewer's head
+    ("It's / undoubtedly,", "l", 660),                    # left of Buffett's close-up
+    ("it's / My Way.", "l", 660),
 ]
 
 
 # ------------------------------------------------------------------------------------------------------ Charlie
 CHARLIE_CALLS = (0.20, 1.13, 1.95, 2.60, 3.52)     # his five calls on c_charlie's clock (the clip at its own pace)
 CHARLIE_CUT = 4.10                                  # the cut to Munger
+CHARLIE_Y = 540
+CHARLIE_Y_LAST = 860      # the last call, as the squares open on Munger's close-up: under his face
+CAPS_INK = {False: ("#F3F1EC", B.GLOW_CAPS), True: ("#2B2622", "none")}
 
 
-def charlie_calls(c, y=540, size=112):
-    """note 18: "Charlie" at the centre on each call, the next call replacing it (the Rubin reel's one caption system)"""
+def charlie_calls(c, y=CHARLIE_Y, size=112):
+    """note 18: "Charlie" at the centre on each call, the next call replacing it (the Rubin reel's one caption system);
+    dark over the clip's white-walled shot"""
     for i, t in enumerate(CHARLIE_CALLS):
         a = at("c_charlie", t)
         b = at("c_charlie", CHARLIE_CALLS[i + 1] if i + 1 < len(CHARLIE_CALLS) else CHARLIE_CUT)
+        y = CHARLIE_Y_LAST if i == len(CHARLIE_CALLS) - 1 else y
         bid, wid = c.uid("b"), c.uid("w")
-        c.clip(a, b, f'<div id="{bid}" class="blk caps" style="font-size:{size}px;text-shadow:{B.GLOW_CAPS};">'
+        runs = colour_runs(a, b, (670, 1250, y - 50, y + 50), T.DARK)
+        ink, halo = CAPS_INK[runs[0][1]]
+        c.clip(a, b, f'<div id="{bid}" class="blk caps" style="font-size:{size}px;color:{ink};text-shadow:{halo};">'
                      f'<span id="{wid}" class="w">Charlie</span></div>', z=40, cls="row c", style=B.place("c", None, y))
         B.mm_in(c, wid, a)
+        for tt, dk in runs[1:]:
+            c.js.append(f'tl.set("#{bid}",{{color:"{CAPS_INK[dk][0]}",textShadow:"{CAPS_INK[dk][1]}"}},{c.at(tt)});')
 
 
 # ------------------------------------------------------------------------------------------------------ groups
@@ -195,6 +280,12 @@ class Groups3(T.Groups):
         for g in self.gs[n:]:
             g["x"] = x
 
+    def sung(self, text, times, end=None, y=T.SUNG_Y, s=1.0, dark=None, x=960):
+        n = len(self.gs)
+        super().sung(text, times, end, y, s, dark)
+        for g in self.gs[n:]:
+            g["x"] = x
+
     def draw(self, g):
         super().draw(g)
         dx = g.get("x", 960) - 960
@@ -214,27 +305,33 @@ def scene_groups(scene, g, vo, job):
     elif scene == "c_who":
         g.add(vo, "The *Oracle of", y=950)                    # his face fills the frame (the unreel's close-up)
         g.add(vo, "*Omaha", s=1.4)
-        g.add(vo, "A man worth around", end=at("c_who", 5.12), y=262)     # above the counter ($150 billion)
+        g.add(vo, "A man worth around", end=at("c_who", 5.12), y=262, x=1440)   # above the counter, off his face at the
+                                                                                # Fortune lectern
         vo.skip("$150 billion")
         g.add(vo, "who still !counted | his *change | at a @McDonald's | ~drive-thru | with a / *cherry *coke | "
-                  "in one ~hand | and a $20")
+                  "in one ~hand")
+        g.add(vo, "and a $20", x=480)                         # note 10's clip: his face right of centre
         g.add(vo, "flip *phone | in the other", end=scene_end("c_who"), x=1540, y=700)   # note 11: beside his profile
     elif scene == "c_job":
-        g.add(job, "The ~world | is a great / *movie | to !watch | but you don't want | to !sleepwalk | through ~life | "
-                   "The !important | thing to do | is to look for | the *job")
+        g.add(job, "The ~world | is a great / *movie", x=1320, y=860)    # note 13's three clips: his face mid-frame
+        g.add(job, "to !watch", x=860, y=450)                # in the car: above and left of his profile
+        g.add(job, "but you don't want", y=230)              # on the dark car roof: the centre line crosses his glasses and the sky
+        g.add(job, "to !sleepwalk | through ~life | The !important | thing to do | is to look for | the *job")
         g.add(job, "you would !take | if you didn't | !need a *job", end=at("c_job", 9.14), y=720)
-        g.add(job, "And *life | is !wonderful then", end=scene_end("c_job"))
+        g.add(job, "And *life | is !wonderful then", end=scene_end("c_job"), x=1440, y=330)   # the laughing close-up
+                                                                                            # fills the left
         job.done()
     elif scene == "c_mill":
         g.add(vo, "The same *man took", end=at("c_mill", 1.07))
         vo.skip("Berkshire Hathaway")                         # the sign on the mill says it
-        g.add(vo, "a !failing | *textile *mill | and turned it into | a !trillion-dollar | *empire | with his longtime | "
-                  "~partner", end=scene_end("c_mill"))
+        g.add(vo, "a !failing | *textile *mill | and turned it into")
+        g.add(vo, "a !trillion-dollar | *empire", y=230)      # note 16's wall: over the night-airport tile, off the faces
+        g.add(vo, "with his longtime | ~partner", end=scene_end("c_mill"))
     elif scene == "c_charlie":
-        g.add(vo, "@Charlie @Munger", end=scene_end("c_charlie"), y=590)  # under the microphone's head
+        g.add(vo, "@Charlie @Munger", end=scene_end("c_charlie"), y=950, x=1400)   # a name super off his close-up
     elif scene == "c_stake":
         g.add(vo, "A $10,000 | ~investment | in @Berkshire | in *1965", end=at("c_stake", 3.56))
-        g.add(vo, "grew into a stake | worth over", end=at("c_stake", 6.63), y=262)   # above the counter ($600 million)
+        g.add(vo, "grew into a stake | worth over", end=at("c_stake", 6.63), y=730)   # above the counter, off his face
         vo.skip("$600 million")
         g.add(vo, "over the next | *60 ~years", end=scene_end("c_stake"))
     elif scene == "c_myway":
@@ -244,15 +341,16 @@ def scene_groups(scene, g, vo, job):
     elif scene == "c_same":
         g.add(vo, "Through all of it", x=1560, y=800)           # off his face, over the dark shade on the right
         g.add(vo, "he never !changed | He lived | in the same *house | he !bought | in *1958 | for $31,500 | He !drove | "
-                  "himself to *work | and wrote his own | ~letters | to *shareholders | Same @Cadillac | "
-                  "same / *cherry *coke")
+                  "himself to *work | and wrote his own | ~letters | to *shareholders | Same @Cadillac")
+        g.add(vo, "same / *cherry *coke", y=860)              # under the can, off his face
         g.add(vo, "for ~decades", y=Y_DECADES)
         g.add(vo, "And in the end", end=scene_end("c_same"))
     elif scene == "c_give":
-        g.add(vo, "he !pledged | more than", end=at("c_give", 1.88), y=262)            # above the counter (99%)
+        g.add(vo, "he !pledged | more than", end=at("c_give", 1.88), y=730)   # above the counter (99%), under the faces
         vo.skip("99%")
         g.add(vo, "of his ~fortune | to *charity | In the last | of his ~letters | he !wrote this")
-        g.add(vo, "*“Kindness is ~costless | but also ~priceless”", end=scene_end("c_give"), s=1.15)
+        g.add(vo, "*“Kindness is ~costless", s=1.15)
+        g.add(vo, "but also / ~priceless”", end=scene_end("c_give"), s=1.15, x=400, y=250)   # above her, left of him
         vo.done()
     elif scene == "c_end":
         e = ST["c_end"] + 0.41 - 118.11                       # version 2's sung times -> this version's
@@ -260,7 +358,7 @@ def scene_groups(scene, g, vo, job):
         g.sung("~it ~all", (119.08 + e, 119.33 + e), end=121.24 + e)
         g.sung("and I", (121.31 + e, 121.77 + e))
         g.sung("~stood ~tall", (122.03 + e, 122.53 + e), end=124.72 + e)
-        g.sung("and did it", (124.78 + e, 124.97 + e, 125.25 + e))
+        g.sung("and did it", (124.78 + e, 124.97 + e, 125.25 + e), x=330, y=760)   # beside his close-up
         g.sung("~my ~way", (125.48 + e, 128.58 + e), end=130.40 + e)
 
 

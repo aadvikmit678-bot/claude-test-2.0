@@ -426,10 +426,10 @@ class Counter:
         t0, t1 = c.get("t0", t0), c.get("t1", t1)            # a run over several shots
         self.t0, self.n = t0, f_of(t1) - f_of(t0)
         self.t_land = c["t_land"]
-        self.size = 250
+        self.size = c.get("size", 250)                       # version 3 sets a smaller one, in the lower third
         self.masks = [text_mask(f"{v}{c['suffix']}", ISF, self.size) for v in c["values"]]
         self.L = int(self.size * 1.08)
-        self.cy = 470
+        self.cy = c.get("cy", 470)
         self.band = (self.cy - int(0.62 * self.L), self.cy + int(0.62 * self.L))
         self.N = len(self.masks) - 1
         self.t_roll = t0 + 2 * STEP / FPS

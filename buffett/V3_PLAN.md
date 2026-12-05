@@ -52,10 +52,14 @@ no money backgrounds; captions without commas or full stops; no sound effects ex
 
 ## Status
 
-- [ ] edl3.py, edl.py hand-over
-- [ ] new footage fetched (Lasting Lessons 1080p is local; Becoming drive-thru 1080p from Drive)
-- [ ] prep.py devices: soft flash, tile wall, counter across cuts; click SFX; two mixes
-- [ ] bake (B), both mixes
-- [ ] build_v3.py: both projects
-- [ ] check, snapshots, review
+- [x] edl3.py, edl.py hand-over
+- [x] new footage fetched (Lasting Lessons 1080p; the Becoming Warren Buffett drive-thru clip, 360p)
+- [x] prep.py devices: soft flash, tile wall, counter across cuts; click SFX; two mixes
+- [x] both mixes; [x] bake (B)
+- [x] build_v3.py: both projects
+- [x] check, snapshots, review. Fixed on review: the Palmer type's word gaps (the space was set in the line's small
+  font, so "The best" read "Thebest"); "is to be" moved onto the grey wall in light type; the $600 million and 99%
+  counters moved to the lower third (200 px, centre y 900) with the two tight close-ups framed lower, their lead-ins
+  ("worth over", "more than") just above them; "to watch" off his glasses; the last "Charlie" under Munger's face;
+  "yourself" off his chin onto his dark shoulder; "but you don't want" up onto the dark car roof
 - [ ] render both, verify, deliver, commit

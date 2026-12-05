@@ -21,7 +21,13 @@ Version 3's type: version 2's groups for the voiceover, the job clip and the son
 (`REFERENCES_v3.md`) for the cold open and the song question and answer; "Charlie" at the centre on each of his calls.
 Its pictures add the Rick Rubin reel's devices (`REFERENCES_v3.md`): soft white flashes with a camera click on "The
 world is a great movie", the wall of Berkshire's world built round him on "a trillion-dollar empire", and the
-$600 million and 99% counters stepping once per cut over footage across the decades.
+$600 million and 99% counters rolling up across a run of cuts (Buffett through the decades; what he gave to), in the
+lower third under the faces.
+
+Type notes (version 3): every block of type is kept off his face, shot by shot. `python3 tools/facecheck_v3.py . B`
+builds the captions in memory, finds the faces in the baked scenes (OpenCV) and lists each block that covers one, with
+the brightness under it and the positions it could take instead. The Palmer groups and the voiceover's groups also pick
+their ink from the picture under them: grey-white, or dark over a bright picture, switching at a cut.
 
 In this repository `buffett_v2/assets`, `buffett_v3a/assets` and `buffett_v3b/assets` are links to `buffett/assets`, so every version reads the same baked backgrounds, mix and fonts. A packed copy of either version holds the files themselves and opens on its own.
 

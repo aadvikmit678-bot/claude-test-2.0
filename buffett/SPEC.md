@@ -78,3 +78,57 @@ Taken from the Version Zero reels r2 (Ralph Lauren / Virgil Abloh) and r1 (Rick 
 - **Kept from version 1:**
   - His clips: the cold open, "Charlie" and the song answer.
   - The counters.
+
+## Version 3 (`tools/edl3.py`, `tools/build_v3.py`): both cuts, 113.45 s
+
+The Frame.io notes (all 26) on version 2. Each scene is written on its own clock and placed in the cut's order; the
+pictures are baked once (`assets/bg3`) and shared.
+
+| Scene | Length | A starts | B starts | What is in it |
+|---|---|---|---|---|
+| c_open | 8.35 | 0.00 | 0.00 | The cold open, pauses tightened, cut after "yourself" (notes 1–8) |
+| c_favs | 5.77 | 8.35 | 57.47 | The song question and answer (Yahoo Finance) |
+| c_myway | 4.30 | 14.12 | 63.23 | "I did it my way" (song 99.22 at +0.03) |
+| c_name | 4.01 | 18.42 | 8.35 | The name mosaic; the voiceover from +0.38 |
+| c_who | 12.08 | 22.43 | 12.37 | "The Oracle of Omaha … in the other" (notes 9–11) |
+| c_job | 11.30 | 34.52 | 24.45 | The job clip at 1.08×, cut after "then" (notes 12–14) |
+| c_mill | 7.43 | 45.82 | 35.75 | Berkshire, the wall (notes 15–17) |
+| c_charlie | 5.34 | 53.25 | 43.18 | His calls at the clip's own pace, then Munger (notes 18, 19) |
+| c_stake | 8.95 | 58.58 | 48.52 | $10,000 → $600 million (note 20) |
+| c_same | 15.48 | 67.53 | 67.53 | "Through all of it … And in the end" (notes 23, 24) |
+| c_give | 9.63 | 83.02 | 83.02 | 99%, the last letter, ends on "priceless" (notes 25, 26) |
+| c_end | 20.80 | 92.65 | 92.65 | "I faced it all" at +0.41, the end card at +13.30, black from +19.60 |
+
+- **Soft flash (note 13):** the shots on "world", "great" and "movie" each open on a white bloom of 0.62 that decays as
+  (1 − u)^1.5 over 0.15 s; the last two frames before carry 0.72 and 0.36 of it. A camera click (two band-passed
+  noise bursts 55 ms apart and a 95 Hz thump, peak 0.32) lands 0.01 s before each.
+- **The wall (note 16):** on near-black, a 3 × 3 grid of video tiles (6 px gaps); Buffett at the meeting in the centre
+  from the first frame, the other eight in reading order one every 4 frames from frame 3, each white on its first
+  frame.
+- **Counters over a run of cuts (notes 20, 25):** the counter rolls from the run's first frame and lands on its word,
+  across 5 shots for $600 million and 4 for 99%. They sit in the lower third, under the faces: Instrument Serif 200 px
+  centred at y 900 (the roll's band 766–1034), the lead-in ("grew into a stake / worth over", "he pledged / more than")
+  at y 730 just above it. The two tight close-ups under $600 million are framed lower so the chin ends above the
+  lead-in: archives95 crop (385, 217, 1535, 863), min60 crop (320, 236, 1500, 844).
+- **Music:** A: 4 Raws from track 0.66 (its drumless opening) out by 9.05; "I did it my way"; My Way's opening,
+  instrumental and low, from 19.83; its bridge (song 105.09, no vocals) drops on "world" at 35.20. B: 4 Raws from
+  track 3.85, so its drop (12.20) lands on the mosaic at 8.35, out at 57.13–58.17; then My Way as version 2. Both:
+  "I faced it all" at 93.06, the last chord at 105.30, the mix at −14 LUFS.
+- **Type:**
+  - The cold open and the song question (the Palmer Luckey reel, `REFERENCES_v3.md`): TeX Gyre Heros Bold 125 px,
+    −0.07 em, the block scaled 1.067 wide; lowercase but the sentence's first word; one or two words a line, 2–4 lines,
+    101 px pitch, baselines 285 / 386 / 486 / 587 for four lines; right-aligned at x 1685 (or left-aligned at x 235
+    where his face is on the right); #E6E3E5 with a 18 px glow at 0.14. Each word starts 1/24 s before its onset and
+    rises 34 px out of a 14 px blur over 0.75 s on the reference's settle (0 → 0.5 in 1/24 s, then 1 − 0.5e^(−t/0.15)).
+    A group fades in 0.18 s ending on the next group's first onset, or to 0.3 over the 0.15 s before a cut. The word
+    gap is the font's own space at 125 px with the tracking (about 26 px before the 1.067 scale). Each group sits beside
+    his face in its shot (its own edge where needed: "So the best investment" at 1760, "is to be" at 1500 on the grey
+    wall; "yourself" on the right at y 760, on his dark shoulder while he reads), and its ink follows the picture under it: #E6E3E5, or #262123 where the 70th percentile of the picture's
+    brightness under the block is above 0.62, switching at a cut.
+  - "Charlie" (note 18): Heros Bold caps 112 px at the centre of the frame on each of his five calls (0.20, 1.13,
+    1.95, 2.60, 3.52 on the scene's clock), each replacing the last; dark over the white-walled shot. The last call sits
+    at y 860, under Munger's face as the squares open on him.
+  - Everything else: version 2's groups, re-timed. Moved off his face: "The Oracle of" (y 950), "flip phone / in the
+    other" (x 1540, y 700, note 11), "Through all of it" (x 1560, y 800), "and did it" (x 330, y 760), "to watch"
+    (x 860, y 450, above and left of his profile in the car), "but you don't want" (y 230, on the dark car roof: the
+    centre line crossed his glasses and the bright sky).
