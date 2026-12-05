@@ -327,7 +327,7 @@ def scene_groups(scene, g, vo, job):
         g.add(vo, "The same *man took", end=at("c_mill", 1.07))
         vo.skip("Berkshire Hathaway")                         # the sign on the mill says it
         g.add(vo, "a !failing | *textile *mill")
-        g.add(vo, "and turned it into", y=200)               # over the corridor's ceiling, above him
+        g.add(vo, "and turned it into", y=760)               # over his dark back (at y 200 the ceiling light washed it out)
         g.add(vo, "a !trillion-dollar | *empire", y=230, s=0.88)      # note 16's wall: over the night-airport tile, off the faces
         g.add(vo, "with his longtime | ~partner", end=scene_end("c_mill"))
     elif scene == "c_charlie":
@@ -354,7 +354,8 @@ def scene_groups(scene, g, vo, job):
         vo.skip("99%")
         g.add(vo, "of his ~fortune | to *charity | In the last | of his ~letters | he !wrote this")
         g.add(vo, "*“Kindness is ~costless", s=1.15)
-        g.add(vo, "but also / ~priceless”", end=scene_end("c_give"), s=1.15, x=400, y=250)   # above her, left of him
+        g.add(vo, "but also / ~priceless”", end=scene_end("c_give"), s=1.15, x=760, y=250)   # the dark between their
+                                                                  # heads (at x 400 it lay on her face)
         vo.done()
     elif scene == "c_end":
         e = ST["c_end"] + 0.41 - 118.11                       # version 2's sung times -> this version's
