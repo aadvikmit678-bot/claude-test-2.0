@@ -1,7 +1,8 @@
 """Cut the shots used by the cal-ai film out of the Drive sources.
 
-Usage (from cal-ai/):  SRC=<folder with the Drive files> python3 -I tools/prep_media.py [--v2] [--only=id,id,...]
-  --v2 makes only the v2 lists; --only makes just the named clips, stills or steps (mosaic, slide_top, next).
+Usage (from cal-ai/):  SRC=<folder with the Drive files> python3 -I tools/prep_media.py [--v2|--v3|--v4|--v6] [--only=id,id,...]
+  --v2 / --v3 / --v4 / --v6 make only that version's lists; --only makes just the named clips, stills or steps
+  (mosaic, slide_top, next, sf3_right). v4 also reads Pexels files from SRC (see V4_VIDEOS).
 
 Drive folder "Seth Sternberg Edit" (files renamed on download, see tools/drive_files.tsv).
 Every clip is re-encoded to H.264 (CRF 18, keyframe every 12 frames for exact seeking),
@@ -88,6 +89,34 @@ V2_VIDEOS = [
     ("feet",       "svstartups100_interview.mp4",    48.10,  49.90, None, 30, ""),   # slippers on a wood floor
     ("cg_hands",   "svstartups100_interview.mp4",    51.07,  51.87, None, 30, ""),   # a CarePro holds a client's hand
 ]
+# ---- v3: video in place of the photo cards and the app screens (the team's notes: "prefer videos over images")
+# The Not Another CEO reels (sf_*) are 1080x1920: each crop is a 1080x608 band clear of their burned-in captions
+# (below y ~1000) and of their logo (top-left, above y ~155). The last field is an output length when the clip
+# is slowed (the CarePro house exterior is only 0.27 s long in its source).
+V3_VIDEOS = [
+    ("sf3_meebo",  "sf_3.mp4",                       24.10,  26.95, (0, 280, 1080, 608), 30, ""),   # young Seth, Meebo screens
+    ("sf3_young",  "sf_3.mp4",                       30.55,  32.05, (0, 300, 1080, 608), 30, ""),   # young Seth, close-up
+    ("sf3_mic",    "sf_3.mp4",                       48.72,  50.45, (0, 170, 1080, 608), 30, ""),   # young Seth with a mic
+    ("hug_v",      "sf_1.mp4",                       10.58,  11.72, (0, 230, 1080, 608), 30, ""),
+    ("cg_a",       "sf_1.mp4",                       18.00,  18.29, (0, 160, 1080, 608), 30, ""),   # caregiver, cane
+    ("cg_b",       "sf_1.mp4",                       18.30,  18.74, (0, 300, 1080, 608), 30, ""),   # caregiver, walker
+    ("cg_c",       "sf_1.mp4",                       18.76,  19.32, (0, 160, 1080, 608), 30, ""),   # caregiver, bedside
+    ("phone2",     "svstartups100_interview.mp4",    91.60,  93.60, None, 30, ""),
+    ("house",      "companionship_carepro_4_6.mp4",   0.00,   0.27, None, 30, "slow:2.0"),
+]
+# ---- v4 (the team's notes on v3.2). Young Seth at 7 s in a medium shot (the sf3_young close-up from the vertical
+# reel was enlarged 1.8x); real 2020-21 street footage of people in masks around the world, and the Bay Area's
+# landmarks, from Pexels (free licence, no attribution required; ids and pages in README.md). Download the Pexels
+# files into SRC as pexels_<id>.mp4 (videos.pexels.com/video-files/<id>/<id>-<size>_<fps>fps.mp4, sizes in README.md).
+V4_VIDEOS = [
+    ("sch_e",      "schonfeld_meebo_interview.mp4", 221.55, 223.95, None, 30, ""),   # Seth talking, Sandy Jen beside him (one take)
+    ("cov_ldn",    "pexels_6093821.mp4",              4.80,   5.60, None, 30, ""),   # London, Oxford Street at night
+    ("cov_hk",     "pexels_8469243.mp4",             15.20,  16.00, (240, 270, 1440, 810), 30, ""),   # Hong Kong crossing
+    ("cov_nara",   "pexels_17431547.mp4",             7.00,   7.80, None, 30, ""),   # Nara, Japan
+    ("bay_gg",     "pexels_8320073.mp4",              2.00,   2.80, None, 30, ""),   # the Golden Gate Bridge
+    ("bay_alc",    "pexels_20070524.mp4",            58.60,  59.40, None, 30, ""),   # Alcatraz
+    ("bay_tp",     "pexels_10689266.mp4",             5.00,   5.80, None, 30, ""),   # the Transamerica Pyramid
+]
 V2_STILLS = [
     ("honor_logo",  "robots_to_ai_podcast.mp4",  338.0, (240, 5, 800, 450), "full"),
     ("slide_sick",  "honor_human_service.mp4",   765.0, (0, 30, 1100, 619), "full"),
@@ -146,7 +175,7 @@ def make_slide_top():
 
 
 # the first frame of the shot after each founder-squares transition (the squares show it before the cut)
-NEXT = [("next_mosaic", "mosaic.mp4", 0.0), ("next_rbwide2", "rb_wide2.mp4", 0.2),
+NEXT = [("next_mosaic", "mosaic.mp4", 0.0), ("next_rbwide2", "rb_wide2.mp4", 0.2), ("next_rbwide3", "rb_wide3.mp4", 0.0),
         ("next_rba", "rb_a.mp4", 2.1), ("next_phone", "phone.mp4", 0.3)]
 
 
@@ -155,6 +184,37 @@ def make_next():
         run(["ffmpeg", "-v", "error", "-y", "-ss", f"{t}", "-i", os.path.join(CLIPS, clip), "-frames:v", "1",
              "-q:v", "2", os.path.join(IMG, nid + ".jpg")])
         print("still", nid)
+
+
+# v6 (the team's note on v4.1 at 3.5 s: "seth's footage [should have] a bit of space left on the left for the text
+# to not overlap with his face"): the breakfast shot reframed. A taller band of the vertical reel than sf3_mic's
+# (rows 168-990: clear of the logo above row 161 and the burned-in caption below row 1004), sharp at the right of
+# the frame (x 500-1920, his face at x ~870-1470); the 500 px on the left are the wall at its left edge (the
+# 340 px left of his hair) mirrored, stretched and blurred, and the sharp picture fades into them over 240 px, so the
+# frame stays full and the text has a quiet wall.
+SF3_RIGHT = ("sf_3.mp4", 48.72, 50.45, (0, 168, 1080, 822))
+# v6 (the team's note at 26.9 s: "So when he picked" centred and bigger): the stage wide 4.8 s earlier in the same
+# take, where Seth stands at the left third of the stage (x ~580-680) and the middle of the frame is the screen
+V6_VIDEOS = [
+    ("rb_wide3",   "robots_to_ai_podcast.mp4",     722.40, 724.40, None, 30, ""),
+]
+
+
+def make_sf3_right():
+    src, a, b, (cx, cy, cw, ch) = SF3_RIGHT
+    fw = 2 * round(cw * 1080 / ch / 2)  # 1420: the band scaled to the frame's height (even, for 4:2:0)
+    pad = 1920 - fw
+    fc = (f"[0:v]fps=30,crop={cw}:{ch}:{cx}:{cy},scale={fw}:1080:flags=lanczos,setsar=1,split=3[f1][f2][f3];"
+          f"[f2]crop=340:1080:0:0,hflip,scale={pad}:1080,setsar=1[pad];"   # the wall left of his hair, stretched
+          f"[pad][f3]hstack=2,boxblur=luma_radius=40:luma_power=2:chroma_radius=40:chroma_power=2,"
+          f"eq=brightness=-0.03:saturation=0.85[bg];"
+          f"[f1]format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':"
+          f"a='if(lt(X,240),255*(3*pow(X/240,2)-2*pow(X/240,3)),255)'[fg];"
+          f"[bg][fg]overlay=x={pad}:y=0:format=auto,format=yuv420p[v]")
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a}", "-i", os.path.join(SRC, src), "-t", f"{b - a:.3f}",
+         "-an", "-filter_complex", fc, "-map", "[v]", "-c:v", "libx264", "-preset", "medium", "-crf", "18",
+         "-g", "12", "-pix_fmt", "yuv420p", "-movflags", "+faststart", os.path.join(CLIPS, "sf3_right.mp4")])
+    print("clip sf3_right")
 
 
 def run(cmd):
@@ -166,6 +226,9 @@ def crop_f(c):
 
 
 ONLY_V2 = "--v2" in sys.argv
+ONLY_V3 = "--v3" in sys.argv
+ONLY_V4 = "--v4" in sys.argv
+ONLY_V6 = "--v6" in sys.argv
 # --only a,b,c: just those clips / stills / steps (mosaic, slide_top, next)
 ONLY = next((a.split("=", 1)[1].split(",") for a in sys.argv if a.startswith("--only=")), None)
 
@@ -174,17 +237,33 @@ def wanted(k):
     return ONLY is None or k in ONLY
 
 
-for vid, src, a, b, crop, fps, extra in (V2_VIDEOS if ONLY_V2 else VIDEOS + V2_VIDEOS):
+if ONLY_V6:
+    VID_LIST, STILL_LIST = V6_VIDEOS, []
+elif ONLY_V4:
+    VID_LIST, STILL_LIST = V4_VIDEOS, []
+elif ONLY_V3:
+    VID_LIST, STILL_LIST = V3_VIDEOS, []
+elif ONLY_V2:
+    VID_LIST, STILL_LIST = V2_VIDEOS, V2_STILLS
+else:
+    VID_LIST, STILL_LIST = VIDEOS + V2_VIDEOS + V3_VIDEOS + V4_VIDEOS + V6_VIDEOS, STILLS + V2_STILLS
+
+for vid, src, a, b, crop, fps, extra in VID_LIST:
     if not wanted(vid):
         continue
     out = os.path.join(CLIPS, vid + ".mp4")
-    vf = crop_f(crop) + FULL + (f",fps={fps}" if fps else "") + (("," + extra) if extra else "")
-    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a}", "-i", os.path.join(SRC, src), "-t", f"{b - a:.3f}",
+    length = b - a
+    pre = ""
+    if extra.startswith("slow:"):          # slowed down: stretch the timestamps first, then resample to 30 fps
+        k = float(extra.split(":")[1])
+        pre, extra, length = f"setpts={k}*PTS,", "", length * k
+    vf = pre + crop_f(crop) + FULL + (f",fps={fps}" if fps else "") + (("," + extra) if extra else "")
+    run(["ffmpeg", "-v", "error", "-y", "-ss", f"{a}", "-i", os.path.join(SRC, src), "-t", f"{length:.3f}",
          "-an", "-vf", vf, "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-g", "12",
          "-pix_fmt", "yuv420p", "-movflags", "+faststart", out])
     print("clip", vid)
 
-for sid, src, t, crop, mode in (V2_STILLS if ONLY_V2 else STILLS + V2_STILLS):
+for sid, src, t, crop, mode in STILL_LIST:
     if not wanted(sid):
         continue
     out = os.path.join(IMG, sid + ".jpg")
@@ -198,9 +277,12 @@ for sid, src, t, crop, mode in (V2_STILLS if ONLY_V2 else STILLS + V2_STILLS):
          "-vf", vf, "-q:v", "2", out])
     print("still", sid)
 
-if wanted("mosaic"):
-    make_mosaic()
-if wanted("slide_top"):
-    make_slide_top()
-if wanted("next"):
-    make_next()
+if not (ONLY_V2 or ONLY_V3 or ONLY_V4) and wanted("sf3_right"):
+    make_sf3_right()
+if not (ONLY_V3 or ONLY_V4 or ONLY_V6):
+    if wanted("mosaic"):
+        make_mosaic()
+    if wanted("slide_top"):
+        make_slide_top()
+    if wanted("next"):
+        make_next()
