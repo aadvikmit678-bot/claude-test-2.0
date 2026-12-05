@@ -1,4 +1,4 @@
-# Warren Buffett (16:9, 60 fps, 138.5 s)
+# Warren Buffett (16:9, 60 fps; versions 1 and 2: 138.5 s, version 3: 113.45 s)
 
 This is a HyperFrames project. A short film on Warren Buffett, made from video footage only (no photographs):
 - a cold open of his own answers to students;
@@ -6,14 +6,24 @@ This is a HyperFrames project. A short film on Warren Buffett, made from video f
 - his favourite-song answer;
 - My Way to the end card, "1930 – 2026".
 
-There are two versions of the film. They share the same pictures, sound and counters.
+There are four versions of the film. Versions 1 and 2 share the same pictures, sound and counters. Version 3 is the
+re-edit from the Frame.io notes (all 26), in two cuts that share every picture and differ only in the music and in
+where the song question and "I did it my way" sit.
 
 | Version | Folder | Type |
 |---|---|---|
 | 1 | `buffett/` | Uses the type of the Metro Media cut and the edit references. Over his own clips: bold Helvetica caps (TeX Gyre Heros Bold) that build word by word. Over the voiceover: Instrument Serif with a white glow. |
 | 2 | `buffett_v2/` | Uses the type of the two Version Zero reels (the Ralph Lauren / Virgil Abloh reel and the Rick Rubin reel). One to three words at a time, centred, with Helvetica, Times, bold italic and typed-in money mixed in each line. His clips keep version 1's caps, and the counters ($150 billion, $600 million, 99%) are the same in both versions. |
+| 3A | `buffett_v3a/` | The notes' edit. After the cold open: the song question, "I did it my way", then the mosaic and the voiceover over a soft My Way bed; My Way's bridge drops on "world" of the job clip. 4 Raws' drumless opening under the cold open only. |
+| 3B | `buffett_v3b/` | The notes' edit in version 2's order: 4 Raws from the first frame (its drop on the mosaic) until the song question, then My Way as in version 2. |
 
-In this repository `buffett_v2/assets` is a link to `buffett/assets`, so both versions read the same baked backgrounds, mix and fonts. A packed copy of either version holds the files themselves and opens on its own.
+Version 3's type: version 2's groups for the voiceover, the job clip and the song's lines; the Palmer Luckey reel's type
+(`REFERENCES_v3.md`) for the cold open and the song question and answer; "Charlie" at the centre on each of his calls.
+Its pictures add the Rick Rubin reel's devices (`REFERENCES_v3.md`): soft white flashes with a camera click on "The
+world is a great movie", the wall of Berkshire's world built round him on "a trillion-dollar empire", and the
+$600 million and 99% counters stepping once per cut over footage across the decades.
+
+In this repository `buffett_v2/assets`, `buffett_v3a/assets` and `buffett_v3b/assets` are links to `buffett/assets`, so every version reads the same baked backgrounds, mix and fonts. A packed copy of either version holds the files themselves and opens on its own.
 
 ## Rebuild
 
@@ -30,9 +40,15 @@ python3 tools/align.py <scratch>/wb                  # word times of every spoke
 python3 -I tools/prep.py <scratch>/wb --audio --jobs 3   # 14 backgrounds (assets/bg, 60 fps) and the mix (assets/audio)
 python3 tools/build.py                               # version 1: index.html, compositions/{titles,captions,grain}.html
 python3 tools/build_v2.py                            # version 2: ../buffett_v2/index.html and its compositions
+BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --jobs 3   # version 3's 12 scenes (assets/bg3), shared by A and B
+BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --audio    # version 3A's mix (assets/audio/mix_v3a.wav)
+BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --audio    # version 3B's mix (assets/audio/mix_v3b.wav)
+python3 tools/build_v3.py                            # version 3: ../buffett_v3a/ and ../buffett_v3b/
 ```
 
-`build_v2.py` reads the baked backgrounds, because it chooses white or dark type for each shot from the picture under the words. Run it after `prep.py`.
+With `BUFFETT_V3` set, `tools/edl.py` hands over to `tools/edl3.py`: the same names in that version's film time.
+
+`build_v2.py` and `build_v3.py` read the baked backgrounds, because it chooses white or dark type for each shot from the picture under the words. Run it after `prep.py`.
 
 ## Preview and render
 
@@ -41,9 +57,11 @@ npx --yes hyperframes@0.10.0 preview
 npx --yes hyperframes@0.10.0 render --fps 60 --quality delivery --crf 14 -o renders/buffett_v1_60fps.mp4
 ```
 
-Run the same commands in `buffett_v2/` for version 2.
+Run the same commands in `buffett_v2/`, `buffett_v3a/` or `buffett_v3b/` for the other versions.
 
-On this machine the film is rendered in parts (`--start` / `--end`), which are then joined and muxed with `assets/audio/mix.wav`. Parts are needed because of disk space.
+On this machine a full-length render streams its frames into the encoder (`PRODUCER_ENABLE_STREAMING_ENCODE=true`,
+and `HF_DE_PARALLEL_STREAM=true` with more than one worker) with `--max-bitrate 21M`, which keeps the file under
+400 MiB. Rendering in parts (`--start` / `--end`) turns streaming off and fills the disk.
 
 ## Files
 
@@ -51,6 +69,9 @@ On this machine the film is rendered in parts (`--start` / `--end`), which are t
 - `tools/prep.py`: bakes the pictures (frame blending for 24/25/29.97 fps sources, the look, the devices) and the sound.
 - `tools/build.py`: version 1's type.
 - `tools/build_v2.py`: version 2's type. It reuses version 1's caps over his clips.
+- `tools/edl3.py`: version 3's edit list, both cuts (each scene on its own clock, placed in the version's order).
+- `tools/build_v3.py`: version 3's type, both cuts.
+- `V3_PLAN.md`, `REFERENCES_v3.md`: version 3's plan, and the Rick Rubin and Palmer Luckey reels measured.
 - `tools/align.py`: forced alignment of each spoken word (wav2vec2, about 20 ms).
 - `SPEC.md`: the numbers.
 
@@ -61,8 +82,14 @@ On this machine the film is rendered in parts (`--start` / `--end`), which are t
 - **The user's Google Drive:**
   - documentary segments and interviews, including Becoming Warren Buffett (HBO), CBS, CNBC, Bloomberg, the Berkshire meetings and the student Q&As (channel bugs, credits and burned-in subtitles are cropped or cleaned off);
   - the paper and dust textures, resized to 1080p in `assets/tex/`;
-  - the music: Leanin (Slowed) and My Way;
-  - the voiceover.
+  - the music: Leanin (Slowed), My Way and, in version 3, 4 Raws (instrumental, from the user's link);
+  - the voiceover;
+  - version 3's footage: Lasting Lessons, Becoming Warren Buffett (the full documentary), the archive interviews
+    (Charlie Rose, CNBC, the Goldman stage, Bloomberg), 60 Minutes, the blue-wall conversation, and the unreel (Munger
+    and Buffett in the clouds).
+- **References (studied, not used in the film):** the Rick Rubin reel (Version Zero, Instagram DgGimxlsfU8) for the
+  layering, and the Palmer Luckey reel (metromedia.house, Instagram DfNWN82R0wR) for version 3's cold-open and song
+  type.
 - **Fonts:**
   - TeX Gyre Heros and TeX Gyre Termes (GUST Font License, `assets/fonts/TeXGyre-LICENSE-GUST.txt`);
   - Instrument Serif (SIL Open Font License).

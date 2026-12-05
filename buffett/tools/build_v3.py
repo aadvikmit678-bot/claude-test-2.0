@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""Writes version 3 of the Warren Buffett film, both cuts, from tools/edl3.py:
+
+  ../buffett_v3a/   version A: the song question and "I did it my way" straight after the cold open
+  ../buffett_v3b/   version B: version 2's order (the song in the middle)
+
+Both read the same baked scenes (assets/bg3/<scene>.mp4, tools/prep.py with BUFFETT_V3=B) and their own mix
+(assets/audio/mix_v3a.wav, mix_v3b.wav, tools/prep.py --audio with BUFFETT_V3=A / B).
+
+The type:
+  - the voiceover, the job clip and the song's lines: version 2's groups (tools/build_v2.py), re-timed to the new
+    edit; "flip phone" and "for decades" moved off his face (notes 11, 24); "He taught the world ..." is gone (26)
+  - the cold open and the song question and answer: the Palmer Luckey reel's type (REFERENCES_v3.md, notes 21, 22):
+    TeX Gyre Heros Bold 125 px, lowercase, one or two words a line, right-aligned beside him; each word rises 34 px
+    out of a 14 px blur on its onset; a group fades in 0.18 s before the next one, or over the last frames before a cut
+  - "Charlie": one word at the centre of the frame on each of his calls (notes 18, 19)
+
+    python3 tools/build_v3.py          # both versions;  python3 tools/build_v3.py A   for one
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+if __name__ == "__main__" and len(sys.argv) < 2:
+    for v in "AB":
+        subprocess.run([sys.executable, os.path.abspath(__file__), v], check=True)
+    sys.exit(0)
+
+V = (sys.argv[1] if len(sys.argv) > 1 else os.environ.get("BUFFETT_V3", "B")).upper()
+os.environ["BUFFETT_V3"] = V                 # edl.py reads it on import: it must be set before the imports below
+
+import numpy as np  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import build as B  # noqa: E402
+import build_v2 as T  # noqa: E402
+import edl as E  # noqa: E402
+
+assert E.V3 == V, (E.V3, V)
+SRC = B.ROOT                                                    # buffett/: the shared assets
+OUT = os.path.abspath(os.path.join(SRC, "..", f"buffett_v3{V.lower()}"))
+FPS = E.FPS
+FR = 1 / FPS
+ST = E.START
+
+
+def at(scene, local):
+    """a time on `scene`'s own clock, in this version's film time"""
+    return ST[scene] + local
+
+
+def scene_end(scene):
+    return next(b for n, a, b, _ in E.SCENES if n == scene)
+
+
+def scene_cuts(scene):
+    """the scene's shot boundaries in film time, its end included"""
+    shots = next(s for n, a, b, s in E.SCENES if n == scene)
+    return sorted({s["t0"] for s in shots} | {scene_end(scene)})
+
+
+# ------------------------------------------------------------------------------------------------------ the picture
+def frames(name):
+    """v3's baked background, 192 x 108 grey (build_v2's colour choice reads it)"""
+    if name not in T._FRAMES:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{SRC}/assets/bg3/{name}.mp4", "-vf",
+                            "scale=192:108:flags=area,format=gray", "-f", "rawvideo", "-"], capture_output=True)
+        T._FRAMES[name] = np.frombuffer(r.stdout, np.uint8).reshape(-1, 108, 192) if r.returncode == 0 and r.stdout else None
+        if T._FRAMES[name] is None:
+            print(f"  !! no baked background for {name}: its groups default to white type")
+    return T._FRAMES[name]
+
+
+T.frames = frames
+
+
+# ------------------------------------------------------------------------------------------------------ Palmer type
+PAL_SIZE, PAL_PITCH = 125, 101
+PAL_RIGHT, PAL_LEFT = 1685, 235           # the block's right edge beside a speaker on the left (or its left edge)
+PAL_Y = 402                               # the block's middle: the reference's baselines 285 / 386 / 486 / 587
+PAL_RISE, PAL_BLUR, PAL_DUR = 34, 14, 0.75
+PAL_LEAD = 1 / 24                         # the word starts one reference frame before its onset
+PAL_SWAP, PAL_CUT = 0.18, 0.15            # the fade before the next group; the fade into a cut
+PAL_CSS = """
+.pal{white-space:nowrap;}
+.palx{display:block;transform:scaleX(1.067);}
+.pal .pl{display:block;white-space:nowrap;height:101px;line-height:101px;}
+.pw{display:inline-block;opacity:0;font-family:"Heros",sans-serif;font-weight:700;font-size:125px;letter-spacing:-0.07em;
+  color:#E6E3E5;text-shadow:0 0 18px rgba(255,255,255,0.14);}
+"""
+# the reference's settle, measured frame by frame: 0 -> 0.5 over the reference frame before the onset, then
+# 1 - 0.5 e^(-t / 0.15 s); normalised to reach 1 at the end of the 0.75 s tween
+PAL_EASE = ("const PAL=(x)=>{const t=x*0.75;const v=t<1/24?12*t:1-0.5*Math.exp(-(t-1/24)/0.15);"
+            "return Math.min(1,v/0.995552);};")
+
+
+def palmer(c, said, scene, spec):
+    """the Palmer Luckey reel's groups over one scene. spec: [(text, side, y)], text in lines split by ' / ', the
+    words taken from `said` in order (commas and full stops dropped); side 'r' (right-aligned at PAL_RIGHT) or 'l'"""
+    groups = []
+    for text, side, y in spec:
+        lines = [[(w.rstrip(".,"),) + said.take(w) for w in ln.split()] for ln in text.split(" / ")]
+        groups.append(dict(lines=lines, side=side, y=y))
+    cuts = scene_cuts(scene)
+    prev_end = ST[scene]
+    for k, g in enumerate(groups):
+        ws = [w for ln in g["lines"] for w in ln]
+        first, last = ws[0][1], max(w[2] for w in ws)
+        nxt = groups[k + 1]["lines"][0][0][1] if k + 1 < len(groups) else None
+        if nxt is None:
+            b, into_cut = scene_end(scene), True
+        else:
+            cs = [t for t in cuts if last <= t <= nxt]
+            b, into_cut = (cs[-1], True) if cs else (nxt, False)
+        a = max(first - PAL_LEAD, prev_end)
+        bid = c.uid("b")
+        rows = []
+        for ln in g["lines"]:
+            spans = []
+            for w, t, _ in ln:
+                wid = c.uid("w")
+                spans.append(f'<span id="{wid}" class="pw">{B.esc(w)}</span>')
+                t0 = max(t - PAL_LEAD, a)
+                c.js.append(f'tl.fromTo("#{wid}",{{opacity:0,y:{PAL_RISE},filter:"blur({PAL_BLUR}px)"}},{{opacity:1,y:0,'
+                            f'filter:"blur(0px)",duration:{PAL_DUR},ease:PAL}},{c.at(t0)});')
+            rows.append(f'<div class="pl">{" ".join(spans)}</div>')
+        right = g["side"] == "r"
+        inner = (f'<div id="{bid}" class="pal"><div class="palx" style="text-align:{"right" if right else "left"};'
+                 f'transform-origin:{"100%" if right else "0%"} 50%;">{"".join(rows)}</div></div>')
+        c.clip(a, b, inner, z=40, cls=f'row {"r" if right else "l"}',
+               style=B.place("r", PAL_RIGHT, g["y"]) if right else B.place("l", PAL_LEFT, g["y"]))
+        if into_cut:          # the reference's last frames before a cut: a linear fade that the cut ends
+            c.js.append(f'tl.to("#{bid}",{{opacity:0.3,duration:{PAL_CUT},ease:"none"}},{c.at(b - PAL_CUT)});')
+        else:                 # a plain fade, gone as the next group's first word lands
+            c.js.append(f'tl.to("#{bid}",{{opacity:0,duration:{PAL_SWAP},ease:"sine.inOut"}},{c.at(b - PAL_SWAP)});')
+        g["a"], g["b"], g["cut"] = a, b, into_cut
+        prev_end = b
+    return groups
+
+
+COLD = [  # "The best thing you can do is to be exceptionally good at something. So the best investment, by far, is
+          # anything that develops yourself."
+    ("The best / thing you / can do", "r", PAL_Y),
+    ("is to be / exceptionally / good at / something.", "r", PAL_Y),
+    ("So the / best / investment,", "r", PAL_Y),
+    ("by far,", "r", PAL_Y),
+    ("is anything / that / develops / yourself.", "r", PAL_Y),
+]
+FAVS = [  # "What is your favorite all-time song?" "It's undoubtedly, it's My Way."
+    ("What is / your favorite / all-time / song?", "r", PAL_Y),
+    ("It's / undoubtedly,", "r", PAL_Y),
+    ("it's / My Way.", "r", PAL_Y),
+]
+
+
+# ------------------------------------------------------------------------------------------------------ Charlie
+CHARLIE_CALLS = (0.20, 1.13, 1.95, 2.60, 3.52)     # his five calls on c_charlie's clock (the clip at its own pace)
+CHARLIE_CUT = 4.10                                  # the cut to Munger
+
+
+def charlie_calls(c, y=540, size=112):
+    """note 18: "Charlie" at the centre on each call, the next call replacing it (the Rubin reel's one caption system)"""
+    for i, t in enumerate(CHARLIE_CALLS):
+        a = at("c_charlie", t)
+        b = at("c_charlie", CHARLIE_CALLS[i + 1] if i + 1 < len(CHARLIE_CALLS) else CHARLIE_CUT)
+        bid, wid = c.uid("b"), c.uid("w")
+        c.clip(a, b, f'<div id="{bid}" class="blk caps" style="font-size:{size}px;text-shadow:{B.GLOW_CAPS};">'
+                     f'<span id="{wid}" class="w">Charlie</span></div>', z=40, cls="row c", style=B.place("c", None, y))
+        B.mm_in(c, wid, a)
+
+
+# ------------------------------------------------------------------------------------------------------ groups
+_box = T.box
+
+
+def box(g):
+    """build_v2's box for a group, moved with the group off the frame's centre line"""
+    x0, x1, y0, y1 = _box(g)
+    dx = g.get("x", 960) - 960
+    return x0 + dx, x1 + dx, y0, y1
+
+
+T.box = box
+
+
+class Groups3(T.Groups):
+    """version 2's groups, with a group's middle movable off the centre line (x) to keep it off his face"""
+
+    def add(self, said, text, end=None, y=None, s=1.0, dark=None, x=960):
+        n = len(self.gs)
+        super().add(said, text, end, y, s, dark)
+        for g in self.gs[n:]:
+            g["x"] = x
+
+    def draw(self, g):
+        super().draw(g)
+        dx = g.get("x", 960) - 960
+        if dx:
+            pad = f"padding-left:{2 * dx}px;" if dx > 0 else f"padding-right:{-2 * dx}px;"
+            self.c.els[-1] = self.c.els[-1].replace(f'top:{g["y"]}px;', f'top:{g["y"]}px;{pad}', 1)
+
+
+Y_DECADES = 860       # note 24: "for decades" under the headline (a newspaper now, no face)
+
+
+def scene_groups(scene, g, vo, job):
+    """version 2's groups for one scene, on this version's clock"""
+    if scene == "c_name":
+        g.add(vo, "@Warren @Buffett", s=1.5)
+        g.add(vo, "was the !greatest | *investor | of all ~time", end=at("c_who", 0))
+    elif scene == "c_who":
+        g.add(vo, "The *Oracle of", y=950)                    # his face fills the frame (the unreel's close-up)
+        g.add(vo, "*Omaha", s=1.4)
+        g.add(vo, "A man worth around", end=at("c_who", 5.12), y=262)     # above the counter ($150 billion)
+        vo.skip("$150 billion")
+        g.add(vo, "who still !counted | his *change | at a @McDonald's | ~drive-thru | with a / *cherry *coke | "
+                  "in one ~hand | and a $20")
+        g.add(vo, "flip *phone | in the other", end=scene_end("c_who"), x=1540, y=700)   # note 11: beside his profile
+    elif scene == "c_job":
+        g.add(job, "The ~world | is a great / *movie | to !watch | but you don't want | to !sleepwalk | through ~life | "
+                   "The !important | thing to do | is to look for | the *job")
+        g.add(job, "you would !take | if you didn't | !need a *job", end=at("c_job", 9.14), y=720)
+        g.add(job, "And *life | is !wonderful then", end=scene_end("c_job"))
+        job.done()
+    elif scene == "c_mill":
+        g.add(vo, "The same *man took", end=at("c_mill", 1.07))
+        vo.skip("Berkshire Hathaway")                         # the sign on the mill says it
+        g.add(vo, "a !failing | *textile *mill | and turned it into | a !trillion-dollar | *empire | with his longtime | "
+                  "~partner", end=scene_end("c_mill"))
+    elif scene == "c_charlie":
+        g.add(vo, "@Charlie @Munger", end=scene_end("c_charlie"), y=590)  # under the microphone's head
+    elif scene == "c_stake":
+        g.add(vo, "A $10,000 | ~investment | in @Berkshire | in *1965", end=at("c_stake", 3.56))
+        g.add(vo, "grew into a stake | worth over", end=at("c_stake", 6.63), y=262)   # above the counter ($600 million)
+        vo.skip("$600 million")
+        g.add(vo, "over the next | *60 ~years", end=scene_end("c_stake"))
+    elif scene == "c_myway":
+        m = ST["c_myway"]                                     # "I" is song 99.22, placed at c_myway + 0.03
+        g.sung("~I ~did ~it", (m + 0.03, m + 0.76, m + 1.01))
+        g.sung("~my ~way", (m + 2.08, m + 2.81), end=m + 4.25)
+    elif scene == "c_same":
+        g.add(vo, "Through all of it", x=1560, y=800)           # off his face, over the dark shade on the right
+        g.add(vo, "he never !changed | He lived | in the same *house | he !bought | in *1958 | for $31,500 | He !drove | "
+                  "himself to *work | and wrote his own | ~letters | to *shareholders | Same @Cadillac | "
+                  "same / *cherry *coke")
+        g.add(vo, "for ~decades", y=Y_DECADES)
+        g.add(vo, "And in the end", end=scene_end("c_same"))
+    elif scene == "c_give":
+        g.add(vo, "he !pledged | more than", end=at("c_give", 1.88), y=262)            # above the counter (99%)
+        vo.skip("99%")
+        g.add(vo, "of his ~fortune | to *charity | In the last | of his ~letters | he !wrote this")
+        g.add(vo, "*“Kindness is ~costless | but also ~priceless”", end=scene_end("c_give"), s=1.15)
+        vo.done()
+    elif scene == "c_end":
+        e = ST["c_end"] + 0.41 - 118.11                       # version 2's sung times -> this version's
+        g.sung("~I ~faced", (118.11 + e, 118.60 + e))
+        g.sung("~it ~all", (119.08 + e, 119.33 + e), end=121.24 + e)
+        g.sung("and I", (121.31 + e, 121.77 + e))
+        g.sung("~stood ~tall", (122.03 + e, 122.53 + e), end=124.72 + e)
+        g.sung("and did it", (124.78 + e, 124.97 + e, 125.25 + e))
+        g.sung("~my ~way", (125.48 + e, 128.58 + e), end=130.40 + e)
+
+
+def captions():
+    c = B.Comp("captions", css=T.CSS2 + PAL_CSS)
+    c.js.append(PAL_EASE)
+    cold, fav = T.Said("cold"), T.Said("favs")
+    pal = palmer(c, cold, "c_open", COLD) + palmer(c, fav, "c_favs", FAVS)
+    cold.done()
+    fav.done()
+    g = Groups3(c)
+    vo, job = T.Said("vo"), T.Said("job")
+    for scene in E.ORDER:
+        scene_groups(scene, g, vo, job)
+    g.flush()
+    charlie_calls(c)
+    c.write()
+    return g, pal
+
+
+# ------------------------------------------------------------------------------------------------------ titles
+def titles():
+    """the end card over the lone tree and the fade to black"""
+    c = B.Comp("titles", css=T.CSS2)
+    a = at("c_end", 13.30)
+    fade = at("c_end", 19.60)
+    bid = c.uid("b")
+    w1, w2 = c.uid("w"), c.uid("w")
+    c.clip(a, E.TOTAL, f'<div id="{bid}" class="lt" style="position:absolute;left:0;right:0;top:0;bottom:0;">'
+                       f'<div class="row c" style="top:352px;"><span id="{w1}" class="w hb" style="font-size:128px;'
+                       f'text-shadow:{T.shadow(128, False)};">Warren Buffett</span></div>'
+                       f'<div class="row c" style="top:458px;"><span id="{w2}" class="w t" style="font-size:60px;'
+                       f'text-shadow:{T.shadow(60, False)};">1930 – 2026</span></div></div>', z=30)
+    c.js.append(f'tl.fromTo("#{w1}",{{opacity:0,filter:"blur(10px)"}},{{opacity:1,filter:"blur(0px)",duration:0.9,'
+                f'ease:"power2.out"}},{c.at(a)});')
+    c.js.append(f'tl.fromTo("#{w2}",{{opacity:0,filter:"blur(5px)"}},{{opacity:0.94,filter:"blur(0px)",duration:0.8,'
+                f'ease:"power2.out"}},{c.at(a + 0.8)});')
+    fb = c.uid("fb")
+    c.clip(fade, E.TOTAL, f'<div id="{fb}" style="position:absolute;inset:0;background:#000;opacity:0;"></div>', z=90)
+    c.js.append(f'tl.to("#{fb}",{{opacity:1,duration:1.15,ease:"power1.inOut"}},{c.at(fade)});')
+    c.write()
+
+
+# ------------------------------------------------------------------------------------------------------ project
+def scaffold():
+    """the project folder: the shared assets by link, the pinned CLI, the agent notes of version 2"""
+    os.makedirs(f"{OUT}/compositions", exist_ok=True)
+    if not os.path.lexists(f"{OUT}/assets"):
+        os.symlink("../buffett/assets", f"{OUT}/assets")
+    name = os.path.basename(OUT)
+    pin = "npx --yes hyperframes@0.10.0"
+    with open(f"{OUT}/package.json", "w") as f:
+        json.dump({"name": name, "private": True, "type": "module",
+                   "scripts": {k: f"{pin} {k if k != 'dev' else 'preview'}" for k in ("dev", "check", "render", "publish")}},
+                  f, indent=2)
+        f.write("\n")
+    with open(f"{OUT}/meta.json", "w") as f:
+        json.dump({"id": name, "name": name, "createdAt": "2026-12-05T12:00:00.000Z"}, f, indent=2)
+        f.write("\n")
+    v2 = os.path.join(SRC, "..", "buffett_v2")
+    for fn in ("hyperframes.json", "CLAUDE.md", "AGENTS.md"):
+        shutil.copyfile(f"{v2}/{fn}", f"{OUT}/{fn}")
+
+
+def index():
+    B.index()
+    p = f"{OUT}/index.html"
+    with open(p) as f:
+        html = f.read()
+    html = html.replace('src="assets/bg/', 'src="assets/bg3/').replace("assets/audio/mix.wav",
+                                                                        f"assets/audio/mix_v3{V.lower()}.wav")
+    with open(p, "w") as f:
+        f.write(html)
+
+
+if __name__ == "__main__":
+    scaffold()
+    B.ROOT = OUT
+    titles()
+    g, pal = captions()
+    B.grain()
+    index()
+    n_dark = sum(1 for x in g.gs if x["is_dark"])
+    print(f"version {V}: wrote {OUT}/index.html and compositions/{{titles,captions,grain}}.html "
+          f"({E.TOTAL:.2f} s): {len(g.gs)} groups ({n_dark} dark), {len(pal)} Palmer groups")
+    for x in pal:
+        print(f'  pal {x["a"]:7.2f}-{x["b"]:7.2f} {"cut " if x["cut"] else "swap"} '
+              + " / ".join(" ".join(w for w, *_ in ln) for ln in x["lines"]))
+    for x in g.gs:
+        print(f'  {x["a"]:7.2f}-{x["b"]:7.2f} y{x["y"]:<4}{"*" if x["auto"] else " "}lost {x["lost"]:.2f} '
+              + " ".join(f'{"D" if dk else "w"}{"" if L is None else f"{L:.2f}"}' for _, _, dk, L in x["parts"]).ljust(22)
+              + " / ".join(" ".join(w for w, *_ in ln) for ln in x["lines"]))

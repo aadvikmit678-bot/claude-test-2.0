@@ -54,7 +54,7 @@ blackrock-open/assets/sfx/
 blackrock-open/assets/tex/
 blackrock-open/renders/
 
-# Warren Buffett (buffett/, buffett_v2/): the baked backgrounds, the mix, the stills, the user's Drive textures resized
+# Warren Buffett (buffett/, buffett_v2/, buffett_v3a/, buffett_v3b/): the baked backgrounds, the mix, the stills, the user's Drive textures resized
 # to 1080p and the renders are rebuilt by buffett/tools/prep.py from the scratch downloads
 buffett/assets/bg/
 buffett/assets/audio/
@@ -65,3 +65,8 @@ buffett/.hyperframes/
 buffett/tools/__pycache__/
 buffett_v2/renders/
 buffett_v2/.hyperframes/
+buffett/assets/bg3/
+buffett_v3a/renders/
+buffett_v3a/.hyperframes/
+buffett_v3b/renders/
+buffett_v3b/.hyperframes/

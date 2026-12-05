@@ -364,3 +364,8 @@ def mw_film(song_t):
     if song_t <= MW_WAY_END + 0.5:
         return song_t + MW_SHIFT
     return MW_FACED_FILM + (song_t - MW_FACED)
+
+
+if os.environ.get("BUFFETT_V3"):        # version 3 (A or B): tools/edl3.py replaces the names above with its own
+    import edl3                         # noqa: E402
+    edl3.apply(globals())

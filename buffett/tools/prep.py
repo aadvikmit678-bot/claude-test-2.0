@@ -37,6 +37,10 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from edl import (COUNTERS, DIALOGUE, FPS, H, LEANIN_IN, LEANIN_OUT, MOSAIC_FLIP, MOSAIC_RECTS,  # noqa: E402
                  MOSAIC_TILES, MW_CODA, MW_CODA_FILM, MW_END, MW_FACED, MW_FACED_FILM, MW_P2_END, MW_SHIFT,
                  MW_WAY_END, SCENES, SOURCES, TOTAL, W, film_words)
+import edl as E  # noqa: E402
+
+V3 = getattr(E, "V3", None)                 # "A" / "B" for version 3 (tools/edl3.py), None for version 2
+BG = "bg3" if V3 else "bg"                  # version 3's scenes, shared by both of its versions
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 JOBS = 3
@@ -419,6 +423,7 @@ class Counter:
 
     def __init__(self, key, t0, t1):
         c = COUNTERS[key]
+        t0, t1 = c.get("t0", t0), c.get("t1", t1)            # a run over several shots
         self.t0, self.n = t0, f_of(t1) - f_of(t0)
         self.t_land = c["t_land"]
         self.size = 250
@@ -498,10 +503,23 @@ def is_neg(shot, i, t_frame):
     return 2 <= f24 <= n and f24 % 2 == 0
 
 
-def bloom_w(shot, tc):
+FLASH_D = 0.15          # version 3's soft flash: the incoming shot clears out of it over this long
+
+
+def bloom_w(shot, tc, nxt=None):
     """r1 / r2's white flash at a section change: the outgoing shot blooms to white into the cut (bloom_out seconds) and
-    the incoming one clears out of it (bloom_in seconds); 0..1 at film time tc"""
+    the incoming one clears out of it (bloom_in seconds); 0..1 at film time tc. flash=peak: version 3's soft flash
+    (the user's note 13), a shot in on a softer white; the shot before it lifts over its last two frames"""
     w = 0.0
+    f = shot.get("flash")
+    if f:
+        u = (tc - shot["t0"]) / FLASH_D
+        if u < 1:
+            w = max(w, f * (1.0 - max(0.0, u)) ** 1.5)
+    if nxt is not None and nxt.get("flash"):
+        fr = (shot["t1"] - tc) * FPS                    # frames to the cut: 0.5, 1.5, ...
+        if fr < 2:
+            w = max(w, nxt["flash"] * (0.72 if fr < 1 else 0.36))
     d = shot.get("bloom_out")
     if d:
         u = (tc - (shot["t1"] - d)) / d
@@ -556,7 +574,7 @@ def still_of(shot, last=False):
 
 # ------------------------------------------------------------------------------------------------------ scenes
 def encoder(name):
-    out = f"{ROOT}/assets/bg/{name}.mp4"
+    out = f"{ROOT}/assets/{BG}/{name}.mp4"
     os.makedirs(os.path.dirname(out), exist_ok=True)
     return subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                              "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", str(CRF),
@@ -572,14 +590,15 @@ def shot_frames(shot):
     rd = Reader(shot["src"], shot["at"], (n / FPS) * speed, CLEAN.get(shot.get("clean")))
     sw, sh, r = rd.sw, rd.sh, rd.r
     lv = shot_levels(shot)
-    nxt = neighbour(shot, +1) if shot.get("squares") else None
+    after = neighbour(shot, +1)
+    nxt = after if shot.get("squares") else None
     nxt_still = still_of(nxt) if nxt is not None else None
     for i in range(n):
         tc = (a + i + 0.5) / FPS                                   # the frame's centre on the film clock
         src = rd.frame((tc - shot["t0"]) * speed * r - 0.5)
         u = (i + 0.5) / n
         x = levelled(framed(src, frame_geometry(shot, sw, sh, u)), shot, lv)
-        x = bloomed(x, bloom_w(shot, tc))
+        x = bloomed(x, bloom_w(shot, tc, after))
         if shot.get("squares"):
             k0 = n - 3 * len(TILE_SEQ)
             if i >= k0:
@@ -596,13 +615,18 @@ def bake_scene(scene):
         return bake_mosaic(scene)
     enc = encoder(name)
     written = 0
+    counters = {}
     for shot in shots:
-        counter = Counter(shot["counter"], shot["t0"], shot["t1"]) if shot.get("counter") else None
+        counter = None
+        if shot.get("counter"):
+            if shot["counter"] not in counters:
+                counters[shot["counter"]] = Counter(shot["counter"], shot["t0"], shot["t1"])
+            counter = counters[shot["counter"]]
         n = 0
-        for i, k, x in shot_frames(shot):
-            img = look(x, k, shot.get("bw", False))
+        for i, k, x in (wall_frames(shot) if shot.get("wall") else shot_frames(shot)):
+            img = look(x, k, shot.get("bw", False), side=0.45 if shot.get("wall") else 1.0)
             if counter:
-                img = counter.apply(img, i)
+                img = counter.apply(img, k - f_of(counter.t0))
             if shot.get("fade_in"):
                 u = min(1.0, (k / FPS - shot["t0"]) / shot["fade_in"])
                 img = img * (u * u * (3 - 2 * u))
@@ -614,6 +638,63 @@ def bake_scene(scene):
     enc.wait()
     assert written == f_of(t1) - f_of(t0), (name, written, f_of(t1) - f_of(t0))
     return name, written
+
+
+# ------------------------------------------------------------------------------------------------------ the wall
+class TileStream:
+    """a tile's clip read frame by frame (60 fps, blended), cut to the tile and graded as the mosaic's tiles are"""
+
+    def __init__(self, key, sec, crop, tw, th, dur):
+        cx, cy, span = crop
+        self.rd = Reader(key, sec, dur + 0.2)
+        sw, sh, self.r = self.rd.sw, self.rd.sh, self.rd.r
+        ch = span * th / tw
+        self.x0 = int(round(min(max(cx - span / 2, 0), max(0, sw - span))))
+        self.y0 = int(round(min(max(cy - ch / 2, 0), max(0, sh - ch))))
+        self.x1, self.y1 = min(sw, self.x0 + int(round(span))), min(sh, self.y0 + int(round(ch)))
+        self.tw, self.th = tw, th
+        self.interp = cv2.INTER_AREA if (self.x1 - self.x0) > tw else cv2.INTER_LANCZOS4
+
+    def frame(self, i):
+        fr = self.rd.frame((i + 0.5) / FPS * self.r - 0.5)
+        im = cv2.resize(np.ascontiguousarray(fr[self.y0:self.y1, self.x0:self.x1]), (self.tw, self.th),
+                        interpolation=self.interp)
+        g = im.mean(axis=2, keepdims=True)
+        im = (g + (im - g) * 0.92 - 128) * 1.08 + 128
+        return np.clip(im / 255.0, 0, 1).astype(np.float32)
+
+    def close(self):
+        self.rd.close()
+
+
+def wall_frames(shot):
+    """the Rick Rubin reel's built picture ("and countless others"), for "a trillion-dollar empire": out of a white
+    flash, Buffett in the centre cell of a 3x3 wall on near-black, then the eight cells round him arrive one every
+    WALL_EVERY frames in reading order (each white for its first frame), and the finished wall holds"""
+    wall = E.WALLS[shot["wall"]]
+    a, b = f_of(shot["t0"]), f_of(shot["t1"])
+    n = b - a
+    tw, th = W // 3 - MG, H // 3 - MG
+    key, sec, crop = wall["center"]
+    centre = TileStream(key, sec, crop, tw, th, n / FPS)
+    cells = [(q, r) for r in range(3) for q in range(3) if (q, r) != (1, 1)]
+    streams = []
+    for j, ((q, r), (key, sec, crop)) in enumerate(zip(cells, wall["tiles"])):
+        f0 = 3 + j * E.WALL_EVERY
+        streams.append((q, r, f0, TileStream(key, sec, crop, tw, th, max(0.1, (n - f0) / FPS))))
+    for i in range(n):
+        tc = (a + i + 0.5) / FPS
+        x = np.full((H, W, 3), 10 / 255.0, np.float32)
+        for q, r, f0, st in [(1, 1, 0, centre)] + streams:
+            if i < f0:
+                continue
+            img = np.full((th, tw, 3), 246 / 255.0, np.float32) if (i == f0 and f0 > 0) else st.frame(i - f0)
+            x[r * (H // 3) + MG // 2:r * (H // 3) + MG // 2 + th, q * (W // 3) + MG // 2:q * (W // 3) + MG // 2 + tw] = img
+        x = bloomed(x, bloom_w(dict(shot, bloom_in=shot.get("bloom_in", 0.15)), tc))
+        yield i, a + i, x
+    centre.close()
+    for *_, st in streams:
+        st.close()
 
 
 # ------------------------------------------------------------------------------------------------------ the mosaic
@@ -712,6 +793,12 @@ def sheet():
                     c = cv2.resize(clip, (int(clip.shape[1] * sc), int(clip.shape[0] * sc)), interpolation=cv2.INTER_AREA)
                     im[28:28 + c.shape[0], (480 - c.shape[1]) // 2:(480 - c.shape[1]) // 2 + c.shape[1]] = c
                     tiles.append(label(im, f"mosaic {tile} {key} {sec:.1f}"))
+            continue
+        if shot.get("wall"):
+            wall = E.WALLS[shot["wall"]]
+            for key, sec, crop in [wall["center"]] + wall["tiles"]:
+                clip = tile_clip(key, sec + 0.4, crop, 0, 1, W // 3 - MG, H // 3 - MG)[0] * 255
+                tiles.append(label(cv2.resize(clip, (480, 270), interpolation=cv2.INTER_AREA), f"wall {key} {sec:.1f}"))
             continue
         sw, sh, _ = probe(src_path(shot["src"]))
         mid = shot["at"] + 0.5 * (shot["t1"] - shot["t0"]) * shot.get("speed", 1.0)
@@ -892,12 +979,161 @@ def build_audio():
           f"dialogue peak {np.abs(dia).max():.2f}, music peak {np.abs(mus).max():.2f}, mix peak {np.abs(mix).max():.2f}")
 
 
+# ------------------------------------------------------------------------------------------------------ version 3
+FOURRAWS = "music/fourraws.mp3"
+MW_NOVOX = "sep/out/htdemucs/mw_full/no_vocals.wav"           # the whole of My Way without its vocal, from song 0
+
+
+def shutter():
+    """a camera shutter for the soft flashes (the user's note 13): two short clicks 55 ms apart, noise band-passed to
+    1.4-7 kHz with fast decays, over a small low thump; seeded, so every build is the same"""
+    rng = np.random.default_rng(13)
+    n = int(0.16 * SR)
+    out = np.zeros(n, np.float32)
+    for t0, amp, dec in ((0.0, 1.0, 0.0055), (0.055, 0.62, 0.008)):
+        i0 = int(t0 * SR)
+        m = n - i0
+        spec = np.fft.rfft(rng.standard_normal(m))
+        fq = np.fft.rfftfreq(m, 1 / SR)
+        spec[(fq < 1400) | (fq > 7000)] = 0
+        burst = np.fft.irfft(spec, m).astype(np.float32)
+        burst /= np.abs(burst).max() + 1e-9
+        out[i0:] += amp * burst * np.exp(-np.arange(m) / (dec * SR)).astype(np.float32)
+    t = np.arange(n) / SR
+    out += (0.22 * np.sin(2 * np.pi * 95 * t) * np.exp(-t / 0.018)).astype(np.float32)
+    out = 0.32 * out / np.abs(out).max()
+    return np.stack([out, out * 0.94], axis=1)
+
+
+def build_audio_v3():
+    """version 3's mix (assets/audio/mix_v3a.wav or mix_v3b.wav): the dialogue, the clicks, and the music plan of the
+    version (tools/edl3.py, MUSIC3):
+      B  4 Raws (Rebel Phonk / the user's link) from film 0 at track 3.85, so its drop (12.20) lands on the name mosaic;
+         out under the song question. Then My Way as version 2: the instrumental under the answer, "I did it my way",
+         the instrumental under the voiceover (fitted to land "I faced it all"), the song, the last chord
+      A  4 Raws' drumless opening under the cold open only, out under the question. "I did it my way", then My Way's
+         opening soft under the mosaic and the first voiceover; on "world" ("The world is a great movie") the
+         instrumental drops in at the bridge (song 105.09) and runs under the job clip and the voiceover; after
+         "priceless" the song: "I faced it all ...", the last chord"""
+    M = E.MUSIC3
+    n = int(TOTAL * SR) + SR
+    dia = np.zeros((n, 2), np.float32)
+    speech = np.zeros(n, np.float32)
+    target = -20.0
+    for start, key, s0, s1, gain, tempo in DIALOGUE:
+        path, off = AUDIO_SRC[key]
+        x = fade(read_audio(f"{SCR}/{path}", s0 - off, s1 - off, tempo))
+        x *= 10 ** ((target - speech_level(x) + gain) / 20)
+        place(dia, start, x)
+        i = int(round(start * SR))
+        voiced = (np.abs(x).max(axis=1) > 0.003).astype(np.float32)
+        speech[i:i + len(x)] = np.maximum(speech[i:i + len(x)], voiced[:max(0, min(len(x), n - i))])
+    flashes = [s["t0"] for _, _, _, shots in SCENES if isinstance(shots, list) for s in shots if s.get("flash")]
+    for t in flashes:                                       # the click with each soft flash
+        place(dia, t - 0.01, shutter())
+    mus = np.zeros((n, 2), np.float32)
+    # 4 Raws: levelled on its body after the drop, so the drumless opening keeps its own quiet
+    fr_ref = read_audio(f"{SCR}/{FOURRAWS}", 12.2, 40.0)
+    fr = read_audio(f"{SCR}/{FOURRAWS}", M["fourraws_at"], M["fourraws_at"] + M["fourraws_out"][1] + 0.5)
+    fr *= 10 ** ((-21.0 - rms_db(fr_ref)) / 20)
+    env = np.ones(len(fr), np.float32)
+    a, b = int(M["fourraws_out"][0] * SR), int(M["fourraws_out"][1] * SR)
+    env[a:b] = np.linspace(1, 0, b - a) ** 1.5
+    env[b:] = 0
+    place(mus, 0.0, fade(fr * env[:, None], 0.0, 0.05))
+    # My Way
+    stem, s_off = MW_STEMS
+    mw_full = f"{SCR}/{MW}"
+    lvl = 10 ** ((-19.0 - rms_db(read_audio(mw_full, 98.0, 106.0))) / 20)
+    sh, p2_end, faced = M["mw_shift"], M["p2_end"], M["faced_film"]
+    p1_in, p2_in = 93.4, 99.05
+    p4_in = MW_FACED - (faced - p2_end)                       # 130.50
+    xf = 0.06
+    parts = [
+        (p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, 1.0),
+        (p2_in + sh, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf if M["version"] == "B" else 0.9, 1.0),
+    ]
+    if M["version"] == "B":
+        tempo3 = (p4_in - MW_WAY_END) / (p2_end - (MW_WAY_END + sh))
+        parts.append((MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3),
+                      xf, xf, 1.0))
+        parts.append((p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, 1.0))
+        note = f"the middle fitted x{tempo3:.4f}"
+    else:
+        bed0, world = M["bed_film"] - 0.25, M["world_film"]
+        drop_in = 105.09
+        parts.append((bed0, read_audio(f"{SCR}/{MW_NOVOX}", 0.0, world - bed0 + 0.05), 0.9, 0.12, 0.55))
+        pre = 0.10
+        run = p2_end + 0.30 - (world - pre)
+        parts.append((world - pre, read_audio(f"{SCR}/{MW_NOVOX}", drop_in - pre, drop_in - pre + run), pre, 0.6, 1.0))
+        parts.append((p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), 0.30, 0.35, 1.0))
+        note = f"the opening bed from {bed0:.2f}, the drop (song {drop_in}) on 'world' at {world:.2f}"
+    parts.append((M["coda_film"], read_audio(mw_full, MW_CODA, 274.0), 0.30, 1.2, 1.0))
+    mw = np.zeros((n, 2), np.float32)
+    for st, x, fa, fb, k in parts:
+        place(mw, st, fade(x * lvl * k, fa, fb))
+    # the song comes up under the Yahoo answer: low until Buffett says "My Way", full on "I did it my way"
+    a, c = int((p1_in + sh) * SR), int((p2_in + sh) * SR)
+    b = min(int(word_at("My", after=E.START["c_favs"]) * SR), c - int(0.3 * SR))
+    env = np.ones(n, np.float32)
+    env[a:b] = 0.18
+    env[b:c] = np.linspace(0.18, 1.0, c - b)
+    mus += mw * env[:, None]
+    print(f"  v3{M['version']}: 4 Raws from track {M['fourraws_at']}, out {M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; "
+          f"My Way 'I did it my way' at {p2_in + sh:.2f}, {note}, 'I faced it all' at {faced:.2f}, the chord at "
+          f"{M['coda_film']:.2f}; {len(flashes)} clicks")
+    # ducking under speech; the cold open a little higher; none under the Yahoo clip; A's drop less ducked
+    hop = SR // 100
+    d = speech[::hop]
+    sm = np.zeros_like(d)
+    for i in range(1, len(d)):
+        coef = 0.30 if d[i] > sm[i - 1] else 0.045
+        sm[i] = sm[i - 1] + coef * (d[i] - sm[i - 1])
+    sm = np.repeat(sm, hop)[:n]
+    depth = np.full(n, 10 ** (-11 / 20), np.float32)
+    depth[: int(E.START["c_open"] * SR + 8.35 * SR)] = 10 ** (-7 / 20)
+    depth[int((E.START["c_favs"] - 0.1) * SR): int((E.START["c_myway"] - 0.07) * SR)] = 1.0
+    if M["version"] == "A":
+        depth[int(M["world_film"] * SR): int(E.START["c_mill"] * SR)] = 10 ** (-8 / 20)
+    mus *= (1 - sm * (1 - depth))[:, None]
+    end = int(TOTAL * SR)
+    dia, mus = dia[:end], mus[:end]
+    tail = int(0.6 * SR)
+    mus[-tail:] *= np.linspace(1, 0, tail)[:, None] ** 2
+    os.makedirs(f"{ROOT}/assets/audio", exist_ok=True)
+    name = f"mix_v3{M['version'].lower()}"
+    tmp = f"{ROOT}/assets/audio/{name}_raw.f32"
+
+    def write(path, x):
+        x.astype(np.float32).tofile(tmp)
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", tmp,
+                        "-c:a", "pcm_s16le", path], check=True)
+        os.remove(tmp)
+
+    raw = f"{ROOT}/assets/audio/{name}_raw.wav"
+    write(raw, dia + mus)
+    meas = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", raw, "-af",
+                           "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                          capture_output=True, text=True).stderr
+    js = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
+    g = 10 ** ((-14.0 - float(js["input_i"])) / 20)
+    os.remove(raw)
+    mix = (dia + mus) * g
+    lim = 10 ** (-1.5 / 20)
+    a_ = np.abs(mix)
+    over = a_ > 0.7 * lim
+    mix[over] = np.sign(mix[over]) * (0.7 * lim + (lim - 0.7 * lim) * np.tanh((a_[over] - 0.7 * lim) / (lim - 0.7 * lim)))
+    write(f"{ROOT}/assets/audio/{name}.wav", mix)
+    print(f"audio: {name}.wav, gain {20 * np.log10(g):+.1f} dB to -14 LUFS (was {float(js['input_i']):.1f}); "
+          f"mix peak {np.abs(mix).max():.2f}")
+
+
 if __name__ == "__main__":
     assert SCR and os.path.isdir(SCR), "usage: prep.py <scratch>/wb [scene ...] [--audio] [--sheet] [--jobs N]"
     if "--sheet" in sys.argv:
         sheet()
     if "--audio" in sys.argv:
-        build_audio()
+        build_audio_v3() if V3 else build_audio()
     todo = [s for s in SCENES if (not ONLY or s[0] in ONLY)] if (ONLY or not ({"--sheet", "--audio"} & set(sys.argv))) else []
     if todo:
         todo.sort(key=lambda s: -(s[2] - s[1]))            # the longest first
