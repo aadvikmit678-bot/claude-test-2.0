@@ -35,6 +35,9 @@ NEW_SOURCES = {
     "min60":        ("new/min60.mp4", None),          # 60 Minutes: the library interview, the walk with Howard
     "conversation": ("new/conversation.mp4", None),   # the blue-wall interview
     "bfull":        ("new/bfull_mcd.mp4", None),      # Becoming Warren Buffett 203-245 s: the drive-thru (360p)
+    "tour_360":     ("new/tour_360.mp4", (40, 0, 512, 288)),   # CNN Money's tour of his office (360p); its bug
+                                                               # bottom-right (x 464-624, y 296-319) cropped off
+    "e_crowd":      ("doc/e_crowd.mp4", None),        # 2025 news interview; its banner from y 840
 }
 
 # the job clip: "The world is a great movie to watch ... And life is wonderful then." (note 14: cut after "then.")
@@ -83,27 +86,27 @@ def scenes_local(S, CHARLIE_BAND):
         ]),
         # ---------------------------------------------------------------------------------------------- the song
         "c_favs": (5.77, [
-            S(0.00, 2.75, "favs", 15.25, bloom_in=0.20, grad=0.55, **z3),
-            S(2.75, 5.77, "favs", 18.0, zoom=(1.0, 1.05), focus=(0.5, 0.4), bloom_out=0.12),
+            S(0.00, 2.7333, "favs", 15.25, bloom_in=0.20, grad=0.55, **z3),          # to the clip's cut at 17.985
+            S(2.7333, 5.77, "favs", 17.9833, zoom=(1.0, 1.05), focus=(0.5, 0.4), bloom_out=0.12),
         ]),
         "c_myway": (4.30, [
             S(0.00, 1.55, "advisor", 46.37, bloom_in=0.20, **z3),
             S(1.55, 2.78, "funniest", 0.2, grad=0.75, **z3),
-            S(2.78, 4.30, "archives", 5.0, zoom=(1.0, 1.05), focus=(0.5, 0.4), grad=0.55),
+            S(2.78, 4.30, "lasting", 24.9, grad=0.55, **z3),                          # the thumbs-up, lamp interview
         ]),
         # ---------------------------------------------------------------------------------------------- VO 1
         "c_name": (4.01, "mosaic"),
         "c_who": (12.08, [
             S(0.00, 1.04, "unreel", 4.6),                                                # "The Oracle of Omaha"
             S(1.04, 2.04, "e_window", 14.0, dim=0.6, **z3),
-            S(2.04, 2.62, "cbs560", 411.9, crop=(250, 0, 1000, 562), **z2),
-            S(2.62, 5.12, "life307", 82.0, dim=0.45, counter="c150", **z3),
+            S(2.04, 2.62, "funniest", 288.0, **z2),                                   # on stage with Gates
+            S(2.62, 5.12, "life307", 175.6, crop=(244, 90, 1440, 810), dim=0.45, counter="c150", **z3),  # face high
             S(5.12, 6.60, "becoming", 2.6, **z3),
             S(6.60, 7.12, "rebecca", 39.6, **z2),
             S(7.12, 7.98, "bfull", 7.1, **z3),                                         # note 9: ordering
             S(7.98, 8.92, "maurya", 64.6, **z2),
             S(8.92, 9.54, "maurya", 62.7, dim=0.6, **z2),
-            S(9.54, 10.34, "conversation", 40.0, crop=(130, 0, 1280, 720), grad=0.55, **z2),   # note 10
+            S(9.54, 10.34, "conversation", 39.70, crop=(130, 0, 1280, 720), grad=0.55, **z2),  # note 10 (from 40.57 another man)
             S(10.34, 12.08, "life307", 274.3, bloom_out=0.12, **z3),
         ]),
         # ---------------------------------------------------------------------------------------------- the job clip
@@ -128,19 +131,20 @@ def scenes_local(S, CHARLIE_BAND):
             S(1.03, 1.96, "e_signing", 0.5, **z3),
             S(1.96, 2.87, "e_mill", 5.0, bw=True, **z3),
             S(2.87, 3.78, "e_mill", 18.3, bw=True, **z3),
-            S(3.78, 4.73, "e_sign2", 3.0, grad=0.6, **z3),
+            S(3.78, 4.73, "tour_360", 65.6, crop=(40, 0, 512, 288), **z3),           # down his office corridor
             S(4.73, 6.13, "lasting", 712.0, wall="berkshire"),                          # notes 16, 17
             S(6.13, 7.43, "g_table", 4.0, **z3),
         ]),
         # notes 18, 19: the Charlie reel's own calls and cuts ("Charlie", then four fast ones), the squares into Munger
         "c_charlie": (5.34, [
-            S(0.00, 4.10, "charlie", 1.95, crop=CHARLIE_BAND, clean="charlie", squares=True, **z3),
-            S(4.10, 5.34, "e_munger", 6.0, **z3),
+            # from the clip's cut at 2.000 (before it, the red-jacket shot) to its cut at 6.100
+            S(0.00, 4.0833, "charlie", 2.0, crop=CHARLIE_BAND, clean="charlie", squares=True, **z3),
+            S(4.0833, 5.34, "e_munger", 6.0, **z3),
         ]),
         # ---------------------------------------------------------------------------------------------- VO 3
         # note 20: "$600 million" counts up over Buffett through the decades, a cut every half second
         "c_stake": (8.95, [
-            S(0.00, 2.17, "cbs560", 66.0, crop=(60, 0, 1048, 590), zoom=(1.0, 1.04), dim=0.42),
+            S(0.00, 2.17, "tour_360", 25.0, crop=(40, 0, 512, 288), zoom=(1.0, 1.04), dim=0.55),  # the framed ledger
             S(2.17, 3.56, "g_mill", 4.2, bw=True, dim=0.7, **z3),
             S(3.56, 4.08, "lasting", 140.0, crop=(232, 131, 1456, 819), dim=0.45, counter="c600"),
             S(4.08, 4.60, "lasting", 95.0, crop=(190, 0, 1600, 900), dim=0.45, counter="c600"),
@@ -150,7 +154,7 @@ def scenes_local(S, CHARLIE_BAND):
             S(5.76, 6.63, "min60", 28.0, crop=(320, 236, 1500, 844), dim=0.45, counter="c600"),
             S(6.63, 7.24, "life307", 72.4, **z2),
             S(7.24, 7.85, "advisor", 100.2, crop=(155, 40, 697, 392), **z2),
-            S(7.85, 8.95, "e_table", 13.3, bloom_out=0.12, **z3),
+            S(7.85, 8.95, "funniest", 393.0, bloom_out=0.12, **z3),                  # with Munger, the See's box
         ]),
         # ---------------------------------------------------------------------------------------------- VO 4
         "c_same": (15.48, [
@@ -165,7 +169,7 @@ def scenes_local(S, CHARLIE_BAND):
             S(10.20, 11.34, "e_letter", 4.0, **z3),
             S(11.34, 12.50, "rebecca", 6.0, **z3),
             S(12.50, 13.42, "maurya", 42.0, grad=0.6, **z3),
-            S(13.42, 14.60, "maurya", 35.72, zoom=(1.0, 1.04), grad=0.45),
+            S(13.42, 14.60, "advisor", 104.0, crop=(44, 16, 800, 450), grad=0.45, **z3),  # 2025, the Coca-Cola can
             S(14.60, 15.48, "life307", 251.7, grad=0.65, **z3),
         ]),
         # note 25: "99%" counts up over cuts of what he gave to; note 26: the voiceover ends on "priceless."
@@ -173,24 +177,24 @@ def scenes_local(S, CHARLIE_BAND):
             S(0.00, 0.30, "becoming", 47.0, dim=0.5, counter="c99"),
             S(0.30, 0.60, "becoming", 55.2, dim=0.5, counter="c99"),
             S(0.60, 0.88, "cbs560", 406.5, dim=0.5, counter="c99"),
-            S(0.88, 1.88, "becoming", 44.6, dim=0.5, counter="c99"),
+            S(0.88, 1.88, "becoming", 44.90, dim=0.5, counter="c99"),
             S(1.88, 2.72, "becoming", 50.7, **z3),
             S(2.72, 3.62, "becoming", 43.01, speed=0.98, **z3),
-            S(3.62, 4.88, "becoming", 36.2, **z3),
+            S(3.62, 4.88, "life307", 130.0, **z3),                                    # reading at his desk
             S(4.88, 6.07, "e_letter", 10.0, **z3),
             S(6.07, 7.85, "e_window", 4.5, zoom=(1.0, 1.04), dim=0.75),
-            S(7.85, 9.63, "becoming", 48.4, zoom=(1.0, 1.04), speed=0.75, dim=0.62),
+            S(7.85, 9.63, "life307", 116.95, zoom=(1.0, 1.04), speed=0.73),            # home movie, Warren and Susie
         ]),
         # ---------------------------------------------------------------------------------------------- the end
         # "I faced it all, and I stood tall, and did it my way": a cut on each line, the unreel's walk into the light
         # for "way", the end card over the lone tree
         "c_end": (20.80, [
-            S(0.00, 1.60, "advisor", 92.0, crop=(140, 30, 700, 394), **z3),
-            S(1.60, 3.58, "lasting", 106.0, crop=(190, 0, 1600, 900), **z3),
-            S(3.58, 4.80, "e_end", 4.3, **z3),
+            S(0.00, 1.60, "advisor", 91.75, crop=(140, 30, 700, 394), speed=0.84, **z3),  # the stage, to its dissolve
+            S(1.60, 3.58, "lasting", 596.0, crop=(250, 60, 1424, 801), **z3),        # the Terry lecture
+            S(3.58, 4.80, "funniest", 199.4, **z3),                                   # standing in his office
             S(4.80, 7.05, "funniest", 431.0, **z3),
-            S(7.05, 7.75, "cbs560", 555.7, crop=(180, 0, 1048, 590), grad=0.6, **z3),
-            S(7.75, 10.85, "e_table", 4.5, **z3),
+            S(7.05, 7.75, "life307", 238.9, **z3),                                    # thumbs up with a fan
+            S(7.75, 10.85, "cbs560", 168.0, **z3),                                    # the close-up, smiling (live)
             S(10.85, 13.25, "unreel", 13.3, grad=0.45, **z3),
             S(13.25, 20.80, "e_end", 9.2, speed=0.75, zoom=(1.0, 1.06), focus=(0.5, 0.55)),
         ]),
@@ -201,6 +205,14 @@ def apply(g):
     """replace edl.py's v2 names in its namespace `g` with this version's"""
     S, _words, CHARLIE_BAND = g["S"], g["_words"], g["CHARLIE_BAND"]
     g["SOURCES"].update(NEW_SOURCES)
+    # the name mosaic: L3 on one live shot up to the flip (becoming 22.4 ran into the doc's cut at 23.4 and its fade
+    # from black: a dark hole in the wall); L2 flips to another set-up (the HBO medium shot now carries $150 billion)
+    g["MOSAIC_TILES"]["L3"] = [(12, "lasting", 380.0, (840, 420, 760))]
+    g["MOSAIC_FLIP"]["L2"] = (4, "e_crowd", 7.0, (940, 470, 760))
+    # the centre tile under the name card: faces high, the chin well above the lines (they sat on his chin and lip);
+    # life307 229.72 is one shot to its cut at 232.83 (the tile needs 2.92 s), its credit (y from 925) left out
+    g["MOSAIC_TILES"]["C"] = [(0, "life307", 229.72, (819, 450, 800))]
+    g["MOSAIC_FLIP"]["C"] = (0, "cbs560", 149.5, (650, 439, 500))
     loc = scenes_local(S, CHARLIE_BAND)
     order = ORDER[V]
     start, t = {}, 0.0
@@ -240,9 +252,9 @@ def apply(g):
         return job_at + (t - JOB_IN) / JOB_TEMPO
 
     c0 = start["c_open"]
-    cold_pieces = [(c0 + 0.25, "best1", 64.87, 66.00), (c0 + 1.59, "best1", 67.10, 68.95),
+    cold_pieces = [(c0 + 0.25, "best1", 64.87, 66.14), (c0 + 1.59, "best1", 67.10, 68.95),
                    (c0 + 3.65, "best2", 123.82, 125.02), (c0 + 5.08, "best2", 125.98, 126.74),
-                   (c0 + 5.91, "best2", 126.84, 127.63), (c0 + 6.93, "best2", 128.37, 129.55)]
+                   (c0 + 5.91, "best2", 126.84, 127.80), (c0 + 6.93, "best2", 128.37, 129.55)]
     cold_open = [[(w["text"], at + w["src_start"] - a, at + w["src_end"] - a) for w in _words(n)
                   if a <= w["src_start"] < b] for at, n, a, b in cold_pieces]
     favs_at = start["c_favs"]
@@ -272,7 +284,7 @@ def apply(g):
 
     counters = {
         "c150": dict(values=["$1", "$9", "$27", "$48", "$71", "$92", "$110", "$126", "$138", "$146", "$150"],
-                     suffix=" billion", t_land=vo_film(7.68) - 0.03),
+                     suffix=" billion", t_land=vo_film(7.68) - 0.03, cy=900, size=200),
         "c600": dict(values=["$10,000", "$84,000", "$1 million", "$9 million", "$48 million", "$140 million",
                              "$290 million", "$430 million", "$530 million", "$585 million", "$600 million"],
                      suffix="", t_land=vo_film(29.95) - 0.03, cy=900, size=200),   # lower third, off his face
@@ -285,7 +297,7 @@ def apply(g):
     ch = start["c_charlie"]
     dialogue = [(at, "bestthing", a, b, 0.0, 1.0) for at, _, a, b in cold_pieces]
     dialogue += [(job_at, "job_voc", JOB_IN, JOB_OUT, 0.0, JOB_TEMPO), (favs_at, "favs", 15.25, 20.95, 0.0, 1.0),
-                 (ch, "charlie_voc", 1.95, 6.05, 0.0, 1.0)]
+                 (ch, "charlie_voc", 2.0, 6.0833, 0.0, 1.0)]
     dialogue += [(off + a, "vo", a, b, 0.0, 1.0) for off, a, b in vo_pieces]
 
     # My Way, as song time -> film time (see prep.build_audio_v3)
@@ -294,7 +306,7 @@ def apply(g):
     music = dict(
         version=V,
         fourraws_at=3.85 if V == "B" else 0.66,                  # 4 Raws' track time at film 0
-        fourraws_out=(start["c_favs"] - 0.34, start["c_favs"] + 0.70),
+        fourraws_out=(start["c_favs"] - 0.34, start["c_favs"] + 0.30),
         mw_shift=mw_shift,                                      # film = song + mw_shift through "I did it my way"
         faced_film=faced,                                       # "I faced it all" (song 131.03)
         p2_end=faced - 0.53,                                     # the song (full mix) from 130.50 here

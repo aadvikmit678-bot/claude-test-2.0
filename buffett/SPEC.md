@@ -109,11 +109,19 @@ pictures are baked once (`assets/bg3`) and shared.
   across 5 shots for $600 million and 4 for 99%. They sit in the lower third, under the faces: Instrument Serif 200 px
   centred at y 900 (the roll's band 766–1034), the lead-in ("grew into a stake / worth over", "he pledged / more than")
   at y 730 just above it. The two tight close-ups under $600 million are framed lower so the chin ends above the
-  lead-in: archives95 crop (385, 217, 1535, 863), min60 crop (320, 236, 1500, 844).
-- **Music:** A: 4 Raws from track 0.66 (its drumless opening) out by 9.05; "I did it my way"; My Way's opening,
-  instrumental and low, from 19.83; its bridge (song 105.09, no vocals) drops on "world" at 35.20. B: 4 Raws from
-  track 3.85, so its drop (12.20) lands on the mosaic at 8.35, out at 57.13–58.17; then My Way as version 2. Both:
-  "I faced it all" at 93.06, the last chord at 105.30, the mix at −14 LUFS.
+  lead-in: archives95 crop (385, 217, 1535, 863), min60 crop (320, 236, 1500, 844). $150 billion sits there too (at
+  y 470 it lay across his glasses), over life307 175.6 cropped (244, 90, 1440, 810) so his face is high, its lead-in
+  "A man worth around" at y 730.
+- **Clip times:** each background clip's `data-start` and `data-duration` are whole microseconds, floored from its
+  frame number, so a clip starts at or just before its first frame and ends exactly where the next begins. Rounded to
+  4 decimals, a start could land a hair after its frame (the scene then showed one frame late) and a seam could leave
+  one frame in no clip (a black frame).
+- **Music:** A: 4 Raws from track 0.66 (its drumless opening), 6 dB up, out 8.01–8.65; "I did it my way" from 13.98,
+  its "way" fading over 0.6 s; My Way's opening, instrumental and low, from 19.58; its bridge (song 105.09, no vocals)
+  drops on "world" at 35.20, crossfaded, ducked 10 dB under the job clip. B: 4 Raws from track 3.85, so its drop (12.20)
+  lands on the mosaic at 8.35, out at 57.13–57.77; then My Way as version 2 ("I did it my way" from 63.09). Both: no
+  ducking under the song question and "I did it my way"; "I faced it all" at 93.06, the ending 3.5 dB lower than
+  before against the body; the last chord at 105.30; the mix at −14 LUFS.
 - **Type:**
   - The cold open and the song question (the Palmer Luckey reel, `REFERENCES_v3.md`): TeX Gyre Heros Bold 125 px,
     −0.07 em, the block scaled 1.067 wide; lowercase but the sentence's first word; one or two words a line, 2–4 lines,

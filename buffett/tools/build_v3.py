@@ -234,8 +234,8 @@ FAVS = [  # "What is your favorite all-time song?" "It's undoubtedly, it's My Wa
 
 
 # ------------------------------------------------------------------------------------------------------ Charlie
-CHARLIE_CALLS = (0.20, 1.13, 1.95, 2.60, 3.52)     # his five calls on c_charlie's clock (the clip at its own pace)
-CHARLIE_CUT = 4.10                                  # the cut to Munger
+CHARLIE_CALLS = (0.15, 1.08, 1.90, 2.55, 3.47)     # his five calls on c_charlie's clock (the clip at its own pace, from 2.000)
+CHARLIE_CUT = 4.0833                                # the cut to Munger (the clip's own cut at 6.100)
 CHARLIE_Y = 540
 CHARLIE_Y_LAST = 860      # the last call, as the squares open on Munger's close-up: under his face
 CAPS_INK = {False: ("#F3F1EC", B.GLOW_CAPS), True: ("#2B2622", "none")}
@@ -301,15 +301,15 @@ Y_DECADES = 860       # note 24: "for decades" under the headline (a newspaper n
 def scene_groups(scene, g, vo, job):
     """version 2's groups for one scene, on this version's clock"""
     if scene == "c_name":
-        g.add(vo, "@Warren @Buffett", s=1.5)
-        g.add(vo, "was the !greatest | *investor | of all ~time", end=at("c_who", 0))
+        g.add(vo, "@Warren @Buffett", s=1.5, y=905)
+        g.add(vo, "was the !greatest | *investor | of all ~time", end=at("c_who", 0), y=905)   # below his chin
     elif scene == "c_who":
-        g.add(vo, "The *Oracle of", y=950)                    # his face fills the frame (the unreel's close-up)
+        g.add(vo, "The *Oracle of", y=130, s=0.85)          # his face fills the frame: above his brows (it sat on his lip)
         g.add(vo, "*Omaha", s=1.4)
-        g.add(vo, "A man worth around", end=at("c_who", 5.12), y=262, x=1440)   # above the counter, off his face at the
-                                                                                # Fortune lectern
+        g.add(vo, "A man worth around", end=at("c_who", 5.12), y=730)   # above the counter, which sits in the lower
+                                                                  # third under his face (it crossed his eyes)
         vo.skip("$150 billion")
-        g.add(vo, "who still !counted | his *change | at a @McDonald's | ~drive-thru | with a / *cherry *coke | "
+        g.add(vo, "who still !counted | his *change | at a @McDonald's | ~drive-thru | with a / *Cherry *Coke | "
                   "in one ~hand")
         g.add(vo, "and a $20", x=480)                         # note 10's clip: his face right of centre
         g.add(vo, "flip *phone | in the other", end=scene_end("c_who"), x=1540, y=700)   # note 11: beside his profile
@@ -318,15 +318,17 @@ def scene_groups(scene, g, vo, job):
         g.add(job, "to !watch", x=860, y=450)                # in the car: above and left of his profile
         g.add(job, "but you don't want", y=230)              # on the dark car roof: the centre line crosses his glasses and the sky
         g.add(job, "to !sleepwalk | through ~life | The !important | thing to do | is to look for | the *job")
-        g.add(job, "you would !take | if you didn't | !need a *job", end=at("c_job", 9.14), y=720)
-        g.add(job, "And *life | is !wonderful then", end=scene_end("c_job"), x=1440, y=330)   # the laughing close-up
+        g.add(job, "you would !take | if you didn't | !need a *job", end=at("c_job", 9.14), x=1400, y=900)   # on the
+                                                                  # dark door and dash, right of his profile
+        g.add(job, "And *life | is !wonderful / then", end=scene_end("c_job"), x=1440, y=330)   # the laughing close-up
                                                                                             # fills the left
         job.done()
     elif scene == "c_mill":
         g.add(vo, "The same *man took", end=at("c_mill", 1.07))
         vo.skip("Berkshire Hathaway")                         # the sign on the mill says it
-        g.add(vo, "a !failing | *textile *mill | and turned it into")
-        g.add(vo, "a !trillion-dollar | *empire", y=230)      # note 16's wall: over the night-airport tile, off the faces
+        g.add(vo, "a !failing | *textile *mill")
+        g.add(vo, "and turned it into", y=200)               # over the corridor's ceiling, above him
+        g.add(vo, "a !trillion-dollar | *empire", y=230, s=0.88)      # note 16's wall: over the night-airport tile, off the faces
         g.add(vo, "with his longtime | ~partner", end=scene_end("c_mill"))
     elif scene == "c_charlie":
         g.add(vo, "@Charlie @Munger", end=scene_end("c_charlie"), y=950, x=1400)   # a name super off his close-up
@@ -341,10 +343,11 @@ def scene_groups(scene, g, vo, job):
         g.sung("~my ~way", (m + 2.08, m + 2.81), end=m + 4.25)
     elif scene == "c_same":
         g.add(vo, "Through all of it", x=1560, y=800)           # off his face, over the dark shade on the right
-        g.add(vo, "he never !changed | He lived | in the same *house | he !bought | in *1958 | for $31,500 | He !drove | "
+        g.add(vo, "he never / !changed", x=1600, y=700)      # on the dark backdrop right of his head (it crossed his mouth)
+        g.add(vo, "He lived | in the same *house | he !bought | in *1958 | for $31,500 | He !drove | "
                   "himself to *work | and wrote his own | ~letters | to *shareholders | Same @Cadillac")
-        g.add(vo, "same / *cherry *coke", y=860)              # under the can, off his face
-        g.add(vo, "for ~decades", y=Y_DECADES)
+        g.add(vo, "same / *Cherry *Coke", y=860)              # under the can, off his face
+        g.add(vo, "for ~decades", x=420, y=540)   # the blue wall left of him (2025)
         g.add(vo, "And in the end", end=scene_end("c_same"))
     elif scene == "c_give":
         g.add(vo, "he !pledged | more than", end=at("c_give", 1.88), y=730)   # above the counter (99%), under the faces

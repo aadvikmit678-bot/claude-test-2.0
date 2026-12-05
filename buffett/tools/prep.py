@@ -202,10 +202,15 @@ def charlie_boxes():
             ys, xs = np.nonzero(ok[lab])
             found[k] = (xs.min() + rx0, ys.min() + ry0, xs.max() + rx0 + 1, ys.max() + ry0 + 1)
         for k in range(len(zs)):
-            near = [found[j] for j in range(k - 2, k + 3) if j in found]
-            if near:
-                _CBOX[k] = (min(n[0] for n in near) - 14, min(n[1] for n in near) - 13,
-                            max(n[2] for n in near) + 14, max(n[3] for n in near) + 13)
+            cand = [j for j in range(k - 2, k + 3) if j in found]
+            if not cand:
+                continue
+            # joined only with the frames where the name sits in the same place: the union of its two places (where it
+            # jumps, at the reel's cuts) made a box over the table and the wall, refilled as a streak or a pale block
+            ref = found[k] if k in found else found[min(cand, key=lambda j: abs(j - k))]
+            near = [found[j] for j in cand if abs(found[j][1] - ref[1]) < 20]
+            _CBOX[k] = (min(n[0] for n in near) - 14, min(n[1] for n in near) - 13,
+                        max(n[2] for n in near) + 14, max(n[3] for n in near) + 13)
     return _CBOX
 
 
@@ -825,9 +830,9 @@ def read_audio(path, t0=None, t1=None, tempo=1.0):
     cmd = ["ffmpeg", "-nostdin", "-v", "error"]
     if t0 is not None:
         cmd += ["-ss", f"{max(0.0, t0):.4f}"]
+    if t1 is not None:                  # an input option: the source span t0..t1, whatever the tempo makes of it
+        cmd += ["-t", f"{t1 - max(0.0, t0 or 0.0):.4f}"]
     cmd += ["-i", path]
-    if t1 is not None:
-        cmd += ["-t", f"{t1 - max(0.0, t0):.4f}"]
     af = [] if abs(tempo - 1.0) < 1e-6 else [f"atempo={tempo:.6f}"]
     cmd += (["-af", ",".join(af)] if af else []) + ["-ac", "2", "-ar", str(SR), "-f", "f32le", "-"]
     raw = subprocess.run(cmd, capture_output=True, check=True).stdout
@@ -1017,6 +1022,7 @@ def build_audio_v3():
          "priceless" the song: "I faced it all ...", the last chord"""
     M = E.MUSIC3
     n = int(TOTAL * SR) + SR
+    END_K = 10 ** (-3.5 / 20)                               # the ending's level against the film
     dia = np.zeros((n, 2), np.float32)
     speech = np.zeros(n, np.float32)
     target = -20.0
@@ -1035,7 +1041,7 @@ def build_audio_v3():
     # 4 Raws: levelled on its body after the drop, so the drumless opening keeps its own quiet
     fr_ref = read_audio(f"{SCR}/{FOURRAWS}", 12.2, 40.0)
     fr = read_audio(f"{SCR}/{FOURRAWS}", M["fourraws_at"], M["fourraws_at"] + M["fourraws_out"][1] + 0.5)
-    fr *= 10 ** ((-21.0 - rms_db(fr_ref)) / 20)
+    fr *= 10 ** ((-21.0 - rms_db(fr_ref) + (6.0 if M["version"] == "A" else 0.0)) / 20)   # A: +6 dB, the opening alone
     env = np.ones(len(fr), np.float32)
     a, b = int(M["fourraws_out"][0] * SR), int(M["fourraws_out"][1] * SR)
     env[a:b] = np.linspace(1, 0, b - a) ** 1.5
@@ -1051,24 +1057,24 @@ def build_audio_v3():
     xf = 0.06
     parts = [
         (p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, 1.0),
-        (p2_in + sh, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf if M["version"] == "B" else 0.9, 1.0),
+        (p2_in + sh, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf if M["version"] == "B" else 0.6, 1.0),
     ]
     if M["version"] == "B":
         tempo3 = (p4_in - MW_WAY_END) / (p2_end - (MW_WAY_END + sh))
         parts.append((MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3),
                       xf, xf, 1.0))
-        parts.append((p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, 1.0))
+        parts.append((p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, END_K))
         note = f"the middle fitted x{tempo3:.4f}"
     else:
         bed0, world = M["bed_film"] - 0.25, M["world_film"]
         drop_in = 105.09
         parts.append((bed0, read_audio(f"{SCR}/{MW_NOVOX}", 0.0, world - bed0 + 0.05), 0.9, 0.12, 0.55))
         pre = 0.10
-        run = p2_end + 0.30 - (world - pre)
-        parts.append((world - pre, read_audio(f"{SCR}/{MW_NOVOX}", drop_in - pre, drop_in - pre + run), pre, 0.6, 1.0))
-        parts.append((p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), 0.30, 0.35, 1.0))
+        run = p2_end + 0.18 - (world - pre)
+        parts.append((world - pre, read_audio(f"{SCR}/{MW_NOVOX}", drop_in - pre, drop_in - pre + run), pre, 0.45, 1.0))
+        parts.append((p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), 0.30, 0.35, END_K))
         note = f"the opening bed from {bed0:.2f}, the drop (song {drop_in}) on 'world' at {world:.2f}"
-    parts.append((M["coda_film"], read_audio(mw_full, MW_CODA, 274.0), 0.30, 1.2, 1.0))
+    parts.append((M["coda_film"], read_audio(mw_full, MW_CODA, 274.0), 0.30, 1.2, END_K))
     mw = np.zeros((n, 2), np.float32)
     for st, x, fa, fb, k in parts:
         place(mw, st, fade(x * lvl * k, fa, fb))
@@ -1092,9 +1098,9 @@ def build_audio_v3():
     sm = np.repeat(sm, hop)[:n]
     depth = np.full(n, 10 ** (-11 / 20), np.float32)
     depth[: int(E.START["c_open"] * SR + 8.35 * SR)] = 10 ** (-7 / 20)
-    depth[int((E.START["c_favs"] - 0.1) * SR): int((E.START["c_myway"] - 0.07) * SR)] = 1.0
+    depth[int((E.START["c_favs"] - 0.1) * SR): int((E.START["c_myway"] + 4.30 - 0.30) * SR)] = 1.0
     if M["version"] == "A":
-        depth[int(M["world_film"] * SR): int(E.START["c_mill"] * SR)] = 10 ** (-8 / 20)
+        depth[int(M["world_film"] * SR): int(E.START["c_mill"] * SR)] = 10 ** (-10 / 20)
     mus *= (1 - sm * (1 - depth))[:, None]
     end = int(TOTAL * SR)
     dia, mus = dia[:end], mus[:end]

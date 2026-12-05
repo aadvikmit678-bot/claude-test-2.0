@@ -563,8 +563,14 @@ def index():
     vids = []
     for i, (name, t0, t1, _) in enumerate(E.SCENES):
         a, b = round(t0 * FPS), round(t1 * FPS)
-        vids.append(f'      <video id="v-{name}" class="clip" src="assets/bg/{name}.mp4" data-start="{r4(a / FPS)}" '
-                    f'data-duration="{r4((b - a) / FPS)}" data-track-index="1" muted playsinline '
+        # Frame-exact clip times: floor to the microsecond, so a clip starts at or just before its first frame
+        # and ends exactly where the next one starts. Four-decimal rounding (34.5167 after 34.5166) left a frame
+        # in neither clip: a black frame at the seam.
+        s_us, e_us = (a * 1_000_000) // FPS, (b * 1_000_000) // FPS
+        start, dur = f"{s_us // 1_000_000}.{s_us % 1_000_000:06d}", e_us - s_us
+        duration = f"{dur // 1_000_000}.{dur % 1_000_000:06d}"
+        vids.append(f'      <video id="v-{name}" class="clip" src="assets/bg/{name}.mp4" data-start="{start}" '
+                    f'data-duration="{duration}" data-track-index="1" muted playsinline '
                     f'style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>')
     hosts = []
     for i, (cid, kind) in enumerate((("titles", "graphics"), ("captions", "captions"), ("grain", "graphics"))):

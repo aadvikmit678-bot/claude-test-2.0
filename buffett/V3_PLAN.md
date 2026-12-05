@@ -64,7 +64,42 @@ no money backgrounds; captions without commas or full stops; no sound effects ex
   "yourself" off his chin onto his dark shoulder; "but you don't want" up onto the dark car roof
 - [x] render both (A 17 min 46 s, B 22 min 19 s; both 289 MiB, 1:53.45 at 60 fps; A −14.9 LUFS, B −14.7 LUFS), verify,
   deliver
-- [ ] the review of both renders (an independent frame-by-frame pass per version, each finding checked again at full
-  size). Fixed so far: the song question moved lower and left (centre y 640, x 200), beside the interviewer's ear: at
-  y 385 his head leaned onto "is" and "favorite" (B 58.75)
+- [x] the review of both renders (an independent frame-by-frame pass per version, each finding checked again at full
+  size). The song question moved lower and left (centre y 640, x 200), beside the interviewer's ear: at y 385 his head
+  leaned onto "is" and "favorite" (B 58.75). Every other confirmed finding is fixed:
+  - **Black frames at two seams** (A 34.52 and 83.02, B 48.52 and 83.02): the clip times were rounded to 4 decimals, so
+    one clip ended at 34.5166 and the next began at 34.5167, and frame 2071 (34.516667) fell in neither. `build.py`
+    now writes microsecond times floored from the frame number; each clip ends exactly where the next begins.
+  - **Stills (a photo or a page under a slow push; after the push is fitted out nothing moves), replaced with live
+    footage:** the FORTUNE photo under "A man worth around" → Buffett on stage with Gates (funniest 288.0); the painted
+    Berkshire Hathaway sign (e_sign2) → down his office corridor (CNN Money's tour, 65.6); the stock certificate under
+    "A $10,000 investment" → his framed ledger on the office wall (the tour, 25.0); the Coke newspaper clipping under
+    "for decades" → the 2025 meeting's Coca-Cola can (advisor 104.0); the held desk image under "In the last of his
+    letters" → him reading at his desk (life307 130.0); the archival photo under "but also priceless" → the home movie
+    of Warren and Susie (life307 116.95); the frozen clapping crowd → his office (funniest 199.4); the Medal of Freedom
+    photo under "and did it" → the fan's thumbs-up (life307 238.9).
+  - **Repeats removed** (the same take twice): e_table under "60 years" and under "my way" → Buffett and Munger with the
+    See's box (funniest 393.0) and the smiling close-up (cbs560 168.0); the Georgetown lecture under $600 million and
+    under "it all" → the Terry lecture (lasting 596.0); the cold open's archives interview again under "I did it my way"
+    → the lamp interview's thumbs-up (lasting 24.9).
+  - **The end's first shot** ran into its source's own dissolve to the crowd: advisor 91.75 at 0.84 ends before it.
+  - **$150 billion** lay across his glasses: the counter is in the lower third (200 px, y 900) like the other two, over
+    a shot framed with the face high (life307 175.6). Its soft white first step is the counter preset's, kept.
+  - **The name mosaic:** L3 ran into its documentary's cut and fade from black (a dark hole in the wall): one live shot
+    now (lasting 380.0). L2 flips to a 2025 news interview (e_crowd 7.0). The centre tile under the name has his face
+    high, the lines well below his chin (life307 229.72, its credit left out), flipping to cbs560 149.5.
+  - **Ghost frames at clip cuts:** the song answer's second shot starts on the clip's own cut (17.983), the Charlie clip
+    starts on its cut at 2.000 (the red-jacket shot leaked a frame) and leaves on its cut at 6.083; "conversation" from
+    39.70 (at 40.57 another man walks in).
+  - **The Charlie clip's burned-in "Charlie":** the patch box is set per frame from the detections at the same place
+    (it had joined two caption positions across a cut into one pale streak).
+  - **Sound:** the cold open's "do" and "anything" kept to their ends (best1 to 66.14, best2 to 127.80); 4 Raws
+    out by 0.30 s after the question starts; the Charlie dialogue cut to match its picture; the ending 3.5 dB lower
+    against the body; no ducking under the song question and "I did it my way" (the bed pumped); A: 4 Raws 6 dB up
+    under the cold open, "way" fades in 0.6 s, the drop on "world" crossfades and ducks 10 dB.
+  - **Type off faces:** the name lines at y 905; "The Oracle of" above his brows (y 130); $150 billion in the lower
+    third (200 px, y 900) like the other counters, "A man worth around" just above; the job clip's "you would take / if
+    you didn't / need a job" at x 1400, y 900 and "And life is wonderful then" at x 1440, y 330; "and turned it into"
+    at y 200 and "a trillion-dollar empire" at y 230; "he never changed" at x 1600, y 700; "same Cherry Coke" at y 860;
+    "for decades" at x 420, y 540. "Cherry Coke" is capitalised.
 - [ ] re-render both with the review's fixes, verify, deliver, commit
