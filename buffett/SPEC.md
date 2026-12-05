@@ -25,7 +25,7 @@
 - **Look:** warm faded grade, mist and bloom, soft sides, a little lens fringe and vignette, paper fibre, dust at 15 Hz and fine grain at 30 Hz. A white bloom marks each section change.
 - **Contrast under the type:**
   - `dim=k` darkens the whole shot;
-  - `grad=k` darkens only the lower frame, easing from 1 at 42 % of the height to k at 92 % (smoothstep), so faces keep their light.
+  - `grad=k` darkens only the lower frame, easing from 1 at 42 % of the height to k at 92 % (smoothstep), so faces keep their light. The face close-up under "and a $20" (37.86–38.66) has `grad=0.55`.
 - **Counters (preset counter-roll):**
   - Instrument Serif 250 px, centred on y 470.
   - A soft white first step of 5 frames, then 12 fps steps on an ease-out cubic. The figure lands on its word.
@@ -60,14 +60,21 @@ Taken from the Version Zero reels r2 (Ralph Lauren / Virgil Abloh) and r1 (Rick 
 - **Groups:**
   - One to three words at a time, centred on the frame (y 540) over the subject.
   - Small words sit tight above a big one ("Printed his / logo"): the big line tucks up by 0.2 of its size.
-  - Above a counter, the group sits at y 326.
+  - Above a counter, the group sits at y 262, clear of the roll (its smear fills y 303–637) and close above the landed figure.
+  - My Way's sung lines sit low, at y 900, over the dark of the jackets and the stage.
+- **Height (`build_v2.py`, `Groups.flush`):**
+  - When the picture under the centre is half light and half dark, the group moves to the nearest clean height: 760, 330, 860, then 230.
+  - Inside one shot a group keeps the last group's height, so the words do not jump.
+  - Clean means less than 12 % of the words' box is lost: above 0.70 lightness under white type, below 0.42 under dark type, in every shot under the group.
+  - Set by hand: "Charlie Munger" at 590 (under the microphone's head), "Through all of it" and "he taught us" at 330.
 - **Timing:**
   - Each word comes in on its spoken onset: a 0.12 s fade from a 3 px blur.
   - A group is replaced by the next one: a 0.08 s fade ending at the next onset. With nothing after it, a group stays 0.8 s past its last word.
 - **Colour:**
   - White, with a thin red/cyan fringe (1.2–2.6 px, 0.42 alpha) and a soft white glow (0.15 and 0.42 of the size).
+  - The glow is full over dark pictures (lightness up to 0.35) and gone by 0.55: over a mid-light picture a white glow only lightens the ground round each letter and washes the word out.
   - Dark brown-grey #2B2622 with only the fringe where the picture under the words is near white: the 70th percentile of the words' box above 0.72 (0.64 for a group of only small regular words).
-  - The colour is chosen for each shot under the group. At a cut that changes it, the group's colour switches with the cut.
+  - The colour and the glow are chosen for each shot under the group. At a cut that changes them, they switch with the cut. A shot under the group for less than 0.12 s at either end (the next picture arriving a few frames early) changes nothing.
 - **Kept from version 1:**
   - His clips: the cold open, "Charlie" and the song answer.
   - The counters.

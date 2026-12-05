@@ -13,7 +13,7 @@ There are two versions of the film. They share the same pictures, sound and coun
 | 1 | `buffett/` | Uses the type of the Metro Media cut and the edit references. Over his own clips: bold Helvetica caps (TeX Gyre Heros Bold) that build word by word. Over the voiceover: Instrument Serif with a white glow. |
 | 2 | `buffett_v2/` | Uses the type of the two Version Zero reels (the Ralph Lauren / Virgil Abloh reel and the Rick Rubin reel). One to three words at a time, centred, with Helvetica, Times, bold italic and typed-in money mixed in each line. His clips keep version 1's caps, and the counters ($150 billion, $600 million, 99%) are the same in both versions. |
 
-`buffett_v2/assets` is a link to `buffett/assets`, so both versions read the same baked backgrounds, mix and fonts.
+In this repository `buffett_v2/assets` is a link to `buffett/assets`, so both versions read the same baked backgrounds, mix and fonts. A packed copy of either version holds the files themselves and opens on its own.
 
 ## Rebuild
 
