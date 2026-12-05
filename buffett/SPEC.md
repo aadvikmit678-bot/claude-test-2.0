@@ -123,7 +123,8 @@ pictures are baked once (`assets/bg3`) and shared.
     A group fades in 0.18 s ending on the next group's first onset, or to 0.3 over the 0.15 s before a cut. The word
     gap is the font's own space at 125 px with the tracking (about 26 px before the 1.067 scale). Each group sits beside
     his face in its shot (its own edge where needed: "So the best investment" at 1760, "is to be" at 1500 on the grey
-    wall; "yourself" on the right at y 760, on his dark shoulder while he reads), and its ink follows the picture under it: #E6E3E5, or #262123 where the 70th percentile of the picture's
+    wall; "yourself" on the right at y 760, on his dark shoulder while he reads; the song question left-aligned at x 200 and
+    centred at y 640, beside the interviewer's ear and jaw: higher up, his head leans onto "is" and "favorite"), and its ink follows the picture under it: #E6E3E5, or #262123 where the 70th percentile of the picture's
     brightness under the block is above 0.62, switching at a cut.
   - "Charlie" (note 18): Heros Bold caps 112 px at the centre of the frame on each of his five calls (0.20, 1.13,
     1.95, 2.60, 3.52 on the scene's clock), each replacing the last; dark over the white-walled shot. The last call sits

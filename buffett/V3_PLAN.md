@@ -62,4 +62,9 @@ no money backgrounds; captions without commas or full stops; no sound effects ex
   counters moved to the lower third (200 px, centre y 900) with the two tight close-ups framed lower, their lead-ins
   ("worth over", "more than") just above them; "to watch" off his glasses; the last "Charlie" under Munger's face;
   "yourself" off his chin onto his dark shoulder; "but you don't want" up onto the dark car roof
-- [ ] render both, verify, deliver, commit
+- [x] render both (A 17 min 46 s, B 22 min 19 s; both 289 MiB, 1:53.45 at 60 fps; A −14.9 LUFS, B −14.7 LUFS), verify,
+  deliver
+- [ ] the review of both renders (an independent frame-by-frame pass per version, each finding checked again at full
+  size). Fixed so far: the song question moved lower and left (centre y 640, x 200), beside the interviewer's ear: at
+  y 385 his head leaned onto "is" and "favorite" (B 58.75)
+- [ ] re-render both with the review's fixes, verify, deliver, commit

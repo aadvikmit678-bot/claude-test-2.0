@@ -226,7 +226,8 @@ COLD = [  # "The best thing you can do is to be exceptionally good at something.
     ("yourself.", "r", 760),                              # he reads, tilted down: on his dark shoulder, off his chin
 ]
 FAVS = [  # "What is your favorite all-time song?" "It's undoubtedly, it's My Way."
-    ("What is / your / favorite / all-time / song?", "l", PAL_Y),   # narrow, left of the interviewer's head
+    ("What is / your / favorite / all-time / song?", "l", 640, 200),  # beside his ear and jaw: higher up, his head
+                                                          # leans left onto "is" and "favorite" (x 610 by 58.75 in B)
     ("It's / undoubtedly,", "l", 660),                    # left of Buffett's close-up
     ("it's / My Way.", "l", 660),
 ]
