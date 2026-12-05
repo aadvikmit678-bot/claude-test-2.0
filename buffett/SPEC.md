@@ -137,7 +137,13 @@ pictures are baked once (`assets/bg3`) and shared.
   - "Charlie" (note 18): Heros Bold caps 112 px at the centre of the frame on each of his five calls (0.20, 1.13,
     1.95, 2.60, 3.52 on the scene's clock), each replacing the last; dark over the white-walled shot. The last call sits
     at y 860, under Munger's face as the squares open on him.
-  - Everything else: version 2's groups, re-timed. Moved off his face: "The Oracle of" (y 950), "flip phone / in the
-    other" (x 1540, y 700, note 11), "Through all of it" (x 1560, y 800), "and did it" (x 330, y 760), "to watch"
-    (x 860, y 450, above and left of his profile in the car), "but you don't want" (y 230, on the dark car roof: the
-    centre line crossed his glasses and the bright sky).
+  - Everything else: version 2's groups, re-timed. Moved off faces and off light patches: "The Oracle of" (y 130,
+    above his brows); the name lines (y 905, below his chin); "A man worth around" (y 730, above the $150 billion
+    counter); "flip phone / in the other" (x 1540, y 700, note 11); "to watch" (x 860, y 450, above and left of his
+    profile in the car); "but you don't want" (y 230, on the dark car roof: the centre line crossed his glasses and the
+    bright sky); "you would take / if you didn't / need a job" (x 1400, y 900, on the dark door and dash); "And life is
+    wonderful then" (x 1440, y 330, right of the laughing close-up); "and turned it into" (y 760, on his dark back:
+    at y 200 the corridor's ceiling light washed it out); "a trillion-dollar empire" (y 230, over the night-airport
+    tile); "Through all of it" (x 1560, y 800); "he never changed" (x 1600, y 700); "same Cherry Coke" (y 860, under
+    the can); "for decades" (x 420, y 540, the blue wall left of him); "but also priceless" (x 760, y 250, in the dark
+    between Warren's and Susie's heads); "and did it" (x 330, y 760).

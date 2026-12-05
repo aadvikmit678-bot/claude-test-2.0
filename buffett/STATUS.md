@@ -23,7 +23,10 @@
 The machine has 4 cores and about 2 GB of free disk.
 
 - **Frame cache:** the renderer extracts every frame of the backgrounds into `/tmp/hyperframes-extract-cache-0`
-  (about 1.1 GB for version 3's 12 scenes), whatever `--start` / `--end` say. Keep the cache between renders.
+  (about 1.1 GB for version 3's 12 scenes), whatever `--start` / `--end` say. Its entries are keyed by each video's
+  path in the project (HyperFrames 0.10.0), so version A's frames don't serve version B even though both read the same
+  baked files: with about 2 GB free, delete the cache between the two versions' renders. Re-rendering the same version
+  can keep it.
 - **Render in one go:** a full-length render streams frames into the encoder. Set
   `PRODUCER_ENABLE_STREAMING_ENCODE=true` and, with more than one worker, `HF_DE_PARALLEL_STREAM=true`. Rendering in
   parts (`--start` / `--end`) turns streaming off and fills the disk.

@@ -102,4 +102,7 @@ no money backgrounds; captions without commas or full stops; no sound effects ex
     you didn't / need a job" at x 1400, y 900 and "And life is wonderful then" at x 1440, y 330; "and turned it into"
     at y 200 and "a trillion-dollar empire" at y 230; "he never changed" at x 1600, y 700; "same Cherry Coke" at y 860;
     "for decades" at x 420, y 540. "Cherry Coke" is capitalised.
+  - **After the rebuild, from the snapshots:** "and turned it into" moved again, to y 760 on his dark back (at y 200
+    the corridor's ceiling light washed the white type out); "but also priceless" moved from x 400 (on Susie's face)
+    to x 760, the dark between their heads.
 - [ ] re-render both with the review's fixes, verify, deliver, commit
