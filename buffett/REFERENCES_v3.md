@@ -94,3 +94,32 @@ and shift: `<scratch>/tools3/blurfit2.py` (fits 0.97–0.999).
 
 The reference runs at 24 fps, so its entrance moves in 24 fps steps. Ours is drawn at 60 fps on the same curve; a version
 quantised to 1/24 s is the alternative if the smooth one reads differently next to the reference.
+
+## The type, re-watched for A r7 (the user on r6: "three different fonts in one single line")
+
+What the reel does, frame by frame:
+
+- One caption on screen at a time, centred, one to three words, swapped on each phrase.
+- Three styles, and each caption is one of them:
+  - a light sans for the connecting words ("and then", "he told");
+  - a bold italic sans for the action words and the names (a name may stand bold upright);
+  - a serif, roman or italic, for the poetic and the hero words, big for the heroes ("Yeezus", "Hurt", "taste",
+    "nine Grammys").
+- Rarely, a connecting word sits beside one stressed word at the same size ("nothing about music", "he told him",
+  "a cover"). Never three styles at once. The only stacked pair is the kicker "won • / nine Grammys".
+
+What version A had taken from it: the three styles (Heros light, Heros bold italic, Termes and Instrument Serif) were
+right. What it got wrong was putting them together: "if you didn't / need / a job" and "“Kindness is costless" each
+held three styles in one caption, and many groups held two.
+
+What A r7 changes (`tools/build_v3.py`, `one_style()`):
+
+- a caption of mixed styles is split where the style changes, each part shown alone in its place, in turn;
+- a lone short word ("a", "to", "the", "his") goes with the stressed word beside it, in its style ("a job",
+  "to shareholders");
+- a connecting-word part that would be on screen under 0.30 s (`HOLD_MIN`) goes with the stressed word it leads
+  into, in that word's style ("at a McDonald's", "flip phone", "through life", "of his fortune", "Same Cadillac");
+- kicker groups stay whole.
+
+The result: 72 caption groups, none mixing families. Three single stressed words ("movie", "need", "house") are on
+screen under 0.3 s, at the speed they are said.

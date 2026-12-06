@@ -114,6 +114,18 @@ and `HF_DE_PARALLEL_STREAM=true` with more than one worker) with `--max-bitrate 
   - version 3's footage: Lasting Lessons, Becoming Warren Buffett (the full documentary), the archive interviews
     (Charlie Rose, CNBC, the Goldman stage, Bloomberg), 60 Minutes, the blue-wall conversation, and the unreel (Munger
     and Buffett in the clouds).
+- **Version A's sound effects (r6 and r7, the SFX cuts):**
+  - from the user's SFX Drive folder: Botanica v4 (the "Magnetic, Button" clicks, "Mini list" ticks, "Deep, Mini,
+    Whoosh", "Riser Granular", "Glitch, Flicker, Text") and the PRISFX packs (Quick Whoosh, the whooshes, the hits
+    "Impact 02", "Hit 1" and "Cinematic Hit 1", the "Shutter 5Dm4" camera), under the packs' own terms;
+  - from Openverse, both CC0 on Freesound: "whoosh.wav" by LloydEvans09 (freesound.org/s/332003) and "Whoosh 1" by
+    Kinoton (freesound.org/s/427823);
+  - the user's Berkshire Hathaway clip's own effects (its clicks on the photo cards, the "Same" glitch), lifted out of
+    the clip by `tools/user_clip_sfx.py` and played as the clip has them;
+  - placed, mixed and critiqued with the Real SFX skill, and listened to with earshot (critique, timeline); neither
+    adds a sound of its own to the film.
+- **The "Testing" hook (A r7's second hook version):** Buffett's mic check at the University of Georgia's Terry
+  College of Business (`src/testing.mp4`, from the user's Drive; "Testing. One million, two million.").
 - **References (studied, not used in the film):** the Rick Rubin reel (Version Zero, Instagram DgGimxlsfU8) for the
   layering, the Palmer Luckey reel (metromedia.house, Instagram DfNWN82R0wR) for version 3's cold-open and song
   type, and the mahincreate reel (Instagram DgiKYN7IpUS) for version A r4's mill graphic.

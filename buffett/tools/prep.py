@@ -41,7 +41,9 @@ import edl as E  # noqa: E402
 
 V3 = getattr(E, "V3", None)                 # "A" / "B" for version 3 (tools/edl3.py), None for version 2
 # version 3's scenes: B's in bg3 (A's too until its third round); A's third round in its own folder
-BG = ("bg3a" if V3 == "A" else "bg3") if V3 else "bg"
+AUDIO_DIR = os.environ.get("BUFFETT_AUDIO_DIR") or f"{ROOT}/assets/audio"   # A r7: a hook version's mix in RAM
+HOOK = getattr(E, "HOOK", "")              # A r7's second hook ("test"): its own cold open, its own mix name
+BG = (("bg3a" + (f"_{HOOK}" if HOOK else "")) if V3 == "A" else "bg3") if V3 else "bg"
 TEX_V = getattr(E, "TEX", 1.0)              # the paper, dust and grain, against version B's (edl3.TEX)
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -619,6 +621,8 @@ def shot_frames(shot):
         src = rd.frame((tc - shot["t0"]) * speed * r - 0.5)
         u = (i + 0.5) / n
         x = levelled(framed(src, frame_geometry(shot, sw, sh, u)), shot, lv)
+        if shot.get("sharp"):                                      # an SD source blown up (A r7's mic check)
+            x = np.clip(x + shot["sharp"] * (x - cv2.GaussianBlur(x, (0, 0), 2.6)), 0, 1)
         x = bloomed(x, bloom_w(shot, tc, after))
         if shot.get("squares"):
             k0 = n - 3 * len(TILE_SEQ)
@@ -628,6 +632,9 @@ def shot_frames(shot):
             x = 1.0 - x
         yield i, a + i, x
     rd.close()
+
+
+ORACLE_ERASE = (9.05, 9.82, (655, 722, 1265, 808))   # A r7: film window and box of the clip's line under "greatest"
 
 
 def bake_clip(scene):
@@ -643,10 +650,49 @@ def bake_clip(scene):
     os.makedirs(os.path.dirname(out), exist_ok=True)
     d0, d1 = getattr(E, "ORACLE_DROP", (-2, -1))
     vf = ["-vf", f"select='not(between(n\\,{d0}\\,{d1}))',setpts=N/FRAME_RATE/TB"] if d0 >= 0 else []
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-an"] + vf + ["-frames:v", str(n), "-c:v", "libx264",
-                    "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p", "-g", "60", "-colorspace", "bt709",
-                    "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-threads", "2",
-                    "-movflags", "+faststart", out], check=True)
+    enc = ["-frames:v", str(n), "-c:v", "libx264", "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p", "-g", "60",
+           "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-threads",
+           "2", "-movflags", "+faststart", out]
+    if name != "c_oracle" or not ORACLE_ERASE:
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-an"] + vf + enc, check=True)
+    else:
+        # A r7 (the user on r6: "'Investor of All Time' is written below 'Greatest' ... just remove this"): the clip's
+        # small line under "greatest" is painted out frame by frame (the words come typed a moment later). YUV in, YUV
+        # out, as above: only the line's own pixels (lighter than the blurred picture under them) are touched
+        e0, e1, (x0, y0, x1, y1) = ORACLE_ERASE
+        f0, f1 = round((e0 - t0) * FPS), round((e1 - t0) * FPS)
+        dec = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-i", src, "-an"] + vf +
+                               ["-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "yuv420p", "-"], stdout=subprocess.PIPE)
+        wr = subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "yuv420p", "-s",
+                               f"{W}x{H}", "-r", str(FPS), "-i", "-"] + enc, stdin=subprocess.PIPE)
+        size, k, erased = W * H * 3 // 2, 0, 0
+        while True:
+            buf = dec.stdout.read(size)
+            if len(buf) < size:
+                break
+            if f0 <= k <= f1:
+                fr = np.frombuffer(buf, np.uint8).copy()
+                y = fr[: W * H].reshape(H, W)
+                u = fr[W * H: W * H * 5 // 4].reshape(H // 2, W // 2)
+                v = fr[W * H * 5 // 4:].reshape(H // 2, W // 2)
+                roi = y[y0:y1, x0:x1]
+                bg = cv2.medianBlur(roi, 31)
+                mask = ((roi.astype(np.int16) - bg.astype(np.int16) > 16) & (roi > 110)).astype(np.uint8) * 255
+                if mask.sum() > 255 * 40:                    # the line is there (not under the white flash)
+                    mask = cv2.dilate(mask, np.ones((5, 5), np.uint8), iterations=2)
+                    y[y0:y1, x0:x1] = cv2.inpaint(roi, mask, 6, cv2.INPAINT_TELEA)
+                    m2 = (cv2.resize(mask, ((x1 - x0) // 2, (y1 - y0) // 2), interpolation=cv2.INTER_AREA) > 0)
+                    m2 = m2.astype(np.uint8) * 255              # the mask at the chroma planes' half size, kept whole
+                    for p in (u, v):
+                        r2 = p[y0 // 2:y1 // 2, x0 // 2:x1 // 2]
+                        p[y0 // 2:y1 // 2, x0 // 2:x1 // 2] = cv2.inpaint(r2, m2, 4, cv2.INPAINT_TELEA)
+                    erased += 1
+                buf = fr.tobytes()
+            wr.stdin.write(buf)
+            k += 1
+        wr.stdin.close()
+        assert wr.wait() == 0 and dec.wait() == 0
+        print(f"  {name}: the line under \"greatest\" painted out on {erased} frames", flush=True)
     got = int(subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
                               "stream=nb_read_frames", "-of", "csv=p=0", out], capture_output=True, text=True,
                              check=True).stdout.strip())
@@ -1526,7 +1572,154 @@ def shutter():
     return np.stack([out, out * 0.94], axis=1)
 
 
-def build_audio_v3():
+SFX_DIR = f"{ROOT}/assets/sfx"          # A r6's sound effects: eleven from the user's SFX Drive folder (its packs
+                                        # "Botanica v4" and "PRISFX"), copied here by hand under these names; not in git
+# role: (file, what lands on the frame: "on" its transient, "crest" its loudest moment; its peak, dBFS, before the
+# mix's loudness gain). The voice sits near -20 dB (voiced RMS) with peaks near -6: every effect stays well under it
+SFX_KIT = {
+    "click": ("click.wav", "on", -25.0),         # Botanica Button: "Magnetic, Button (5)" - one dry tick: words, cards
+    "tick": ("tick.wav", "on", -31.0),           # Botanica Countdown & List: "Mini list (one shot)" - counter steps
+    "keys": ("keys.wav", "on", -30.0),           # Botanica Typing: "v2) Typing (normal)" - the oracle clip's typed line
+    "shutter": ("shutter.mp3", "on", -26.0),     # PRISFX Camera Shutter: "Shutter 5Dm4" - the job scene's flash cuts
+    "whoosh": ("whoosh.wav", "crest", -24.0),    # Botanica Transition/Whoosh: "Deep, Mini, Whoosh (6)" - blooms, joins
+    "air": ("whoosh_air.wav", "crest", -24.0),   # "Deep, Mini, Whoosh (10)" - the white flashes
+    "deep": ("whoosh_deep.wav", "crest", -23.0),  # "Deep, Mini, Whoosh (13)" - the hard cuts in the user's mill clip
+    "glitch": ("glitch.wav", "on", -28.0),       # Botanica Glitch & Flicker: "Glitch, Flicker, Text (19)"
+    "hit": ("hit.mp3", "on", -18.0),             # PRISFX Hits: "Hit 1" - a low hit for the few big reveals
+    "riser": ("riser.wav", "crest", -28.0),      # Botanica Transition/Risers: "Riser Granular (1)" - into a title, a song
+    "count": ("countup.wav", "crest", -29.0),    # Botanica Countdown & List: "Count-up (2)" - the oracle clip's roll
+}
+SONG_AT = 56.9833                                 # the song comes in (r7 film): every effect after it 4 dB lower again
+SONG_DB = -4.0
+F = 1 / 60                                        # one frame: every time below is a frame of the r6 cut (k / 60)
+# the two counters' steps (12 a second) and how much each step moves on screen (the band's mean change, measured on
+# the baked c_stake and c_give): a tick per step, as loud as the step is big
+C600_STEPS = [(48.4833, 30), (48.5667, 15), (48.65, 15), (48.7333, 19), (48.8167, 22), (48.9, 24), (48.9833, 31),
+              (49.0667, 29), (49.15, 26), (49.2333, 27), (49.3167, 27), (49.4, 29), (49.4833, 34), (49.5667, 36),
+              (49.65, 31), (49.7333, 35), (49.8167, 32), (49.9, 30), (49.9833, 26), (50.0667, 18), (50.15, 14),
+              (50.2333, 14), (50.3167, 13), (50.4, 7), (50.4833, 5)]
+C99_STEPS = [(77.5, 10), (77.5833, 13), (77.6667, 12), (77.75, 11), (77.8333, 12), (77.9167, 11), (78.0, 16),
+             (78.0833, 14), (78.1667, 10)]
+# the user's mill clip (film 33.3167-37.1) carries its own effects (a click on each of BERKSHIRE HATHAWAY's photo
+# cards, every 4 frames from 34.58, and the rest): lifted out by tools/user_clip_sfx.py into this file, played as it is
+USER_MILL_SFX = f"{ROOT}/assets/user/bh_mill_sfx.wav"
+USER_MILL_AT = 33.316667
+WALL_TILES = [38.3833 + k * 0.1 for k in range(8)]        # the trillion-dollar wall's eight tiles, 6 frames apart
+
+
+R7_CUT = (41.60, 42.016667, 25 / 60)      # r7: the second "Charlie" out (r6 film 41.60-42.017, 25 frames)
+
+
+def r7_time(t):
+    """an r6 film time on the r7 cut: before the second "Charlie" as it was, inside it gone (None), after it 25 frames
+    sooner (the events below were measured on the r6 render)"""
+    a, b, d = R7_CUT
+    return t if t < a else (None if t < b else round(t - d, 4))
+
+
+def sfx_events():
+    """(film time, role, dB against the role's level, seconds to keep or None): each on the frame it belongs to, on
+    the r7 cut (the times written below are r6's, mapped by r7_time)"""
+    ev = [
+        # the cold open (Buffett on camera, no music)
+        (2.0333, "click", 0, None),         # "exceptionally", the big word
+        (2.6333, "whoosh", -2, None),       # the cut from him to the B-roll ("good at something")
+        (7.95, "riser", 0, None),           # "...that develops yourself" lifts into the title
+        (7.9667, "hit", -3, 1.8),           # the oracle clip: "Warren Buffett"
+        # the user's oracle clip (7.9667-15.7333)
+        (9.0667, "click", -2, None),        # cut to "greatest"
+        (9.3667, "air", -2, None),          # its white flash
+        (9.90, "keys", 0, 1.08),            # "investor of all time|" typed, 9.90-10.95
+        (11.4333, "glitch", 0, None),       # "The" breaks out of the black in blocks
+        (11.60, "glitch", -3, None),        # "The Oracle" flashes negative
+        (11.80, "glitch", -5, None),        # and again
+        (13.0, "glitch", -3, None),         # "A man": the negative flash
+        (13.70, "air", -2, None),           # the white flash into "$1 billion"
+        (14.90, "count", 0, None),          # the number rolls and lands on "$150 billion"
+        (15.7333, "whoosh", -4, None),      # out to "who still counted"
+        # c_who
+        (16.9667, "click", -2, None),       # "change"
+        (20.6333, "click", 0, None),        # "$20"
+        (22.25, "whoosh", 0, None),         # the bloom into the job scene
+        # c_job (Buffett speaking): the four soft flash cuts
+        (22.95, "shutter", 0, None), (23.1167, "shutter", -2, None), (23.3333, "shutter", -2, None),
+        (23.60, "shutter", -1, None),
+        # the user's mill clip (33.3167-37.1): its OWN effects, lifted out of the clip (the user on r6: "the Berkshire
+        # Hathaway click, click, click ... as in the original video that I gave you ... I want that SFX to be the same"):
+        # the clicks on every photo card and on the stepped frame, the "Same" glitch, "took", the red flash, the paper,
+        # "textile mill" - tools/user_clip_sfx.py, at the level they had against the voice in the clip
+        (USER_MILL_AT, "userclip", 0, None),
+        # the trillion-dollar wall
+        (38.05, "whoosh", -2, None),        # the white frame
+        (38.05, "hit", -8, 1.8),            # "trillion-dollar empire" (real-sfx r3: within 1 dB of the voice at -4)
+        *[(t, "click", -8, None) for t in WALL_TILES],
+        # c_charlie: each spoken "Charlie", the squares, the name
+        (40.90, "click", -3, None), (41.70, "click", -3, None), (42.1167, "click", -3, None),
+        (42.60, "click", -3, None), (43.1167, "click", -3, None),
+        (43.3833, "glitch", -3, None),      # the squares open on Munger's close-up
+        (43.65, "click", 0, None),          # "Charlie Munger"
+        # c_stake
+        (44.9667, "click", 0, None),        # "$10,000"
+        (47.0667, "click", 0, None),        # "1965"
+        (48.40, "air", -2, None),           # the counter's white flash
+        *[(t, "tick", 20 * np.log10(max(m, 6) / 30), None) for t, m in C600_STEPS],
+        (50.60, "hit", -3, 1.8),            # lands: "$600 million"
+        (52.1167, "click", 0, None),        # "60 years"
+        (53.7833, "whoosh", 0, None),       # the bloom into the song question
+        (57.5333, "riser", 0, None),        # into "I did it my way": its crest on the bloom's burst (song at 57.4)
+        # under the song (SONG_DB lower again)
+        (59.6333, "click", 0, None),        # "my"
+        (60.3167, "click", 0, None),        # "way"
+        (61.85, "whoosh", -2, None),        # out to "Through all of it"
+        (65.9333, "click", 0, None),        # "1958"
+        (67.20, "click", 0, None),          # "$31,500"
+        (72.0833, "click", -2, None),       # "shareholders"
+        (73.4667, "click", -2, None),       # "Cadillac"
+        (77.3333, "air", 0, None),          # the white flash into "he pledged"
+        *[(t, "tick", 20 * np.log10(max(m, 6) / 16), None) for t, m in C99_STEPS],
+        (78.2167, "hit", -4, 1.8),          # lands: "99%"
+        (80.05, "click", 0, None),          # "charity"
+        (83.4333, "click", -2, None),       # "Kindness is costless"
+        (86.9667, "whoosh", -4, None),      # the cut into the last section ("I faced it all")
+        (94.70, "click", -2, None),         # the last "my"
+        (97.80, "click", -2, None),         # the last "way"
+        (100.2667, "hit", -3, 2.4),         # the end card: "Warren Buffett 1930 - 2026" (earshot r1: the end sat too low)
+    ]
+    return [(r7_time(t), role, db, keep) for t, role, db, keep in ev if r7_time(t) is not None]
+
+
+def sfx_v3a(n, mix_gain=1.0):
+    """A r6's sound-effect track (the user: a version with SFX, "clean, intentional, cohesive", on captions, text
+    animations, transitions and visual moments, each on its visual): clicks for words and cards, deep mini whooshes for
+    the blooms and flashes, the shutter for the job scene's flash cuts, a short glitch for the glitches, ticks for the
+    counters, typing for the typed line, a granular riser into the title and the song, one low hit for the big
+    reveals; and the user's mill clip's own effects, as they are (its level is set against the mixed voice, so it
+    goes in under the mix's loudness gain). Returns the track and the number of effects"""
+    kit = {}
+    for role, (name, anchor, peak_db) in SFX_KIT.items():
+        x = read_audio(f"{SFX_DIR}/{name}")
+        env = np.convolve(np.abs(x).max(axis=1), np.ones(240) / 240, mode="same")      # 5 ms
+        a = int(np.argmax(env)) if anchor == "crest" else int(np.argmax(env > 0.2 * env.max()))
+        x = x * (10 ** (peak_db / 20) / (np.abs(x).max() + 1e-9))
+        kit[role] = (x, a)
+    kit["userclip"] = (fade(read_audio(USER_MILL_SFX), 0.002, 0.03) / mix_gain, 0)   # its own level, from 0
+    fx = np.zeros((n, 2), np.float32)
+    count = 0
+    for t, role, db, keep in sfx_events():
+        x, a = kit[role]
+        x = x.copy()
+        if keep:                                          # trimmed, with a fade into the cut
+            x = fade(x[: a + int(keep * SR)], 0.0, min(0.25, keep / 3))
+        g = 10 ** ((db + (SONG_DB if t >= SONG_AT else 0.0)) / 20)
+        start = t - a / SR
+        if start < 0:
+            x, start = x[int(-start * SR):], 0.0
+        place(fx, start, x * g)
+        count += 1
+    return fx, count
+
+
+def build_audio_v3(plain=True, sfx=True):
     """version 3's mix (assets/audio/mix_v3a.wav or mix_v3b.wav): the dialogue, the clicks, and the music plan of the
     version (tools/edl3.py, MUSIC3):
       B  4 Raws (Rebel Phonk / the user's link) from film 0 at track 3.85, so its drop (12.20) lands on the name mosaic;
@@ -1552,21 +1745,16 @@ def build_audio_v3():
         voiced = (np.abs(x).max(axis=1) > 0.003).astype(np.float32)
         speech[i:i + len(x)] = np.maximum(speech[i:i + len(x)], voiced[:max(0, min(len(x), n - i))])
     flashes = [s["t0"] for _, _, _, shots in SCENES if isinstance(shots, list) for s in shots if s.get("flash")]
-    for t in flashes:                                       # the click with each soft flash
-        place(dia, t - 0.01, shutter())
-    mus = np.zeros((n, 2), np.float32)
     A = M["version"] == "A"
+    if not A:               # A r6 (the user: a version without sound effects and one with): its clicks are in sfx_v3a()
+        for t in flashes:                                   # the click with each soft flash
+            place(dia, t - 0.01, shutter())
+    mus = np.zeros((n, 2), np.float32)
     K = 10 ** (-3.0 / 20) if A else 1.0                     # A: the music 3 dB down against B's, the ending as it was
     flip = M["flip_film"]
     if A:
-        # Succession from its track 15.10 (the tune's first note at 15.13) at film 0, out across "flip"
-        su = read_audio(f"{SCR}/{SUCCESSION}", M["succession_at"], M["succession_at"] + flip + 0.5)
-        su *= 10 ** ((-21.0 - rms_db(su)) / 20) * K
-        env = np.ones(len(su), np.float32)
-        a, b = int((flip - 0.30) * SR), int((flip + 0.40) * SR)
-        env[a:b] = np.linspace(1, 0, b - a) ** 1.5
-        env[b:] = 0
-        place(mus, 0.0, fade(su * env[:, None], 0.01, 0.05))
+        pass                # A r6 (the user on the r5 render): no music before the sung "I did it my way", Succession
+        # and My Way's instrumental both out (r4 had Succession from film 0 to "flip", then the instrumental)
     else:
         # 4 Raws: levelled on its body after the drop, so the drumless opening keeps its own quiet
         fr_ref = read_audio(f"{SCR}/{FOURRAWS}", 12.2, 40.0)
@@ -1587,15 +1775,8 @@ def build_audio_v3():
     p4_in = MW_FACED - (faced - p2_end)                       # 130.50
     xf = 0.06
     tempo3 = (p4_in - MW_WAY_END) / (p2_end - (MW_WAY_END + sh))
-    if A:
-        bed = read_audio(f"{SCR}/{MW_NOVOX}", p1_in, p2_in + xf)
-        u = np.clip(np.arange(len(bed)) / (2.4 * SR), 0, 1)
-        bed *= (u * u * (3 - 2 * u))[:, None]                 # fading in slowly from "flip" (note 12)
-        p1 = (p1_in + sh, bed, 0.0, xf, K)
-    else:
-        p1 = (p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, K)
-    parts = [
-        p1,
+    p1 = [] if A else [(p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, K)]
+    parts = p1 + [         # A r6: the song comes in on "I did it my way" itself (song 99.05, its "I" 99.22)
         (p2_in + sh, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf, K),
         (MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3), xf, xf, K),
         (p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, END_K),
@@ -1615,10 +1796,11 @@ def build_audio_v3():
         env[a:b] = 0.18
         env[b:c] = np.linspace(0.18, 1.0, c - b)
         mus += mw * env[:, None]
-    print(f"  v3{M['version']}: " + (f"Succession from track {M['succession_at']}, out on 'flip' at {flip:.2f}; " if A
-          else f"4 Raws from track {M['fourraws_at']}, out {M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; ") +
-          f"My Way from {p1_in + sh:.2f}, 'I did it my way' at {p2_in + sh:.2f}, {note}, 'I faced it all' at {faced:.2f}, "
-          f"the chord at {M['coda_film']:.2f}; {len(flashes)} clicks")
+    print(f"  v3{M['version']}: " + ("no music before the song; " if A
+          else f"4 Raws from track {M['fourraws_at']}, out {M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; "
+               f"My Way from {p1_in + sh:.2f}, ") +
+          f"'I did it my way' at {p2_in + sh:.2f}, {note}, 'I faced it all' at {faced:.2f}, "
+          f"the chord at {M['coda_film']:.2f}; " + ("clicks in the SFX mix" if A else f"{len(flashes)} clicks"))
     # ducking under speech; the cold open a little higher; none under the Yahoo clip; A's drop less ducked
     hop = SR // 100
     d = speech[::hop]
@@ -1639,9 +1821,9 @@ def build_audio_v3():
     dia, mus = dia[:end], mus[:end]
     tail = int(0.6 * SR)
     mus[-tail:] *= np.linspace(1, 0, tail)[:, None] ** 2
-    os.makedirs(f"{ROOT}/assets/audio", exist_ok=True)
-    name = f"mix_v3{M['version'].lower()}"
-    tmp = f"{ROOT}/assets/audio/{name}_raw.f32"
+    os.makedirs(f"{AUDIO_DIR}", exist_ok=True)
+    name = f"mix_v3{M['version'].lower()}" + (f"_{HOOK}" if HOOK else "")
+    tmp = f"{AUDIO_DIR}/{name}_raw.f32"
 
     def write(path, x):
         x.astype(np.float32).tofile(tmp)
@@ -1649,7 +1831,7 @@ def build_audio_v3():
                         "-c:a", "pcm_s16le", path], check=True)
         os.remove(tmp)
 
-    raw = f"{ROOT}/assets/audio/{name}_raw.wav"
+    raw = f"{AUDIO_DIR}/{name}_raw.wav"
     write(raw, dia + mus)
     meas = subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-i", raw, "-af",
                            "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
@@ -1657,14 +1839,37 @@ def build_audio_v3():
     js = json.loads(meas[meas.rindex("{"):meas.rindex("}") + 1])
     g = 10 ** ((-14.0 - float(js["input_i"])) / 20)
     os.remove(raw)
-    mix = (dia + mus) * g
-    lim = 10 ** (-1.5 / 20)
-    a_ = np.abs(mix)
-    over = a_ > 0.7 * lim
-    mix[over] = np.sign(mix[over]) * (0.7 * lim + (lim - 0.7 * lim) * np.tanh((a_[over] - 0.7 * lim) / (lim - 0.7 * lim)))
-    write(f"{ROOT}/assets/audio/{name}.wav", mix)
-    print(f"audio: {name}.wav, gain {20 * np.log10(g):+.1f} dB to -14 LUFS (was {float(js['input_i']):.1f}); "
-          f"mix peak {np.abs(mix).max():.2f}")
+    # A r6: peaks held under -3 dBFS (r4 and r5 peaked near -1.5 and the renderer lowered the whole film 1.8 dB);
+    # the SFX mix takes the plain mix's gain, so the voice and the music sit exactly as in the plain one
+    lim = 10 ** ((-3.0 if A else -1.5) / 20)
+
+    def soft(mix):
+        a_ = np.abs(mix)
+        over = a_ > 0.7 * lim
+        mix[over] = np.sign(mix[over]) * (0.7 * lim + (lim - 0.7 * lim) *
+                                          np.tanh((a_[over] - 0.7 * lim) / (lim - 0.7 * lim)))
+        return mix
+
+    mix = soft((dia + mus) * g)
+    stems = os.environ.get("BUFFETT_STEMS")             # A r6: the voice and music stems at the mix's gain, for the
+    if stems:                                           # real-sfx skill's voice-safe ducking (a folder, e.g. in RAM)
+        os.makedirs(stems, exist_ok=True)
+        write(f"{stems}/{name}_voice.wav", dia * g)
+        write(f"{stems}/{name}_music.wav", mus * g)
+        if A:                                           # the film's own sound with the user's mill clip's effects in
+            ul = np.zeros_like(dia)                     # it: the base of the real-sfx mix (they play as the clip has
+            assert HOOK or abs(E.START["c_mill"] - USER_MILL_AT) < 1e-4, E.START["c_mill"]   # them; nothing
+            place(ul, E.START["c_mill"], fade(read_audio(USER_MILL_SFX), 0.002, 0.03))     # ducks them)
+            write(f"{stems}/{name}_base_clipsfx.wav", soft((dia + mus) * g + ul))
+    if plain:
+        write(f"{AUDIO_DIR}/{name}.wav", mix)
+    print(f"audio: {name}.wav{'' if plain else ' (not written)'}, gain {20 * np.log10(g):+.1f} dB to -14 LUFS (was "
+          f"{float(js['input_i']):.1f}); mix peak {np.abs(mix).max():.2f}")
+    if A and sfx and not HOOK:          # the hook versions' effects: the real-sfx sheet of r7, moved (tools/hooks.py)
+        fx, k = sfx_v3a(end, g)
+        mix = soft((dia + mus + fx) * g)
+        write(f"{AUDIO_DIR}/{name}_sfx.wav", mix)
+        print(f"audio: {name}_sfx.wav, {k} sound effects; mix peak {np.abs(mix).max():.2f}")
 
 
 if __name__ == "__main__":
@@ -1673,9 +1878,11 @@ if __name__ == "__main__":
         sheet()
     if "--audio" in sys.argv:
         build_audio_v3() if V3 else build_audio()
+    elif "--sfx" in sys.argv:               # A r6: only the SFX mix (the plain one untouched, e.g. while it renders)
+        build_audio_v3(plain=False)
     if "--mg" in sys.argv:
         mg_assets()
-    todo = [s for s in SCENES if (not ONLY or s[0] in ONLY)] if (ONLY or not ({"--sheet", "--audio", "--mg"} & set(sys.argv))) else []
+    todo = [s for s in SCENES if (not ONLY or s[0] in ONLY)] if (ONLY or not ({"--sheet", "--audio", "--mg", "--sfx"} & set(sys.argv))) else []
     if todo:
         todo.sort(key=lambda s: -(s[2] - s[1]))            # the longest first
         with ProcessPoolExecutor(min(JOBS, len(todo))) as ex:

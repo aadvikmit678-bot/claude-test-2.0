@@ -22,6 +22,11 @@ motion graphic of reel DgiKYN7IpUS (build_v3.millmg), more B-roll at "1958", a v
 import os
 
 V = os.environ.get("BUFFETT_V3", "B").upper()
+# A r7's second hook (the user on r6: "changing the hook to 'Testing 1 million, 2 million' ... instead of our current
+# hook line, and then directly 'Warren Buffett was the greatest investor of all time'"): BUFFETT_HOOK=test swaps the
+# cold open for Buffett's mic check; everything after it is version A as it is, on a clock 5.77 s sooner
+HOOK = os.environ.get("BUFFETT_HOOK", "").lower()
+assert HOOK in ("", "test") and (not HOOK or V == "A"), HOOK
 FPS = 60
 
 
@@ -48,12 +53,18 @@ TEX = TEX_A if V == "A" else 1.0
 # it taken out. CH_AUDIO: the kept sound, (scene time, source in, source out); CH_SHOTS: the pictures, (scene time,
 # source frame of the first picture). The cuts fall on the clip's own (30 fps frames 80, 102, 126, 154) and each picture
 # stays within a frame of its sound
-CH_AUDIO = [(0.0, 2.00, 2.85), (0.85, 2.98, 3.3967), (1.2667, 3.79, 4.24), (1.7167, 4.4333, 4.9667),
-            (2.25, 5.3667, 5.95)]
-CH_SHOTS = [(0.0, 60), (0.65, 83), (1.25, 113), (1.65, 131), (2.25, 161)]
-CH_MUNGER = 2.8333                      # the cut to Munger's close-up
-CH_LEN = 4.0833
-CH_CALLS = [(2.15, 2.80), (3.08, 3.34), (3.89, 4.19), (4.56, 4.91), (5.48, 5.83)]   # the five calls, source time:
+# r7 (the user on r6: "when he says 'Charlie, Charlie, Charlie, Charlie,' remove the second Charlie"): the second call
+# (source 2.98-3.3967, 25 frames at 60 fps) and its shot (source frame 83) are out; the third call follows the first
+# straight away, its shot taken from source frame 108 (five frames sooner, still inside the clip's own shot 102-126)
+# so it fills from the old cut at 0.65; the fourth and fifth calls, the squares and Munger come 25 frames sooner.
+# r6 had: CH_AUDIO (0.0, 2.00, 2.85), (0.85, 2.98, 3.3967), (1.2667, 3.79, 4.24), (1.7167, 4.4333, 4.9667),
+# (2.25, 5.3667, 5.95); CH_SHOTS (0.0, 60), (0.65, 83), (1.25, 113), (1.65, 131), (2.25, 161); CH_MUNGER 2.8333,
+# CH_LEN 4.0833
+CH_AUDIO = [(0.0, 2.00, 2.85), (0.85, 3.79, 4.24), (1.30, 4.4333, 4.9667), (1.8333, 5.3667, 5.95)]
+CH_SHOTS = [(0.0, 60), (0.65, 108), (1.2333, 131), (1.8333, 161)]
+CH_MUNGER = 2.4167                      # the cut to Munger's close-up
+CH_LEN = 3.6667
+CH_CALLS = [(2.15, 2.80), (3.89, 4.19), (4.56, 4.91), (5.48, 5.83)]   # the calls, source time:
 # their voiced onsets, measured on the separated vocal (A r4, note 9: no word before he says it)
 
 # version A's song question with "It's undoubtedly," cut (note 4): the question to 17.85, then the answer from 19.85
@@ -85,6 +96,13 @@ BEST_SHOT = dict(src="bestthing", at=64.62, crop=(255, 56, 825, 464), clean="bes
 # "yourself" (note 1)
 OPEN_A = [(0.0, 1.5333, 64.62), (1.5333, 2.6333, 67.0433)]
 OPEN_A_CUTS = [2.6333, 2.9333, 3.6833, 4.76, 5.10, 5.9833, 6.95, 7.5667, 7.9667]
+# the "Testing" hook: the mic check at the University of Georgia's Terry College (src/testing.mp4), "Testing. One
+# million, two million." from just before "Testing" (aligned 258.80, tools/words/test.json) to just before "okay"
+# (260.92; "two million" ends 260.68), on one shot of him at the microphone: the window keeps him a little left of the
+# middle, the whiteboard on his right for the type; the cold open's slow push. Its sound is the separated voice
+# (sep/.../test_mix/vocals.wav, as version 1 had it): the hall's applause dies away under "Testing" in the source
+TEST_A = (258.66, 260.86)
+TEST_CROP = (100, 104, 448, 252)
 COLD_A = [(0.25, "best1", 64.87, 66.14), (1.59, "best1", 67.10, 68.95), (3.65, "best2", 123.82, 125.02),
           (5.08, "best2", 125.98, 126.74), (5.94, "best2", 126.84, 127.80), (6.93, "best2", 128.37, 129.40)]
 WHO_A_LEN = 6.5167                      # A r4 (note 4): c_who ends as "other." dies away (c_who 6.50)
@@ -194,8 +212,13 @@ def scenes_local_a(S, CHARLIE_BAND, b):
     # r4 (note 15, "this b-roll photo is very bad, make a video"): the 99% run's still swapped for the stage with Gates
     give = [S(s["t0"], s["t1"], "funniest", 287.2, dim=0.5, counter="c99") if (s["src"], s["at"]) == ("cbs560", 406.5)
             else s for s in b["c_give"][1]]
+    open_len = OPEN_A_CUTS[-1]
+    if HOOK == "test":
+        open_len = snap(TEST_A[1] - TEST_A[0])
+        c_open = [S(0.0, open_len, "testing", TEST_A[0], crop=TEST_CROP, tex=0.35, zoom=(1.0, 1.04),
+                    sharp=0.9)]                     # 448 x 252 of a 640 x 480 lecture tape: an unsharp mask
     return {
-        "c_open": (OPEN_A_CUTS[-1], c_open),
+        "c_open": (open_len, c_open),
         "c_oracle": (ORACLE_LEN, "clip"),
         "c_who": (WHO_A_LEN, who),
         # note 4 on A r2: straight from the question to "it's My Way"
@@ -437,6 +460,8 @@ def apply(g):
                    (c0 + 5.91, "best2", 126.84, 127.80), (c0 + 6.93, "best2", 128.37, 129.55)]
     if V == "A":            # r4: piece 5 joins piece 4's picture; the last ends with "yourself" (note 1)
         cold_pieces = [(c0 + t, n, a, b) for t, n, a, b in COLD_A]
+        if HOOK == "test":
+            cold_pieces = [(c0, "test", TEST_A[0], TEST_A[1])]
     cold_open = [[(w["text"], at + w["src_start"] - a, at + w["src_end"] - a) for w in _words(n)
                   if a <= w["src_start"] < b] for at, n, a, b in cold_pieces]
     favs_at = start["c_favs"]
@@ -492,7 +517,7 @@ def apply(g):
         del counters["c150"]                             # the user's clip has its own $150 billion
 
     ch = start["c_charlie"]
-    dialogue = [(at, "bestthing", a, b, 0.0, 1.0) for at, _, a, b in cold_pieces]
+    dialogue = [(at, "test_voc" if n == "test" else "bestthing", a, b, 0.0, 1.0) for at, n, a, b in cold_pieces]
     dialogue += [(job_at, "job_voc", JOB_IN, JOB_OUT, 0.0, JOB_TEMPO)]
     if V == "A":
         dialogue += [(favs_at, "favs", FAVS_Q[0], FAVS_Q[1], 0.0, 1.0),
@@ -526,7 +551,7 @@ def apply(g):
         V3=V, ORDER=order, START=start, SCENES=scenes, TOTAL=total, VO_PIECES=vo_pieces, JOB_AT=job_at,
         JOB_IN=JOB_IN, JOB_OUT=JOB_OUT, JOB_TEMPO=JOB_TEMPO, vo_film=vo_film, job_film=job_film,
         film_words=film_words, COLD_OPEN=cold_open, COUNTERS=counters, DIALOGUE=dialogue, CHARLIE_T0=ch,
-        MUSIC3=music, WALLS=WALLS, WALL_EVERY=WALL_EVERY, MW_SHIFT=mw_shift, MW_FACED_FILM=faced,
+        HOOK=HOOK, MUSIC3=music, WALLS=WALLS, WALL_EVERY=WALL_EVERY, MW_SHIFT=mw_shift, MW_FACED_FILM=faced,
         MW_P2_END=faced - 0.53, MW_CODA_FILM=faced + 12.24, TEX=TEX, CH_MUNGER=munger, ORACLE_SRC=ORACLE_SRC,
         ORACLE_DROP=ORACLE_DROP, MG_T=MG_T, MG_END=MG_END, MILL_AT=MILL_AT, MILL_SPEED=MILL_SPEED,
     )

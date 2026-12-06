@@ -43,12 +43,14 @@ import edl as E  # noqa: E402
 
 assert E.V3 == V, (E.V3, V)
 SRC = B.ROOT                                                    # buffett/: the shared assets
-OUT = os.path.abspath(os.path.join(SRC, "..", f"buffett_v3{V.lower()}"))
+HOOK = getattr(E, "HOOK", "")                                  # A r7's second hook ("test", BUFFETT_HOOK)
+SUF = f"_{HOOK}" if HOOK else ""
+OUT = os.path.abspath(os.path.join(SRC, "..", f"buffett_v3{V.lower()}{SUF}"))
 FPS = E.FPS
 FR = 1 / FPS
 ST = E.START
 A3 = V == "A"                                                   # version A's third round (the user's notes on A r2)
-BGDIR = "bg3a" if A3 else "bg3"                                 # A's scenes are baked on their own (less texture)
+BGDIR = f"bg3a{SUF}" if A3 else "bg3"                           # A's scenes are baked on their own (less texture)
 
 
 def at(scene, local):
@@ -189,6 +191,8 @@ def palmer(c, said, scene, spec, last_end=None, lead=PAL_LEAD):
             b, into_cut = (scene_end(scene) if last_end is None else last_end), True
         else:
             cs = [t for t in cuts if last <= t <= nxt]
+            if not cs and scene == "c_charlie":         # r7: each call's word leaves on the cut to the next call's shot
+                cs = [t for t in cuts if first < t <= nxt]  # (with the second call out, the first one's tail crosses it)
             b, into_cut = (cs[-1], True) if cs else (nxt, False)
         a = max(first - lead, prev_end)
         bid = c.uid("b")
@@ -249,9 +253,29 @@ FAVS_A = [FAVS[0], FAVS[2]]      # A (note 4 on A r2): "it's undoubtedly" is cut
 # A r4 (the user on the r4 render): on the two-shot, up to "exceptionally", every group centred on the curtain between
 # the heads; from "good at something", r3's B-roll and r3's groups beside his face, as they were
 COLD_A = [(t, "c", 360, 935) for t in ("The best / thing", "you / can do", "is to be", "exceptionally")] + COLD[3:]
+# A r7's second hook (BUFFETT_HOOK=test): the mic check in the cold open's type, as the user wrote it ("Testing 1
+# million, 2 million"), one group a call; left-aligned on the whiteboard beside his head (his head at x 810-920, y
+# 370-450 through the shot; the host walks out under the right edge, below y 640)
+TEST_TYPE = [(t, "l", 470, 1180) for t in ("Testing", "1 million", "2 million")]
+
+
+class Shown:
+    """the said words as the type writes them: the digits 1 and 2 for the spoken One and two"""
+    SAY = {"1": "One", "2": "two"}
+
+    def __init__(self, said):
+        self.said = said
+
+    def take(self, word):
+        return self.said.take(self.SAY.get(word, word))
+
+    def done(self):
+        self.said.done()
+
+
 # A r4 (notes 9-11 on A r3): one "Charlie" at a time, each from his call's onset (none before he says it) to the cut
 # after it; the last into the cut to Munger
-CHARLIE_A = [("Charlie", "c", 540)] * 5
+CHARLIE_A = [("Charlie", "c", 540)] * 4   # r7: four calls (edl3.CH_CALLS; the second one out, the user on r6)
 
 
 # ------------------------------------------------------------------------------------------------------ Charlie
@@ -341,6 +365,67 @@ def rubin_in(wid, size, pos, dark):
             f'ease:"power2.out"}},{pos});')
 
 
+def _family(st):
+    """a style's family for the one-style rule: the plain sans, the bold italic sans, the bold sans, the serif (upright,
+    italic, the big numbers and the kicker read as one family, as the Rubin reel's "won • nine Grammys")"""
+    return {"h": "plain", "hbi": "hbi", "hb": "hb"}.get(st, "serif")
+
+
+HOLD_MIN = 0.30      # s: the shortest a caption part may stay up before the next one replaces it
+
+
+def one_style(lines):
+    """A r7 (the user on r6: "three different fonts in one single line"; the Rubin reel, re-watched: whatever is on
+    screen at one time is ONE style - the light sans for the connecting words, the bold italic sans for the action
+    words and names, the serif for the poetic and the hero words - one short caption swapped for the next on each
+    phrase). A group of mixed styles is split where the style changes, each part shown alone in its place in turn;
+    a lone short word (three letters or fewer: "a", "to", "the", "his") goes with the stressed word beside it, in its
+    style, as the reel's "a cover", "that exists". A group with a kicker (^) stays whole. -> [lines, ...]"""
+    words = [(i, w) for i, row in enumerate(lines) for w in row]
+    if any(w[1] in ("tk", "dot") for _, w in words) or len({_family(w[1]) for _, w in words}) < 2:
+        return [lines]
+    runs = []                                            # [[family, [(line index, word), ...]], ...]
+    for i, w in words:
+        f = _family(w[1])
+        if runs and runs[-1][0] == f:
+            runs[-1][1].append((i, w))
+        else:
+            runs.append([f, [(i, w)]])
+    k = 0
+    while k < len(runs):                                 # a lone short plain word joins the stressed run beside it
+        f, ws = runs[k]
+        if f == "plain" and len(ws) == 1 and len(ws[0][1][0].strip("“”\"'.,")) <= 3 and len(runs) > 1:
+            j = k + 1 if k + 1 < len(runs) else k - 1
+            g = runs[j]
+            st = g[1][0][1][1]                           # the neighbour's own style (beside a big number: the serif)
+            st = "t" if st == "tb" else st
+            moved =[(i, (w[0], st) + tuple(w[2:])) for i, w in ws]
+            g[1] = moved + g[1] if j > k else g[1] + moved
+            del runs[k]
+            continue
+        k += 1
+    k = 0
+    while k < len(runs) - 1:                             # A r7: a connecting-word part on screen under HOLD_MIN
+        f, ws = runs[k]                                  # ("at a", "flip", "through", "of his", "Same") cannot be
+        nxt = runs[k + 1]                                # read: it goes with the stressed part it leads into, in
+        if f == "plain" and nxt[1][0][1][2] - ws[0][1][2] < HOLD_MIN:      # that part's style ("flip phone")
+            st = nxt[1][0][1][1]
+            st = "t" if st == "tb" else st
+            nxt[1] = [(i, (w[0], st) + tuple(w[2:])) for i, w in ws] + nxt[1]
+            del runs[k]
+            continue
+        k += 1
+    out = []
+    for _, ws in runs:
+        sub = []
+        for i, w in ws:                                  # keep the group's own line breaks inside each part
+            if not sub or sub[-1][0] != i:
+                sub.append((i, []))
+            sub[-1][1].append(w)
+        out.append([row for _, row in sub])
+    return out
+
+
 class Groups3(T.Groups):
     """version 2's groups, with a group's middle movable off the centre line (x) to keep it off his face; in version A
     the kicker's dot ("•", no spoken word: it comes with the word before it) and the reel's serif entrance"""
@@ -358,8 +443,11 @@ class Groups3(T.Groups):
                     prev = said.take(w)
                     row.append((w, st) + prev)
                 lines.append(row)
-            self.gs.append(dict(lines=lines, end=end if k == len(chunks) - 1 else None, y=y, s=s, dark=dark, x=x,
-                                shade=shade, halo=halo))
+            subs = one_style(lines) if A3 else [lines]
+            for j, sub in enumerate(subs):
+                last = k == len(chunks) - 1 and j == len(subs) - 1
+                self.gs.append(dict(lines=sub, end=end if last else None, y=y, s=s, dark=dark, x=x,
+                                    shade=shade, halo=halo))
 
     def sung(self, text, times, end=None, y=T.SUNG_Y, s=1.0, dark=None, x=960):
         n = len(self.gs)
@@ -480,7 +568,7 @@ def scene_groups(scene, g, vo, job):
         else:
             g.add(vo, "@Charlie @Munger", end=scene_end("c_charlie"), y=950, x=1400)   # a name super off his close-up
     elif scene == "c_stake" and A3:   # the Rubin reel's kicker ("won • / nine Grammys")
-        g.add(vo, "A $10,000 | ~investment | in @Berkshire | ^in • / *1965", end=at("c_stake", 3.56))
+        g.add(vo, "A $10,000 | ~investment | in @Berkshire | ^in / *1965", end=at("c_stake", 3.56))
         g.add(vo, "grew into a stake | worth over", end=at("c_stake", 6.63), y=730)
         vo.skip("$600 million")
         g.add(vo, "over the next | *60 ~years", end=scene_end("c_stake"))
@@ -489,6 +577,8 @@ def scene_groups(scene, g, vo, job):
         g.add(vo, "grew into a stake | worth over", end=at("c_stake", 6.63), y=730)   # above the counter, off his face
         vo.skip("$600 million")
         g.add(vo, "over the next | *60 ~years", end=scene_end("c_stake"))
+    elif scene == "c_myway" and A3:
+        pass                                                  # A r6: in the cold open's type (captions(), MYWAY_A)
     elif scene == "c_myway":
         m = ST["c_myway"]                                     # "I" is song 99.22, placed at c_myway + 0.03
         g.sung("~I ~did ~it", (m + 0.03, m + 0.76, m + 1.01))
@@ -498,7 +588,7 @@ def scene_groups(scene, g, vo, job):
     elif scene == "c_same":
         g.add(vo, "Through all of it", x=1560, y=800)           # off his face, over the dark shade on the right
         g.add(vo, "he never / !changed", x=1600, y=700)      # on the dark backdrop right of his head (it crossed his mouth)
-        g.add(vo, f"He lived | in the same *house | he !bought | {'^in • / ' if A3 else 'in '}*1958 | for $31,500 | "
+        g.add(vo, f"He lived | in the same *house | he !bought | {'^in / ' if A3 else 'in '}*1958 | for $31,500 | "
                   "He !drove | himself to *work | and wrote his own | ~letters | to *shareholders | Same @Cadillac")
         g.add(vo, "same / *Cherry *Coke", y=860)              # under the can, off his face
         g.add(vo, "for ~decades", x=420, y=540)   # the blue wall left of him (2025)
@@ -506,14 +596,14 @@ def scene_groups(scene, g, vo, job):
     elif scene == "c_give":
         g.add(vo, "he !pledged | more than", end=at("c_give", 1.88), y=730)   # above the counter (99%), under the faces
         vo.skip("99%")
-        g.add(vo, f"of his ~fortune | {'^to • / ' if A3 else 'to '}*charity | In the last | of his ~letters | "
+        g.add(vo, f"of his ~fortune | {'^to / ' if A3 else 'to '}*charity | In the last | of his ~letters | "
                   "he !wrote this")
         g.add(vo, "*“Kindness is ~costless", s=1.15)
         g.add(vo, "but also / ~priceless”", end=scene_end("c_give"), s=1.15, x=760, y=250)   # the dark between their
                                                                   # heads (at x 400 it lay on her face)
         vo.done()
     elif scene == "c_end" and A3:
-        end_lines(g.c)
+        pass                                                  # A r6: in the cold open's type (captions(), END_A)
     elif scene == "c_end":
         e = ST["c_end"] + 0.41 - 118.11                       # version 2's sung times -> this version's
         g.sung("~I ~faced", (118.11 + e, 118.60 + e))
@@ -524,50 +614,58 @@ def scene_groups(scene, g, vo, job):
         g.sung("~my ~way", (125.48 + e, 128.58 + e), end=130.40 + e)
 
 
-END_LINES = [  # A r4 (note 16 on A r3): the song's last lines whole, big, at the centre; each word on its sung onset
-               # (c_end's clock), each line out at its end
+END_LINES = [  # A r4 (note 16 on A r3): the song's last lines, each word on its sung onset (c_end's clock), each line
+               # out at its end
     ("I faced it all", (0.41, 0.90, 1.38, 1.63), 3.54),
     ("and I stood tall", (3.61, 4.07, 4.33, 4.83), 7.02),
     ("and did it my way", (7.08, 7.27, 7.55, 7.78, 10.88), 12.70),
 ]
-END_SIZE = 168
-END_INK = {False: ("#F8F4EC", B.GLOW_KEY), True: ("#262123", "none")}
+MYWAY_LINE = ("I did it my way", (0.03, 0.76, 1.01, 2.08, 2.81), 4.25)   # c_myway's clock ("I" is song 99.22)
+# A r6 (the user on the r5 render: "I want the last part typography to be exactly like our first part", "my" and
+# "way" written separately): the sung lines as the cold open's groups, centred, "my" and "way" each on its own line
+MYWAY_A = [("I did / it", "c", 540), ("my / way", "c", 540)]
+END_A = [("I faced / it all", "c", 540), ("and I / stood tall", "c", 540), ("and did it / my / way", "c", 540)]
 
 
-def end_lines(c):
-    """the three lines in the Dario edit's Instrument Serif glow at 168 px, centred on the frame; dark over a light
-    picture (decided per line, on most of its time)"""
-    f = TTFont(f"{SRC}/assets/fonts/InstrumentSerif-Regular.woff2")
-    cmap, hmtx, upm = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
-    for text, ons, end in END_LINES:
-        a, b = at("c_end", ons[0]), at("c_end", end)
-        w = sum(hmtx[cmap[ord(ch)]][0] for ch in text) * END_SIZE / upm
-        runs = colour_runs(a, b, (960 - w / 2, 960 + w / 2, 540 - 0.45 * END_SIZE, 540 + 0.35 * END_SIZE), T.DARK)
-        edges = [t for t, _ in runs] + [b]
-        dark = sum(edges[k + 1] - edges[k] for k, (_, dk) in enumerate(runs) if dk) > 0.5 * (b - a)
-        ink, rest = END_INK[dark]
-        bid = c.uid("b")
-        out = []
-        for wd, t in zip(text.split(), ons):
-            wid, sp = B.span(c, wd, cls="w ser", style=f"font-size:{END_SIZE}px;color:{ink};text-shadow:{rest};")
-            out.append(sp)
-            B.dario_in(c, wid, at("c_end", t), rest)
-        c.clip(a, b, f'<div id="{bid}" class="blk ser" style="font-size:{END_SIZE}px;">{" ".join(out)}</div>', z=45,
-               cls="row c", style=B.place("c", None, 540))     # the line's own size, so its spaces are 168 px spaces
-        c.js.append(f'tl.to("#{bid}",{{opacity:0,duration:0.2,ease:"power1.in"}},{c.at(b - 0.2)});')
+class Sung:
+    """sung words at their onsets on the film clock, read by palmer() as it reads the spoken ones"""
+
+    def __init__(self, scene, lines):
+        self.w = []
+        for text, ons, end in lines:
+            ws = text.split()
+            for k, (wd, t) in enumerate(zip(ws, ons)):
+                self.w.append((wd, at(scene, t), at(scene, ons[k + 1] if k + 1 < len(ons) else end)))
+        self.i = 0
+
+    def take(self, word):
+        wd, a, b = self.w[self.i]
+        assert wd.lower() == word.lower().rstrip(".,"), (wd, word)
+        self.i += 1
+        return a, b
+
+    def done(self):
+        assert self.i == len(self.w), self.w[self.i:]
 
 
 def captions():
     c = B.Comp("captions", css=T.CSS2 + PAL_CSS + (CSS_A if A3 else ""))
     c.js.append(PAL_EASE)
     cold, fav = T.Said("cold"), T.Said("favs")
-    pal = palmer(c, cold, "c_open", COLD_A if A3 else COLD) + palmer(c, fav, "c_favs", FAVS_A if A3 else FAVS)
+    if HOOK == "test":
+        cold = Shown(cold)
+    spec = TEST_TYPE if HOOK == "test" else COLD_A if A3 else COLD
+    pal = palmer(c, cold, "c_open", spec) + palmer(c, fav, "c_favs", FAVS_A if A3 else FAVS)
     cold.done()
     fav.done()
     if A3:                    # note 14 on A r2: his calls in the cold open's type, into the cut to Munger
         ch = T.Said("charlie")
         pal += palmer(c, ch, "c_charlie", CHARLIE_A, last_end=at("c_charlie", E.CH_MUNGER), lead=0.0)
         ch.done()
+        for scene, spec, lines in (("c_myway", MYWAY_A, [MYWAY_LINE]), ("c_end", END_A, END_LINES)):
+            sung = Sung(scene, lines)
+            pal += palmer(c, sung, scene, spec, last_end=at(scene, lines[-1][2]))
+            sung.done()
     g = Groups3(c)
     vo, job = T.Said("vo"), T.Said("job")
     for scene in E.ORDER:
@@ -694,6 +792,22 @@ def mg_cross(a=0.2165, d=0.221):
     """the reel's cross (its frame 42): the octagon's top tier as the upright, its full-width band as the bar"""
     return mg_shape([(a, 0), (1 - a, 0), (1 - a, d), (1, d), (1, 1 - d), (1 - a, 1 - d), (1 - a, 1), (a, 1),
                      (a, 1 - d), (0, 1 - d), (0, d), (a, d)])
+
+
+# A r6 (the user on the r5 render, with their own clip of it, cut against r3's c_mill 0-3.7833: "use this exact
+# video ... replace yours"): their clip plays over c_mill's first 227 frames, above the grain, muted (its sound is
+# r3's mix; the film keeps its own voice). It is assets/user/bh_mill.mp4, from the chat (not in git). millmg() below,
+# r4's own version of the graphic, is kept but not mounted
+USER_MILL = "user/bh_mill.mp4"
+USER_MILL_FRAMES = 227
+
+
+def user_mill():
+    """the root's host for the user's clip of the mill line, frame-exact on c_mill's start"""
+    k0 = int(round(ST["c_mill"] * FPS))
+    return (f'<video id="v-user-mill" class="clip" src="assets/{USER_MILL}" data-start="{mg_us(k0)}" '
+            f'data-duration="{mg_us(USER_MILL_FRAMES)}" data-track-index="7" muted playsinline '
+            f'style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:35"></video>')
 
 
 def millmg():
@@ -874,7 +988,7 @@ def index(hosts=()):
     with open(p) as f:
         html = f.read()
     html = html.replace('src="assets/bg/', f'src="assets/{BGDIR}/').replace("assets/audio/mix.wav",
-                                                                        f"assets/audio/mix_v3{V.lower()}.wav")
+                                                                        f"assets/audio/mix_v3{V.lower()}{SUF}.wav")
     if hosts:                 # A r4: the mill graphic over c_mill's first 3.6 s
         i = html.index('      <audio id="a-mix"')
         html = html[:i] + "\n".join(hosts) + "\n" + html[i:]
@@ -891,7 +1005,7 @@ if __name__ == "__main__":
         grain_a()
     else:
         B.grain()
-    index([millmg()] if A3 else ())
+    index(([user_mill()] if USER_MILL else [millmg()]) if A3 else ())
     n_dark = sum(1 for x in g.gs if x["is_dark"])
     print(f"version {V}: wrote {OUT}/index.html and compositions/{{titles,captions,grain}}.html "
           f"({E.TOTAL:.2f} s): {len(g.gs)} groups ({n_dark} dark), {len(pal)} Palmer groups")
