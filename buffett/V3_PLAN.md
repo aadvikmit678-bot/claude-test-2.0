@@ -105,4 +105,9 @@ no money backgrounds; captions without commas or full stops; no sound effects ex
   - **After the rebuild, from the snapshots:** "and turned it into" moved again, to y 760 on his dark back (at y 200
     the corridor's ceiling light washed the white type out); "but also priceless" moved from x 400 (on Susie's face)
     to x 760, the dark between their heads.
-- [ ] re-render both with the review's fixes, verify, deliver, commit
+- [x] re-render both with the review's fixes, verify, deliver, commit: `renders/buffett_v3a_60fps_r2.mp4` and
+  `renders/buffett_v3b_60fps_r2.mp4` (the first renders stay beside them). Both 1:53.45, 6807 frames at 60 fps,
+  1920×1080. A: 17 min 38 s, 289.4 MiB, −14.2 LUFS. B: 18 min 30 s, 289.5 MiB, −14.8 LUFS (the renderer lowered B's
+  whole mix 0.6 dB because one peak passed its ceiling). In both, the 7 frames around each of the 11 scene joins were
+  decoded: every clip starts exactly where the last one ends and no frame is black. No silence over 1.5 s. A 30-frame
+  sheet per version shows every moved line in place.

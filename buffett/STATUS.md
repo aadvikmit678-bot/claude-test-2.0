@@ -1,4 +1,4 @@
-# Warren Buffett film: where it stands (5 Dec 2026)
+# Warren Buffett film: where it stands (6 Dec 2026)
 
 - **Version 3, both cuts:** every Frame.io note (all 26) and the user's later requests are in, in two projects that share
   every baked picture:
@@ -6,11 +6,12 @@
     my way", the mosaic and the voiceover over a soft My Way bed. My Way's bridge drops on "world" of the job clip.
   - `buffett_v3b/`: version B, in version 2's order. 4 Raws runs from the first frame to the song question, with its
     drop on the mosaic.
-- **Renders:** both versions are rendered full length here at 60 fps, `renders/buffett_v3a_60fps.mp4` and
-  `renders/buffett_v3b_60fps.mp4` in each project (not in git), and are sent to the user.
+- **Renders:** the current renders carry every fix from the two render reviews: `renders/buffett_v3a_60fps_r2.mp4`
+  and `renders/buffett_v3b_60fps_r2.mp4` in each project (not in git). Both were checked and sent to the user on
+  6 Dec. The first renders (`renders/buffett_v3a_60fps.mp4`, `renders/buffett_v3b_60fps.mp4`) stay beside them.
 - **Plan and notes:** `V3_PLAN.md` (scene clocks, both orders and their music, what changed on review). `README.md`
   holds the rebuild steps and the type notes, and `REFERENCES_v3.md` holds the Rick Rubin and Palmer Luckey reel studies.
-- **Next:** the user's notes on the two renders.
+- **Next:** the user's notes on the two r2 renders.
 - **What the user already approved:**
   - version 1's caps over his own clips;
   - the counters ($150 billion, $600 million, 99%). In version 3 the $600 million and 99% counters sit in the lower
@@ -30,6 +31,9 @@ The machine has 4 cores and about 2 GB of free disk.
 - **Render in one go:** a full-length render streams frames into the encoder. Set
   `PRODUCER_ENABLE_STREAMING_ENCODE=true` and, with more than one worker, `HF_DE_PARALLEL_STREAM=true`. Rendering in
   parts (`--start` / `--end`) turns streaming off and fills the disk.
+- **Disk per render:** a render that builds the frame cache needs about 2.1 GB free (version B's r2 peaked at
+  2078 MB). With that version's cache already built, about 1 GB (version A's r2: 959 MB). A render that runs out stops
+  part-way, so run it under a free-space guard (version A's first r2 attempt was stopped at 72% for this).
 - **Size:** files sent to the user must be under 400 MiB. `--max-bitrate 21M` keeps the 113.45 s film under it.
 
 ## Not in git
