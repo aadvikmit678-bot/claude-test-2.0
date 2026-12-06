@@ -2,9 +2,9 @@
 
 - **Version 3, two cuts.** Every Frame.io note on version 2 (all 26) is in both projects. Version A has also had a
   third and a fourth round.
-  - `buffett_v3a/`, version A r4 (107.77 s):
+  - `buffett_v3a/`, version A r5 (107.77 s), r4 with the cold open the user asked for on the r4 render:
     - the 16 Frame.io notes on A r3 (f.io/8aCLDQiJ);
-    - the whole cold open on Buffett and Munger speaking ("The best thing you can do … develops yourself"), cut
+    - the cold open on Buffett and Munger speaking up to "exceptionally", then r3's B-roll exactly as it was, cut
       on the end of "yourself";
     - the Succession theme from its track 15 s until "flip phone", then My Way's instrumental, steady until the
       sung "I did it my way";
@@ -18,8 +18,8 @@
   - `buffett_v3b/`, version B r2 (113.45 s), in version 2's order. 4 Raws runs from the first frame to the song
     question, with its drop on the mosaic. Its scenes are in `assets/bg3/`.
 - **Renders** (in each project's `renders/`, not in git):
-  - A: `buffett_v3a_60fps_r4.mp4` is current; it was checked and sent to the user on 6 Dec. r3, r2 and the first
-    render stay beside it.
+  - A: `buffett_v3a_60fps_r5.mp4` is being rendered; `buffett_v3a_60fps_r4.mp4` was checked and sent on 6 Dec.
+    r3, r2 and the first render stay beside them.
   - B: `buffett_v3b_60fps_r2.mp4` is current; the first render stays beside it.
 - **Plan and notes:**
   - `V3_PLAN.md`: scene clocks, both orders and their music, what changed on review, and version A's third and

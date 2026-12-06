@@ -196,7 +196,7 @@ Scene clock (film seconds, 107.77 s in all):
 
 | Scene | From | To | Content |
 |---|---|---|---|
-| c_open | 0.000 | 7.967 | Buffett and Munger at the 2022 meeting, every shot the same two-shot, cut on the end of "yourself" |
+| c_open | 0.000 | 7.967 | Buffett and Munger at the 2022 meeting to "exceptionally", then r3's B-roll, cut on the end of "yourself" |
 | c_oracle | 7.967 | 15.733 | The user's clip, its pause after "Omaha" cut (frames 302–325) |
 | c_who | 15.733 | 22.250 | VO 1 from "who still", out on "other" |
 | c_job | 22.250 | 33.317 | The job clip, 14 frames earlier; "The world" on the walk |
@@ -211,9 +211,14 @@ Scene clock (film seconds, 107.77 s in all):
 
 What changed, note by note:
 
-- **The cold open and 1 (7.93):** five pieces of the same two-shot (bestthing, the logo cleaned) in one continuous push
-  in, the cut to the user's clip on the frame after "yourself" ends. Every Palmer group sits on the curtain between
-  the two heads (centred at x 935, y 360).
+- **The cold open and 1 (7.93):** the cut to the user's clip comes on the frame after "yourself" ends. On r4 the
+  whole line was on the 2022 two-shot. On the r4 render the user asked for the two-shot only up to "exceptionally"
+  ("you have done correctly" to there) and r3's B-roll "ditto" from "good at something" (r5):
+  - two pieces of the two-shot (bestthing, the logo cleaned) in one push, their groups centred on the curtain between
+    the heads;
+  - then r3's eight shots as they were, each cut on the word r3's was on (`edl3.OPEN_A_CUTS`): lasting 189, advisor
+    41.6, byint 15.937, becoming 9.2, e_house 0.6, funniest 234.2, min60 60 (full quality), life307 202;
+  - r3's groups beside his face, without r3's bloom at the end (note 1's straight cut).
 - **2 (13.10):** the clip's 24 frames after "Omaha" (the grey dip and the interview shot) are dropped in the bake, so
   the warp-out cuts straight to "A man"; the voiceover pieces are re-laid to it (`edl3.ORACLE_VO`).
 - **12 and the Succession request: the music.** Succession from its track 15.10 at film 0 (its tune's first note at
@@ -268,3 +273,6 @@ Render: `buffett_v3a/renders/buffett_v3a_60fps_r4.mp4` (not in git), 1920×1080,
 (the three blooms brighten a frame before theirs, as designed); every changed moment matches the snapshots; the
 loudness is −16.0 LUFS with a −2.5 dB true peak (the renderer lowered the whole mix 1.8 dB to keep a peak under its
 delivery ceiling); the only silence over 1.5 s is the fade at the very end.
+
+r5 (the user on the r4 render): the cold open as above, the two-shot to "exceptionally" and r3's B-roll after it.
+Nothing else changes; render `buffett_v3a/renders/buffett_v3a_60fps_r5.mp4`.

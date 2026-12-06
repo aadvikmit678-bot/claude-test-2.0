@@ -78,8 +78,13 @@ BEST_SHOT = dict(src="bestthing", at=64.62, crop=(255, 56, 825, 464), clean="bes
 # A r4 (the user: "the same starting video of Warren Buffett speaking, not the B-rolls"; note 1: cut straight after
 # "yourself"): five shots of that two-shot, each in sync with its own sound, one push across them (each shot starts at
 # the last one's end scale). (scene in, scene out, source at scene 0 of the shot)
-OPEN_A = [(0.0, 1.5333, 64.62), (1.5333, 3.60, 67.0433), (3.60, 5.0333, 123.77), (5.0333, 6.8833, 125.9333),
-          (6.8833, 7.9667, 128.3233)]
+# The user on the r4 render: the two-shot only up to "exceptionally"; from "good at something" r3's B-roll exactly as it
+# was. So two shots of it here, to "good"; then OPEN_A_CUTS: r3's cold open from its fifth shot (lasting 189, advisor
+# 41.6, byint 15.937, becoming 9.2, e_house 0.6, funniest 234.2, min60 60, life307 202), each cut on the word r3's
+# was on ("good", "something" + 0.013, "So", "investment" + 0.51, "by", "is", "that", "yourself"), to the cut after
+# "yourself" (note 1)
+OPEN_A = [(0.0, 1.5333, 64.62), (1.5333, 2.6333, 67.0433)]
+OPEN_A_CUTS = [2.6333, 2.9333, 3.6833, 4.76, 5.10, 5.9833, 6.95, 7.5667, 7.9667]
 COLD_A = [(0.25, "best1", 64.87, 66.14), (1.59, "best1", 67.10, 68.95), (3.65, "best2", 123.82, 125.02),
           (5.08, "best2", 125.98, 126.74), (5.94, "best2", 126.84, 127.80), (6.93, "best2", 128.37, 129.40)]
 WHO_A_LEN = 6.5167                      # A r4 (note 4): c_who ends as "other." dies away (c_who 6.50)
@@ -147,11 +152,19 @@ def scenes_local_a(S, CHARLIE_BAND, b):
     """version A's own scenes: the third round (the user's 18 Frame.io notes on A r2) and the fourth (their 16 notes on
     A r3, f.io/8aCLDQiJ, and the requests with them)"""
     z2, z3 = dict(zoom=(1.0, 1.02)), dict(zoom=(1.0, 1.03))
-    # r4 (the user's request and note 1): the cold open all on the 2022 two-shot, Buffett speaking, one push across it
+    # r4: the cold open on the 2022 two-shot, Buffett speaking, up to "exceptionally" (one push across its two shots),
+    # then r3's B-roll as it was (b's cold open from its fifth shot, the texture down, "that develops" at full quality,
+    # no bloom out: note 1's cut straight after "yourself")
     c_open, z = [], 1.0
     for t0, t1, at in OPEN_A:
         c_open.append(S(t0, t1, src="bestthing", at=at, crop=BEST_SHOT["crop"], clean="best", tex=0.35, zoom=(z, z)))
         z *= 1.0 + min(0.06, 0.012 * (t1 - t0))
+    for s, t0, t1 in zip(b["c_open"][1][4:], OPEN_A_CUTS[:-1], OPEN_A_CUTS[1:]):
+        d = dict(s, t0=t0, t1=t1, tex=0.35)
+        d.pop("bloom_out", None)
+        if d["src"] == "min60":
+            d["full"] = True
+        c_open.append(d)
     # the user's clip for the name and "the Oracle of Omaha ... $150 billion"; c_who runs on from its last frame ("who
     # still counted his change"), the drive-thru window from its own cut (source 2.50), 0.25 s before "who"; r4 (note 4):
     # it ends as "other." dies away
@@ -182,7 +195,7 @@ def scenes_local_a(S, CHARLIE_BAND, b):
     give = [S(s["t0"], s["t1"], "funniest", 287.2, dim=0.5, counter="c99") if (s["src"], s["at"]) == ("cbs560", 406.5)
             else s for s in b["c_give"][1]]
     return {
-        "c_open": (OPEN_A[-1][1], c_open),
+        "c_open": (OPEN_A_CUTS[-1], c_open),
         "c_oracle": (ORACLE_LEN, "clip"),
         "c_who": (WHO_A_LEN, who),
         # note 4 on A r2: straight from the question to "it's My Way"

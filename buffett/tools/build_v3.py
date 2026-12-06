@@ -246,9 +246,9 @@ FAVS_A = [FAVS[0], FAVS[2]]      # A (note 4 on A r2): "it's undoubtedly" is cut
 # do" beside him at the microphone as before
 # A r4 (the user's request on A r3): the whole cold open is the two of them, so every group sits on the curtain between
 # their heads (x 910-960; the heads at x 120-460 and 1490-1800), up at y 360; cut on the end of "yourself" (note 1)
-COLD_A = [(t, "c", 360, 935) for t in ("The best / thing", "you / can do", "is to be", "exceptionally",
-                                        "good at / something", "So the / best / investment", "by far", "is anything",
-                                        "that / develops", "yourself")]
+# A r4 (the user on the r4 render): on the two-shot, up to "exceptionally", every group centred on the curtain between
+# the heads; from "good at something", r3's B-roll and r3's groups beside his face, as they were
+COLD_A = [(t, "c", 360, 935) for t in ("The best / thing", "you / can do", "is to be", "exceptionally")] + COLD[3:]
 # A r4 (notes 9-11 on A r3): one "Charlie" at a time, each from his call's onset (none before he says it) to the cut
 # after it; the last into the cut to Munger
 CHARLIE_A = [("Charlie", "c", 540)] * 5
