@@ -18,8 +18,8 @@
   - `buffett_v3b/`, version B r2 (113.45 s), in version 2's order. 4 Raws runs from the first frame to the song
     question, with its drop on the mosaic. Its scenes are in `assets/bg3/`.
 - **Renders** (in each project's `renders/`, not in git):
-  - A: r4 (`buffett_v3a_60fps_r4.mp4`) is being baked and rendered; `buffett_v3a_60fps_r3.mp4` is the last
-    finished render. r2 and the first render stay beside it.
+  - A: `buffett_v3a_60fps_r4.mp4` is current; it was checked and sent to the user on 6 Dec. r3, r2 and the first
+    render stay beside it.
   - B: `buffett_v3b_60fps_r2.mp4` is current; the first render stays beside it.
 - **Plan and notes:**
   - `V3_PLAN.md`: scene clocks, both orders and their music, what changed on review, and version A's third and
@@ -55,6 +55,9 @@ The machine has 4 cores, 16 GB of RAM and about 1 GB of free disk.
   - With the cache on disk, a render needs about 2.1 GB (B r2 peaked at 2078 MB).
   - A render that runs out stops part-way, so run it under the free-space guard:
     `bash <scratch>/render_guarded.sh <project> <out.mp4> <log> [render flags]`. It stops the render below 90 MB free.
+- **Temp files and output in RAM (A r4):** with the frame cache, `TMPDIR=/dev/shm/hf-tmp` and the output under
+  `/dev/shm`, A r4 used 5 MB of disk (Chromium's held-open temp files went to RAM); move the MP4 into `renders/` after.
+  The CLI refuses to start a render with about 1 GB or less free beside its output, so an output on the disk needs more.
 - **Size:** files sent to the user must be under 400 MiB. `--max-bitrate 21M` keeps a film of this length under it.
 
 ## Not in git

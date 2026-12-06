@@ -262,3 +262,9 @@ What changed, note by note:
   - Then the vertical cut-out of the mill's roll of cloth on the paper: "a", "failing", "textile" around it and
     "mill" in red under it, each word after a black box, and the cut to the full-frame mill on its next frame. Faint
     TV lines over all of it.
+
+Render: `buffett_v3a/renders/buffett_v3a_60fps_r4.mp4` (not in git), 1920×1080, 60 fps, 6467 frames (107.78 s),
+272 MiB, rendered in 20 min with its temp files and output in RAM. Checked: every scene join cuts on its own frame
+(the three blooms brighten a frame before theirs, as designed); every changed moment matches the snapshots; the
+loudness is −16.0 LUFS with a −2.5 dB true peak (the renderer lowered the whole mix 1.8 dB to keep a peak under its
+delivery ceiling); the only silence over 1.5 s is the fade at the very end.
