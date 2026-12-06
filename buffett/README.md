@@ -1,4 +1,4 @@
-# Warren Buffett (16:9, 60 fps; versions 1 and 2: 138.5 s, version 3: 113.45 s)
+# Warren Buffett (16:9, 60 fps; versions 1 and 2: 138.5 s, version 3: A 109.45 s, B 113.45 s)
 
 This is a HyperFrames project. A short film on Warren Buffett, made from video footage only (no photographs):
 - a cold open of his own answers to students;
@@ -14,7 +14,7 @@ where the song question and "I did it my way" sit.
 |---|---|---|
 | 1 | `buffett/` | Uses the type of the Metro Media cut and the edit references. Over his own clips: bold Helvetica caps (TeX Gyre Heros Bold) that build word by word. Over the voiceover: Instrument Serif with a white glow. |
 | 2 | `buffett_v2/` | Uses the type of the two Version Zero reels (the Ralph Lauren / Virgil Abloh reel and the Rick Rubin reel). One to three words at a time, centred, with Helvetica, Times, bold italic and typed-in money mixed in each line. His clips keep version 1's caps, and the counters ($150 billion, $600 million, 99%) are the same in both versions. |
-| 3A | `buffett_v3a/` | The notes' edit. After the cold open: the song question, "I did it my way", then the mosaic and the voiceover over a soft My Way bed; My Way's bridge drops on "world" of the job clip. 4 Raws' drumless opening under the cold open only. |
+| 3A | `buffett_v3a/` | The notes' edit, third round (the user's 18 Frame.io notes on its second render and two later requests). The cold open starts on Buffett and Munger at the 2022 meeting, Buffett saying "The best thing you can do". The user's own clip carries "Warren Buffett was the greatest investor of all time … a man worth around $150 billion" (in place of the mosaic). The job clip's "The world is a great movie" is a centred white title with the Dario reel's white glow over five flash clips. No music until "world" of the job clip, where My Way's bridge drops in, 3 dB lower, and runs through the Charlie calls; the song question and "I did it my way" are back before "Through all of it". Less texture throughout, none on the full-quality shots. |
 | 3B | `buffett_v3b/` | The notes' edit in version 2's order: 4 Raws from the first frame (its drop on the mosaic) until the song question, then My Way as in version 2. |
 
 Version 3's type: version 2's groups for the voiceover, the job clip and the song's lines; the Palmer Luckey reel's type
@@ -23,6 +23,12 @@ Its pictures add the Rick Rubin reel's devices (`REFERENCES_v3.md`): soft white 
 world is a great movie", the wall of Berkshire's world built round him on "a trillion-dollar empire", and the
 $600 million and 99% counters rolling up across a run of cuts (Buffett through the decades; what he gave to), in the
 lower third under the faces.
+
+Version A's third round mixes the Rick Rubin reel's two kinds of caption: the serif words of the voiceover, the job
+clip and the end's sung lines come in with the reel's blur and glow (`build_v3.rubin_in`: 45% opacity, a little low and
+soft, settling over 0.32 s), and three kicker lines in the reel's "won • nine Grammys" form ("in • 1965", "in • 1958",
+"to • charity"). The cold open's Palmer type, the song question and "I did it my way" are unchanged; Charlie's calls take
+the cold open's type, and "trillion-dollar" and "empire" sit at the centre of the wall, big, in the Dario glow.
 
 Type notes (version 3): every block of type is kept off his face, shot by shot. `python3 tools/facecheck_v3.py . B`
 builds the captions in memory, finds the faces in the baked scenes (OpenCV) and lists each block that covers one, with
@@ -46,7 +52,8 @@ python3 tools/align.py <scratch>/wb                  # word times of every spoke
 python3 -I tools/prep.py <scratch>/wb --audio --jobs 3   # 14 backgrounds (assets/bg, 60 fps) and the mix (assets/audio)
 python3 tools/build.py                               # version 1: index.html, compositions/{titles,captions,grain}.html
 python3 tools/build_v2.py                            # version 2: ../buffett_v2/index.html and its compositions
-BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --jobs 3   # version 3's 12 scenes (assets/bg3), shared by A and B
+BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --jobs 3   # version 3B's 12 scenes (assets/bg3)
+BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --jobs 3   # version 3A's 12 scenes (assets/bg3a; needs wb/user/oracle3_v6.mp4)
 BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --audio    # version 3A's mix (assets/audio/mix_v3a.wav)
 BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --audio    # version 3B's mix (assets/audio/mix_v3b.wav)
 python3 tools/build_v3.py                            # version 3: ../buffett_v3a/ and ../buffett_v3b/

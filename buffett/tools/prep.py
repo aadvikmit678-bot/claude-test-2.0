@@ -40,7 +40,9 @@ from edl import (COUNTERS, DIALOGUE, FPS, H, LEANIN_IN, LEANIN_OUT, MOSAIC_FLIP,
 import edl as E  # noqa: E402
 
 V3 = getattr(E, "V3", None)                 # "A" / "B" for version 3 (tools/edl3.py), None for version 2
-BG = "bg3" if V3 else "bg"                  # version 3's scenes, shared by both of its versions
+# version 3's scenes: B's in bg3 (A's too until its third round); A's third round in its own folder
+BG = ("bg3a" if V3 == "A" else "bg3") if V3 else "bg"
+TEX_V = getattr(E, "TEX", 1.0)              # the paper, dust and grain, against version B's (edl3.TEX)
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 JOBS = 3
@@ -220,7 +222,16 @@ def clean_charlie(fr, t):
     return colfill(fr, box, k) if box else fr
 
 
-CLEAN = {"byint": clean_byint, "charlie": clean_charlie}
+BEST_BUG = (950, 20, 1280, 108)        # the 2022 meeting's "2022 Berkshire Hathaway" logo (x 958-1279, y 26-101)
+
+
+def clean_best(fr, t):
+    """the meeting's logo, top right over the plain curtain, refilled (version A's first shot: its crop takes the
+    logo's left third)"""
+    return colfill(fr, BEST_BUG, int(round(t * 30)))
+
+
+CLEAN = {"byint": clean_byint, "charlie": clean_charlie, "best": clean_best}
 
 
 # ------------------------------------------------------------------------------------------------------ framing
@@ -312,8 +323,9 @@ def grain_at(k):
     return np.roll(np.roll(t, (g * 389) % H, axis=0), (g * 1201) % W, axis=1)
 
 
-def look(x, k, bw=False, side=1.0):
-    """x: float32 RGB 0..1 (levelled). k: film frame number (grain and dust)"""
+def look(x, k, bw=False, side=1.0, tex=1.0, full=False):
+    """x: float32 RGB 0..1 (levelled). k: film frame number (grain and dust). tex: the paper, dust and grain against
+    version B's; full: the footage at full quality (no texture, no soft sides or lens fringe, a little mist)"""
     t = textures()
     y = x @ LUMA
     if bw:
@@ -328,23 +340,27 @@ def look(x, k, bw=False, side=1.0):
     x = 0.055 + x * (0.945 - 0.055)                                            # lifted blacks, soft whites
     # diffusion: mist and bloom
     mist = blur_small(x, 4, 5.0)
-    x = x + 0.30 * np.clip(mist - x, 0, None)
+    x = x + (0.10 if full else 0.30) * np.clip(mist - x, 0, None)
     hl = np.clip((x @ LUMA - 0.60) / 0.40, 0, 1)[..., None] ** 1.6 * x
-    x = x + 0.38 * blur_small(hl, 4, 9.0) * np.float32([1.0, 0.86, 0.66])
+    x = x + (0.15 if full else 0.38) * blur_small(hl, 4, 9.0) * np.float32([1.0, 0.86, 0.66])
     # soft sides and the lens
-    soft = blur_small(x, 2, 4.5)
-    sd = SIDE * side
-    x = x * (1 - sd) + soft * sd
-    x = lateral_ca(x) * VIG
+    if not full:
+        soft = blur_small(x, 2, 4.5)
+        sd = SIDE * side
+        x = x * (1 - sd) + soft * sd
+        x = lateral_ca(x)
+    x = x * VIG
+    if full or tex <= 0:
+        return np.clip(x, 0, 1)
     # texture: paper fibre, dust flicker (15 Hz), grain (30 Hz)
-    x = x + 0.035 * t["paper_hp"]
+    x = x + 0.035 * tex * t["paper_hp"]
     j = (k // 4) * 7919
     dx, dy = (j % 997) - 498, ((j // 997) % 563) - 281
     d = np.roll(np.roll(t["dust"], dy, axis=0), dx, axis=1)
     if (k // 4) % 2:
         d = d[::-1]
-    x = 1 - (1 - x) * (1 - 0.07 * d)                                           # screen, 7%
-    x = x + grain_at(k) * (0.016 + 0.018 * (1 - np.abs(x @ LUMA - 0.5)[..., None] * 2) * 0.5)
+    x = 1 - (1 - x) * (1 - 0.07 * tex * d)                                     # screen, 7%
+    x = x + grain_at(k) * tex * (0.016 + 0.018 * (1 - np.abs(x @ LUMA - 0.5)[..., None] * 2) * 0.5)
     return np.clip(x, 0, 1)
 
 
@@ -614,10 +630,34 @@ def shot_frames(shot):
     rd.close()
 
 
+def bake_clip(scene):
+    """version A's c_oracle: the user's own clip (edl3.ORACLE_SRC) as it is, its picture re-encoded like the baked
+    scenes but YUV to YUV with its BT.709 tags (no colour conversion, no look, no grain); its sound goes in the mix as
+    our voiceover cut the same way (edl3.ORACLE_VO)"""
+    name, t0, t1, _ = scene
+    n = f_of(t1) - f_of(t0)
+    src = f"{SCR}/{E.ORACLE_SRC}"
+    assert probe(src)[:2] == (W, H), probe(src)
+    out = f"{ROOT}/assets/{BG}/{name}.mp4"
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-an", "-frames:v", str(n), "-c:v", "libx264",
+                    "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p", "-g", "60", "-colorspace", "bt709",
+                    "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-threads", "2",
+                    "-movflags", "+faststart", out], check=True)
+    got = int(subprocess.run(["ffprobe", "-v", "error", "-count_frames", "-select_streams", "v:0", "-show_entries",
+                              "stream=nb_read_frames", "-of", "csv=p=0", out], capture_output=True, text=True,
+                             check=True).stdout.strip())
+    assert got == n, (name, got, n)
+    print(f"  {name}: the user's clip, {n} frames", flush=True)
+    return name, n
+
+
 def bake_scene(scene):
     name, t0, t1, shots = scene
     if shots == "mosaic":
         return bake_mosaic(scene)
+    if shots == "clip":
+        return bake_clip(scene)
     enc = encoder(name)
     written = 0
     counters = {}
@@ -628,8 +668,11 @@ def bake_scene(scene):
                 counters[shot["counter"]] = Counter(shot["counter"], shot["t0"], shot["t1"])
             counter = counters[shot["counter"]]
         n = 0
-        for i, k, x in (wall_frames(shot) if shot.get("wall") else shot_frames(shot)):
-            img = look(x, k, shot.get("bw", False), side=0.45 if shot.get("wall") else 1.0)
+        wall = E.WALLS[shot["wall"]] if shot.get("wall") else None
+        frames_of = (wall_rise_frames if "cutout" in wall else wall_frames) if wall else shot_frames
+        for i, k, x in frames_of(shot):
+            img = look(x, k, shot.get("bw", False), side=0.45 if wall else 1.0, tex=shot.get("tex", TEX_V),
+                       full=shot.get("full", False))
             if counter:
                 img = counter.apply(img, k - f_of(counter.t0))
             if shot.get("fade_in"):
@@ -702,6 +745,107 @@ def wall_frames(shot):
         st.close()
 
 
+# the Rick Rubin reel's "countless others", measured frame by frame (REFERENCES_v3.md; the reel runs at 29.97 fps, its
+# frame W is the white one). RISE: the cut-out's height below its rest place (px at 1080) n reel frames after W;
+# DECAY: the white flash over the picture after W; tiles from W + 10 reel frames, one every 3, in reading order
+RISE = [(0, 825), (2, 541), (5, 247), (8, 140), (11, 75), (14, 40), (20, 21), (24, 9), (28, 3), (32, 1.5), (36, 0)]
+DECAY = [1.0, 0.877, 0.48, 0.313, 0.218, 0.171, 0.119, 0.091, 0.063, 0.048, 0.036, 0.032, 0.024, 0.0]
+PRE = [(1, 0.92, 1.6), (2, 0.80, 1.25), (3, 0.62, 0.95), (4, 0.45, 0.70), (5, 0.28, 0.50), (6, 0.14, 0.35)]  # frames
+# before W (60 fps): the bloom's strength and reach (half-diagonals), the centre first
+TILE_FIRST, TILE_EVERY = 20, 6          # 60 fps frames: W + 10 reel frames, then one every 3
+TILE_SPLIT = 2.25                       # the tiles' red / blue split, px either way (the reel's 4.5 px at 1080)
+
+
+def rise_off(n):
+    """the cut-out's height below rest, n reel frames after W (log-linear between the measured points)"""
+    if n <= 0:
+        return float(RISE[0][1])
+    for (n0, o0), (n1, o1) in zip(RISE[:-1], RISE[1:]):
+        if n <= n1:
+            u = (n - n0) / (n1 - n0)
+            return float(np.exp(np.log(o0 + 1) * (1 - u) + np.log(o1 + 1) * u) - 1)
+    return 0.0
+
+
+R_C = (np.sqrt(((np.mgrid[0:H, 0:W][1] + 0.5) / W - 0.5) ** 2 * (W / H) ** 2 + ((np.mgrid[0:H, 0:W][0] + 0.5) / H - 0.5) ** 2)
+       / np.sqrt(0.25 * (W / H) ** 2 + 0.25)).astype(np.float32)          # distance from the centre, 1 at a corner
+
+
+def bloomed_map(x, wm):
+    """bloomed() with a strength per pixel (the bloom that opens from the centre)"""
+    soft = cv2.GaussianBlur(x, (0, 0), 1.0 + 24.0 * float(wm.max()))
+    x = x + (soft - x) * np.minimum(1.0, 1.6 * wm)[..., None]
+    return 1.0 - (1.0 - x) * (1.0 - 0.94 * wm[..., None])
+
+
+def split_rgb(img, d):
+    """red d px left, blue d px right (sub-pixel)"""
+    out = img.copy()
+    for ch, s in ((0, -d), (2, d)):
+        m = np.float32([[1, 0, s], [0, 1, 0]])
+        out[..., ch] = cv2.warpAffine(img[..., ch], m, (img.shape[1], img.shape[0]), flags=cv2.INTER_LINEAR,
+                                      borderMode=cv2.BORDER_REPLICATE)
+    return out
+
+
+def wall_rise_frames(shot):
+    """version A's "a trillion-dollar empire" (the user's request on A r2): the Rick Rubin reel's "countless others"
+    over the shot that runs on (no black ground). The bloom opens from the centre 6 frames before W, W is white for two
+    frames and fades on the reel's curve; behind it the shot darkens and Buffett's black-and-white cut-out rises into
+    the centre cell on the reel's measured curve (motion-blurred, no scale, no sideways move); from W + 20 frames the
+    eight clips land round him one every 6 frames in reading order, each pale for its first two frames, flush, with a
+    red / blue split, drawn over him; the centre cell stays open"""
+    wall = E.WALLS[shot["wall"]]
+    co = wall["cutout"]
+    a, b = f_of(shot["t0"]), f_of(shot["t1"])
+    n = b - a
+    iw = f_of(shot["wall_at"]) - a                          # W's frame in the shot
+    im = cv2.imread(f"{SCR}/{co['path']}", cv2.IMREAD_UNCHANGED)
+    im = cv2.resize(im, None, fx=co["scale"], fy=co["scale"], interpolation=cv2.INTER_AREA)
+    al = im[..., 3:4].astype(np.float32) / 255.0
+    rgb = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
+    layer = np.dstack([rgb * al, al])                       # premultiplied
+    x0 = W / 2 - co["face_x"] * co["scale"]
+    y_rest = co["rest_top"] - co["hair_y"] * co["scale"]
+    tw, th = W // 3, H // 3
+    cells = [(q, r) for r in range(3) for q in range(3) if (q, r) != (1, 1)]
+    streams = []
+    for j, ((q, r), (key, sec, crop)) in enumerate(zip(cells, wall["tiles"])):
+        f0 = iw + TILE_FIRST + j * TILE_EVERY
+        if f0 < n:
+            streams.append((q, r, f0, TileStream(key, sec, crop, tw, th, max(0.1, (n - f0) / FPS))))
+    for i, k, x in shot_frames(dict(shot, wall=None)):
+        if i >= iw:
+            y = x @ LUMA
+            x = (y[..., None] + (x - y[..., None]) * 0.75) * co["dim"]          # the shot darker behind him
+            nr = (i - iw + 0.5) / 2.0                                           # reel frames after W
+            off = rise_off(nr)
+            if off < H:
+                m = np.float32([[1, 0, x0], [0, 1, y_rest + off]])
+                lay = cv2.warpAffine(layer, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT,
+                                     borderValue=(0, 0, 0, 0))
+                blur = abs(rise_off(nr - 0.125) - rise_off(nr + 0.125))         # a 180-degree shutter at 60 fps
+                if blur > 1.5:
+                    L = int(round(blur)) | 1
+                    lay = cv2.filter2D(lay, -1, np.full((L, 1), 1.0 / L, np.float32))
+                x = x * (1 - lay[..., 3:4]) + lay[..., :3]
+            for q, r, f0, st in streams:
+                if i < f0:
+                    continue
+                tile = st.frame(i - f0)
+                if i - f0 < 2:                                                  # pale for its first reel frame
+                    tile = 0.28 * tile + 185 / 255.0
+                x[r * th:(r + 1) * th, q * tw:(q + 1) * tw] = split_rgb(tile, TILE_SPLIT)
+            w = float(np.interp((i - iw) / 2.0, np.arange(len(DECAY)), DECAY))
+            x = bloomed(x, w)
+        elif iw - i <= len(PRE):
+            _, amt, reach = PRE[iw - i - 1]
+            x = bloomed_map(x, (amt * np.exp(-(R_C / reach) ** 2)).astype(np.float32))
+        yield i, k, x
+    for *_, st in streams:
+        st.close()
+
+
 # ------------------------------------------------------------------------------------------------------ the mosaic
 MG = 6
 
@@ -764,7 +908,7 @@ def bake_mosaic(scene):
             f0, _, clip = cur[-1]
             img = np.full((th, tw, 3), 246 / 255.0, np.float32) if i - f0 < 3 else clip[min(i - f0 - 3, len(clip) - 1)]
             fr[y + MG // 2:y + MG // 2 + th, x + MG // 2:x + MG // 2 + tw] = img
-        img = look(fr, k0 + i, side=0.45)
+        img = look(fr, k0 + i, side=0.45, tex=TEX_V)
         k = wash.get(i, 0.0)
         if k:
             img = img * (1 - k) + k
@@ -787,6 +931,8 @@ def sheet():
         return im
 
     for shot in scene_shots():
+        if shot.get("special") == "clip":                # the user's clip: used as it is
+            continue
         if shot["src"] is None:
             for tile, lst in MOSAIC_TILES.items():
                 for spec in lst + [MOSAIC_FLIP[tile]]:
@@ -801,7 +947,7 @@ def sheet():
             continue
         if shot.get("wall"):
             wall = E.WALLS[shot["wall"]]
-            for key, sec, crop in [wall["center"]] + wall["tiles"]:
+            for key, sec, crop in ([wall["center"]] if "center" in wall else []) + wall["tiles"]:
                 clip = tile_clip(key, sec + 0.4, crop, 0, 1, W // 3 - MG, H // 3 - MG)[0] * 255
                 tiles.append(label(cv2.resize(clip, (480, 270), interpolation=cv2.INTER_AREA), f"wall {key} {sec:.1f}"))
             continue
@@ -1016,10 +1162,10 @@ def build_audio_v3():
       B  4 Raws (Rebel Phonk / the user's link) from film 0 at track 3.85, so its drop (12.20) lands on the name mosaic;
          out under the song question. Then My Way as version 2: the instrumental under the answer, "I did it my way",
          the instrumental under the voiceover (fitted to land "I faced it all"), the song, the last chord
-      A  4 Raws' drumless opening under the cold open only, out under the question. "I did it my way", then My Way's
-         opening soft under the mosaic and the first voiceover; on "world" ("The world is a great movie") the
-         instrumental drops in at the bridge (song 105.09) and runs under the job clip and the voiceover; after
-         "priceless" the song: "I faced it all ...", the last chord"""
+      A  (third round, the user's note 3 on A r2) no music until "world" of "The world is a great movie"; there My
+         Way's instrumental drops in at the bridge (song 105.09) and runs under the job clip, the mill, the Charlie
+         calls and the stake, out under the song question; then My Way as B from the question on. The music 3 dB
+         down against B's, the ending ("I faced it all ...", the last chord) as it was"""
     M = E.MUSIC3
     n = int(TOTAL * SR) + SR
     END_K = 10 ** (-3.5 / 20)                               # the ending's level against the film
@@ -1038,42 +1184,46 @@ def build_audio_v3():
     for t in flashes:                                       # the click with each soft flash
         place(dia, t - 0.01, shutter())
     mus = np.zeros((n, 2), np.float32)
-    # 4 Raws: levelled on its body after the drop, so the drumless opening keeps its own quiet
-    fr_ref = read_audio(f"{SCR}/{FOURRAWS}", 12.2, 40.0)
-    fr = read_audio(f"{SCR}/{FOURRAWS}", M["fourraws_at"], M["fourraws_at"] + M["fourraws_out"][1] + 0.5)
-    fr *= 10 ** ((-21.0 - rms_db(fr_ref) + (6.0 if M["version"] == "A" else 0.0)) / 20)   # A: +6 dB, the opening alone
-    env = np.ones(len(fr), np.float32)
-    a, b = int(M["fourraws_out"][0] * SR), int(M["fourraws_out"][1] * SR)
-    env[a:b] = np.linspace(1, 0, b - a) ** 1.5
-    env[b:] = 0
-    place(mus, 0.0, fade(fr * env[:, None], 0.0, 0.05))
+    A = M["version"] == "A"
+    if not A:
+        # 4 Raws: levelled on its body after the drop, so the drumless opening keeps its own quiet
+        fr_ref = read_audio(f"{SCR}/{FOURRAWS}", 12.2, 40.0)
+        fr = read_audio(f"{SCR}/{FOURRAWS}", M["fourraws_at"], M["fourraws_at"] + M["fourraws_out"][1] + 0.5)
+        fr *= 10 ** ((-21.0 - rms_db(fr_ref)) / 20)
+        env = np.ones(len(fr), np.float32)
+        a, b = int(M["fourraws_out"][0] * SR), int(M["fourraws_out"][1] * SR)
+        env[a:b] = np.linspace(1, 0, b - a) ** 1.5
+        env[b:] = 0
+        place(mus, 0.0, fade(fr * env[:, None], 0.0, 0.05))
     # My Way
     stem, s_off = MW_STEMS
     mw_full = f"{SCR}/{MW}"
     lvl = 10 ** ((-19.0 - rms_db(read_audio(mw_full, 98.0, 106.0))) / 20)
+    K = 10 ** (-3.0 / 20) if A else 1.0                     # A (note 3): the music 3 dB down, the ending as it was
     sh, p2_end, faced = M["mw_shift"], M["p2_end"], M["faced_film"]
-    p1_in, p2_in = 93.4, 99.05
+    p2_in = 99.05
+    p1_in = E.START["c_favs"] - sh if A else 93.4             # A: from the song question (the drop runs up to it)
     p4_in = MW_FACED - (faced - p2_end)                       # 130.50
     xf = 0.06
+    tempo3 = (p4_in - MW_WAY_END) / (p2_end - (MW_WAY_END + sh))
     parts = [
-        (p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, 1.0),
-        (p2_in + sh, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf if M["version"] == "B" else 0.6, 1.0),
+        (p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, K),
+        (p2_in + sh, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf, K),
+        (MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3), xf, xf, K),
+        (p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, END_K),
     ]
-    if M["version"] == "B":
-        tempo3 = (p4_in - MW_WAY_END) / (p2_end - (MW_WAY_END + sh))
-        parts.append((MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3),
-                      xf, xf, 1.0))
-        parts.append((p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, END_K))
-        note = f"the middle fitted x{tempo3:.4f}"
-    else:
-        bed0, world = M["bed_film"] - 0.25, M["world_film"]
-        drop_in = 105.09
-        parts.append((bed0, read_audio(f"{SCR}/{MW_NOVOX}", 0.0, world - bed0 + 0.05), 0.9, 0.12, 0.55))
-        pre = 0.10
-        run = p2_end + 0.18 - (world - pre)
-        parts.append((world - pre, read_audio(f"{SCR}/{MW_NOVOX}", drop_in - pre, drop_in - pre + run), pre, 0.45, 1.0))
-        parts.append((p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), 0.30, 0.35, END_K))
-        note = f"the opening bed from {bed0:.2f}, the drop (song {drop_in}) on 'world' at {world:.2f}"
+    note = f"the middle fitted x{tempo3:.4f}"
+    if A:
+        # no music before "world" (note 3); there the instrumental drops in at the bridge (song 105.09) and runs under
+        # the job clip, the mill, the Charlie calls and the stake, out under the song question
+        world, (o0, o1), drop_in, pre = M["world_film"], M["drop_out"], 105.09, 0.10
+        drop = read_audio(f"{SCR}/{MW_NOVOX}", drop_in - pre, drop_in - pre + o1 + 0.05 - (world - pre))
+        env = np.ones(len(drop), np.float32)
+        a, b = int((o0 - (world - pre)) * SR), int((o1 - (world - pre)) * SR)
+        env[a:b] = np.linspace(1, 0, b - a) ** 1.5
+        env[b:] = 0
+        parts.append((world - pre, drop * env[:, None], pre, 0.05, K))
+        note += f"; the drop (song {drop_in}) on 'world' at {world:.2f}, out {o0:.2f}-{o1:.2f}"
     parts.append((M["coda_film"], read_audio(mw_full, MW_CODA, 274.0), 0.30, 1.2, END_K))
     mw = np.zeros((n, 2), np.float32)
     for st, x, fa, fb, k in parts:
@@ -1085,9 +1235,10 @@ def build_audio_v3():
     env[a:b] = 0.18
     env[b:c] = np.linspace(0.18, 1.0, c - b)
     mus += mw * env[:, None]
-    print(f"  v3{M['version']}: 4 Raws from track {M['fourraws_at']}, out {M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; "
-          f"My Way 'I did it my way' at {p2_in + sh:.2f}, {note}, 'I faced it all' at {faced:.2f}, the chord at "
-          f"{M['coda_film']:.2f}; {len(flashes)} clicks")
+    print(f"  v3{M['version']}: " + ("no 4 Raws; " if A else f"4 Raws from track {M['fourraws_at']}, out "
+          f"{M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; ") +
+          f"My Way from {p1_in + sh:.2f}, 'I did it my way' at {p2_in + sh:.2f}, {note}, 'I faced it all' at {faced:.2f}, "
+          f"the chord at {M['coda_film']:.2f}; {len(flashes)} clicks")
     # ducking under speech; the cold open a little higher; none under the Yahoo clip; A's drop less ducked
     hop = SR // 100
     d = speech[::hop]
@@ -1099,7 +1250,7 @@ def build_audio_v3():
     depth = np.full(n, 10 ** (-11 / 20), np.float32)
     depth[: int(E.START["c_open"] * SR + 8.35 * SR)] = 10 ** (-7 / 20)
     depth[int((E.START["c_favs"] - 0.1) * SR): int((E.START["c_myway"] + 4.30 - 0.30) * SR)] = 1.0
-    if M["version"] == "A":
+    if A:
         depth[int(M["world_film"] * SR): int(E.START["c_mill"] * SR)] = 10 ** (-10 / 20)
     mus *= (1 - sm * (1 - depth))[:, None]
     end = int(TOTAL * SR)

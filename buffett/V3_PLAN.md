@@ -111,3 +111,65 @@ no money backgrounds; captions without commas or full stops; no sound effects ex
   whole mix 0.6 dB because one peak passed its ceiling). In both, the 7 frames around each of the 11 scene joins were
   decoded: every clip starts exactly where the last one ends and no frame is black. No silence over 1.5 s. A 30-frame
   sheet per version shows every moved line in place.
+
+## Version A, third round (r3)
+
+The user's notes after the r2 renders, all in `buffett_v3a/` (version B is unchanged):
+
+- the 18 Frame.io notes on A r2 (times below are r2's);
+- "a trillion-dollar empire" as the Rick Rubin reel's "countless others" wall;
+- the Rubin reel's two kinds of caption mixed into A's type;
+- the user's own clip (`oracle3_v6.mp4`, uploaded to the session) for "Warren Buffett was the greatest investor of all
+  time, the Oracle of Omaha, a man worth around $150 billion. Warren Buffett.", in place of the name mosaic;
+- the cold open on Buffett speaking "The best thing you can do", not the office B-roll;
+- on the r3 frames: a white glow on "The world is a great movie".
+
+Scene clock (film seconds, 109.45 s in all):
+
+| Scene | From | To | Content |
+|---|---|---|---|
+| c_open | 0.000 | 8.350 | Opens on Buffett and Munger at the 2022 meeting (bestthing 64.62, the logo cleaned), Buffett saying "The best thing you can do" |
+| c_oracle | 8.350 | 16.517 | The user's clip as it is, with its own type and sound |
+| c_who | 16.517 | 23.700 | VO 1 from "who still" |
+| c_job | 23.700 | 35.000 | The job clip |
+| c_mill | 35.000 | 42.433 | VO 2 and the wall |
+| c_charlie | 42.433 | 46.517 | The Charlie calls, the silent pauses cut (was ≈ 5.3 s) |
+| c_stake | 46.517 | 55.467 | VO 3, the $600 million counter |
+| c_favs | 55.467 | 59.233 | The song question, straight to "it's My Way" |
+| c_myway | 59.233 | 63.533 | "I did it my way" |
+| c_same | 63.533 | 79.017 | VO 4a from "Through all of it" |
+| c_give | 79.017 | 88.650 | VO 4b, the 99% counter |
+| c_end | 88.650 | 109.450 | "I faced it all … I did it my way", end card |
+
+What changed, note by note:
+
+- **1, 2 (1.82, 7.42), 5 (28.15), 8, 9 (38.77, 39.18), 13, 15: texture.** r2 ran the grain at 0.13 throughout. r3 sets
+  it per shot: 0.045 in the cold open, 0.078 in the body (`TEX` 0.6), 0.039 on the wall, and none on the
+  full-quality shots (the min60 shot at 6.97–7.53, the user's clip, the unreel and walk shots at 26.93–29.72, the whole
+  Charlie segment). `build_v3.grain_a()` steps the overlay's opacity at each shot.
+- **3 (8.68): the music.** No music until "world" of the job clip; My Way's bridge then runs, 3 dB lower than r2,
+  through the Charlie calls. The song question and the lyrical "I did it my way" come after the money, just before
+  "Through all of it". The end's "I stood tall … I did it my way" is unchanged.
+- **4 (12.49):** "it's undoubtedly" is cut; the answer goes straight to "it's My Way" (c_favs 5.77 → 3.77 s).
+- **6 (36.41): "The world is a great movie"** is a centred title (1.45×), now over five click-flash clips (archives95
+  3.0, lasting 171.0, lasting 262.0, conversation 130.0, archives95 55.6). It is white, and, at the user's note on the
+  r3 frames, has the Dario reel's white glow (GLOW_KEY's 14 / 42 / 100 px on 190 px type, scaled to each word) in
+  place of the dark halo it was first given.
+- **7 (37.58):** "but you don't want" moves down (y 230 → 300).
+- **10, 11 (42.0, 43.13):** "you would take / if you didn't / need a job" moves up (y 900 → 790).
+- **12 (45.12):** "then" sits beside "wonderful" ("And life / is wonderful then").
+- **13 (51.43): the wall.** A black-and-white Buffett cut-out rises into the 3x3 wall over the continuing corridor
+  shot (tour_360 65.6) at the Rubin reel's speed; "trillion-dollar" and "empire" sit at the centre, 190 px, in the Dario
+  glow; the centre clip is a different one.
+- **14, 16 (54.58, 57.32): the Charlie calls** take the cold open's Palmer type, every call centred, the gaps between
+  them shorter.
+- **17, 18 (57.77):** "Charlie Munger" big, at the bottom centre.
+- **The type mix:** serif words in the voiceover, the job clip and the end's sung lines come in with the Rubin reel's
+  blur and glow (`rubin_in`); three kicker lines: "in • 1965", "in • 1958", "to • charity". The cold open's Palmer type,
+  the song question and "I did it my way" are unchanged.
+
+Checks before the render: `check` clean (0 errors; the two usual warnings on the captions file's size; two
+single-frame overflow notes during entrances, at 6.08 and 42.56). Snapshots of every scene, every moved line and the
+wall.
+
+- [ ] render A r3, verify, deliver

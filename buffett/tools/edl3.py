@@ -8,9 +8,12 @@ Every scene is written on its own clock (seconds from the scene's first frame, s
 place the same scenes in a different order, so they share every baked picture:
 
   B  c_open c_name c_who c_job c_mill c_charlie c_stake c_favs c_myway c_same c_give c_end   (v2's order)
-  A  c_open c_favs c_myway c_name c_who c_job c_mill c_charlie c_stake c_same c_give c_end   (My Way early)
+  A  the same order since its third round (the user's notes on A r2); until then c_favs and c_myway came after c_open.
+     In its third round the user's own clip (c_oracle) stands in for c_name and the start of c_who
 
-Only the music, the place of the song question and "I did it my way" differ between them.
+Version B keeps the second round's scenes. Version A's third round (scenes_local_a) changes five of them (the cold open's
+texture, the song question cut short, two more flash clips in the job clip, the wall over the corridor, the Charlie
+calls closer together) and has its own music, so it bakes into its own folder (assets/bg3a).
 """
 import os
 
@@ -25,9 +28,44 @@ def snap(t):
 ORDER = {
     "B": ["c_open", "c_name", "c_who", "c_job", "c_mill", "c_charlie", "c_stake", "c_favs", "c_myway", "c_same",
           "c_give", "c_end"],
-    "A": ["c_open", "c_favs", "c_myway", "c_name", "c_who", "c_job", "c_mill", "c_charlie", "c_stake", "c_same",
+    # version A, third round (the user's Frame.io notes on A r2, note 3): the song question and "I did it my way" back
+    # in their first place, before "Through all of it"; no music until "world" (see prep.build_audio_v3)
+    "A": ["c_open", "c_oracle", "c_who", "c_job", "c_mill", "c_charlie", "c_stake", "c_favs", "c_myway", "c_same",
           "c_give", "c_end"],
 }
+
+# version A's texture (the user's notes 1, 2, 5, 8, 9, 13, 15 on A r2): the paper, dust and grain at TEX_A of version
+# B's everywhere; a shot can set its own (tex=), and full=True drops the texture, the soft sides, the lens fringe and
+# most of the mist (the footage at full quality)
+TEX_A = 0.6
+TEX = TEX_A if V == "A" else 1.0
+
+# version A's Charlie clip with its silences cut (note 14): each call keeps its own shot of the clip, the pause before
+# it taken out. CH_AUDIO: the kept sound, (scene time, source in, source out); CH_SHOTS: the pictures, (scene time,
+# source frame of the first picture). The cuts fall on the clip's own (30 fps frames 80, 102, 126, 154) and each picture
+# stays within a frame of its sound
+CH_AUDIO = [(0.0, 2.00, 2.85), (0.85, 2.98, 3.3967), (1.2667, 3.79, 4.24), (1.7167, 4.4333, 4.9667),
+            (2.25, 5.3667, 5.95)]
+CH_SHOTS = [(0.0, 60), (0.65, 83), (1.25, 113), (1.65, 131), (2.25, 161)]
+CH_MUNGER = 2.8333                      # the cut to Munger's close-up
+CH_LEN = 4.0833
+CH_CALLS = [(2.14, 2.80), (3.07, 3.34), (3.88, 4.19), (4.53, 4.91), (5.46, 5.83)]   # the five calls, source time
+
+# version A's song question with "It's undoubtedly," cut (note 4): the question to 17.85, then the answer from 19.85
+FAVS_Q, FAVS_A = (15.25, 17.85), (19.85, 21.0167)
+
+# version A: the user's own clip for "Warren Buffett was the greatest investor of all time, the Oracle of Omaha, a man
+# worth around $150 billion" (their request on A r2: oracle3_v6.mp4, 490 frames at 60 fps, its pictures and type their
+# own), played as it is in place of the name mosaic and c_who's first 4.9 s. Its sound is the voiceover alone, from
+# vo 0 at clip 0.0015 with 0.3667 s cut after "investor" (vo 3.2385 -> 3.6052 at clip 3.240), to "billion" ending on
+# its last frame (vo 8.532); the mix lays our voiceover the same way (ORACLE_VO: the clip time of vo 0, vo in, vo out)
+ORACLE_SRC = "user/oracle3_v6.mp4"      # under the scratch folder (the user's upload; not in git)
+ORACLE_LEN = 490 / FPS
+ORACLE_VO = [(0.0015, 0.00, 3.2385), (-0.3652, 3.6052, 15.30)]
+WHO_A_FROM = 4.90                       # c_who's clock at the clip's end (vo 8.53): version A's c_who is the rest
+# version A's first shot (the user's request on A r2): Buffett saying "The best thing you can do" beside Munger, the
+# 2022 meeting's two-shot in sync with its sound (film t = source 64.62 + t), its logo painted out (prep.clean_best)
+BEST_SHOT = dict(src="bestthing", at=64.62, crop=(255, 56, 825, 464), clean="best")
 
 NEW_SOURCES = {
     "lasting":      ("new/lasting.mp4", None),        # Lasting Lessons (1080p 30 fps): the office, Georgetown, the 1980s
@@ -60,10 +98,84 @@ WALLS = {
                ("archives95", 40.0, (1000, 560, 1500)),             # the small-business stage
                ("cbs560", 266.5, (640, 330, 1150))]),               # Gorat's dining room
 }
+# version A (the user's request on A r2: the Rick Rubin reel's "countless others"): no centre clip; the corridor shot
+# runs on behind, a white flash, Buffett's black-and-white cut-out rises into the centre cell and the eight clips land
+# round him. The cut-out: <scratch>/wb/cut/buffett12_cut_bw.png (1080 x 1350), scaled so his hair top rests on the
+# centre cell's top and his eyes just under the frame's middle
+WALLS["berkshire_a"] = dict(
+    tiles=WALLS["berkshire"]["tiles"],
+    cutout=dict(path="cut/buffett12_cut_bw.png", scale=0.78, face_x=400, hair_y=91, rest_top=362, dim=0.55),
+)
 
 
 def scenes_local(S, CHARLIE_BAND):
     """name -> (length, shots on the scene's clock | "mosaic")"""
+    loc = scenes_local_b(S, CHARLIE_BAND)
+    if V == "A":
+        loc.update(scenes_local_a(S, CHARLIE_BAND, loc))
+    return loc
+
+
+def scenes_local_a(S, CHARLIE_BAND, b):
+    """version A's own scenes, third round (the user's 18 Frame.io notes on A r2 and the two requests with them)"""
+    z2, z3 = dict(zoom=(1.0, 1.02)), dict(zoom=(1.0, 1.03))
+    # note 1: the cold open's texture down; note 2: its "that develops" shot at full quality; the user's request: open
+    # on Buffett and Munger, Buffett speaking the line (both heads about 50 px inside the crop's sides)
+    c_open = [dict(s, tex=0.35) for s in b["c_open"][1]]
+    c_open = [dict(s, full=True) if s["src"] == "min60" else s for s in c_open]
+    c_open[0] = S(c_open[0]["t0"], c_open[0]["t1"], tex=0.35, **BEST_SHOT)
+    # the user's request: their clip for the name and "the Oracle of Omaha ... $150 billion"; c_who runs on from its
+    # last frame ("who still counted his change"), the drive-thru window from its own cut (source 2.50; before it the
+    # order board), 0.25 s before "who"
+    who = [s for s in b["c_who"][1] if s["t0"] >= 5.12 - 1e-6]
+    who = ([dict(who[0], t0=0.0, t1=who[0]["t1"] - WHO_A_FROM, at=2.52)]
+           + [dict(s, t0=s["t0"] - WHO_A_FROM, t1=s["t1"] - WHO_A_FROM) for s in who[1:]])
+    # notes 8, 9: "to sleepwalk" and the walk at full quality
+    job = [dict(s, full=True) if (s["src"], s["at"]) in (("unreel", 0.3), ("e_walk", 3.0)) else s for s in b["c_job"][1]]
+    job = [s for s in job if s["t0"] >= 3.23 - 1e-6]
+    ch = []
+    for k, (t0, f) in enumerate(CH_SHOTS):
+        t1 = CH_SHOTS[k + 1][0] if k + 1 < len(CH_SHOTS) else CH_MUNGER
+        at = 2.0 if f == 60 else f / 30 - 0.004        # just before the frame: ffmpeg's seek keeps it
+        ch.append(S(t0, t1, "charlie", at, crop=CHARLIE_BAND, clean="charlie", full=True,
+                    squares=(k == len(CH_SHOTS) - 1), **z3))
+    return {
+        "c_open": (b["c_open"][0], c_open),
+        "c_oracle": (ORACLE_LEN, "clip"),
+        "c_who": (snap(snap(b["c_who"][0]) - WHO_A_FROM), who),
+        # note 4: straight from the question to "it's My Way"
+        "c_favs": (snap(FAVS_Q[1] - FAVS_Q[0] + FAVS_A[1] - FAVS_A[0]), [
+            S(0.00, FAVS_Q[1] - FAVS_Q[0], "favs", FAVS_Q[0], bloom_in=0.20, grad=0.55, **z3),
+            S(FAVS_Q[1] - FAVS_Q[0], snap(FAVS_Q[1] - FAVS_Q[0] + FAVS_A[1] - FAVS_A[0]), "favs", FAVS_A[0],
+              zoom=(1.0, 1.05), focus=(0.5, 0.4), bloom_out=0.12),
+        ]),
+        # note 6: two more clips in on the soft flash and its click ("is a" and "to watch"); the line at the centre
+        "c_job": (11.30, [
+            S(0.00, 0.65, "life307", 39.95, bloom_in=0.20, **z3),
+            S(0.65, 0.9333, "archives95", 3.0, crop=(230, 80, 1400, 788), flash=0.62),     # "world" (2012)
+            S(0.9333, 1.10, "lasting", 171.0, crop=(150, 40, 1600, 900), flash=0.62),      # "is a": by the blinds
+            S(1.10, 1.3167, "lasting", 262.0, flash=0.62),                                 # "great" (the 1980s)
+            S(1.3167, 1.5833, "conversation", 130.0, flash=0.62),                          # "movie"
+            S(1.5833, 2.3333, "archives95", 55.6, crop=(260, 90, 880, 495), flash=0.62),   # "to watch" (2016)
+            S(2.3333, 3.23, "life307", 212.75, **z3),                                      # "but you don't want"
+        ] + job),
+        # the user's request: the corridor runs on and the wall builds over it (WALLS["berkshire_a"]); note 13: less
+        # texture there
+        "c_mill": (7.43, [
+            S(0.00, 1.03, "e_sign", 2.0, bloom_in=0.20, **z3),
+            S(1.03, 1.96, "e_signing", 0.5, **z3),
+            S(1.96, 2.87, "e_mill", 5.0, bw=True, **z3),
+            S(2.87, 3.78, "e_mill", 18.3, bw=True, **z3),
+            S(3.78, 6.13, "tour_360", 65.6, crop=(40, 0, 512, 288), wall="berkshire_a", wall_at=4.7333, tex=0.3, **z3),
+            S(6.13, 7.43, "g_table", 4.0, **z3),
+        ]),
+        # notes 14, 15: the calls closer together, the whole clip at full quality, the squares into Munger
+        "c_charlie": (CH_LEN, ch + [S(CH_MUNGER, CH_LEN, "e_munger", 6.0, full=True, **z3)]),
+    }
+
+
+def scenes_local_b(S, CHARLIE_BAND):
+    """version B's scenes (and version A's before its third round)"""
     z2, z3 = dict(zoom=(1.0, 1.02)), dict(zoom=(1.0, 1.03))
     return {
         # ---------------------------------------------------------------------------------------------- cold open
@@ -231,6 +343,8 @@ def apply(g):
         for s in shots:
             d = dict(s)
             d["t0"], d["t1"] = snap(a + snap(s["t0"])), snap(a + snap(s["t1"]))
+            if "wall_at" in s:                           # the wall's white frame, on the film clock
+                d["wall_at"] = snap(a + snap(s["wall_at"]))
             out.append(d)
         assert abs(out[0]["t0"] - a) < 1e-9 and abs(out[-1]["t1"] - snap(a + length)) < 1e-9, name
         for p, q in zip(out[:-1], out[1:]):
@@ -238,8 +352,13 @@ def apply(g):
         scenes.append((name, a, snap(a + length), out))
 
     # the voiceover in four pieces: (film time of vo 0, vo in, vo out)
-    vo_pieces = [(start["c_name"] + 0.38, 0.00, 15.30), (start["c_mill"] - 15.55, 15.40, 22.91),
-                 (start["c_charlie"] + 4.09 - 22.91, 22.91, 32.40), (start["c_same"] - 32.64, 32.40, VO_END)]
+    munger = CH_MUNGER if V == "A" else 4.0833                     # the cut to Munger, "Charlie Munger" on it
+    if V == "A":            # the user's clip carries vo 1 to "billion", cut as it is (ORACLE_VO); c_who the rest
+        vo_pieces = [(start["c_oracle"] + d, a, b) for d, a, b in ORACLE_VO]
+    else:
+        vo_pieces = [(start["c_name"] + 0.38, 0.00, 15.30)]
+    vo_pieces += [(start["c_mill"] - 15.55, 15.40, 22.91),
+                  (start["c_charlie"] + munger + 0.0067 - 22.91, 22.91, 32.40), (start["c_same"] - 32.64, 32.40, VO_END)]
     job_at = start["c_job"] + JOB_LOCAL
 
     def vo_film(t):
@@ -274,7 +393,20 @@ def apply(g):
         for p in cold_open:
             out += [(t, a, b, "cold") for t, a, b in p]
         for w in _words("favs"):
-            out.append((w["text"], favs_at + w["src_start"] - 15.25, favs_at + w["src_end"] - 15.25, "favs"))
+            s0, s1 = w["src_start"], w["src_end"]
+            if V == "A":                                 # note 4: "It's undoubtedly," cut
+                if s0 < FAVS_Q[1]:
+                    out.append((w["text"], favs_at + s0 - FAVS_Q[0], favs_at + s1 - FAVS_Q[0], "favs"))
+                elif s0 >= FAVS_A[0]:
+                    d = favs_at + FAVS_Q[1] - FAVS_Q[0] - FAVS_A[0]
+                    out.append((w["text"], d + s0, d + s1, "favs"))
+                continue
+            out.append((w["text"], favs_at + s0 - 15.25, favs_at + s1 - 15.25, "favs"))
+        if V == "A":                                     # his five calls of "Charlie" (note 14's type)
+            for c0, c1 in CH_CALLS:
+                t, a, b = next((t, a, b) for t, a, b in CH_AUDIO if a <= c0 < b)
+                out.append(("Charlie", start["c_charlie"] + t + c0 - a,
+                            start["c_charlie"] + t + min(c1, b) - a, "charlie"))
         return sorted(out, key=lambda x: x[1])
 
     def run(scene, key):
@@ -293,11 +425,18 @@ def apply(g):
     }
     for key, scene in (("c600", "c_stake"), ("c99", "c_give")):
         counters[key]["t0"], counters[key]["t1"] = run(scene, key)
+    if V == "A":
+        del counters["c150"]                             # the user's clip has its own $150 billion
 
     ch = start["c_charlie"]
     dialogue = [(at, "bestthing", a, b, 0.0, 1.0) for at, _, a, b in cold_pieces]
-    dialogue += [(job_at, "job_voc", JOB_IN, JOB_OUT, 0.0, JOB_TEMPO), (favs_at, "favs", 15.25, 20.95, 0.0, 1.0),
-                 (ch, "charlie_voc", 2.0, 6.0833, 0.0, 1.0)]
+    dialogue += [(job_at, "job_voc", JOB_IN, JOB_OUT, 0.0, JOB_TEMPO)]
+    if V == "A":
+        dialogue += [(favs_at, "favs", FAVS_Q[0], FAVS_Q[1], 0.0, 1.0),
+                     (favs_at + FAVS_Q[1] - FAVS_Q[0], "favs", FAVS_A[0], 20.95, 0.0, 1.0)]
+        dialogue += [(ch + t, "charlie_voc", a, b, 0.0, 1.0) for t, a, b in CH_AUDIO]
+    else:
+        dialogue += [(favs_at, "favs", 15.25, 20.95, 0.0, 1.0), (ch, "charlie_voc", 2.0, 6.0833, 0.0, 1.0)]
     dialogue += [(off + a, "vo", a, b, 0.0, 1.0) for off, a, b in vo_pieces]
 
     # My Way, as song time -> film time (see prep.build_audio_v3)
@@ -313,11 +452,12 @@ def apply(g):
         coda_film=faced + 12.24,                                 # the last chord (song 266.1)
         world_film=job_film(2.12),                               # "world": A's drop (the stem from song 105.09)
         bed_film=g["MW_WAY_END"] + mw_shift,                     # A: My Way's opening, low, from the end of "way"
+        drop_out=(start["c_favs"] - 0.34, start["c_favs"] + 0.30),   # A: the drop out under the song question
     )
     g.update(
         V3=V, ORDER=order, START=start, SCENES=scenes, TOTAL=total, VO_PIECES=vo_pieces, JOB_AT=job_at,
         JOB_IN=JOB_IN, JOB_OUT=JOB_OUT, JOB_TEMPO=JOB_TEMPO, vo_film=vo_film, job_film=job_film,
         film_words=film_words, COLD_OPEN=cold_open, COUNTERS=counters, DIALOGUE=dialogue, CHARLIE_T0=ch,
         MUSIC3=music, WALLS=WALLS, WALL_EVERY=WALL_EVERY, MW_SHIFT=mw_shift, MW_FACED_FILM=faced,
-        MW_P2_END=faced - 0.53, MW_CODA_FILM=faced + 12.24,
+        MW_P2_END=faced - 0.53, MW_CODA_FILM=faced + 12.24, TEX=TEX, CH_MUNGER=munger, ORACLE_SRC=ORACLE_SRC,
     )
