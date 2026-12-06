@@ -362,3 +362,90 @@ The Real SFX critique on r7's cut:
 
 earshot rates it "close": 18 of 23 metrics in range, nothing critical, realness 0.93. Its two major notes are the
 user's choices: no music before the sung line, and the fade on the end card.
+
+## Version M: the one-minute montage
+
+The user on A r7 (6 Dec): a one-minute montage of Buffett speaking, like Metro Media House's Buy Beacons reel
+(Instagram DgeSFDTT9Ie):
+
+- the same hook, "The best thing you can do is be exceptionally good at something";
+- Leanin (Slowed) under it;
+- after the hook, a montage of his lines;
+- halfway, the song question, "it's My Way" and the sung "I did it my way";
+- "The world is a great movie";
+- the sung end over clips of him;
+- the cold open's type, two lines at most, one where it fits.
+
+`BUFFETT_V3=M` (edl3, prep, build_v3) builds it into `buffett_montage/`: 60.35 s, 11 scenes.
+
+| Film (s) | Scene | What plays |
+|---|---|---|
+| 0–3.68 | c_open | A's cold open, cut after "exceptionally good at something": the two-shot with Munger, then the close-up |
+| 3.68–7.78 | c_q1 | "I was lucky in that I found out what I loved doing very early in life": the White House interview, then his boyhood portrait (Becoming Warren Buffett) |
+| 7.78–10.98 | c_q2 | "I get to do what I love every day with people I love" (the archives interview) |
+| 10.98–13.72 | c_q3 | "If you really want to measure how rich you are, it's how many people love you" (the CBS interview) |
+| 13.72–16.92 | c_q4 | "There's no power on earth like unconditional love" ("in my view" cut out), over the photo of him hugging his wife (Becoming) |
+| 16.92–21.93 | c_q5 | "I've never known anybody that was basically kind that died without friends": the 2023 meeting, then him and Munger at the meeting's table (Lasting Lessons) |
+| 21.93–24.22 | c_q6 | "I just got very very very lucky", over him walking through a doorway (life307) |
+| 24.22–27.98 | c_favs | A's song question and answer |
+| 27.98–32.28 | c_myway | A's sung "I did it my way" |
+| 32.28–43.35 | c_job | A's job clip, "The world is a great movie to watch" to "And life is wonderful then" |
+| 43.35–60.35 | c_end | A's sung end, "I faced it all, and I stood tall, and did it my way", to the tree: 17 s of A's 20.8 |
+
+The cuts:
+
+- Each quote scene runs from a half-beat of Leanin's drop to the first half-beat that leaves room for its line
+  (`edl3.quote_lengths`). The line starts 0.08 s after the cut and leaves at least 0.08 s before the next one.
+- Three quotes are set by hand (`edl3.Q_EDGES`, `Q_BEATS`):
+  - The CBS close-up runs only from its cut at 543.00 to its cut to the interviewer at 545.80, 2.8 s for a 2.79 s
+    line. So c_q3 is a half-beat shorter than the rule gives, and takes the close-up from 543.02:
+    - "If" comes 0.10 s after the cut;
+    - its last frame is the one before 545.80;
+    - "you." runs 0.03 s over the cut to the hug.
+  - c_q2, the archives clip, takes that half-beat. It has no cut until well after 47.0, so he finishes "with people I
+    love" and holds for 0.8 s.
+  - The hug is B-roll, so its line waits 0.25 s after the cut. The two voices are 0.16 s apart, not run together.
+- Each line's sound is Demucs's voice stem of its clip (`wb/sep/out/htdemucs/q_*`), so no clip's room tone or music
+  comes with it. The words are aligned in `tools/words/q_*.json`, with the stutter ("I, I found out") and the
+  lead-ins dropped.
+
+The music:
+
+- Leanin (Slowed) plays from track 69.23, so its second drop (72.91) lands on the hook's last cut (3.68). It is
+  levelled at −21 dB.
+- It goes out under the song question (23.88–24.52). No music plays under the question and the answer.
+- My Way follows: the sung "I did it my way", then its instrumental's bars, faded out under the job clip (the stop
+  before "I faced it all"), then "I faced it all …" to the coda's chord on the tree (56.0).
+
+The type is the cold open's Palmer type for every spoken and sung line: one line a group, two only where one would
+not fit beside the faces.
+
+- Each group ends where he pauses, where it can ("I was lucky in that | I found out what I loved doing | very early
+  in life"). His fluent lines take fuller groups ("I get to do what I love", "every day / with people I love").
+- Where his speech is quick, a group's last word stays whole for at least 0.2 s before its 0.12 s fade
+  (`build_v3.M_HOLD`). So the next group may come in up to 0.2 s after its first word is said, never before it. A
+  group whose last word lands just before a cut stays a few frames over it.
+
+- Each group sits where its shot has room: low and centred under a face in the upper half, and beside a face that
+  fills the frame.
+- Some placements differ:
+  - "good at / something" sits on his shoulder, as in A.
+  - The CBS lines sit at the top left, in four groups. His face fills the right two thirds and his hair starts at
+    x 1000.
+  - The hug's three groups sit on his white shirt, in dark ink, right of her face.
+  - The question's three groups sit left of the interviewer.
+  - "is a great movie" is one line over the job clip's three flash clips, as A's title is one group.
+  - "you would take", "if you didn't" and "need a job" sit right-aligned on the car's dark door, right of his
+    profile (A's side).
+  - "And life" and "is wonderful / then" sit on his dark shoulder, right of the laughing close-up.
+- In the sung end, "tall", "my" and "way" each come in on their own cut, so each has its own group in that shot's
+  free space ("my / way" stacked, as the user asked on A r5).
+- The CBS line's "you." lands 0.1 s before its cut, so its last group ("people / love you") stays 0.27 s over the
+  cut and fades as the hug's line begins (`build_v3.palmer(over_cut=True)`).
+- The placements were checked with `python3 tools/facecheck_v3.py . M` (now with version M's scenes and centred
+  places) and frame by frame. The laughing close-up's face is too near for the detector, so it was checked by eye.
+
+Rendering: the montage's scenes (`assets/bg3m`) and mix (`assets/audio/mix_v3m.wav`) live in RAM, because the disk
+is full. The renderer leaves out media outside the project's folder, so the montage renders from a self-contained copy
+in RAM, `/dev/shm/buffett_montage`. The copy holds the project's files, the fonts and pictures, and the scenes,
+hard-linked.

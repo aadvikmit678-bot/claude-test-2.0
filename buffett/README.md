@@ -1,4 +1,4 @@
-# Warren Buffett (16:9, 60 fps; versions 1 and 2: 138.5 s, version 3: A 109.45 s, B 113.45 s)
+# Warren Buffett (16:9, 60 fps; versions 1 and 2: 138.5 s, version 3: A 107.35 s, B 113.45 s; the montage: 60.35 s)
 
 This is a HyperFrames project. A short film on Warren Buffett, made from video footage only (no photographs):
 - a cold open of his own answers to students;
@@ -16,6 +16,7 @@ where the song question and "I did it my way" sit.
 | 2 | `buffett_v2/` | Uses the type of the two Version Zero reels (the Ralph Lauren / Virgil Abloh reel and the Rick Rubin reel). One to three words at a time, centred, with Helvetica, Times, bold italic and typed-in money mixed in each line. His clips keep version 1's caps, and the counters ($150 billion, $600 million, 99%) are the same in both versions. |
 | 3A | `buffett_v3a/` | The notes' edit, third round (the user's 18 Frame.io notes on its second render and two later requests). The cold open starts on Buffett and Munger at the 2022 meeting, Buffett saying "The best thing you can do". The user's own clip carries "Warren Buffett was the greatest investor of all time … a man worth around $150 billion" (in place of the mosaic). The job clip's "The world is a great movie" is a centred white title with the Dario reel's white glow over five flash clips. No music until "world" of the job clip, where My Way's bridge drops in, 3 dB lower, and runs through the Charlie calls; the song question and "I did it my way" are back before "Through all of it". Less texture throughout, none on the full-quality shots. |
 | 3B | `buffett_v3b/` | The notes' edit in version 2's order: 4 Raws from the first frame (its drop on the mosaic) until the song question, then My Way as in version 2. |
+| M | `buffett_montage/` | The one-minute montage (the user on A r7, after Metro Media House's Buy Beacons reel): A's hook, six of his lines on luck, love and kindness over Leanin (Slowed), the song question and the sung "I did it my way" at the halfway mark, "The world is a great movie", and A's sung end. Every line is in the cold open's Palmer type, one line a group, two at most (V3_PLAN.md, "Version M"). |
 
 Version 3's type: version 2's groups for the voiceover, the job clip and the song's lines; the Palmer Luckey reel's type
 (`REFERENCES_v3.md`) for the cold open and the song question and answer; "Charlie" at the centre on each of his calls.
@@ -62,6 +63,10 @@ BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --audio    # version 3A's mix
                                                               # wb/music_in/succession.mp3)
 BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --audio    # version 3B's mix (assets/audio/mix_v3b.wav)
 python3 tools/build_v3.py                            # version 3: ../buffett_v3a/ and ../buffett_v3b/
+BUFFETT_V3=M python3 -I tools/prep.py <scratch>/wb --jobs 3   # the montage's 11 scenes (assets/bg3m)
+BUFFETT_V3=M python3 -I tools/prep.py <scratch>/wb --audio    # the montage's mix (assets/audio/mix_v3m.wav; needs
+                                                              # the quotes' voice stems in wb/sep/out/htdemucs/q_*)
+python3 tools/build_v3.py M                          # the montage: ../buffett_montage/
 ```
 
 With `BUFFETT_V3` set, `tools/edl.py` hands over to `tools/edl3.py`: the same names in that version's film time.
@@ -124,6 +129,15 @@ and `HF_DE_PARALLEL_STREAM=true` with more than one worker) with `--max-bitrate 
     the clip by `tools/user_clip_sfx.py` and played as the clip has them;
   - placed, mixed and critiqued with the Real SFX skill, and listened to with earshot (critique, timeline); neither
     adds a sound of its own to the film.
+- **The montage's six lines** (version M), from the user's Drive clips:
+  - "I was lucky…" and "there's no power on earth like unconditional love" from the White House interview
+    (`src/advisor.mp4`, its WH.GOV bug cropped off);
+  - "I get to do what I love…" from "Warren Buffett's Words of Advice, From the Archives" (`src/archives.mp4`);
+  - "If you really want to measure how rich you are…" from the CBS interview (`src/cbs560.mp4`, its logo cropped off);
+  - "I've never known anybody that was basically kind…" from "Warren Buffett's Life Advice … Berkshire 2023"
+    (`src/advice2023.mp4`, its subtitles and watermark cropped off);
+  - "I just got very very very lucky" from `src/life307.mp4` (its HBO credit cropped off);
+  - B-roll from Becoming Warren Buffett (his boyhood portrait, the photo with his wife) and Lasting Lessons.
 - **The "Testing" hook (A r7's second hook version):** Buffett's mic check at the University of Georgia's Terry
   College of Business (`src/testing.mp4`, from the user's Drive; "Testing. One million, two million.").
 - **References (studied, not used in the film):** the Rick Rubin reel (Version Zero, Instagram DgGimxlsfU8) for the

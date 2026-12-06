@@ -1,0 +1,130 @@
+[
+{
+"text": "If",
+"start": 0.522,
+"end": 0.562,
+"score": 0.999,
+"src_start": 543.122,
+"src_end": 543.162
+},
+{
+"text": "you",
+"start": 0.602,
+"end": 0.682,
+"score": 0.961,
+"src_start": 543.202,
+"src_end": 543.282
+},
+{
+"text": "really",
+"start": 0.743,
+"end": 0.883,
+"score": 0.992,
+"src_start": 543.343,
+"src_end": 543.483
+},
+{
+"text": "want",
+"start": 0.903,
+"end": 1.003,
+"score": 0.976,
+"src_start": 543.503,
+"src_end": 543.603
+},
+{
+"text": "to",
+"start": 1.024,
+"end": 1.064,
+"score": 0.203,
+"src_start": 543.624,
+"src_end": 543.664
+},
+{
+"text": "measure",
+"start": 1.104,
+"end": 1.304,
+"score": 0.998,
+"src_start": 543.704,
+"src_end": 543.904
+},
+{
+"text": "how",
+"start": 1.325,
+"end": 1.445,
+"score": 0.25,
+"src_start": 543.925,
+"src_end": 544.045
+},
+{
+"text": "rich",
+"start": 1.465,
+"end": 1.585,
+"score": 0.982,
+"src_start": 544.065,
+"src_end": 544.185
+},
+{
+"text": "you",
+"start": 1.646,
+"end": 1.786,
+"score": 0.333,
+"src_start": 544.246,
+"src_end": 544.386
+},
+{
+"text": "are,",
+"start": 1.967,
+"end": 2.027,
+"score": 0.286,
+"src_start": 544.567,
+"src_end": 544.627
+},
+{
+"text": "it's",
+"start": 2.067,
+"end": 2.208,
+"score": 0.234,
+"src_start": 544.667,
+"src_end": 544.808
+},
+{
+"text": "how",
+"start": 2.288,
+"end": 2.368,
+"score": 0.458,
+"src_start": 544.888,
+"src_end": 544.968
+},
+{
+"text": "many",
+"start": 2.428,
+"end": 2.569,
+"score": 0.927,
+"src_start": 545.028,
+"src_end": 545.169
+},
+{
+"text": "people",
+"start": 2.629,
+"end": 2.85,
+"score": 0.99,
+"src_start": 545.229,
+"src_end": 545.45
+},
+{
+"text": "love",
+"start": 2.91,
+"end": 3.01,
+"score": 0.593,
+"src_start": 545.51,
+"src_end": 545.61
+},
+{
+"text": "you.",
+"start": 3.051,
+"end": 3.151,
+"score": 0.981,
+"src_start": 545.65,
+"src_end": 545.78
+}
+]

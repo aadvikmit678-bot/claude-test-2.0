@@ -43,7 +43,7 @@ V3 = getattr(E, "V3", None)                 # "A" / "B" for version 3 (tools/edl
 # version 3's scenes: B's in bg3 (A's too until its third round); A's third round in its own folder
 AUDIO_DIR = os.environ.get("BUFFETT_AUDIO_DIR") or f"{ROOT}/assets/audio"   # A r7: a hook version's mix in RAM
 HOOK = getattr(E, "HOOK", "")              # A r7's second hook ("test"): its own cold open, its own mix name
-BG = (("bg3a" + (f"_{HOOK}" if HOOK else "")) if V3 == "A" else "bg3") if V3 else "bg"
+BG = ({"A": "bg3a" + (f"_{HOOK}" if HOOK else ""), "M": "bg3m"}.get(V3, "bg3")) if V3 else "bg"   # M: the montage
 TEX_V = getattr(E, "TEX", 1.0)              # the paper, dust and grain, against version B's (edl3.TEX)
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -1408,6 +1408,13 @@ AUDIO_SRC = {   # key -> file under the scratch folder, and the source time the 
     "test_voc": ("sep/out/htdemucs/test_mix/vocals.wav", 254.0),          # testing 254-264
     "job_voc": ("sep/out/htdemucs/job_mix/vocals.wav", 0.0),              # the job clip
     "charlie_voc": ("sep/out/htdemucs/charlie_mix/vocals.wav", 0.0),      # charlie 0-10
+    # version M (the montage): Demucs's voice stem of each quote's excerpt (its source time at the file's start), and
+    # of the song question (favs 14.75-21.5): the beds under three of the quotes were music and applause
+    "q_lucky": ("sep/out/htdemucs/q_lucky/vocals.wav", 0.0), "q_love": ("sep/out/htdemucs/q_love/vocals.wav", 43.2),
+    "q_rich": ("sep/out/htdemucs/q_rich/vocals.wav", 542.5), "q_kind": ("sep/out/htdemucs/q_kind/vocals.wav", 146.3),
+    "q_vlucky": ("sep/out/htdemucs/q_vlucky/vocals.wav", 252.4),
+    "q_uncond": ("sep/out/htdemucs/q_uncond/vocals.wav", 92.8),
+    "favs_voc": ("sep/out/htdemucs/favs_mix/vocals.wav", 14.75),
 }
 MW = "music/myway.mp3"
 MW_STEMS = ("sep/out/htdemucs/mw_mix/no_vocals.wav", 88.0)               # My Way 88-148 without its vocal
@@ -1746,13 +1753,25 @@ def build_audio_v3(plain=True, sfx=True):
         speech[i:i + len(x)] = np.maximum(speech[i:i + len(x)], voiced[:max(0, min(len(x), n - i))])
     flashes = [s["t0"] for _, _, _, shots in SCENES if isinstance(shots, list) for s in shots if s.get("flash")]
     A = M["version"] == "A"
-    if not A:               # A r6 (the user: a version without sound effects and one with): its clicks are in sfx_v3a()
+    MV = M["version"] == "M"                                # the montage: A's My Way, Leanin before the song question
+    if not A and not MV:    # A r6 (the user: a version without sound effects and one with): its clicks are in sfx_v3a()
         for t in flashes:                                   # the click with each soft flash
             place(dia, t - 0.01, shutter())
     mus = np.zeros((n, 2), np.float32)
-    K = 10 ** (-3.0 / 20) if A else 1.0                     # A: the music 3 dB down against B's, the ending as it was
+    K = 10 ** (-3.0 / 20) if A or MV else 1.0              # A: the music 3 dB down against B's, the ending as it was
     flip = M["flip_film"]
-    if A:
+    if MV:
+        # Leanin (Slowed): film 0 = track leanin_at, so its second drop lands on the hook's last cut; levelled on its
+        # body after that drop as B levels 4 Raws; out under the song question, which the voices then have alone
+        lr = read_audio(f"{SCR}/music/leanin.mp3", 73.0, 100.0)
+        le = read_audio(f"{SCR}/music/leanin.mp3", M["leanin_at"], M["leanin_at"] + M["leanin_out"][1] + 0.5)
+        le *= 10 ** ((-21.0 - rms_db(lr)) / 20)
+        env = np.ones(len(le), np.float32)
+        a, b = int(M["leanin_out"][0] * SR), int(M["leanin_out"][1] * SR)
+        env[a:b] = np.linspace(1, 0, b - a) ** 1.5
+        env[b:] = 0
+        place(mus, 0.0, fade(le * env[:, None], 0.0, 0.05))
+    elif A:
         pass                # A r6 (the user on the r5 render): no music before the sung "I did it my way", Succession
         # and My Way's instrumental both out (r4 had Succession from film 0 to "flip", then the instrumental)
     else:
@@ -1775,18 +1794,26 @@ def build_audio_v3(plain=True, sfx=True):
     p4_in = MW_FACED - (faced - p2_end)                       # 130.50
     xf = 0.06
     tempo3 = (p4_in - MW_WAY_END) / (p2_end - (MW_WAY_END + sh))
-    p1 = [] if A else [(p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, K)]
+    p1 = [] if A or MV else [(p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, K)]
+    if MV:                  # the montage: the job clip holds 9.5 s between the sung line and "I faced it all", not A's
+        # 26; so the bars after "way" run on as they are (no fit) and ease out over 1.2 s as the job clip ends, a quarter
+        # second short of "I faced it all", which enters on its own pickup: the stop before the song's last lines
+        room = p2_end - (MW_WAY_END + sh) - 0.25
+        mid = (MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, MW_WAY_END + room - s_off), xf, 1.2, K)
+        note = f"the bars after 'way' for {room:.2f} s, out over 1.2 s"
+    else:
+        mid = (MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3), xf, xf, K)
+        note = f"the middle fitted x{tempo3:.4f}"
     parts = p1 + [         # A r6: the song comes in on "I did it my way" itself (song 99.05, its "I" 99.22)
         (p2_in + sh, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf, K),
-        (MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3), xf, xf, K),
+        mid,
         (p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, END_K),
     ]
-    note = f"the middle fitted x{tempo3:.4f}"
     parts.append((M["coda_film"], read_audio(mw_full, MW_CODA, 274.0), 0.30, 1.2, END_K))
     mw = np.zeros((n, 2), np.float32)
     for st, x, fa, fb, k in parts:
         place(mw, st, fade(x * lvl * k, fa, fb))
-    if A:
+    if A or MV:
         mus += mw                                           # steady from "flip" into "I did it my way" (note 13)
     else:
         # the song comes up under the Yahoo answer: low until Buffett says "My Way", full on "I did it my way"
@@ -1796,11 +1823,13 @@ def build_audio_v3(plain=True, sfx=True):
         env[a:b] = 0.18
         env[b:c] = np.linspace(0.18, 1.0, c - b)
         mus += mw * env[:, None]
-    print(f"  v3{M['version']}: " + ("no music before the song; " if A
+    print(f"  v3{M['version']}: " + (f"Leanin from track {M['leanin_at']:.2f}, out {M['leanin_out'][0]:.2f}-"
+                                       f"{M['leanin_out'][1]:.2f}; " if MV else "no music before the song; " if A
           else f"4 Raws from track {M['fourraws_at']}, out {M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; "
                f"My Way from {p1_in + sh:.2f}, ") +
           f"'I did it my way' at {p2_in + sh:.2f}, {note}, 'I faced it all' at {faced:.2f}, "
-          f"the chord at {M['coda_film']:.2f}; " + ("clicks in the SFX mix" if A else f"{len(flashes)} clicks"))
+          f"the chord at {M['coda_film']:.2f}; " + ("clicks in the SFX mix" if A else "no clicks" if MV
+                                                     else f"{len(flashes)} clicks"))
     # ducking under speech; the cold open a little higher; none under the Yahoo clip; A's drop less ducked
     hop = SR // 100
     d = speech[::hop]
@@ -1810,7 +1839,7 @@ def build_audio_v3(plain=True, sfx=True):
         sm[i] = sm[i - 1] + coef * (d[i] - sm[i - 1])
     sm = np.repeat(sm, hop)[:n]
     depth = np.full(n, 10 ** (-11 / 20), np.float32)
-    if A:                                                   # the cold open; then ducked as everywhere, but never
+    if A or MV:                                             # the cold open; then ducked as everywhere, but never
         depth[: int(E.START[E.ORDER[1]] * SR)] = 10 ** (-7 / 20)       # under the sung "I did it my way"
         depth[int((p2_in + sh - 0.1) * SR): int((E.START["c_myway"] + 4.30 - 0.30) * SR)] = 1.0
     else:
@@ -1841,7 +1870,7 @@ def build_audio_v3(plain=True, sfx=True):
     os.remove(raw)
     # A r6: peaks held under -3 dBFS (r4 and r5 peaked near -1.5 and the renderer lowered the whole film 1.8 dB);
     # the SFX mix takes the plain mix's gain, so the voice and the music sit exactly as in the plain one
-    lim = 10 ** ((-3.0 if A else -1.5) / 20)
+    lim = 10 ** ((-3.0 if A or MV else -1.5) / 20)
 
     def soft(mix):
         a_ = np.abs(mix)

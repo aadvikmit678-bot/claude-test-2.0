@@ -1,0 +1,50 @@
+<template>
+<style>
+
+@font-face{font-family:"ISerif";src:url("assets/fonts/InstrumentSerif-Regular.woff2") format("woff2");font-weight:400;font-style:normal;}
+@font-face{font-family:"ISerif";src:url("assets/fonts/InstrumentSerif-Italic.woff2") format("woff2");font-weight:400;font-style:italic;}
+@font-face{font-family:"Heros";src:url("assets/fonts/TeXGyre-heros-bold.woff2") format("woff2");font-weight:700;font-style:normal;}
+@font-face{font-family:"Heros";src:url("assets/fonts/TeXGyre-heros-regular.woff2") format("woff2");font-weight:400;font-style:normal;}
+
+@font-face{font-family:"Heros";src:url("assets/fonts/TeXGyre-heros-bolditalic.woff2") format("woff2");font-weight:700;font-style:italic;}
+@font-face{font-family:"Termes";src:url("assets/fonts/TeXGyre-termes-regular.woff2") format("woff2");font-weight:400;font-style:normal;}
+@font-face{font-family:"Termes";src:url("assets/fonts/TeXGyre-termes-italic.woff2") format("woff2");font-weight:400;font-style:italic;}
+@font-face{font-family:"Termes";src:url("assets/fonts/TeXGyre-termes-bold.woff2") format("woff2");font-weight:700;font-style:normal;}
+
+
+#root{position:absolute;inset:0;overflow:hidden;background:transparent;}
+.ly{position:absolute;inset:0;pointer-events:none;}
+.row{position:absolute;left:0;right:0;height:0;display:flex;align-items:center;white-space:nowrap;pointer-events:none;}
+.c{justify-content:center;}
+.l{justify-content:flex-start;}
+.r{justify-content:flex-end;}
+.blk{white-space:nowrap;}
+.ln{display:block;white-space:nowrap;}
+.w{display:inline-block;opacity:0;}
+.ser{font-family:"ISerif",serif;font-weight:400;font-style:normal;color:#F8F4EC;line-height:1;letter-spacing:0.004em;}
+.ser .hy{margin:0 -0.07em;}
+.ita{font-style:italic;}
+.hv{font-family:"Heros",sans-serif;font-weight:700;color:#F8F4EC;line-height:1;letter-spacing:-0.014em;}
+.caps{font-family:"Heros",sans-serif;font-weight:700;color:#F3F1EC;line-height:1;letter-spacing:-0.004em;text-transform:uppercase;}
+.glass{color:rgba(255,255,255,0.14);-webkit-text-stroke:1.7px rgba(255,255,255,0.9);}
+.mask{display:block;overflow:hidden;padding:0.32em 0.7em 0.1em;margin:-0.32em -0.7em -0.1em;}
+
+
+</style>
+<div id="root" data-composition-id="grain" data-width="1920" data-height="1080" data-duration="60.3500">
+<div id="grain-k2" class="clip ly" data-start="0.0000" data-duration="60.3500" data-track-index="1" style="z-index:1;"><div id="grain-g1" style="position:absolute;inset:0;background-image:url(assets/img/grain.png);background-size:512px 512px;background-position:0px 0px;mix-blend-mode:overlay;opacity:0.13;"></div></div>
+</div>
+<script>
+(function(){
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  tl.set({}, {}, 60.3500);
+  tl.to("#grain-g1",{backgroundPosition:"381910px 247970px",duration:60.3500,ease:"steps(1810)"},0);
+  tl.set("#grain-g1",{opacity:0.045},0.0000);
+  tl.set("#grain-g1",{opacity:0.13},3.6833);
+  tl.set("#grain-g1",{opacity:0.0},35.2833);
+  tl.set("#grain-g1",{opacity:0.13},38.0667);
+  window.__timelines["grain"] = tl;
+})();
+</script>
+</template>

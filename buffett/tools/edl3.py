@@ -19,6 +19,7 @@ Buffett speaking, the pause after "Omaha" cut from the user's clip, "The world" 
 motion graphic of reel DgiKYN7IpUS (build_v3.millmg), more B-roll at "1958", a video for the Gates still, and its music
 (Succession to "flip phone", then My Way's instrumental steady into "I did it my way").
 """
+import math
 import os
 
 V = os.environ.get("BUFFETT_V3", "B").upper()
@@ -41,6 +42,9 @@ ORDER = {
     # in their first place, before "Through all of it"; no music until "world" (see prep.build_audio_v3)
     "A": ["c_open", "c_oracle", "c_who", "c_job", "c_mill", "c_charlie", "c_stake", "c_favs", "c_myway", "c_same",
           "c_give", "c_end"],
+    # version M, the montage (the user on A r7): the hook, six of his lines, the song question at the halfway mark
+    # and the sung "I did it my way", "The world is a great movie to watch", the sung end
+    "M": ["c_open", "c_q1", "c_q2", "c_q3", "c_q4", "c_q5", "c_q6", "c_favs", "c_myway", "c_job", "c_end"],
 }
 
 # version A's texture (the user's notes 1, 2, 5, 8, 9, 13, 15 on A r2): the paper, dust and grain at TEX_A of version
@@ -105,6 +109,59 @@ TEST_A = (258.66, 260.86)
 TEST_CROP = (100, 104, 448, 252)
 COLD_A = [(0.25, "best1", 64.87, 66.14), (1.59, "best1", 67.10, 68.95), (3.65, "best2", 123.82, 125.02),
           (5.08, "best2", 125.98, 126.74), (5.94, "best2", 126.84, 127.80), (6.93, "best2", 128.37, 129.40)]
+# ------------------------------------------------------------------------------------------- version M: the montage
+# the user on A r7: "a 1-minute montage video of Warren Buffett, like the starting clip ... him speaking, quotes,
+# interviews", as Metro Media House curated him (reel DgeSFDTT9Ie): the hook is A's cold open to the cut after "good
+# at something"; then six of his own lines, each in his own voice (Demucs's voice stem: the beds under three of them
+# were music and applause) over Leanin (Slowed) from its second drop, which lands on the hook's last cut; each quote
+# scene starts and ends on the drop's half-beats; then A's song question, the sung "I did it my way", "The world is a
+# great movie to watch" over My Way's instrumental, and A's sung end with the lone tree held 3.75 s under the card
+OPEN_M = OPEN_A_CUTS[2]                  # 3.6833: the cut after "something" (A's next shot was "So the best ...")
+LEANIN_DROP, LEANIN_BEAT = 72.91, 0.9125   # Leanin (Slowed)'s second drop, track time, and its beat after it
+HB_M = LEANIN_BEAT / 2
+Q_LEAD, Q_TAIL = 0.08, 0.08              # a quote's first word after its cut; the least room after its last
+# where those do not fit: the CBS close-up runs only from its cut at 543.00 to its cut to the interviewer at 545.80, so
+# c_q3 is a half-beat shorter than its line asks (Q_BEATS) and takes the close-up from 543.02: "If" 0.10 s after the
+# cut, the last frame the one before 545.80, "you." (to 545.78) 0.03 s over the cut to the hug. c_q2 (the archives
+# clip, no cut until well after 47.0) takes that half-beat: he finishes "with people I love" and holds 0.8 s. The hug
+# is B-roll: its line waits 0.25 s after the cut, the two voices 0.16 s apart rather than run together
+Q_EDGES = {"c_q3": (0.03, -0.09), "c_q4": (0.25, 0.08)}
+Q_BEATS = {"c_q2": 7, "c_q3": 6}           # half-beats a quote scene spans where its line's need does not set it
+
+
+def q_edges(scene):
+    """(lead, tail) of a quote scene: its first word's time after the cut, the room after its last word"""
+    return Q_EDGES.get(scene, (Q_LEAD, Q_TAIL))
+QUOTES_M = [   # scene, the separated voice (prep.AUDIO_SRC), its pieces in source seconds (words: tools/words/q_*.json)
+    ("c_q1", "q_lucky", [(0.13, 3.74)]),           # "I was lucky in that I, I found out what I loved doing very early
+                                                   #  in life." (the White House interview)
+    ("c_q2", "q_love", [(43.86, 46.18)]),          # "I get to do what I love every day with people I love." (2014)
+    ("c_q3", "q_rich", [(543.05, 545.84)]),        # "If you really want to measure how rich you are, it's how many
+                                                   #  people love you." (CBS)
+    ("c_q4", "q_uncond", [(93.38, 94.86), (96.17, 97.52)]),   # "there's no power on earth [in my view] like
+                                                   #  unconditional love" ("in my view" and its pause out)
+    ("c_q5", "q_kind", [(147.47, 152.02)]),        # "I've never known anybody that was basically kind that died
+                                                   #  without friends." (the 2023 meeting)
+    ("c_q6", "q_vlucky", [(252.935, 254.72)]),     # "I just got very, very, very lucky." (Becoming Warren Buffett)
+]
+END_M = 17.0                             # the end on its own clock: A's 20.80 with the lone tree held 3.75 s
+
+
+def quote_lengths():
+    """the quote scenes' lengths: each from a half-beat of Leanin's drop (the first on OPEN_M) to the first half-beat
+    that leaves its lead before its first word and its tail after its last (q_edges), or Q_BEATS half-beats"""
+    t, out = OPEN_M, []
+    for scene, _, pieces in QUOTES_M:
+        lead, tail = q_edges(scene)
+        need = lead + sum(b - a for a, b in pieces) + tail
+        k = Q_BEATS.get(scene) or math.ceil(need / HB_M - 1e-9)
+        assert k * HB_M >= need - 1e-6, (scene, k, need)
+        end = t + k * HB_M
+        out.append((scene, snap(end) - snap(t)))
+        t = end
+    return out
+
+
 WHO_A_LEN = 6.5167                      # A r4 (note 4): c_who ends as "other." dies away (c_who 6.50)
 JOB_SHIFT = 14 / FPS                    # A r4 (notes 4, 5): the job clip 0.2333 s sooner, "The world" on the walk
 # A r4: the mill line as reel DgiKYN7IpUS's motion graphic (build_v3.millmg, over c_mill 0-3.60): "The Same man" over
@@ -126,6 +183,8 @@ NEW_SOURCES = {
     "tour_360":     ("new/tour_360.mp4", (40, 0, 512, 288)),   # CNN Money's tour of his office (360p); its bug
                                                                # bottom-right (x 464-624, y 296-319) cropped off
     "e_crowd":      ("doc/e_crowd.mp4", None),        # 2025 news interview; its banner from y 840
+    "advice2023":   ("src/advice2023.mp4", (260, 30, 1250, 703)),   # M: the 2023 meeting (1080p); burned-in subtitles
+                                                      # from y 880, the YAPSS mark top-right, the CNBC credit bottom-right
 }
 
 # the job clip: "The world is a great movie to watch ... And life is wonderful then." (note 14: cut after "then.")
@@ -161,9 +220,44 @@ WALLS["berkshire_a"] = dict(
 def scenes_local(S, CHARLIE_BAND):
     """name -> (length, shots on the scene's clock | "mosaic")"""
     loc = scenes_local_b(S, CHARLIE_BAND)
-    if V == "A":
+    if V in ("A", "M"):
         loc.update(scenes_local_a(S, CHARLIE_BAND, loc))
+    if V == "M":
+        loc.update(scenes_local_m(S, loc))
     return loc
+
+
+def scenes_local_m(S, loc):
+    """version M's own scenes; its song question, "I did it my way" and job clip are A's as they are"""
+    z3 = dict(zoom=(1.0, 1.03))
+    out = {}
+    hook = [s for s in loc["c_open"][1] if s["t0"] < OPEN_M - 1e-6]
+    assert abs(hook[-1]["t1"] - OPEN_M) < 1e-6, hook[-1]
+    out["c_open"] = (OPEN_M, hook)
+    L = dict(quote_lengths())
+
+    def half(k):                                     # the k-th half-beat after a quote scene's cut
+        return snap(k * HB_M)
+
+    out.update({
+        # "I was lucky in that I, I found out" on him; "what I loved doing very early in life" on his boyhood portrait
+        "c_q1": (L["c_q1"], [S(0.0, half(5), "advisor", 0.05, crop=(92, 52, 752, 423), **z3),     # the WH.GOV bug off
+                             S(half(5), L["c_q1"], "becoming", 20.52, speed=0.82, crop=(96, 0, 1088, 612), **z3)]),
+        "c_q2": (L["c_q2"], [S(0.0, L["c_q2"], "archives", 43.78, crop=(235, 140, 870, 489), **z3)]),   # no "2014", no
+                                                                                                    # Blankfein
+        "c_q3": (L["c_q3"], [S(0.0, L["c_q3"], "cbs560", 543.05 - q_edges("c_q3")[0], crop=(0, 0, 1080, 608),
+                               **z3)]),     # above the CBS sun; the close-up between its two cuts (Q_EDGES)
+        "c_q4": (L["c_q4"], [S(0.0, L["c_q4"], "becoming", 48.32, speed=0.71, crop=(64, 0, 1088, 612), **z3)]),  # with
+                                                                                    # his wife, held over the whole line
+        # "I've never known anybody that was basically kind" on him (the 2023 meeting, its subtitles and watermark off);
+        # "that died without friends" on him and Munger at the meeting's table, cut in his pause after "kind"
+        "c_q5": (L["c_q5"], [S(0.0, half(7), "advice2023", 147.39, crop=(260, 30, 1250, 703), **z3),
+                             S(half(7), L["c_q5"], "lasting", 29.0, **z3)]),
+        "c_q6": (L["c_q6"], [S(0.0, L["c_q6"], "life307", 252.855, crop=(380, 0, 1536, 864), **z3)]),   # the HBO credit off
+    })
+    end = loc["c_end"][1]
+    out["c_end"] = (END_M, end[:-1] + [dict(end[-1], t1=END_M)])
+    return out
 
 
 def scenes_local_a(S, CHARLIE_BAND, b):
@@ -437,13 +531,24 @@ def apply(g):
 
     # the voiceover in four pieces: (film time of vo 0, vo in, vo out)
     munger = CH_MUNGER if V == "A" else 4.0833                     # the cut to Munger, "Charlie Munger" on it
-    if V == "A":            # the user's clip carries vo 1 to "billion", cut as it is (ORACLE_VO); c_who the rest
-        vo_pieces = [(start["c_oracle"] + d, a, b) for d, a, b in ORACLE_VO]
+    if V == "M":            # the montage has no voiceover: his own voice only
+        vo_pieces = []
     else:
-        vo_pieces = [(start["c_name"] + 0.38, 0.00, 15.30)]
-    vo_pieces += [(start["c_mill"] - 15.55, 15.40, 22.91),
-                  (start["c_charlie"] + munger + 0.0067 - 22.91, 22.91, 32.40), (start["c_same"] - 32.64, 32.40, VO_END)]
-    job_at = start["c_job"] + JOB_LOCAL - (JOB_SHIFT if V == "A" else 0.0)
+        if V == "A":        # the user's clip carries vo 1 to "billion", cut as it is (ORACLE_VO); c_who the rest
+            vo_pieces = [(start["c_oracle"] + d, a, b) for d, a, b in ORACLE_VO]
+        else:
+            vo_pieces = [(start["c_name"] + 0.38, 0.00, 15.30)]
+        vo_pieces += [(start["c_mill"] - 15.55, 15.40, 22.91),
+                      (start["c_charlie"] + munger + 0.0067 - 22.91, 22.91, 32.40),
+                      (start["c_same"] - 32.64, 32.40, VO_END)]
+    job_at = start["c_job"] + JOB_LOCAL - (JOB_SHIFT if V in ("A", "M") else 0.0)
+    quote_pieces = []       # M: (film time, voice key, source in, out), each quote's pieces back to back
+    if V == "M":
+        for scene, key, pieces in QUOTES_M:
+            at = start[scene] + q_edges(scene)[0]
+            for a, b in pieces:
+                quote_pieces.append((at, key, a, b))
+                at += b - a
 
     def vo_film(t):
         for off, a, b in vo_pieces:
@@ -462,6 +567,8 @@ def apply(g):
         cold_pieces = [(c0 + t, n, a, b) for t, n, a, b in COLD_A]
         if HOOK == "test":
             cold_pieces = [(c0, "test", TEST_A[0], TEST_A[1])]
+    elif V == "M":          # the hook: to "good at something"
+        cold_pieces = [(c0 + t, n, a, b) for t, n, a, b in COLD_A[:2]]
     cold_open = [[(w["text"], at + w["src_start"] - a, at + w["src_end"] - a) for w in _words(n)
                   if a <= w["src_start"] < b] for at, n, a, b in cold_pieces]
     favs_at = start["c_favs"]
@@ -482,7 +589,7 @@ def apply(g):
             out += [(t, a, b, "cold") for t, a, b in p]
         for w in _words("favs"):
             s0, s1 = w["src_start"], w["src_end"]
-            if V == "A":                                 # note 4: "It's undoubtedly," cut
+            if V in ("A", "M"):                          # note 4: "It's undoubtedly," cut
                 if s0 < FAVS_Q[1]:
                     out.append((w["text"], favs_at + s0 - FAVS_Q[0], favs_at + s1 - FAVS_Q[0], "favs"))
                 elif s0 >= FAVS_A[0]:
@@ -490,6 +597,9 @@ def apply(g):
                     out.append((w["text"], d + s0, d + s1, "favs"))
                 continue
             out.append((w["text"], favs_at + s0 - 15.25, favs_at + s1 - 15.25, "favs"))
+        for at, key, a, b in quote_pieces:              # M: his six lines, each word where its piece plays
+            out += [(w["text"], at + w["src_start"] - a, at + w["src_end"] - a, "q") for w in _words(key)
+                    if a - 1e-6 <= w["src_start"] < b]
         if V == "A":                                     # his five calls of "Charlie" (note 14's type)
             for c0, c1 in CH_CALLS:
                 t, a, b = next((t, a, b) for t, a, b in CH_AUDIO if a <= c0 < b)
@@ -502,7 +612,7 @@ def apply(g):
         sh = [s for n, _, _, shots in scenes if n == scene for s in shots if s.get("counter") == key]
         return sh[0]["t0"], sh[-1]["t1"]
 
-    counters = {
+    counters = {} if V == "M" else {
         "c150": dict(values=["$1", "$9", "$27", "$48", "$71", "$92", "$110", "$126", "$138", "$146", "$150"],
                      suffix=" billion", t_land=vo_film(7.68) - 0.03, cy=900, size=200),
         "c600": dict(values=["$10,000", "$84,000", "$1 million", "$9 million", "$48 million", "$140 million",
@@ -511,15 +621,19 @@ def apply(g):
         "c99": dict(values=["1%", "12%", "31%", "52%", "70%", "83%", "91%", "96%", "98%", "99%"],
                     suffix="", t_land=vo_film(49.03) - 0.03, cy=900, size=200),
     }
-    for key, scene in (("c600", "c_stake"), ("c99", "c_give")):
+    for key, scene in (() if V == "M" else (("c600", "c_stake"), ("c99", "c_give"))):
         counters[key]["t0"], counters[key]["t1"] = run(scene, key)
     if V == "A":
         del counters["c150"]                             # the user's clip has its own $150 billion
 
-    ch = start["c_charlie"]
+    ch = start.get("c_charlie")
     dialogue = [(at, "test_voc" if n == "test" else "bestthing", a, b, 0.0, 1.0) for at, n, a, b in cold_pieces]
     dialogue += [(job_at, "job_voc", JOB_IN, JOB_OUT, 0.0, JOB_TEMPO)]
-    if V == "A":
+    if V == "M":            # the song question's two voices without the clip's room and bed; the six quotes
+        dialogue += [(favs_at, "favs_voc", FAVS_Q[0], FAVS_Q[1], 0.0, 1.0),
+                     (favs_at + FAVS_Q[1] - FAVS_Q[0], "favs_voc", FAVS_A[0], 20.95, 0.0, 1.0)]
+        dialogue += [(at, key, a, b, 0.0, 1.0) for at, key, a, b in quote_pieces]
+    elif V == "A":
         dialogue += [(favs_at, "favs", FAVS_Q[0], FAVS_Q[1], 0.0, 1.0),
                      (favs_at + FAVS_Q[1] - FAVS_Q[0], "favs", FAVS_A[0], 20.95, 0.0, 1.0)]
         dialogue += [(ch + t, "charlie_voc", a, b, 0.0, 1.0) for t, a, b in CH_AUDIO]
@@ -544,14 +658,18 @@ def apply(g):
         # A r4 (the user's request, notes 12, 13): Succession's opening from its track 15.10 (where the tune starts) at
         # film 0 to "flip phone", then My Way's instrumental from there, steady into "I did it my way"
         succession_at=15.10,
-        flip_film=next(off + w["src_start"] for w in _words("vo") for off, a, b in vo_pieces
-                       if w["text"].strip(".,").lower() == "flip" and a <= w["src_start"] < b),
+        flip_film=next((off + w["src_start"] for w in _words("vo") for off, a, b in vo_pieces
+                        if w["text"].strip(".,").lower() == "flip" and a <= w["src_start"] < b), None),
+        # M: Leanin (Slowed) from film 0, its second drop on the hook's last cut; out under the song question as
+        # 4 Raws is in B
+        leanin_at=LEANIN_DROP - OPEN_M,
+        leanin_out=(start["c_favs"] - 0.34, start["c_favs"] + 0.30),
     )
     g.update(
         V3=V, ORDER=order, START=start, SCENES=scenes, TOTAL=total, VO_PIECES=vo_pieces, JOB_AT=job_at,
         JOB_IN=JOB_IN, JOB_OUT=JOB_OUT, JOB_TEMPO=JOB_TEMPO, vo_film=vo_film, job_film=job_film,
         film_words=film_words, COLD_OPEN=cold_open, COUNTERS=counters, DIALOGUE=dialogue, CHARLIE_T0=ch,
-        HOOK=HOOK, MUSIC3=music, WALLS=WALLS, WALL_EVERY=WALL_EVERY, MW_SHIFT=mw_shift, MW_FACED_FILM=faced,
+        HOOK=HOOK, QUOTE_PIECES=quote_pieces, END_M=END_M, MUSIC3=music, WALLS=WALLS, WALL_EVERY=WALL_EVERY, MW_SHIFT=mw_shift, MW_FACED_FILM=faced,
         MW_P2_END=faced - 0.53, MW_CODA_FILM=faced + 12.24, TEX=TEX, CH_MUNGER=munger, ORACLE_SRC=ORACLE_SRC,
         ORACLE_DROP=ORACLE_DROP, MG_T=MG_T, MG_END=MG_END, MILL_AT=MILL_AT, MILL_SPEED=MILL_SPEED,
     )

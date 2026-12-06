@@ -45,12 +45,13 @@ assert E.V3 == V, (E.V3, V)
 SRC = B.ROOT                                                    # buffett/: the shared assets
 HOOK = getattr(E, "HOOK", "")                                  # A r7's second hook ("test", BUFFETT_HOOK)
 SUF = f"_{HOOK}" if HOOK else ""
-OUT = os.path.abspath(os.path.join(SRC, "..", f"buffett_v3{V.lower()}{SUF}"))
+OUT = os.path.abspath(os.path.join(SRC, "..", "buffett_montage" if V == "M" else f"buffett_v3{V.lower()}{SUF}"))
 FPS = E.FPS
 FR = 1 / FPS
 ST = E.START
 A3 = V == "A"                                                   # version A's third round (the user's notes on A r2)
-BGDIR = f"bg3a{SUF}" if A3 else "bg3"                           # A's scenes are baked on their own (less texture)
+M3 = V == "M"                                                   # version M: the montage (the user on A r7)
+BGDIR = "bg3m" if M3 else f"bg3a{SUF}" if A3 else "bg3"         # A's scenes are baked on their own (less texture)
 
 
 def at(scene, local):
@@ -169,13 +170,16 @@ def colour_runs(a, b, bx, thr, min_frames=6):
     return [(a if j == 0 else s0 + s / FPS, f) for j, (s, e, f) in enumerate(segs)]
 
 
-def palmer(c, said, scene, spec, last_end=None, lead=PAL_LEAD):
+def palmer(c, said, scene, spec, last_end=None, lead=PAL_LEAD, over_cut=False, hold=0.0, max_lag=0.0, swap=PAL_SWAP):
     """the Palmer Luckey reel's groups over one scene. spec: [(text, side, y[, edge])], text in lines split by ' / ',
     the words taken from `said` in order (commas and full stops dropped); side 'r' (right-aligned at PAL_RIGHT, or at
     `edge`), 'l' (left-aligned at PAL_LEFT or `edge`) or 'c' (centred on the frame, or on `edge`). The type is the
     reference's grey-white, or dark over a light picture, switching where the picture under it does. The last group
     runs to the scene's end, or to `last_end` (into a cut there). lead: how far before its onset a word starts (A r4's
-    Charlie calls: none, note 9 on A r3)"""
+    Charlie calls: none, note 9 on A r3). over_cut: the last group stays over the scene's cut and fades out as the next
+    spoken word comes in (M: c_q3's "you." lands 0.1 s before its cut). hold, max_lag (M, quick speech): a group's last
+    word stays whole for `hold` s before its fade (`swap` s) begins, so the next group may come in up to `max_lag` s
+    after its first word is said (never before it); a group whose last word is too near its cut stays over the cut"""
     groups = []
     for text, side, y, *edge in spec:
         lines = [[(w.rstrip(".,"),) + said.take(w) for w in ln.split()] for ln in text.split(" / ")]
@@ -187,13 +191,18 @@ def palmer(c, said, scene, spec, last_end=None, lead=PAL_LEAD):
         ws = [w for ln in g["lines"] for w in ln]
         first, last = ws[0][1], max(w[2] for w in ws)
         nxt = groups[k + 1]["lines"][0][0][1] if k + 1 < len(groups) else None
-        if nxt is None:
+        if nxt is None and over_cut:
+            b, into_cut = said.w[said.i][1] - lead, False
+        elif nxt is None:
             b, into_cut = (scene_end(scene) if last_end is None else last_end), True
         else:
             cs = [t for t in cuts if last <= t <= nxt]
             if not cs and scene == "c_charlie":         # r7: each call's word leaves on the cut to the next call's shot
                 cs = [t for t in cuts if first < t <= nxt]  # (with the second call out, the first one's tail crosses it)
             b, into_cut = (cs[-1], True) if cs else (nxt, False)
+            lo = max(w[1] for w in ws)                   # the last word's onset
+            if hold and (b - (PAL_CUT if into_cut else swap)) - lo < hold:
+                b, into_cut = max(nxt, min(lo + hold + swap, nxt + max_lag)), False
         a = max(first - lead, prev_end)
         bid = c.uid("b")
         rows = []
@@ -219,7 +228,7 @@ def palmer(c, said, scene, spec, last_end=None, lead=PAL_LEAD):
         if into_cut:          # the reference's last frames before a cut: a linear fade that the cut ends
             c.js.append(f'tl.to("#{bid}",{{opacity:0.3,duration:{PAL_CUT},ease:"none"}},{c.at(b - PAL_CUT)});')
         else:                 # a plain fade, gone as the next group's first word lands
-            c.js.append(f'tl.to("#{bid}",{{opacity:0,duration:{PAL_SWAP},ease:"sine.inOut"}},{c.at(b - PAL_SWAP)});')
+            c.js.append(f'tl.to("#{bid}",{{opacity:0,duration:{swap},ease:"sine.inOut"}},{c.at(b - swap)});')
         g["a"], g["b"], g["cut"] = a, b, into_cut
         prev_end = b
     return groups
@@ -271,6 +280,49 @@ class Shown:
 
     def done(self):
         self.said.done()
+
+
+# version M (the montage; the user: "The typography would be the same as how you have used it at the very start of my
+# video. Instead of ... 2 words in 3 lines, we can have 2 lines at max, or try to put the words in 1 single line"): the
+# cold open's Palmer type for every spoken and sung line, one line a group, two only where one would not fit beside the
+# faces. Each group sits where its shot has room (checked with tools/facecheck_v3.py . M and frame by frame): low and
+# centred under a face in the upper half, beside a face that fills the frame
+M_OPEN = [(t, "c", 360, 935) for t in ("The best thing", "you can do", "is to be", "exceptionally")] + \
+    [("good at / something", "r", 760)]                  # A's place: on his shoulder, off his chin and collar
+M_QUOTES = {   # each group ends where he pauses, where it can: "I was lucky in that | I found out ..."
+    "c_q1": [("I was lucky in that", "c", 880), ("I found out / what I loved doing", "c", 830),
+             ("very early in life", "c", 880)],
+    "c_q2": [("I get to do what I love", "c", 880), ("every day / with people I love", "c", 830)],
+    # the CBS close-up: his face fills the right two thirds down to the frame's foot, his hair from x 1000 at the top;
+    # his line is quick, so four groups in the room at the top left (x 100-1014), the last ("people / love you") narrow
+    # enough to stay over the cut on the hug's dark corner, clear of his glasses (x 100-566)
+    "c_q3": [("If you really want / to measure", "l", 250, 100), ("how rich you are", "l", 250, 100),
+             ("it's how many", "l", 250, 100), ("people / love you", "l", 250, 100)],
+    # the hug: her face low on the left, his high in the middle; the type on his white shirt, right of her face, dark
+    "c_q4": [("there's no / power", "r", 800, 1824), ("on earth like", "r", 800, 1824),
+             ("unconditional / love", "r", 800, 1824)],
+    "c_q5": [("I've never known anybody", "c", 880), ("that was basically kind", "c", 880),   # he leans in at 19.3:
+             ("that died without friends", "c", 880)],                                         # one line, low
+    "c_q6": [("I just got / very very very lucky", "c", 830)],
+}
+M_HOLD = dict(hold=0.20, max_lag=0.20, swap=0.12)   # quick speech: each group's last word whole for 0.2 s at least
+# the interviewer's head fills the middle and leans left to x 615: the question left of it (x 160-570)
+M_FAVS = [("What is / your", "l", 600, 160), ("favorite / all-time", "l", 600, 160), ("song?", "l", 600, 160),
+          ("it's My Way", "l", 660)]
+M_JOB = [("The world", "c", 880), ("is a great movie", "c", 880),   # one line over the three flash clips
+         ("to watch", "c", 880),
+         ("but you don't want", "c", 935),               # in the car: below his chin
+         ("to sleepwalk / through life", "c", 400, 640),   # in the blue sky, left of him, above Munger
+         ("The important thing / to do", "c", 830), ("is to look for the job", "c", 880),   # his pause after "do"
+         ("you would take / if you didn't", "r", 830, 1824),   # his profile on the left: on the dark door, right of
+         ("need a job", "r", 880, 1824),                        # his chin
+         ("And life", "r", 880, 1824), ("is wonderful / then", "r", 800, 1824)]   # the laughing close-up fills the
+                                                          # left: on his dark shoulder, right of his chin
+M_MYWAY = [("I did it", "c", 880), ("my way", "c", 880)]
+# the sung end: a group a shot where a word lands on a cut ("tall", "my", "way" each come in on their cut)
+M_END = [("I faced it all", "c", 880), ("and I stood", "c", 880), ("tall", "l", 540),     # the red jacket close-up
+         ("and did it", "c", 880), ("my / way", "l", 540)]                               # his face on the right, then
+                                                                                          # the walk into the clouds
 
 
 # A r4 (notes 9-11 on A r3): one "Charlie" at a time, each from his call's onset (none before he says it) to the cut
@@ -654,6 +706,28 @@ def captions():
     cold, fav = T.Said("cold"), T.Said("favs")
     if HOOK == "test":
         cold = Shown(cold)
+    if M3:                    # the montage: every line in the cold open's type, no voiceover groups
+        pal = palmer(c, cold, "c_open", M_OPEN)
+        q = T.Said("q")
+        for scene in ("c_q1", "c_q2", "c_q3", "c_q4", "c_q5", "c_q6"):
+            pal += palmer(c, q, scene, M_QUOTES[scene], over_cut=scene == "c_q3", **M_HOLD)   # "you." 0.1 s before
+                                                                                                # its cut
+        q.done()
+        pal += palmer(c, fav, "c_favs", M_FAVS)
+        sung = Sung("c_myway", [MYWAY_LINE])
+        pal += palmer(c, sung, "c_myway", M_MYWAY, last_end=at("c_myway", MYWAY_LINE[2]))
+        sung.done()
+        job = T.Said("job")
+        pal += palmer(c, job, "c_job", M_JOB, **M_HOLD)
+        job.done()
+        sung = Sung("c_end", END_LINES)
+        pal += palmer(c, sung, "c_end", M_END, last_end=at("c_end", END_LINES[-1][2]))
+        sung.done()
+        cold.done()
+        fav.done()
+        g = Groups3(c)
+        c.write()
+        return g, pal
     spec = TEST_TYPE if HOOK == "test" else COLD_A if A3 else COLD
     pal = palmer(c, cold, "c_open", spec) + palmer(c, fav, "c_favs", FAVS_A if A3 else FAVS)
     cold.done()
@@ -697,7 +771,7 @@ def titles():
     """the end card over the lone tree and the fade to black"""
     c = B.Comp("titles", css=T.CSS2)
     a = at("c_end", 13.30)
-    fade = at("c_end", 19.60)
+    fade = at("c_end", (E.END_M if M3 else 20.80) - 1.20)       # M: the lone tree held 3.75 s, not 7.55
     bid = c.uid("b")
     w1, w2 = c.uid("w"), c.uid("w")
     c.clip(a, E.TOTAL, f'<div id="{bid}" class="lt" style="position:absolute;left:0;right:0;top:0;bottom:0;">'
@@ -1001,7 +1075,7 @@ if __name__ == "__main__":
     B.ROOT = OUT
     titles()
     g, pal = captions()
-    if A3:
+    if A3 or M3:              # M as A: the grain follows each shot's texture
         grain_a()
     else:
         B.grain()

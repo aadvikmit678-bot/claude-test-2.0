@@ -16,6 +16,10 @@
     101.58 s). Its cold open is in `assets/bg3a_test/`, its mix in `assets/audio/mix_v3a_test.wav`.
   - The favourite-song hook version (99.38 s) has no project of its own: `tools/hooks.py` cuts it from r7's render,
     stems and SFX sheet.
+  - `buffett_montage/`, version M (60.35 s), the one-minute montage the user asked for on A r7: A's hook, six of his
+    lines over Leanin (Slowed), the song question and the sung "I did it my way" halfway, "The world is a great
+    movie", A's sung end; every line in the cold open's type, one line a group, two at most (V3_PLAN.md, "Version M").
+    Its scenes are in `assets/bg3m/`, its mix in `assets/audio/mix_v3m.wav` (both in RAM, linked).
   - `buffett_v3b/`, version B r2 (113.45 s), in version 2's order. 4 Raws runs from the first frame to the song
     question, with its drop on the mosaic. Its scenes are in `assets/bg3/`.
 - **Renders** (in each project's `renders/`, not in git):
@@ -32,7 +36,8 @@
     fourth rounds.
   - `README.md`: the rebuild steps and the type notes.
   - `REFERENCES_v3.md`: the Rick Rubin and Palmer Luckey reel studies.
-- **Next:** the user's choice among the r7 versions (no SFX, SFX, Testing hook, song hook with or without music).
+- **Next:** the user's notes on the montage, and their choice among the r7 versions (no SFX, SFX, Testing hook,
+  song hook with or without music).
 - **What the user already approved:**
   - version 1's caps over his own clips;
   - the counters ($150 billion, $600 million, 99%). In version 3 the $600 million and 99% counters sit in the lower

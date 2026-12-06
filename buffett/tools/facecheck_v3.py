@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """QA for version 3's type: which caption blocks sit on a face, and how bright the picture is under them.
 
-    python3 tools/facecheck_v3.py . A|B [scene ...]          (FACECHECK_ALL=1 lists every block)
+    python3 tools/facecheck_v3.py . A|B|M [scene ...]        (FACECHECK_ALL=1 lists every block)
 
-Builds the captions in memory (nothing is written), detects faces in the baked scenes (assets/bg3, 5 frames a
+Builds the captions in memory (nothing is written), detects faces in the version's baked scenes (5 frames a
 second, OpenCV Haar frontal + profile), and prints every type block that covers part of a face:
   core  the share of the detected face box itself (eyes, nose, mouth) the block covers, the worst frame
   head  the same for the box grown by 15% each side, 35% above (hair) and 30% below (chin)
@@ -40,21 +40,17 @@ def heros_width(text, size=125, track=-0.07, sx=1.067):
 
 
 blocks = []
-PAL_YS = (300, 385, 470, 560, 660, 760)
+PAL_YS = (200, 300, 385, 470, 560, 660, 760, 880, 935)
+EDGES = {"r": W.PAL_RIGHT, "l": W.PAL_LEFT, "c": 960}
 
 
 def pal_box(lines, side, y_c):
-    w = max(heros_width(t) for t in lines)
-    n = len(lines)
-    top = y_c - n * W.PAL_PITCH / 2
-    y0, y1 = top + 101.6 - 90, top + (n - 1) * W.PAL_PITCH + 101.6 + 25
-    x0, x1 = (W.PAL_RIGHT - w, W.PAL_RIGHT) if side == "r" else (W.PAL_LEFT, W.PAL_LEFT + w)
-    return x0, x1, y0, y1
+    return W.pal_box(lines, side, y_c, EDGES[side])
 
 
 for x in pal:
     lines = [" ".join(w for w, *_ in ln) for ln in x["lines"]]
-    alts = {f"{sd}{y}": pal_box(lines, sd, y) for sd in "rl" for y in PAL_YS}
+    alts = {f"{sd}{y}": pal_box(lines, sd, y) for sd in "rlc" for y in PAL_YS}
     blocks.append(("PAL " + " / ".join(lines) + f'  [{x["side"]}{x["y"]}]', x["a"], x["b"],
                    x.get("box") or pal_box(lines, x["side"], x["y"]), alts))
 
@@ -78,7 +74,7 @@ for x in g.gs:
     blocks.append((" / ".join(" ".join(w for w, *_ in ln) for ln in x["lines"]) + f'  [y{x["y"]} x{x.get("x", 960)}]',
                    x["a"], x["b"], bx, alts))
 CY = getattr(W, "CHARLIE_Y", 540)
-for i, t in enumerate(W.CHARLIE_CALLS):
+for i, t in enumerate(W.CHARLIE_CALLS if "c_charlie" in E.ORDER else ()):
     a = W.at("c_charlie", t)
     b = W.at("c_charlie", W.CHARLIE_CALLS[i + 1] if i + 1 < len(W.CHARLIE_CALLS) else W.CHARLIE_CUT)
     cy = getattr(W, "CHARLIE_Y_LAST", CY) if i == len(W.CHARLIE_CALLS) - 1 else CY
@@ -108,7 +104,7 @@ FACES, LUM = {}, {}
 for name, a, b, _ in E.SCENES:
     if ONLY and name not in ONLY:
         continue
-    p = f"{ROOT}/assets/bg3/{name}.mp4"
+    p = f"{ROOT}/assets/{W.BGDIR}/{name}.mp4"
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-vf", f"fps={1 / STEP},scale=960:540,format=gray", "-f",
                         "rawvideo", "-"], capture_output=True)
     if r.returncode or not r.stdout:

@@ -1,0 +1,66 @@
+[
+{
+"text": "there's",
+"start": 2.645,
+"end": 2.786,
+"score": 0.589,
+"src_start": 93.445,
+"src_end": 93.586
+},
+{
+"text": "no",
+"start": 2.866,
+"end": 3.046,
+"score": 0.959,
+"src_start": 93.666,
+"src_end": 93.846
+},
+{
+"text": "power",
+"start": 3.427,
+"end": 3.708,
+"score": 0.973,
+"src_start": 94.227,
+"src_end": 94.508
+},
+{
+"text": "on",
+"start": 3.788,
+"end": 3.848,
+"score": 0.976,
+"src_start": 94.588,
+"src_end": 94.648
+},
+{
+"text": "earth",
+"start": 3.928,
+"end": 4.088,
+"score": 0.953,
+"src_start": 94.728,
+"src_end": 94.888
+},
+{
+"text": "like",
+"start": 5.431,
+"end": 5.571,
+"score": 0.588,
+"src_start": 96.231,
+"src_end": 96.371
+},
+{
+"text": "unconditional",
+"start": 5.652,
+"end": 6.213,
+"score": 0.948,
+"src_start": 96.452,
+"src_end": 97.013
+},
+{
+"text": "love",
+"start": 6.273,
+"end": 7.736,
+"score": 0.951,
+"src_start": 97.07,
+"src_end": 97.44
+}
+]

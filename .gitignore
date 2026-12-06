@@ -79,3 +79,8 @@ buffett/assets/sfx/
 buffett/assets/bg3a_*
 buffett_v3a_test/renders/
 buffett_v3a_test/.hyperframes/
+# version M (the montage): its baked scenes live in RAM (buffett/assets/bg3m links there), its mix is
+# buffett/assets/audio/mix_v3m.wav
+buffett/assets/bg3m
+buffett_montage/renders/
+buffett_montage/.hyperframes/

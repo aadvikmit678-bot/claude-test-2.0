@@ -1,0 +1,98 @@
+[
+{
+"text": "I've",
+"start": 0.221,
+"end": 1.124,
+"score": 0.897,
+"src_start": 147.47,
+"src_end": 147.62
+},
+{
+"text": "never",
+"start": 1.164,
+"end": 1.344,
+"score": 0.994,
+"src_start": 147.664,
+"src_end": 147.844
+},
+{
+"text": "known",
+"start": 1.425,
+"end": 1.665,
+"score": 0.941,
+"src_start": 147.925,
+"src_end": 148.165
+},
+{
+"text": "anybody",
+"start": 1.946,
+"end": 2.328,
+"score": 0.999,
+"src_start": 148.446,
+"src_end": 148.828
+},
+{
+"text": "that",
+"start": 2.388,
+"end": 2.488,
+"score": 0.997,
+"src_start": 148.888,
+"src_end": 148.988
+},
+{
+"text": "was",
+"start": 2.528,
+"end": 2.629,
+"score": 0.956,
+"src_start": 149.028,
+"src_end": 149.129
+},
+{
+"text": "basically",
+"start": 2.709,
+"end": 3.17,
+"score": 0.96,
+"src_start": 149.209,
+"src_end": 149.67
+},
+{
+"text": "kind",
+"start": 3.291,
+"end": 3.692,
+"score": 0.974,
+"src_start": 149.791,
+"src_end": 150.192
+},
+{
+"text": "that",
+"start": 4.374,
+"end": 4.475,
+"score": 0.763,
+"src_start": 150.874,
+"src_end": 150.975
+},
+{
+"text": "died",
+"start": 4.535,
+"end": 4.736,
+"score": 0.959,
+"src_start": 151.035,
+"src_end": 151.236
+},
+{
+"text": "without",
+"start": 4.796,
+"end": 5.097,
+"score": 0.996,
+"src_start": 151.296,
+"src_end": 151.597
+},
+{
+"text": "friends.",
+"start": 5.177,
+"end": 5.518,
+"score": 0.887,
+"src_start": 151.7,
+"src_end": 151.94
+}
+]

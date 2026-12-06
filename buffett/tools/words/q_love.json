@@ -1,0 +1,106 @@
+[
+{
+"text": "I",
+"start": 1.527,
+"end": 1.547,
+"score": 0.99,
+"src_start": 43.927,
+"src_end": 43.947
+},
+{
+"text": "get",
+"start": 1.628,
+"end": 1.728,
+"score": 0.989,
+"src_start": 44.028,
+"src_end": 44.128
+},
+{
+"text": "to",
+"start": 1.768,
+"end": 1.829,
+"score": 0.955,
+"src_start": 44.168,
+"src_end": 44.229
+},
+{
+"text": "do",
+"start": 1.869,
+"end": 1.929,
+"score": 0.997,
+"src_start": 44.269,
+"src_end": 44.329
+},
+{
+"text": "what",
+"start": 1.989,
+"end": 2.09,
+"score": 0.991,
+"src_start": 44.389,
+"src_end": 44.49
+},
+{
+"text": "I",
+"start": 2.17,
+"end": 2.19,
+"score": 0.998,
+"src_start": 44.57,
+"src_end": 44.59
+},
+{
+"text": "love",
+"start": 2.291,
+"end": 2.452,
+"score": 0.976,
+"src_start": 44.691,
+"src_end": 44.852
+},
+{
+"text": "every",
+"start": 2.572,
+"end": 2.773,
+"score": 0.98,
+"src_start": 44.972,
+"src_end": 45.173
+},
+{
+"text": "day",
+"start": 2.833,
+"end": 2.934,
+"score": 0.999,
+"src_start": 45.233,
+"src_end": 45.334
+},
+{
+"text": "with",
+"start": 2.994,
+"end": 3.095,
+"score": 0.998,
+"src_start": 45.394,
+"src_end": 45.495
+},
+{
+"text": "people",
+"start": 3.135,
+"end": 3.356,
+"score": 0.972,
+"src_start": 45.535,
+"src_end": 45.756
+},
+{
+"text": "I",
+"start": 3.456,
+"end": 3.477,
+"score": 0.979,
+"src_start": 45.856,
+"src_end": 45.877
+},
+{
+"text": "love.",
+"start": 3.537,
+"end": 3.899,
+"score": 0.65,
+"src_start": 45.94,
+"src_end": 46.04
+}
+]

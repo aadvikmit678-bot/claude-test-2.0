@@ -1,0 +1,58 @@
+[
+{
+"text": "I",
+"start": 0.523,
+"end": 0.543,
+"score": 0.996,
+"src_start": 253.023,
+"src_end": 253.043
+},
+{
+"text": "just",
+"start": 0.624,
+"end": 0.764,
+"score": 1.0,
+"src_start": 253.124,
+"src_end": 253.264
+},
+{
+"text": "got",
+"start": 0.805,
+"end": 0.945,
+"score": 0.995,
+"src_start": 253.305,
+"src_end": 253.445
+},
+{
+"text": "very,",
+"start": 1.066,
+"end": 1.267,
+"score": 0.946,
+"src_start": 253.566,
+"src_end": 253.767
+},
+{
+"text": "very,",
+"start": 1.348,
+"end": 1.529,
+"score": 0.941,
+"src_start": 253.848,
+"src_end": 254.029
+},
+{
+"text": "very",
+"start": 1.609,
+"end": 1.79,
+"score": 0.979,
+"src_start": 254.109,
+"src_end": 254.29
+},
+{
+"text": "lucky.",
+"start": 1.871,
+"end": 2.132,
+"score": 1.0,
+"src_start": 254.37,
+"src_end": 254.66
+}
+]
