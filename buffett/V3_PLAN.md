@@ -172,4 +172,11 @@ Checks before the render: `check` clean (0 errors; the two usual warnings on the
 single-frame overflow notes during entrances, at 6.08 and 42.56). Snapshots of every scene, every moved line and the
 wall.
 
-- [ ] render A r3, verify, deliver
+- [x] render A r3, verify, deliver: `renders/buffett_v3a_60fps_r3.mp4`, 1:49.45, 6567 frames at 60 fps, 1920×1080,
+  276.4 MiB, −14.8 LUFS (true peak −1.5 dBFS), 18 min 44 s with the frame cache in RAM. Around each of the 11 scene
+  joins, 7 frames were decoded: seven cut on the join's own frame; the four soft white flashes (into c_job, c_mill,
+  c_favs and c_myway) start a frame early and peak on it; no frame is black. A sheet of 18 frames shows every changed
+  line in place. Music: none before "world" (the floor under the cold open and voiceover piece 1 is −29 to −33 dBFS,
+  about −22 from "world"). Silences: the end card's last 1.5 s (as in r2), and 1.24 s before "The world" (23.02–24.27,
+  0.95 s of it digital silence). That is the pause between voiceover piece 1 and the job clip, which r2's My Way
+  bed covered; note 3 removed the bed. It can be tightened to about 0.4 s if the user wants.
