@@ -18,8 +18,8 @@
   - `buffett_v3b/`, version B r2 (113.45 s), in version 2's order. 4 Raws runs from the first frame to the song
     question, with its drop on the mosaic. Its scenes are in `assets/bg3/`.
 - **Renders** (in each project's `renders/`, not in git):
-  - A: `buffett_v3a_60fps_r5.mp4` is being rendered; `buffett_v3a_60fps_r4.mp4` was checked and sent on 6 Dec.
-    r3, r2 and the first render stay beside them.
+  - A: `buffett_v3a_60fps_r5.mp4` is current; it was checked and sent to the user on 6 Dec. r4 (sent earlier that
+    day), r3, r2 and the first render stay beside it.
   - B: `buffett_v3b_60fps_r2.mp4` is current; the first render stays beside it.
 - **Plan and notes:**
   - `V3_PLAN.md`: scene clocks, both orders and their music, what changed on review, and version A's third and

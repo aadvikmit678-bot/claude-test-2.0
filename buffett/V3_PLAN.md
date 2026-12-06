@@ -275,4 +275,6 @@ loudness is −16.0 LUFS with a −2.5 dB true peak (the renderer lowered the wh
 delivery ceiling); the only silence over 1.5 s is the fade at the very end.
 
 r5 (the user on the r4 render): the cold open as above, the two-shot to "exceptionally" and r3's B-roll after it.
-Nothing else changes; render `buffett_v3a/renders/buffett_v3a_60fps_r5.mp4`.
+Nothing else changes. Render: `buffett_v3a/renders/buffett_v3a_60fps_r5.mp4` (not in git), 6467 frames, 272 MiB,
+the same checks as r4 (joins, loudness −16.0 LUFS, the cold open frame by frame against r3 from "good" to
+"yourself": the same shots and groups).
