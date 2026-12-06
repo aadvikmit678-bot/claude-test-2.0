@@ -11,9 +11,13 @@ place the same scenes in a different order, so they share every baked picture:
   A  the same order since its third round (the user's notes on A r2); until then c_favs and c_myway came after c_open.
      In its third round the user's own clip (c_oracle) stands in for c_name and the start of c_who
 
-Version B keeps the second round's scenes. Version A's third round (scenes_local_a) changes five of them (the cold open's
+Version B keeps the second round's scenes. Version A's third round (scenes_local_a) changed five of them (the cold open's
 texture, the song question cut short, two more flash clips in the job clip, the wall over the corridor, the Charlie
-calls closer together) and has its own music, so it bakes into its own folder (assets/bg3a).
+calls closer together) and has its own music, so it bakes into its own folder (assets/bg3a). Its fourth round (the
+user's 16 Frame.io notes on A r3, f.io/8aCLDQiJ, and their requests with them) changes it again: the cold open all on
+Buffett speaking, the pause after "Omaha" cut from the user's clip, "The world" on the walk, the mill line as the
+motion graphic of reel DgiKYN7IpUS (build_v3.millmg), more B-roll at "1958", a video for the Gates still, and its music
+(Succession to "flip phone", then My Way's instrumental steady into "I did it my way").
 """
 import os
 
@@ -49,7 +53,8 @@ CH_AUDIO = [(0.0, 2.00, 2.85), (0.85, 2.98, 3.3967), (1.2667, 3.79, 4.24), (1.71
 CH_SHOTS = [(0.0, 60), (0.65, 83), (1.25, 113), (1.65, 131), (2.25, 161)]
 CH_MUNGER = 2.8333                      # the cut to Munger's close-up
 CH_LEN = 4.0833
-CH_CALLS = [(2.14, 2.80), (3.07, 3.34), (3.88, 4.19), (4.53, 4.91), (5.46, 5.83)]   # the five calls, source time
+CH_CALLS = [(2.15, 2.80), (3.08, 3.34), (3.89, 4.19), (4.56, 4.91), (5.48, 5.83)]   # the five calls, source time:
+# their voiced onsets, measured on the separated vocal (A r4, note 9: no word before he says it)
 
 # version A's song question with "It's undoubtedly," cut (note 4): the question to 17.85, then the answer from 19.85
 FAVS_Q, FAVS_A = (15.25, 17.85), (19.85, 21.0167)
@@ -59,13 +64,35 @@ FAVS_Q, FAVS_A = (15.25, 17.85), (19.85, 21.0167)
 # own), played as it is in place of the name mosaic and c_who's first 4.9 s. Its sound is the voiceover alone, from
 # vo 0 at clip 0.0015 with 0.3667 s cut after "investor" (vo 3.2385 -> 3.6052 at clip 3.240), to "billion" ending on
 # its last frame (vo 8.532); the mix lays our voiceover the same way (ORACLE_VO: the clip time of vo 0, vo in, vo out)
+# A r4 (note 2, "remove that minor pause after Omaha, start directly with the man"): the clip's frames 302-325 (its grey
+# dip after "Omaha" and the interview shot in it) are dropped, so the warp-out cuts straight to "A man" (466 frames); the
+# voiceover loses its 0.40 s silence there too (vo 5.16 -> 5.56)
 ORACLE_SRC = "user/oracle3_v6.mp4"      # under the scratch folder (the user's upload; not in git)
-ORACLE_LEN = 490 / FPS
-ORACLE_VO = [(0.0015, 0.00, 3.2385), (-0.3652, 3.6052, 15.30)]
+ORACLE_DROP = (302, 325)                # the clip's frames left out, first and last
+ORACLE_LEN = (490 - (ORACLE_DROP[1] - ORACLE_DROP[0] + 1)) / FPS
+ORACLE_VO = [(0.0015, 0.00, 3.2385), (-0.3652, 3.6052, 5.16), (-0.7652, 5.56, 15.30)]
 WHO_A_FROM = 4.90                       # c_who's clock at the clip's end (vo 8.53): version A's c_who is the rest
 # version A's first shot (the user's request on A r2): Buffett saying "The best thing you can do" beside Munger, the
 # 2022 meeting's two-shot in sync with its sound (film t = source 64.62 + t), its logo painted out (prep.clean_best)
 BEST_SHOT = dict(src="bestthing", at=64.62, crop=(255, 56, 825, 464), clean="best")
+# A r4 (the user: "the same starting video of Warren Buffett speaking, not the B-rolls"; note 1: cut straight after
+# "yourself"): five shots of that two-shot, each in sync with its own sound, one push across them (each shot starts at
+# the last one's end scale). (scene in, scene out, source at scene 0 of the shot)
+OPEN_A = [(0.0, 1.5333, 64.62), (1.5333, 3.60, 67.0433), (3.60, 5.0333, 123.77), (5.0333, 6.8833, 125.9333),
+          (6.8833, 7.9667, 128.3233)]
+COLD_A = [(0.25, "best1", 64.87, 66.14), (1.59, "best1", 67.10, 68.95), (3.65, "best2", 123.82, 125.02),
+          (5.08, "best2", 125.98, 126.74), (5.94, "best2", 126.84, 127.80), (6.93, "best2", 128.37, 129.40)]
+WHO_A_LEN = 6.5167                      # A r4 (note 4): c_who ends as "other." dies away (c_who 6.50)
+JOB_SHIFT = 14 / FPS                    # A r4 (notes 4, 5): the job clip 0.2333 s sooner, "The world" on the walk
+# A r4: the mill line as reel DgiKYN7IpUS's motion graphic (build_v3.millmg, over c_mill 0-3.60): "The Same man" over
+# Charlie Rose 2012, then the paper; the roll of cloth plays in its vertical cut-out from 2.2167 (MILL_AT, at MILL_SPEED)
+# and runs on full frame from 3.60 where the graphic ends
+MG_END = 3.60
+MILL_AT, MILL_SPEED = 4.76, 0.85
+# the graphic's parts on c_mill's clock (prep.mg_assets bakes their pictures into assets/mg, build_v3.millmg lays them
+# out): the white dots over Charlie Rose (the user's dot overlay turned to 16:9), the paper (black dots fading off it),
+# the stepped frame's pictures behind "Berkshire Hathaway" (its cards from `cards`, one every 4 frames), the cut-out
+MG_T = dict(dots=(0.55, 0.7833), paper=(0.7833, MG_END), frame=(1.0333, 2.2167), cards=1.2333, cut=(2.2167, MG_END))
 
 NEW_SOURCES = {
     "lasting":      ("new/lasting.mp4", None),        # Lasting Lessons (1080p 30 fps): the office, Georgetown, the 1980s
@@ -80,7 +107,7 @@ NEW_SOURCES = {
 
 # the job clip: "The world is a great movie to watch ... And life is wonderful then." (note 14: cut after "then.")
 JOB_IN, JOB_OUT, JOB_TEMPO = 1.95, 12.95, 1.08
-JOB_LOCAL = 0.526                       # the job clip's source 1.95 on c_job's clock
+JOB_LOCAL = 0.526                       # the job clip's source 1.95 on c_job's clock (A r4: JOB_SHIFT sooner)
 VO_END = 57.40                          # after "priceless." (note 26: "He taught the world ..." is cut)
 
 # the name mosaic's wall of Berkshire's world for "a trillion-dollar empire" (note 16): the centre tile is Buffett,
@@ -117,60 +144,79 @@ def scenes_local(S, CHARLIE_BAND):
 
 
 def scenes_local_a(S, CHARLIE_BAND, b):
-    """version A's own scenes, third round (the user's 18 Frame.io notes on A r2 and the two requests with them)"""
+    """version A's own scenes: the third round (the user's 18 Frame.io notes on A r2) and the fourth (their 16 notes on
+    A r3, f.io/8aCLDQiJ, and the requests with them)"""
     z2, z3 = dict(zoom=(1.0, 1.02)), dict(zoom=(1.0, 1.03))
-    # note 1: the cold open's texture down; note 2: its "that develops" shot at full quality; the user's request: open
-    # on Buffett and Munger, Buffett speaking the line (both heads about 50 px inside the crop's sides)
-    c_open = [dict(s, tex=0.35) for s in b["c_open"][1]]
-    c_open = [dict(s, full=True) if s["src"] == "min60" else s for s in c_open]
-    c_open[0] = S(c_open[0]["t0"], c_open[0]["t1"], tex=0.35, **BEST_SHOT)
-    # the user's request: their clip for the name and "the Oracle of Omaha ... $150 billion"; c_who runs on from its
-    # last frame ("who still counted his change"), the drive-thru window from its own cut (source 2.50; before it the
-    # order board), 0.25 s before "who"
+    # r4 (the user's request and note 1): the cold open all on the 2022 two-shot, Buffett speaking, one push across it
+    c_open, z = [], 1.0
+    for t0, t1, at in OPEN_A:
+        c_open.append(S(t0, t1, src="bestthing", at=at, crop=BEST_SHOT["crop"], clean="best", tex=0.35, zoom=(z, z)))
+        z *= 1.0 + min(0.06, 0.012 * (t1 - t0))
+    # the user's clip for the name and "the Oracle of Omaha ... $150 billion"; c_who runs on from its last frame ("who
+    # still counted his change"), the drive-thru window from its own cut (source 2.50), 0.25 s before "who"; r4 (note 4):
+    # it ends as "other." dies away
     who = [s for s in b["c_who"][1] if s["t0"] >= 5.12 - 1e-6]
     who = ([dict(who[0], t0=0.0, t1=who[0]["t1"] - WHO_A_FROM, at=2.52)]
            + [dict(s, t0=s["t0"] - WHO_A_FROM, t1=s["t1"] - WHO_A_FROM) for s in who[1:]])
-    # notes 8, 9: "to sleepwalk" and the walk at full quality
+    who = [s for s in who if s["t0"] < WHO_A_LEN - 1e-6]
+    who[-1] = dict(who[-1], t1=WHO_A_LEN)
+    # notes 8, 9 on A r2: "to sleepwalk" and the walk at full quality; r4: the whole clip JOB_SHIFT sooner
     job = [dict(s, full=True) if (s["src"], s["at"]) in (("unreel", 0.3), ("e_walk", 3.0)) else s for s in b["c_job"][1]]
-    job = [s for s in job if s["t0"] >= 3.23 - 1e-6]
+    job = [dict(s, t0=s["t0"] - JOB_SHIFT, t1=s["t1"] - JOB_SHIFT) for s in job if s["t0"] >= 3.23 - 1e-6]
     ch = []
     for k, (t0, f) in enumerate(CH_SHOTS):
         t1 = CH_SHOTS[k + 1][0] if k + 1 < len(CH_SHOTS) else CH_MUNGER
         at = 2.0 if f == 60 else f / 30 - 0.004        # just before the frame: ffmpeg's seek keeps it
         ch.append(S(t0, t1, "charlie", at, crop=CHARLIE_BAND, clean="charlie", full=True,
                     squares=(k == len(CH_SHOTS) - 1), **z3))
+    # r4 (note 14, "more B-roll here"): "He lived in the same house he bought in 1958 for $31,500" on three shots, not one
+    same = []
+    for s in b["c_same"][1]:
+        if s["src"] == "e_house":
+            same += [S(3.24, 3.9167, "e_house", 4.0, **z3),                                  # the house
+                     S(3.9167, 5.0833, "e_house", 11.6, **z3),                                # the young man's portrait
+                     S(5.0833, 6.40, "min60", 34.75, crop=(240, 100, 1600, 900), dim=0.6, **z3)]   # "$31,500"
+        elif s["src"] != "min60":
+            same.append(s)
+    # r4 (note 15, "this b-roll photo is very bad, make a video"): the 99% run's still swapped for the stage with Gates
+    give = [S(s["t0"], s["t1"], "funniest", 287.2, dim=0.5, counter="c99") if (s["src"], s["at"]) == ("cbs560", 406.5)
+            else s for s in b["c_give"][1]]
     return {
-        "c_open": (b["c_open"][0], c_open),
+        "c_open": (OPEN_A[-1][1], c_open),
         "c_oracle": (ORACLE_LEN, "clip"),
-        "c_who": (snap(snap(b["c_who"][0]) - WHO_A_FROM), who),
-        # note 4: straight from the question to "it's My Way"
+        "c_who": (WHO_A_LEN, who),
+        # note 4 on A r2: straight from the question to "it's My Way"
         "c_favs": (snap(FAVS_Q[1] - FAVS_Q[0] + FAVS_A[1] - FAVS_A[0]), [
             S(0.00, FAVS_Q[1] - FAVS_Q[0], "favs", FAVS_Q[0], bloom_in=0.20, grad=0.55, **z3),
             S(FAVS_Q[1] - FAVS_Q[0], snap(FAVS_Q[1] - FAVS_Q[0] + FAVS_A[1] - FAVS_A[0]), "favs", FAVS_A[0],
               zoom=(1.0, 1.05), focus=(0.5, 0.4), bloom_out=0.12),
         ]),
-        # note 6: two more clips in on the soft flash and its click ("is a" and "to watch"); the line at the centre
-        "c_job": (11.30, [
-            S(0.00, 0.65, "life307", 39.95, bloom_in=0.20, **z3),
-            S(0.65, 0.9333, "archives95", 3.0, crop=(230, 80, 1400, 788), flash=0.62),     # "world" (2012)
-            S(0.9333, 1.10, "lasting", 171.0, crop=(150, 40, 1600, 900), flash=0.62),      # "is a": by the blinds
-            S(1.10, 1.3167, "lasting", 262.0, flash=0.62),                                 # "great" (the 1980s)
-            S(1.3167, 1.5833, "conversation", 130.0, flash=0.62),                          # "movie"
-            S(1.5833, 2.3333, "archives95", 55.6, crop=(260, 90, 880, 495), flash=0.62),   # "to watch" (2016)
-            S(2.3333, 3.23, "life307", 212.75, **z3),                                      # "but you don't want"
+        # r4 (notes 4, 5): "The world" on the walk, then "is a", "great", "movie", "to watch" each on a clip of another
+        # year in on the soft flash and its click; the rest of the job clip JOB_SHIFT sooner
+        "c_job": (snap(11.30 - JOB_SHIFT), [
+            S(0.00, 0.70, "life307", 39.95, bloom_in=0.20, **z3),                          # "The world": the walk
+            S(0.70, 0.8667, "lasting", 171.0, crop=(150, 40, 1600, 900), flash=0.62),      # "is a": by the blinds
+            S(0.8667, 1.0833, "lasting", 262.0, flash=0.62),                               # "great" (the 1980s)
+            S(1.0833, 1.35, "conversation", 130.0, flash=0.62),                            # "movie"
+            S(1.35, 2.10, "archives95", 55.6, crop=(260, 90, 880, 495), flash=0.62),       # "to watch" (2016)
+            S(2.10, 3.00, "life307", 212.75, **z3),                                        # "but you don't want"
         ] + job),
-        # the user's request: the corridor runs on and the wall builds over it (WALLS["berkshire_a"]); note 13: less
-        # texture there
+        # r4: the motion graphic over 0-3.60 (build_v3.millmg): Charlie Rose 2012 under "The Same man" (its first five
+        # frames punched in, as the reel's), then the paper; the roll of cloth under it runs on in time with its cut-out
+        # and comes up full frame at 3.60; the corridor 2 frames before "into", the wall at "trillion-dollar" as before
         "c_mill": (7.43, [
-            S(0.00, 1.03, "e_sign", 2.0, bloom_in=0.20, **z3),
-            S(1.03, 1.96, "e_signing", 0.5, **z3),
-            S(1.96, 2.87, "e_mill", 5.0, bw=True, **z3),
-            S(2.87, 3.78, "e_mill", 18.3, bw=True, **z3),
-            S(3.78, 6.13, "tour_360", 65.6, crop=(40, 0, 512, 288), wall="berkshire_a", wall_at=4.7333, tex=0.3, **z3),
+            S(0.00, 0.0833, "archives95", 6.40, crop=(584, 113, 1108, 623)),
+            S(0.0833, 0.7833, "archives95", 6.4833, crop=(476, 56, 1440, 810), dots=MG_T["dots"]),
+            S(0.7833, MG_END, "e_mill", MILL_AT - (2.2167 - 0.7833) * MILL_SPEED, bw=True, speed=MILL_SPEED),
+            S(MG_END, 4.3167, "e_mill", MILL_AT + (MG_END - 2.2167) * MILL_SPEED, bw=True, speed=MILL_SPEED, **z3),
+            S(4.3167, 6.13, "tour_360", 65.6 + 4.3167 - 3.78, crop=(40, 0, 512, 288), wall="berkshire_a",
+              wall_at=4.7333, tex=0.3, **z3),
             S(6.13, 7.43, "g_table", 4.0, **z3),
         ]),
-        # notes 14, 15: the calls closer together, the whole clip at full quality, the squares into Munger
+        # notes 14, 15 on A r2: the calls closer together, the whole clip at full quality, the squares into Munger
         "c_charlie": (CH_LEN, ch + [S(CH_MUNGER, CH_LEN, "e_munger", 6.0, full=True, **z3)]),
+        "c_same": (b["c_same"][0], same),
+        "c_give": (b["c_give"][0], give),
     }
 
 
@@ -345,6 +391,8 @@ def apply(g):
             d["t0"], d["t1"] = snap(a + snap(s["t0"])), snap(a + snap(s["t1"]))
             if "wall_at" in s:                           # the wall's white frame, on the film clock
                 d["wall_at"] = snap(a + snap(s["wall_at"]))
+            if "dots" in s:                              # the mill graphic's white dots, on the film clock
+                d["dots"] = tuple(snap(a + snap(t)) for t in s["dots"])
             out.append(d)
         assert abs(out[0]["t0"] - a) < 1e-9 and abs(out[-1]["t1"] - snap(a + length)) < 1e-9, name
         for p, q in zip(out[:-1], out[1:]):
@@ -359,7 +407,7 @@ def apply(g):
         vo_pieces = [(start["c_name"] + 0.38, 0.00, 15.30)]
     vo_pieces += [(start["c_mill"] - 15.55, 15.40, 22.91),
                   (start["c_charlie"] + munger + 0.0067 - 22.91, 22.91, 32.40), (start["c_same"] - 32.64, 32.40, VO_END)]
-    job_at = start["c_job"] + JOB_LOCAL
+    job_at = start["c_job"] + JOB_LOCAL - (JOB_SHIFT if V == "A" else 0.0)
 
     def vo_film(t):
         for off, a, b in vo_pieces:
@@ -374,6 +422,8 @@ def apply(g):
     cold_pieces = [(c0 + 0.25, "best1", 64.87, 66.14), (c0 + 1.59, "best1", 67.10, 68.95),
                    (c0 + 3.65, "best2", 123.82, 125.02), (c0 + 5.08, "best2", 125.98, 126.74),
                    (c0 + 5.91, "best2", 126.84, 127.80), (c0 + 6.93, "best2", 128.37, 129.55)]
+    if V == "A":            # r4: piece 5 joins piece 4's picture; the last ends with "yourself" (note 1)
+        cold_pieces = [(c0 + t, n, a, b) for t, n, a, b in COLD_A]
     cold_open = [[(w["text"], at + w["src_start"] - a, at + w["src_end"] - a) for w in _words(n)
                   if a <= w["src_start"] < b] for at, n, a, b in cold_pieces]
     favs_at = start["c_favs"]
@@ -452,7 +502,12 @@ def apply(g):
         coda_film=faced + 12.24,                                 # the last chord (song 266.1)
         world_film=job_film(2.12),                               # "world": A's drop (the stem from song 105.09)
         bed_film=g["MW_WAY_END"] + mw_shift,                     # A: My Way's opening, low, from the end of "way"
-        drop_out=(start["c_favs"] - 0.34, start["c_favs"] + 0.30),   # A: the drop out under the song question
+        drop_out=(start["c_favs"] - 0.34, start["c_favs"] + 0.30),   # A r3: the drop out under the song question
+        # A r4 (the user's request, notes 12, 13): Succession's opening from its track 15.10 (where the tune starts) at
+        # film 0 to "flip phone", then My Way's instrumental from there, steady into "I did it my way"
+        succession_at=15.10,
+        flip_film=next(off + w["src_start"] for w in _words("vo") for off, a, b in vo_pieces
+                       if w["text"].strip(".,").lower() == "flip" and a <= w["src_start"] < b),
     )
     g.update(
         V3=V, ORDER=order, START=start, SCENES=scenes, TOTAL=total, VO_PIECES=vo_pieces, JOB_AT=job_at,
@@ -460,4 +515,5 @@ def apply(g):
         film_words=film_words, COLD_OPEN=cold_open, COUNTERS=counters, DIALOGUE=dialogue, CHARLIE_T0=ch,
         MUSIC3=music, WALLS=WALLS, WALL_EVERY=WALL_EVERY, MW_SHIFT=mw_shift, MW_FACED_FILM=faced,
         MW_P2_END=faced - 0.53, MW_CODA_FILM=faced + 12.24, TEX=TEX, CH_MUNGER=munger, ORACLE_SRC=ORACLE_SRC,
+        ORACLE_DROP=ORACLE_DROP, MG_T=MG_T, MG_END=MG_END, MILL_AT=MILL_AT, MILL_SPEED=MILL_SPEED,
     )

@@ -1,29 +1,31 @@
 # Warren Buffett film: where it stands (6 Dec 2026)
 
 - **Version 3, two cuts.** Every Frame.io note on version 2 (all 26) is in both projects. Version A has also had a
-  third round.
-  - `buffett_v3a/`, version A r3 (109.45 s):
-    - the 18 Frame.io notes on A r2;
-    - the user's own clip for "Warren Buffett was the greatest investor of all time … $150 billion";
-    - the cold open on Buffett and Munger ("The best thing you can do");
-    - "a trillion-dollar empire" as the Rick Rubin reel's wall;
-    - the Rubin reel's type mix;
-    - a white glow on "The world is a great movie".
+  third and a fourth round.
+  - `buffett_v3a/`, version A r4 (107.77 s):
+    - the 16 Frame.io notes on A r3 (f.io/8aCLDQiJ);
+    - the whole cold open on Buffett and Munger speaking ("The best thing you can do … develops yourself"), cut
+      on the end of "yourself";
+    - the Succession theme from its track 15 s until "flip phone", then My Way's instrumental, steady until the
+      sung "I did it my way";
+    - "The same man took Berkshire Hathaway, a failing textile mill" as the opening graphic of reel DgiKYN7IpUS
+      (`compositions/millmg.html`);
+    - the song's last lines big and centred.
 
-    Its 12 scenes are baked into `assets/bg3a/`.
+    Its 12 scenes are baked into `assets/bg3a/`, the graphic's pictures into `assets/mg/`. r3's changes (the user's
+    clip, the cold open, the Rubin wall and type) are kept.
   - `buffett_v3b/`, version B r2 (113.45 s), in version 2's order. 4 Raws runs from the first frame to the song
     question, with its drop on the mosaic. Its scenes are in `assets/bg3/`.
 - **Renders** (in each project's `renders/`, not in git):
-  - A: `buffett_v3a_60fps_r3.mp4` is current; it was checked and sent to the user on 6 Dec. r2 and the first render
-    stay beside it.
+  - A: r4 (`buffett_v3a_60fps_r4.mp4`) is being baked and rendered; `buffett_v3a_60fps_r3.mp4` is the last
+    finished render. r2 and the first render stay beside it.
   - B: `buffett_v3b_60fps_r2.mp4` is current; the first render stays beside it.
 - **Plan and notes:**
-  - `V3_PLAN.md`: scene clocks, both orders and their music, what changed on review, and version A's third round.
+  - `V3_PLAN.md`: scene clocks, both orders and their music, what changed on review, and version A's third and
+    fourth rounds.
   - `README.md`: the rebuild steps and the type notes.
   - `REFERENCES_v3.md`: the Rick Rubin and Palmer Luckey reel studies.
-- **Next:** the user's notes on A r3.
-  - Open point: with no music before "world" (note 3), the 1.24 s pause between voiceover piece 1 and "The world"
-    (23.02–24.27) is now silent. It can be tightened to about 0.4 s if they want.
+- **Next:** the user's notes on A r4.
 - **What the user already approved:**
   - version 1's caps over his own clips;
   - the counters ($150 billion, $600 million, 99%). In version 3 the $600 million and 99% counters sit in the lower
@@ -57,9 +59,15 @@ The machine has 4 cores, 16 GB of RAM and about 1 GB of free disk.
 ## Not in git
 
 The downloads that the backgrounds are baked from live in this container's scratch folder (`<scratch>/wb`). That
-includes the user's clip, `wb/user/oracle3_v6.mp4`, which they uploaded in the chat.
+includes what the user sent in the chat:
+
+- their clip, `wb/user/oracle3_v6.mp4`;
+- the Succession theme, `wb/music_in/succession.mp3`;
+- the paper for the mill graphic, `wb/user/paper_ref4.webp`;
+- the dot overlay from their Drive, `wb/dots/dots.mp4`.
 
 If the container is reset:
 
 - the downloads must be fetched again before `tools/prep.py` can re-bake (see README, Rebuild);
-- the user's clip must be uploaded again.
+- what the user sent in the chat must be sent again;
+- `assets/mg/` must be rebuilt with `tools/prep.py --mg` (see README, Rebuild).

@@ -54,7 +54,10 @@ python3 tools/build.py                               # version 1: index.html, co
 python3 tools/build_v2.py                            # version 2: ../buffett_v2/index.html and its compositions
 BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --jobs 3   # version 3B's 12 scenes (assets/bg3)
 BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --jobs 3   # version 3A's 12 scenes (assets/bg3a; needs wb/user/oracle3_v6.mp4)
-BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --audio    # version 3A's mix (assets/audio/mix_v3a.wav)
+BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --mg       # version 3A's mill graphic pictures (assets/mg; needs
+                                                              # wb/user/paper_ref4.webp and wb/dots/dots.mp4)
+BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --audio    # version 3A's mix (assets/audio/mix_v3a.wav; needs
+                                                              # wb/music_in/succession.mp3)
 BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --audio    # version 3B's mix (assets/audio/mix_v3b.wav)
 python3 tools/build_v3.py                            # version 3: ../buffett_v3a/ and ../buffett_v3b/
 ```
@@ -95,16 +98,19 @@ and `HF_DE_PARALLEL_STREAM=true` with more than one worker) with `--max-bitrate 
 - **The user's Google Drive:**
   - documentary segments and interviews, including Becoming Warren Buffett (HBO), CBS, CNBC, Bloomberg, the Berkshire meetings and the student Q&As (channel bugs, credits and burned-in subtitles are cropped or cleaned off);
   - the paper and dust textures, resized to 1080p in `assets/tex/`;
-  - the music: Leanin (Slowed), My Way and, in version 3, 4 Raws (instrumental, from the user's link);
+  - the music: Leanin (Slowed), My Way and, in version 3, 4 Raws (instrumental, from the user's link); in version A
+    r4, the Succession theme the user sent;
+  - for version A r4's mill graphic, the user's paper background and dot-matrix overlay;
   - the voiceover;
   - version 3's footage: Lasting Lessons, Becoming Warren Buffett (the full documentary), the archive interviews
     (Charlie Rose, CNBC, the Goldman stage, Bloomberg), 60 Minutes, the blue-wall conversation, and the unreel (Munger
     and Buffett in the clouds).
 - **References (studied, not used in the film):** the Rick Rubin reel (Version Zero, Instagram DgGimxlsfU8) for the
-  layering, and the Palmer Luckey reel (metromedia.house, Instagram DfNWN82R0wR) for version 3's cold-open and song
-  type.
+  layering, the Palmer Luckey reel (metromedia.house, Instagram DfNWN82R0wR) for version 3's cold-open and song
+  type, and the mahincreate reel (Instagram DgiKYN7IpUS) for version A r4's mill graphic.
 - **Fonts:**
   - TeX Gyre Heros and TeX Gyre Termes (GUST Font License, `assets/fonts/TeXGyre-LICENSE-GUST.txt`);
-  - Instrument Serif (SIL Open Font License).
+  - Instrument Serif (SIL Open Font License);
+  - Short Stack, the mill graphic's hand-lettered words (SIL Open Font License, `assets/fonts/ShortStack-OFL.txt`).
 
 The backgrounds, the mix, the stills, the textures and the renders are derived files and are not in git. `tools/prep.py` rebuilds them from the sources.

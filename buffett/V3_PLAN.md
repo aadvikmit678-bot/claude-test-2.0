@@ -180,3 +180,68 @@ wall.
   about −22 from "world"). Silences: the end card's last 1.5 s (as in r2), and 1.24 s before "The world" (23.02–24.27,
   0.95 s of it digital silence). That is the pause between voiceover piece 1 and the job clip, which r2's My Way
   bed covered; note 3 removed the bed. It can be tightened to about 0.4 s if the user wants.
+
+## Version A, fourth round (r4)
+
+The user's notes after the r3 render, all in `buffett_v3a/` (version B is unchanged):
+
+- the 16 Frame.io notes on A r3 (f.io/8aCLDQiJ; times below are r3's);
+- the whole cold open on Buffett speaking with Munger ("the same starting video of Warren Buffett speaking, not the
+  B-rolls");
+- the Succession theme the user sent, from its track 15 s (where the tune starts) until "flip phone", then My Way;
+- "The same man took Berkshire Hathaway, a failing textile mill" as the opening graphic of reel DgiKYN7IpUS, with the
+  user's paper background and dot overlay (the overlay is 9:16; at the user's word it is turned a quarter to 16:9).
+
+Scene clock (film seconds, 107.77 s in all):
+
+| Scene | From | To | Content |
+|---|---|---|---|
+| c_open | 0.000 | 7.967 | Buffett and Munger at the 2022 meeting, every shot the same two-shot, cut on the end of "yourself" |
+| c_oracle | 7.967 | 15.733 | The user's clip, its pause after "Omaha" cut (frames 302–325) |
+| c_who | 15.733 | 22.250 | VO 1 from "who still", out on "other" |
+| c_job | 22.250 | 33.317 | The job clip, 14 frames earlier; "The world" on the walk |
+| c_mill | 33.317 | 40.750 | The mill graphic (0–3.6), then the mill, the wall |
+| c_charlie | 40.750 | 44.833 | The Charlie calls, one word at a time |
+| c_stake | 44.833 | 53.783 | VO 3, the $600 million counter |
+| c_favs | 53.783 | 57.550 | The song question, "it's My Way" |
+| c_myway | 57.550 | 61.850 | "I did it my way" |
+| c_same | 61.850 | 77.333 | VO 4a from "Through all of it" |
+| c_give | 77.333 | 86.967 | VO 4b, the 99% counter |
+| c_end | 86.967 | 107.767 | "I faced it all … and did it my way", end card |
+
+What changed, note by note:
+
+- **The cold open and 1 (7.93):** five pieces of the same two-shot (bestthing, the logo cleaned) in one continuous push
+  in, the cut to the user's clip on the frame after "yourself" ends. Every Palmer group sits on the curtain between
+  the two heads (centred at x 935, y 360).
+- **2 (13.10):** the clip's 24 frames after "Omaha" (the grey dip and the interview shot) are dropped in the bake, so
+  the warp-out cuts straight to "A man"; the voiceover pieces are re-laid to it (`edl3.ORACLE_VO`).
+- **12 and the Succession request: the music.** Succession from its track 15.10 at film 0 (its tune's first note at
+  15.13), out across "flip" (21.21, a 0.7 s fade); My Way's instrumental from there (song 62.85), fading in over 2.4 s,
+  steady under the job clip, the graphic, the Charlie calls, the stake and the song question, straight into the sung
+  "I did it my way" (57.41). Ducked under speech as everywhere else (−11 dB, the cold open −7 dB), never under the
+  sung line. The end is as before.
+- **3 (22.12):** "flip phone / in the other" in the dark above his shoulder, where the note circles it (x 1544, y 482).
+- **4 (23.18):** the pause after "in the other" is gone: c_who ends as "other" fades and the job clip comes in
+  14 frames earlier.
+- **5 (24.11): "The world"** on the shot of him walking (life307 39.95, 0.70 s), then the click flashes for "is a
+  great movie" (lasting 171, lasting 262, conversation 130, archives95 55.6) and on into life307 212.75.
+- **6 (26.85):** "but you don't want" lower and left, beside his glasses (x 569, y 563).
+- **7, 8 (31.17, 32.15):** "you would take / if you didn't / need a job" higher (y 790 → 680).
+- **9–11 (43.27, 44.03, 44.97): Charlie.** Five single "Charlie" groups, each from its call's own onset (no lead, so
+  never before he says it), each gone at the cut after it; the last into the cut to Munger.
+- **13 (55.81):** no fade and no dip at the song question (see the music above).
+- **14 (67.52): more B-roll at "in 1958":** the house (e_house 4.0), his young portrait (e_house 11.6) and the 60
+  Minutes kitchen (min60 34.75) where one shot was.
+- **15 (79.82):** the still of Buffett and Gates is replaced by video of the two on stage (funniest 287.2).
+- **16 (90.76):** the song's last lines whole, big and centred: Instrument Serif 168 px with the white glow, each
+  word on its sung onset ("I faced it all" / "and I stood tall" / "and did it my way"), each line out at its end.
+- **The mill graphic** (`compositions/millmg.html`, c_mill 0–3.6; pictures from `tools/prep.py --mg` into
+  `assets/mg/`, not in git): "The / Same / man" as the reel's "You / Posted / about" (a white box, then a stack of
+  glitched copies of "Same" in grey, pink and red, two frames each), the reel's dots coming in white over the picture;
+  the paper, its dots going, "took" in black; BERKSHIRE / HATHAWAY in red as the reel's MATHEMATICS with the stepped
+  frame in front of it (a rectangle, a cross, then the stepped circle: his close-up glitched, then the sign on the mill
+  under 12 flash cards of footage used nowhere else in the film, the last the Berkshire logos), red flash rectangles
+  at its end; then the vertical cut-out of the mill's roll of cloth on the paper, "a", "failing", "textile" around it
+  and "mill" in red under it, each word after a black box, and the cut to the full-frame mill on its next frame. Faint
+  TV lines over all of it.

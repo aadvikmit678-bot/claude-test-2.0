@@ -167,12 +167,13 @@ def colour_runs(a, b, bx, thr, min_frames=6):
     return [(a if j == 0 else s0 + s / FPS, f) for j, (s, e, f) in enumerate(segs)]
 
 
-def palmer(c, said, scene, spec, last_end=None):
+def palmer(c, said, scene, spec, last_end=None, lead=PAL_LEAD):
     """the Palmer Luckey reel's groups over one scene. spec: [(text, side, y[, edge])], text in lines split by ' / ',
     the words taken from `said` in order (commas and full stops dropped); side 'r' (right-aligned at PAL_RIGHT, or at
     `edge`), 'l' (left-aligned at PAL_LEFT or `edge`) or 'c' (centred on the frame, or on `edge`). The type is the
     reference's grey-white, or dark over a light picture, switching where the picture under it does. The last group
-    runs to the scene's end, or to `last_end` (into a cut there)"""
+    runs to the scene's end, or to `last_end` (into a cut there). lead: how far before its onset a word starts (A r4's
+    Charlie calls: none, note 9 on A r3)"""
     groups = []
     for text, side, y, *edge in spec:
         lines = [[(w.rstrip(".,"),) + said.take(w) for w in ln.split()] for ln in text.split(" / ")]
@@ -189,7 +190,7 @@ def palmer(c, said, scene, spec, last_end=None):
         else:
             cs = [t for t in cuts if last <= t <= nxt]
             b, into_cut = (cs[-1], True) if cs else (nxt, False)
-        a = max(first - PAL_LEAD, prev_end)
+        a = max(first - lead, prev_end)
         bid = c.uid("b")
         rows = []
         for ln in g["lines"]:
@@ -197,7 +198,7 @@ def palmer(c, said, scene, spec, last_end=None):
             for w, t, _ in ln:
                 wid = c.uid("w")
                 spans.append(f'<span id="{wid}" class="pw">{B.esc(w)}</span>')
-                t0 = max(t - PAL_LEAD, a)
+                t0 = max(t - lead, a)
                 c.js.append(f'tl.fromTo("#{wid}",{{opacity:0,y:{PAL_RISE},filter:"blur({PAL_BLUR}px)"}},{{opacity:1,y:0,'
                             f'filter:"blur(0px)",duration:{PAL_DUR},ease:PAL}},{c.at(t0)});')
             rows.append(f'<div class="pl">{" ".join(spans)}</div>')
@@ -243,12 +244,14 @@ FAVS_A = [FAVS[0], FAVS[2]]      # A (note 4 on A r2): "it's undoubtedly" is cut
 # A (the user's request on A r2): the cold open starts on Buffett beside Munger, the two heads at the frame's sides, so
 # its first group splits at the cut into the close-up: "The best / thing" on the curtain between them, then "you / can
 # do" beside him at the microphone as before
-COLD_A = [("The best / thing", "c", 360, 910), ("you / can do", "l", 760)] + COLD[1:]
-CHARLIE_A = [            # A (notes 14-16 on A r2): his calls in the cold open's type, centred, one or two a group,
-    ("Charlie", "c", 540),          # the last one placed like the others; the silences between them are cut
-    ("Charlie / Charlie", "c", 540),
-    ("Charlie / Charlie", "c", 540),
-]
+# A r4 (the user's request on A r3): the whole cold open is the two of them, so every group sits on the curtain between
+# their heads (x 910-960; the heads at x 120-460 and 1490-1800), up at y 360; cut on the end of "yourself" (note 1)
+COLD_A = [(t, "c", 360, 935) for t in ("The best / thing", "you / can do", "is to be", "exceptionally",
+                                        "good at / something", "So the / best / investment", "by far", "is anything",
+                                        "that / develops", "yourself")]
+# A r4 (notes 9-11 on A r3): one "Charlie" at a time, each from his call's onset (none before he says it) to the cut
+# after it; the last into the cut to Munger
+CHARLIE_A = [("Charlie", "c", 540)] * 5
 
 
 # ------------------------------------------------------------------------------------------------------ Charlie
@@ -412,16 +415,20 @@ def scene_groups(scene, g, vo, job):
         g.add(vo, "who still !counted | his *change | at a @McDonald's | ~drive-thru | with a / *Cherry *Coke | "
                   "in one ~hand")
         g.add(vo, "and a $20", x=480)                         # note 10's clip: his face right of centre
-        g.add(vo, "flip *phone | in the other", end=scene_end("c_who"), x=1540, y=700)   # note 11: beside his profile
+        if A3:                # note 3 on A r3: in the dark above his shoulder (x 1265-1822, y 386-578)
+            g.add(vo, "flip *phone / in the other", end=scene_end("c_who"), x=1544, y=482)
+        else:
+            g.add(vo, "flip *phone | in the other", end=scene_end("c_who"), x=1540, y=700)   # note 11: beside his profile
     elif scene == "c_job" and A3:
         # the user's notes on A r2: "The world is a great movie" at the centre (6), over its four flash clips; "to
         # watch" on the 2016 interview's dark backdrop, upper right; "but you don't want" a little lower (7); "you
         # would take / if you didn't / need a job" higher (10, 11); "then" beside "wonderful" (12)
         g.add(job, "The ~world | is a great / *movie", y=540, s=1.45, dark=False, shade=True)   # a title: white, big, white glow
         g.add(job, "to !watch", x=1480, y=330)
-        g.add(job, "but you don't want", y=300)
+        g.add(job, "but you don't want", x=569, y=563)      # note 6 on A r3: lower and left, beside his glasses
         g.add(job, "to !sleepwalk | through ~life | The !important | thing to do | is to look for | the *job")
-        g.add(job, "you would !take | if you didn't | !need a *job", end=at("c_job", 9.14), x=1400, y=790)
+        g.add(job, "you would !take | if you didn't | !need a *job", end=at("c_job", 8.90), x=1400, y=680)   # notes
+                                                                  # 7, 8 on A r3: higher
         g.add(job, "And *life | is !wonderful then", end=scene_end("c_job"), x=1380, y=330)
         job.done()
     elif scene == "c_job":
@@ -434,6 +441,16 @@ def scene_groups(scene, g, vo, job):
         g.add(job, "And *life | is !wonderful / then", end=scene_end("c_job"), x=1440, y=330)   # the laughing close-up
                                                                                             # fills the left
         job.done()
+    elif scene == "c_mill" and A3:
+        # A r4: "The same man took Berkshire Hathaway, a failing textile mill" is the mill graphic (millmg()); the wall's
+        # words are wall_words(): "trillion-dollar", then "empire", at its centre
+        vo.skip("The same man took Berkshire Hathaway a failing textile mill")
+        wall = next(s for s in scene_shots("c_mill") if s.get("wall"))
+        g.add(vo, "and turned it into", y=760, end=wall["wall_at"])
+        vo.skip("a")
+        words = [("trillion-dollar",) + vo.take("trillion-dollar"), ("empire",) + vo.take("empire")]
+        wall_words(g.c, words, wall["wall_at"], wall["t1"])
+        g.add(vo, "with his longtime | ~partner", end=scene_end("c_mill"))
     elif scene == "c_mill":
         g.add(vo, "The same *man took", end=at("c_mill", 1.07))
         vo.skip("Berkshire Hathaway")                         # the sign on the mill says it
@@ -486,6 +503,8 @@ def scene_groups(scene, g, vo, job):
         g.add(vo, "but also / ~priceless”", end=scene_end("c_give"), s=1.15, x=760, y=250)   # the dark between their
                                                                   # heads (at x 400 it lay on her face)
         vo.done()
+    elif scene == "c_end" and A3:
+        end_lines(g.c)
     elif scene == "c_end":
         e = ST["c_end"] + 0.41 - 118.11                       # version 2's sung times -> this version's
         g.sung("~I ~faced", (118.11 + e, 118.60 + e))
@@ -494,6 +513,38 @@ def scene_groups(scene, g, vo, job):
         g.sung("~stood ~tall", (122.03 + e, 122.53 + e), end=124.72 + e)
         g.sung("and did it", (124.78 + e, 124.97 + e, 125.25 + e), x=330, y=760)   # beside his close-up
         g.sung("~my ~way", (125.48 + e, 128.58 + e), end=130.40 + e)
+
+
+END_LINES = [  # A r4 (note 16 on A r3): the song's last lines whole, big, at the centre; each word on its sung onset
+               # (c_end's clock), each line out at its end
+    ("I faced it all", (0.41, 0.90, 1.38, 1.63), 3.54),
+    ("and I stood tall", (3.61, 4.07, 4.33, 4.83), 7.02),
+    ("and did it my way", (7.08, 7.27, 7.55, 7.78, 10.88), 12.70),
+]
+END_SIZE = 168
+END_INK = {False: ("#F8F4EC", B.GLOW_KEY), True: ("#262123", "none")}
+
+
+def end_lines(c):
+    """the three lines in the Dario edit's Instrument Serif glow at 168 px, centred on the frame; dark over a light
+    picture (decided per line, on most of its time)"""
+    f = TTFont(f"{SRC}/assets/fonts/InstrumentSerif-Regular.woff2")
+    cmap, hmtx, upm = f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm
+    for text, ons, end in END_LINES:
+        a, b = at("c_end", ons[0]), at("c_end", end)
+        w = sum(hmtx[cmap[ord(ch)]][0] for ch in text) * END_SIZE / upm
+        runs = colour_runs(a, b, (960 - w / 2, 960 + w / 2, 540 - 0.45 * END_SIZE, 540 + 0.35 * END_SIZE), T.DARK)
+        edges = [t for t, _ in runs] + [b]
+        dark = sum(edges[k + 1] - edges[k] for k, (_, dk) in enumerate(runs) if dk) > 0.5 * (b - a)
+        ink, rest = END_INK[dark]
+        bid = c.uid("b")
+        out = []
+        for wd, t in zip(text.split(), ons):
+            wid, sp = B.span(c, wd, cls="w ser", style=f"font-size:{END_SIZE}px;color:{ink};text-shadow:{rest};")
+            out.append(sp)
+            B.dario_in(c, wid, at("c_end", t), rest)
+        c.clip(a, b, f'<div id="{bid}" class="blk">{" ".join(out)}</div>', z=45, cls="row c", style=B.place("c", None, 540))
+        c.js.append(f'tl.to("#{bid}",{{opacity:0,duration:0.2,ease:"power1.in"}},{c.at(b - 0.2)});')
 
 
 def captions():
@@ -505,7 +556,7 @@ def captions():
     fav.done()
     if A3:                    # note 14 on A r2: his calls in the cold open's type, into the cut to Munger
         ch = T.Said("charlie")
-        pal += palmer(c, ch, "c_charlie", CHARLIE_A, last_end=at("c_charlie", E.CH_MUNGER))
+        pal += palmer(c, ch, "c_charlie", CHARLIE_A, last_end=at("c_charlie", E.CH_MUNGER), lead=0.0)
         ch.done()
     g = Groups3(c)
     vo, job = T.Said("vo"), T.Said("job")
@@ -556,6 +607,226 @@ def titles():
     c.write()
 
 
+# ------------------------------------------------------------------------------------------------------ the mill graphic
+# A r4 (the user's request, reel DgiKYN7IpUS): "The same man took Berkshire Hathaway, a failing textile mill" as the
+# reel's opening graphic, over c_mill's first 3.6 s (times on c_mill's clock: tools/edl3.py MG_T; the pictures:
+# tools/prep.py --mg). Every time is a frame of the 60 fps grid, written floored to the microsecond, so each clip and
+# each set lands on its own frame.
+#   0-0.78     "The / Same / man" as the reel's "You / Posted / about": "Same" big after a white box, as a stack of
+#              glitched copies (grey, pink, red, two frames each), white by "man"; the block settles out of a punch;
+#              the reel's dots come in white over the picture (baked into c_mill)
+#   0.78-1.03  the paper, its dots going; "took" big and black
+#   1.03-2.22  BERKSHIRE / HATHAWAY in red as the reel's MATHEMATICS, the stepped frame in front (a rectangle, a cross,
+#              then the stepped circle): his glitched close-up, then the sign on the mill under the flash cards; red
+#              flash rectangles in the frame at the end; the whole settles from 1.34 and drifts back to 0.86
+#   2.22-3.60  the vertical cut-out of the mill's roll of cloth on the paper, as the reel's "As ... the": "a" over it,
+#              "failing" and "textile" beside it, "mill" in red under it, each word after a black box; then c_mill's
+#              own full-frame mill
+#   over all   the old TV's lines, faint
+MG_RED, MG_INK, MG_WHITE, MG_RED88 = "#D92D4B", "#151515", "#F4F4F4", "rgba(217,45,75,0.88)"
+MG_BOLD, MG_REG, MG_STACK = "TeXGyre-heros-bold.woff2", "TeXGyre-heros-regular.woff2", "ShortStack-Regular.woff2"
+MG_CSS = """
+@font-face{font-family:"Stack";src:url("assets/fonts/ShortStack-Regular.woff2") format("woff2");font-weight:400;font-style:normal;}
+.mm-b,.mm-sc{font-family:"Heros",sans-serif;font-weight:700;font-size:227px;line-height:1;letter-spacing:-0.03em;white-space:nowrap;}
+#mm-same{position:relative;--g1:#F4F4F4;--g2:#F4F4F4;--dx:0px;--dy:0px;}
+.mm-sc{display:block;position:absolute;left:0;top:0;color:transparent;-webkit-text-fill-color:transparent;
+  background-image:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;}
+.mm-sc:first-child{position:relative;}
+.mm-r{display:block;font-family:"Heros",sans-serif;font-weight:400;line-height:1;white-space:nowrap;color:#F4F4F4;}
+.mm-red{font-size:264px;color:#D92D4B;letter-spacing:-0.02em;}
+.mm-s{display:inline-block;font-family:"Stack",sans-serif;font-weight:400;font-size:64px;line-height:1;white-space:nowrap;}
+"""
+_MET = {}
+
+
+def mg_metrics(fn):
+    """the font's ascent, descent and cap height (hhea / OS/2, as fractions of the em)"""
+    if fn not in _MET:
+        f = TTFont(f"{SRC}/assets/fonts/{fn}")
+        upm = f["head"].unitsPerEm
+        _MET[fn] = (f["hhea"].ascent / upm, -f["hhea"].descent / upm, f["OS/2"].sCapHeight / upm)
+    return _MET[fn]
+
+
+def mg_top(baseline, size, fn):
+    """the top of a line box (line-height 1) whose baseline sits at `baseline`"""
+    asc, desc, _ = mg_metrics(fn)
+    return round(baseline - ((1 - asc - desc) / 2 + asc) * size, 1)
+
+
+def mg_us(k):
+    """frame k as seconds, floored to the microsecond"""
+    v = (int(k) * 1_000_000) // FPS
+    return f"{v // 1_000_000}.{v % 1_000_000:06d}"
+
+
+def mg_poly(pts):
+    return "polygon(" + ",".join(f"{x:.1f}px {y:.1f}px" for x, y in pts) + ")"
+
+
+def mg_circle(d=850, rows=12, c=500):
+    """the reel's stepped circle: rows of d / rows, each row's half-width the circle's at its middle, snapped to the
+    cell"""
+    cell = d / rows
+    rs, ls = [], []
+    for i in range(rows):
+        y0, y1 = c - d / 2 + i * cell, c - d / 2 + (i + 1) * cell
+        dy = abs((y0 + y1) / 2 - c)
+        h = round(float(np.sqrt((d / 2) ** 2 - dy ** 2)) / cell) * cell
+        rs += [(c + h, y0), (c + h, y1)]
+        ls += [(c - h, y0), (c - h, y1)]
+    return mg_poly(rs + ls[::-1])
+
+
+def millmg():
+    """writes compositions/millmg.html; returns its host for the root"""
+    K = lambda t: int(round(t * FPS))                    # noqa: E731  a time on c_mill's clock -> its frame
+    n = K(E.MG_END)
+    js, n_el = [], [0]
+
+    def timed(k0, k1, inner, style, z, tag="div", attrs=""):
+        n_el[0] += 1
+        d = (k1 * 1_000_000) // FPS - (k0 * 1_000_000) // FPS
+        return (f'<{tag} id="mm-c{n_el[0]}" class="clip" data-start="{mg_us(k0)}" '
+                f'data-duration="{d // 1_000_000}.{d % 1_000_000:06d}" data-track-index="{n_el[0]}"{attrs} '
+                f'style="position:absolute;z-index:{z};{style}">{inner}</{tag}>')
+
+    def video(src, k0, k1, style, z):
+        return timed(k0, k1, "", style, z, tag="video", attrs=f' src="assets/mg/{src}" muted playsinline')
+
+    # 1: The / Same / man
+    sz, base, right = 227, 590, 1709
+    top = mg_top(base, sz, MG_BOLD)
+    cap = mg_metrics(MG_BOLD)[2] * sz
+    small = round(mg_top(409, 70, MG_REG) - top, 1)        # "The" and "man": baseline 409, inside Same's box
+    copies = "".join(f'<span class="mm-sc" style="z-index:{7 - i};transform:translate(calc(var(--dx) * {i}),'
+                     f'calc(var(--dy) * {i}));">Same</span>' for i in range(7))
+    p1 = (f'<div id="mm-blk" style="position:absolute;inset:0;transform-origin:1450px 510px;z-index:5;">'
+          f'<div id="mm-sb" style="position:absolute;right:{1920 - right}px;top:{top}px;">'
+          f'<span class="mm-b" style="display:block;visibility:hidden;">Same</span>'
+          + timed(K(0.15), K(0.2167), "", f"left:-6px;right:-6px;top:{base - top - cap - 8:.1f}px;height:{cap + 20:.1f}px;"
+                                         f"background:{MG_WHITE};", 1)
+          + timed(K(0.2167), K(0.7833), f'<div id="mm-same">{copies}</div>', "left:0;top:0;", 2)
+          + timed(K(0.05), K(0.7833), '<span class="mm-r" style="font-size:70px;">The</span>', f"left:0;top:{small}px;", 3)
+          + timed(K(0.4833), K(0.7833), '<span id="mm-man" class="mm-r" style="font-size:70px;color:#8E8E8E;">man</span>',
+                  f"right:0;top:{small}px;", 3)
+          + "</div></div>")
+    js.append('tl.set("#mm-blk",{x:150,y:60,scale:1.25},0);')
+    js.append('tl.fromTo("#mm-blk",{x:90,y:45,scale:1.03},{x:0,y:0,scale:1,duration:0.666667,ease:"power2.out",'
+              f'immediateRender:false}},{mg_us(K(0.0833))});')
+    for t, g1, g2, dx, dy, cp in ((0.2167, "#5E5656", "#5E5656", 5, 8, "inset(0% 0% 30% 0%)"),
+                                  (0.25, "#D9D9D9", "#D9D9D9", 6, -9, "none"),
+                                  (0.2833, "#C9A3AA", "#BDBDBD", 6, -9, None),
+                                  (0.3167, "#E8506A", "#C8C8C8", 6, -9, None),
+                                  (0.35, "#F4D6DC", "#E5132B", 6, -9, None),
+                                  (0.3833, "#A8A8A8", "#E2203A", 6, -9, None),
+                                  (0.4167, "#9E9E9E", "#D9475E", 6, -9, None),
+                                  (0.45, "#FFFFFF", "#F2B5C0", 3, -3, None),
+                                  (0.4833, "#BDBDBD", "#F0F0F0", 0, 0, None),
+                                  (0.55, MG_WHITE, MG_WHITE, 0, 0, None)):
+        clip = f',clipPath:"{cp}"' if cp else ""
+        js.append(f'tl.set("#mm-same",{{"--g1":"{g1}","--g2":"{g2}","--dx":"{dx}px","--dy":"{dy}px"{clip}}},'
+                  f'{mg_us(K(t))});')
+    js.append(f'tl.to("#mm-man",{{color:"{MG_WHITE}",duration:0.066667,ease:"none"}},{mg_us(K(0.4833))});')
+
+    # 2: the paper, "took"
+    p2 = video("paper.mp4", K(E.MG_T["paper"][0]), n, "left:0;top:0;width:1920px;height:1080px;", 2)
+    cap_r = mg_metrics(MG_REG)[2]
+    p2 += timed(K(0.8167), K(1.0333), f'<span class="mm-r" style="font-size:340px;color:{MG_INK};letter-spacing:-0.02em;">'
+                                      'took</span>', f"left:0;right:0;top:{mg_top(540 + 0.5 * cap_r * 340, 340, MG_REG)}px;"
+                                                     "text-align:center;", 3)
+
+    # 3: BERKSHIRE / HATHAWAY, the stepped frame
+    f0, f1 = (K(t) for t in E.MG_T["frame"])
+    rect = mg_poly([(240, 60), (760, 60), (760, 940), (240, 940)])
+    cross = mg_poly([(250, 70), (750, 70), (750, 250), (930, 250), (930, 750), (750, 750), (750, 930), (250, 930),
+                     (250, 750), (70, 750), (70, 250), (250, 250)])
+    p3 = ('<div id="mm-g3" style="position:absolute;inset:0;transform-origin:960px 540px;z-index:3;">'
+          + timed(K(1.0667), f1, '<span class="mm-r mm-red">BERKSHIRE</span>',
+                  f"left:0;right:0;top:{mg_top(315 + cap_r * 264, 264, MG_REG)}px;text-align:center;", 1)
+          + timed(K(1.4667), f1, '<span class="mm-r mm-red">HATHAWAY</span>',
+                  f"left:0;right:0;top:{mg_top(575 + cap_r * 264, 264, MG_REG)}px;text-align:center;", 1)
+          + f'<div id="mm-fr" style="position:absolute;left:460px;top:40px;width:1000px;height:1000px;z-index:2;'
+            f'clip-path:{rect};">'
+          + video("frame.mp4", f0, f1, "left:0;top:0;width:1000px;height:1000px;", 1)
+          + timed(K(2.0833), K(2.15), "", f"left:250px;top:60px;width:500px;height:90px;background:{MG_RED88};", 2)
+          + timed(K(2.15), K(2.1833), "", f"left:0;top:0;width:500px;height:1000px;background:{MG_RED88};", 2)
+          + timed(K(2.15), K(2.1833), "", f"left:500px;top:0;width:500px;height:250px;background:{MG_RED88};", 2)
+          + timed(K(2.1833), f1, "", f"left:0;top:0;width:1000px;height:1000px;background:{MG_RED88};", 2)
+          + timed(K(2.1833), f1, "", "left:497px;top:0;width:6px;height:1000px;background:#000;", 3)
+          + timed(K(2.1833), f1, "", "left:0;top:497px;width:1000px;height:6px;background:#000;", 3)
+          + "</div></div>")
+    js.append('tl.set("#mm-g3",{scale:1.34},0);')
+    js.append(f'tl.to("#mm-g3",{{scale:1,duration:0.133333,ease:"power2.out"}},{mg_us(f0)});')
+    js.append(f'tl.to("#mm-g3",{{scale:0.86,duration:1.05,ease:"none"}},{mg_us(K(1.1667))});')
+    js.append(f'tl.set("#mm-fr",{{clipPath:"{cross}"}},{mg_us(K(1.10))});')
+    js.append(f'tl.set("#mm-fr",{{clipPath:"{mg_circle()}"}},{mg_us(K(1.1667))});')
+
+    # 4: the cut-out and its words
+    c0 = K(E.MG_T["cut"][0])
+    cw, ch = 357, 639
+    x0, y0 = 960 - cw / 2, 540 - ch / 2
+    S = 64
+    cap_s = mg_metrics(MG_STACK)[2] * S
+    mid = mg_top(540 + cap_s / 2, S, MG_STACK)
+
+    def word(wid, text, ink, k_box, k_word, where, origin):
+        tr = f"transform:scaleX(0.82);transform-origin:{origin} 50%;"
+        st = f"color:{ink};-webkit-text-stroke:1px {ink};{tr}"
+        out = ""
+        if k_box is not None:
+            out += timed(k_box, k_word, f'<span class="mm-s" style="{st}background:{MG_INK};color:{MG_INK};'
+                                        f'-webkit-text-stroke:1px {MG_INK};padding:2px 10px;margin:-2px -10px;">{text}</span>',
+                         where, 6)
+        return out + timed(k_word, K(3.5667), f'<span id="{wid}" class="mm-s" style="{st}">{text}</span>', where, 6)
+
+    p4 = ('<div id="mm-p4" style="position:absolute;inset:0;z-index:4;">'
+          + f'<div style="position:absolute;left:{x0}px;top:{y0}px;width:{cw}px;height:{ch}px;overflow:hidden;">'
+          + video("cutout.mp4", c0, n, "left:0;top:0;width:100%;height:100%;object-fit:cover;", 1)
+          + timed(c0, K(2.25), "", "left:0;top:0;width:100%;height:36%;background:#000;", 2)
+          + timed(c0, K(2.25), "", "left:0;top:58%;width:100%;height:42%;background:rgba(217,45,75,0.55);", 2)
+          + "</div>"
+          + word("mm-wa", "a", MG_INK, None, K(2.25), f"left:{x0}px;top:{mg_top(y0 - 16, S, MG_STACK)}px;", "0%")
+          + word("mm-wf", "failing", MG_INK, K(2.35), K(2.3833), f"right:{1920 - (x0 - 24)}px;top:{mid}px;", "100%")
+          + word("mm-wt", "textile", MG_INK, K(2.7333), K(2.7667), f"left:{x0 + cw + 220}px;top:{mid}px;", "0%")
+          + word("mm-wm", "mill", MG_RED, K(3.2667), K(3.30),
+                 f"left:0;right:0;text-align:center;top:{mg_top(y0 + ch + 18 + cap_s, S, MG_STACK)}px;", "50%")
+          + "</div>")
+    js.append(f'tl.fromTo("#mm-p4",{{x:-127}},{{x:0,duration:1.0,ease:"expo.out",immediateRender:false}},{mg_us(c0)});')
+    js.append(f'tl.to(["#mm-wa","#mm-wf","#mm-wt","#mm-wm"],{{opacity:0,duration:0.066667,ease:"none"}},{mg_us(K(3.50))});')
+
+    lines = timed(0, n, "", "left:0;top:0;width:1920px;height:1080px;pointer-events:none;background:repeating-linear-gradient("
+                            "to bottom,rgba(0,0,0,0.075) 0 2px,transparent 2px 5px);", 60)
+    body = "\n".join([p1, p2, p3, p4, lines])
+    script = "\n  ".join(js)
+    html = f"""<template>
+<style>
+{B.FONTS}
+{B.CSS}
+{MG_CSS}
+</style>
+<div id="root" data-composition-id="millmg" data-width="1920" data-height="1080" data-duration="{mg_us(n)}">
+{body}
+</div>
+<script>
+(function(){{
+  window.__timelines = window.__timelines || {{}};
+  const tl = gsap.timeline({{ paused: true }});
+  tl.set({{}}, {{}}, {mg_us(n)});
+  {script}
+  window.__timelines["millmg"] = tl;
+}})();
+</script>
+</template>
+"""
+    with open(f"{OUT}/compositions/millmg.html", "w") as f:
+        f.write(html)
+    return (f'      <div id="h-millmg" data-composition-id="millmg" data-composition-src="compositions/millmg.html" '
+            f'data-start="{mg_us(round(ST["c_mill"] * FPS))}" data-duration="{mg_us(n)}" data-track-index="6" '
+            f'data-track-kind="graphics" data-width="1920" data-height="1080" style="position:absolute;inset:0;z-index:15">'
+            f'</div>')
+
+
 # ------------------------------------------------------------------------------------------------------ project
 def scaffold():
     """the project folder: the shared assets by link, the pinned CLI, the agent notes of version 2"""
@@ -577,13 +848,16 @@ def scaffold():
         shutil.copyfile(f"{v2}/{fn}", f"{OUT}/{fn}")
 
 
-def index():
+def index(hosts=()):
     B.index()
     p = f"{OUT}/index.html"
     with open(p) as f:
         html = f.read()
     html = html.replace('src="assets/bg/', f'src="assets/{BGDIR}/').replace("assets/audio/mix.wav",
                                                                         f"assets/audio/mix_v3{V.lower()}.wav")
+    if hosts:                 # A r4: the mill graphic over c_mill's first 3.6 s
+        i = html.index('      <audio id="a-mix"')
+        html = html[:i] + "\n".join(hosts) + "\n" + html[i:]
     with open(p, "w") as f:
         f.write(html)
 
@@ -597,7 +871,7 @@ if __name__ == "__main__":
         grain_a()
     else:
         B.grain()
-    index()
+    index([millmg()] if A3 else ())
     n_dark = sum(1 for x in g.gs if x["is_dark"])
     print(f"version {V}: wrote {OUT}/index.html and compositions/{{titles,captions,grain}}.html "
           f"({E.TOTAL:.2f} s): {len(g.gs)} groups ({n_dark} dark), {len(pal)} Palmer groups")

@@ -633,14 +633,17 @@ def shot_frames(shot):
 def bake_clip(scene):
     """version A's c_oracle: the user's own clip (edl3.ORACLE_SRC) as it is, its picture re-encoded like the baked
     scenes but YUV to YUV with its BT.709 tags (no colour conversion, no look, no grain); its sound goes in the mix as
-    our voiceover cut the same way (edl3.ORACLE_VO)"""
+    our voiceover cut the same way (edl3.ORACLE_VO). A r4 (note 2): its frames ORACLE_DROP left out (the grey dip
+    after "Omaha"), so the warp-out cuts straight to "A man"; the frames after them close up"""
     name, t0, t1, _ = scene
     n = f_of(t1) - f_of(t0)
     src = f"{SCR}/{E.ORACLE_SRC}"
     assert probe(src)[:2] == (W, H), probe(src)
     out = f"{ROOT}/assets/{BG}/{name}.mp4"
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-an", "-frames:v", str(n), "-c:v", "libx264",
+    d0, d1 = getattr(E, "ORACLE_DROP", (-2, -1))
+    vf = ["-vf", f"select='not(between(n\\,{d0}\\,{d1}))',setpts=N/FRAME_RATE/TB"] if d0 >= 0 else []
+    subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", src, "-an"] + vf + ["-frames:v", str(n), "-c:v", "libx264",
                     "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p", "-g", "60", "-colorspace", "bt709",
                     "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-threads", "2",
                     "-movflags", "+faststart", out], check=True)
@@ -678,6 +681,12 @@ def bake_scene(scene):
             if shot.get("fade_in"):
                 u = min(1.0, (k / FPS - shot["t0"]) / shot["fade_in"])
                 img = img * (u * u * (3 - 2 * u))
+            if shot.get("dots"):                         # A r4: the mill graphic's white dots, in from the top right
+                d0, d1 = shot["dots"]
+                u = ((k + 0.5) / FPS - d0) / (d1 - d0)
+                if 0.0 <= u < 1.0:
+                    a = dots_alpha(k - f_of(d0), 0.15 + 0.70 * u)[..., None]
+                    img = img * (1 - a) + 0.88 * a
             enc.stdin.write((img * 255.0 + 0.5).astype(np.uint8).tobytes())
             written += 1
             n += 1
@@ -968,6 +977,219 @@ def sheet():
         print("wrote", path)
 
 
+# ------------------------------------------------------------------------------------------------------ the mill graphic
+# version A r4 (the user's request with reel DgiKYN7IpUS): "The same man took Berkshire Hathaway, a failing textile
+# mill" as the reel's motion graphic, laid out over c_mill 0-3.60 by tools/build_v3.millmg. Its moving pictures are baked
+# here into assets/mg/ (their times: edl3.MG_T):
+#   paper.mp4    the user's paper, a little dust and grain on it, the reel's dots on it in black, fading off
+#   frame.mp4    the stepped frame's pictures (1000 x 1000): his close-up for its first shape, then the BERKSHIRE HATHAWAY
+#                sign on the mill under the flash cards (one every 4 frames, the last held)
+#   cutout.mp4   the roll of cloth for the vertical cut-out (720 x 1280), in time with the full-frame shot after it
+# The white dots over the first shot are baked into c_mill itself (its shot's dots=, bake_scene)
+DOTS = "dots/dots.mp4"                  # the user's dot-matrix overlay (720 x 1280, 60 fps), turned to 16:9
+PAPER = "user/paper_ref4.webp"          # the user's paper background (1672 x 941)
+MG_DIR = f"{ROOT}/assets/mg"
+MG_SIDE, MG_CARD = 1000, (340, 520)     # the frame's pictures; a flash card in its middle
+MG_CARDS = [  # (key, source second, centre x, centre y, height (fractions of the source frame), black-and-white);
+              # none of them in the film anywhere else
+    ("e_mill", 12.0, 0.33, 0.50, 1.00, True),     # the mill in the 1960s: a man beside a roll of cloth
+    ("cbs560", 300.0, 0.26, 0.52, 0.96, True),    # Warren as a boy, beside his sister
+    ("becoming", 30.0, 0.62, 0.50, 1.00, True),   # the young man by his car
+    ("life307", 120.0, 0.52, 0.42, 0.82, True),   # the wedding
+    ("e_mill", 1.0, 0.55, 0.46, 1.00, False),     # reading the paper at his desk
+    ("life307", 100.0, 0.46, 0.42, 0.82, True),   # the family
+    ("cbs560", 330.0, 0.58, 0.50, 1.00, False),   # Warren and Susie
+    ("becoming", 40.0, 0.52, 0.50, 1.00, False),  # the BRK share price over the years
+    ("e_sign2", 0.5, 0.63, 0.50, 1.00, True),     # at a reception
+    ("lasting", 705.0, 0.47, 0.52, 1.00, True),   # at the annual meeting
+    ("e_mill", 14.0, 0.50, 0.45, 1.00, True),     # the interview, in his eighties
+    ("cbs560", 60.0, 0.49, 0.50, None, False),    # held: Berkshire Hathaway among its companies, the logos' whole width
+]                                               # (x 0.22-0.76, off the channel's bug) padded with their own white
+MG_FIRST = ("life307", 160.0, 0.45, 0.42, 0.85)  # the frame's first shape (4 frames): his close-up, glitched
+MG_BASE = ("e_signing", 0.5, 0.55)               # then the sign on the mill (a square on its full height), darker
+_DOTS, _DOT_R = [], []
+
+
+def dots_frames():
+    """the user's dots, turned a quarter (720 x 1280 -> 1920 x 1080), as grey frames from their start"""
+    if not _DOTS:
+        raw = subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-i", f"{SCR}/{DOTS}", "-frames:v", "40", "-vf",
+                              f"transpose=1,scale={W}:{H}:flags=bicubic,format=gray", "-f", "rawvideo", "-"],
+                             capture_output=True, check=True).stdout
+        _DOTS[:] = list(np.frombuffer(raw, np.uint8).reshape(-1, H, W))
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        _DOT_R.append(np.sqrt((W - xx) ** 2 + yy ** 2) / np.hypot(W, H))     # 0 at the top right, 1 at the bottom left
+    return _DOTS
+
+
+def dots_alpha(j, grow=1.0):
+    """the dots' cover (0..1) on dots frame j: the faint ones dropped (levels), under a mask that opens from the top
+    right corner as grow goes 0 -> 1 (the reel's dots come in from there)"""
+    fr = dots_frames()
+    a = np.clip((fr[min(j, len(fr) - 1)].astype(np.float32) / 255.0 - 0.30) / 0.45, 0, 1)
+    if grow < 1.0:
+        a *= np.clip((0.12 + 1.05 * grow - _DOT_R[0]) / 0.12, 0, 1)
+    return a
+
+
+def mg_encoder(path, w, h, crf=14):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    return subprocess.Popen(["ffmpeg", "-nostdin", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
+                             "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", str(crf),
+                             "-pix_fmt", "yuv420p", "-g", "60", "-threads", "2", "-movflags", "+faststart", path],
+                            stdin=subprocess.PIPE)
+
+
+def mg_crop(fr, fx, fy, fh, w, h):
+    """the w:h part of a source frame (float32) centred at (fx, fy) of it, fh of its height tall, at w x h"""
+    sh, sw = fr.shape[:2]
+    ch = min(sh, fh * sh)
+    cw = min(sw, ch * w / h)
+    x0 = int(round(min(max(fx * sw - cw / 2, 0), sw - cw)))
+    y0 = int(round(min(max(fy * sh - ch / 2, 0), sh - ch)))
+    crop = fr[y0:y0 + int(round(ch)), x0:x0 + int(round(cw))]
+    return cv2.resize(crop, (w, h), interpolation=cv2.INTER_AREA if cw > w else cv2.INTER_CUBIC)
+
+
+def mg_grade(x, k, bw=True, lv=None, s=0.30, gain=1.0, sat=0.82):
+    """the graphic's pictures (x 0..1): black and white points (lv, or their own 1st / 99.3th percentiles), black and
+    white or a little less colour, a firm S, the film's fine grain (frame k)"""
+    y = x @ LUMA
+    lo, hi = lv if lv else np.percentile(y, [1.0, 99.3])
+    x = np.clip((x - lo) / max(1e-3, hi - lo), 0, 1)
+    y = x @ LUMA
+    x = np.repeat(y[..., None], 3, axis=2) if bw else y[..., None] + (x - y[..., None]) * sat
+    x = x + s * (x * x * (3 - 2 * x) - x)
+    g = grain_at(k)
+    if x.shape[0] > g.shape[0]:
+        g = g.transpose(1, 0, 2)
+    return np.clip(x * gain + g[:x.shape[0], :x.shape[1]] * 0.016, 0, 1)
+
+
+def mg_levels(key, at, fx, fy, fh, w, h):
+    fr = grab_one(key, at).astype(np.float32) / 255.0
+    y = mg_crop(fr, fx, fy, fh, w, h) @ LUMA
+    return tuple(np.percentile(y, [1.0, 99.3]))
+
+
+def mg_paper():
+    a, b = E.MG_T["paper"]
+    n = f_of(b) - f_of(a)
+    k0 = f_of(E.START["c_mill"] + a)
+    im = Image.open(f"{SCR}/{PAPER}").convert("RGB")
+    s = max(W / im.width, H / im.height)
+    im = im.resize((int(np.ceil(im.width * s)), int(np.ceil(im.height * s))), Image.LANCZOS)
+    x0, y0 = (im.width - W) // 2, (im.height - H) // 2
+    p = np.asarray(im, np.float32)[y0:y0 + H, x0:x0 + W] / 255.0
+    dust = textures()["dust"] @ LUMA
+    d_from = f_of(a) - f_of(E.MG_T["dots"][0])           # the dots run on from the white ones
+    enc = mg_encoder(f"{MG_DIR}/paper.mp4", W, H)
+    for i in range(n):
+        k = k0 + i
+        j = (k // 4) * 7919                                  # dust specks, a new place 15 times a second
+        d = np.roll(np.roll(dust, ((j // 997) % 563) - 281, axis=0), (j % 997) - 498, axis=1)
+        x = p * (1 - 0.10 * d[..., None]) + grain_at(k) * 0.010
+        if i < 15:                                           # the reel's dots, black on the paper, gone by 1.0333
+            x = x * (1 - 0.88 * (1 - i / 15) ** 0.8 * dots_alpha(d_from + i)[..., None])
+        enc.stdin.write((np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8).tobytes())
+    enc.stdin.close()
+    enc.wait()
+    return "paper", n
+
+
+def mg_card(fr, spec):
+    """one flash card (MG_CARD) from a source frame (0..1)"""
+    key, at, fx, fy, fh, bw = spec
+    cw, chh = MG_CARD
+    if fh is not None:
+        return mg_crop(fr, fx, fy, fh, cw, chh)
+    sw = fr.shape[1]                                          # the logos: their whole width, padded with their white
+    part = fr[:, int(0.22 * sw):int(0.76 * sw)]
+    hh = int(round(part.shape[0] * cw / part.shape[1]))
+    part = cv2.resize(part, (cw, hh), interpolation=cv2.INTER_AREA)
+    card = np.empty((chh, cw, 3), np.float32)
+    card[:] = np.median(part[:6].reshape(-1, 3), axis=0)
+    card[(chh - hh) // 2:(chh - hh) // 2 + hh] = part
+    return card
+
+
+def mg_frame():
+    a, b = E.MG_T["frame"]
+    n = f_of(b) - f_of(a)
+    k0 = f_of(E.START["c_mill"] + a)
+    c0 = f_of(E.MG_T["cards"]) - f_of(a)                    # the first card's frame
+    S, (cw, chh) = MG_SIDE, MG_CARD
+    enc = mg_encoder(f"{MG_DIR}/frame.mp4", S, S)
+
+    def put(x):
+        enc.stdin.write((x * 255 + 0.5).astype(np.uint8).tobytes())
+
+    rng = np.random.default_rng(1956)
+    key, at, fx, fy, fh = MG_FIRST
+    rd = Reader(key, at, 0.2)
+    lv = mg_levels(key, at, fx, fy, fh, S, S)
+    for i in range(4):                                       # his close-up, glitched: bands slid across
+        x = mg_grade(mg_crop(rd.frame((i + 0.5) / FPS * rd.r - 0.5) / 255.0, fx, fy, fh, S, S), k0 + i, lv=lv, s=0.4)
+        for _ in range(4):
+            y1, hb = int(rng.integers(0, S - 40)), int(rng.integers(12, 70))
+            x[y1:y1 + hb] = np.roll(x[y1:y1 + hb], int(rng.integers(-60, 60)), axis=1)
+        put(x)
+    rd.close()
+    key, at, fx = MG_BASE
+    rb = Reader(key, at, (n - 4) / FPS + 0.2)
+    lv = mg_levels(key, at, fx, 0.5, 1.0, S, S)
+    rc, cur, lvc, i0 = None, -1, None, 0
+    for i in range(4, n):
+        x = mg_grade(mg_crop(rb.frame((i - 4 + 0.5) / FPS * rb.r - 0.5) / 255.0, fx, 0.5, 1.0, S, S), k0 + i, lv=lv,
+                     gain=0.78)
+        if i >= c0:
+            c = min((i - c0) // 4, len(MG_CARDS) - 1)
+            if c != cur:
+                if rc:
+                    rc.close()
+                i0 = c0 + 4 * c
+                rc = Reader(MG_CARDS[c][0], MG_CARDS[c][1], (n - i0) / FPS + 0.2)
+                cur, lvc = c, None
+            card = mg_card(rc.frame((i - i0 + 0.5) / FPS * rc.r - 0.5) / 255.0, MG_CARDS[c])
+            if lvc is None:
+                lvc = tuple(np.percentile(card @ LUMA, [1.0, 99.3]))
+            x[(S - chh) // 2:(S + chh) // 2, (S - cw) // 2:(S + cw) // 2] = mg_grade(card, k0 + i, bw=MG_CARDS[c][5],
+                                                                                   lv=lvc)
+        put(x)
+    rb.close()
+    if rc:
+        rc.close()
+    enc.stdin.close()
+    enc.wait()
+    return "frame", n
+
+
+def mg_cutout():
+    a, b = E.MG_T["cut"]
+    n = f_of(b) - f_of(a)
+    k0 = f_of(E.START["c_mill"] + a)
+    w, h = 720, 1280
+    rd = Reader("e_mill", E.MILL_AT, n / FPS * E.MILL_SPEED + 0.2)
+    fx = 631 / rd.sw                                          # the roll of cloth, between the machine's posts
+    lv = mg_levels("e_mill", E.MILL_AT, fx, 0.5, 1.0, w, h)
+    enc = mg_encoder(f"{MG_DIR}/cutout.mp4", w, h)
+    for i in range(n):
+        fr = rd.frame((i + 0.5) / FPS * E.MILL_SPEED * rd.r - 0.5) / 255.0
+        x = mg_grade(mg_crop(fr, fx, 0.5, 1.0, w, h), k0 + i, lv=lv, s=0.45)
+        enc.stdin.write((x * 255 + 0.5).astype(np.uint8).tobytes())
+    rd.close()
+    enc.stdin.close()
+    enc.wait()
+    return "cutout", n
+
+
+def mg_assets():
+    with ProcessPoolExecutor(3) as ex:
+        for job in [ex.submit(f) for f in (mg_paper, mg_frame, mg_cutout)]:
+            name, k = job.result()
+            print(f"mg: {name}.mp4, {k} frames", flush=True)
+
+
 # ------------------------------------------------------------------------------------------------------ sound
 SR = 48000
 
@@ -1132,6 +1354,7 @@ def build_audio():
 
 # ------------------------------------------------------------------------------------------------------ version 3
 FOURRAWS = "music/fourraws.mp3"
+SUCCESSION = "music_in/succession.mp3"                         # the user's Succession theme (A r4)
 MW_NOVOX = "sep/out/htdemucs/mw_full/no_vocals.wav"           # the whole of My Way without its vocal, from song 0
 
 
@@ -1162,10 +1385,11 @@ def build_audio_v3():
       B  4 Raws (Rebel Phonk / the user's link) from film 0 at track 3.85, so its drop (12.20) lands on the name mosaic;
          out under the song question. Then My Way as version 2: the instrumental under the answer, "I did it my way",
          the instrumental under the voiceover (fitted to land "I faced it all"), the song, the last chord
-      A  (third round, the user's note 3 on A r2) no music until "world" of "The world is a great movie"; there My
-         Way's instrumental drops in at the bridge (song 105.09) and runs under the job clip, the mill, the Charlie
-         calls and the stake, out under the song question; then My Way as B from the question on. The music 3 dB
-         down against B's, the ending ("I faced it all ...", the last chord) as it was"""
+      A  (fourth round, the user's request and notes 12, 13 on A r3) Succession's opening from its track 15.10, where
+         the tune starts, at film 0; out on "flip" of "flip phone in the other", where My Way's instrumental fades in
+         slowly (2.4 s) and runs on, steady and ducked under speech as everywhere else, into "I did it my way" (no drop
+         and no dip under the song question). Then My Way as B. The music 3 dB down against B's, the ending ("I faced
+         it all ...", the last chord) as it was"""
     M = E.MUSIC3
     n = int(TOTAL * SR) + SR
     END_K = 10 ** (-3.5 / 20)                               # the ending's level against the film
@@ -1185,7 +1409,18 @@ def build_audio_v3():
         place(dia, t - 0.01, shutter())
     mus = np.zeros((n, 2), np.float32)
     A = M["version"] == "A"
-    if not A:
+    K = 10 ** (-3.0 / 20) if A else 1.0                     # A: the music 3 dB down against B's, the ending as it was
+    flip = M["flip_film"]
+    if A:
+        # Succession from its track 15.10 (the tune's first note at 15.13) at film 0, out across "flip"
+        su = read_audio(f"{SCR}/{SUCCESSION}", M["succession_at"], M["succession_at"] + flip + 0.5)
+        su *= 10 ** ((-21.0 - rms_db(su)) / 20) * K
+        env = np.ones(len(su), np.float32)
+        a, b = int((flip - 0.30) * SR), int((flip + 0.40) * SR)
+        env[a:b] = np.linspace(1, 0, b - a) ** 1.5
+        env[b:] = 0
+        place(mus, 0.0, fade(su * env[:, None], 0.01, 0.05))
+    else:
         # 4 Raws: levelled on its body after the drop, so the drumless opening keeps its own quiet
         fr_ref = read_audio(f"{SCR}/{FOURRAWS}", 12.2, 40.0)
         fr = read_audio(f"{SCR}/{FOURRAWS}", M["fourraws_at"], M["fourraws_at"] + M["fourraws_out"][1] + 0.5)
@@ -1199,44 +1434,42 @@ def build_audio_v3():
     stem, s_off = MW_STEMS
     mw_full = f"{SCR}/{MW}"
     lvl = 10 ** ((-19.0 - rms_db(read_audio(mw_full, 98.0, 106.0))) / 20)
-    K = 10 ** (-3.0 / 20) if A else 1.0                     # A (note 3): the music 3 dB down, the ending as it was
     sh, p2_end, faced = M["mw_shift"], M["p2_end"], M["faced_film"]
     p2_in = 99.05
-    p1_in = E.START["c_favs"] - sh if A else 93.4             # A: from the song question (the drop runs up to it)
+    p1_in = flip - sh if A else 93.4                          # A: the instrumental from "flip" (song 62.85)
     p4_in = MW_FACED - (faced - p2_end)                       # 130.50
     xf = 0.06
     tempo3 = (p4_in - MW_WAY_END) / (p2_end - (MW_WAY_END + sh))
+    if A:
+        bed = read_audio(f"{SCR}/{MW_NOVOX}", p1_in, p2_in + xf)
+        u = np.clip(np.arange(len(bed)) / (2.4 * SR), 0, 1)
+        bed *= (u * u * (3 - 2 * u))[:, None]                 # fading in slowly from "flip" (note 12)
+        p1 = (p1_in + sh, bed, 0.0, xf, K)
+    else:
+        p1 = (p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, K)
     parts = [
-        (p1_in + sh, read_audio(f"{SCR}/{stem}", p1_in - s_off, p2_in + xf - s_off), 0.25, xf, K),
+        p1,
         (p2_in + sh, read_audio(mw_full, p2_in, MW_WAY_END + xf), xf, xf, K),
         (MW_WAY_END + sh, read_audio(f"{SCR}/{stem}", MW_WAY_END - s_off, p4_in + xf - s_off, tempo3), xf, xf, K),
         (p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, END_K),
     ]
     note = f"the middle fitted x{tempo3:.4f}"
-    if A:
-        # no music before "world" (note 3); there the instrumental drops in at the bridge (song 105.09) and runs under
-        # the job clip, the mill, the Charlie calls and the stake, out under the song question
-        world, (o0, o1), drop_in, pre = M["world_film"], M["drop_out"], 105.09, 0.10
-        drop = read_audio(f"{SCR}/{MW_NOVOX}", drop_in - pre, drop_in - pre + o1 + 0.05 - (world - pre))
-        env = np.ones(len(drop), np.float32)
-        a, b = int((o0 - (world - pre)) * SR), int((o1 - (world - pre)) * SR)
-        env[a:b] = np.linspace(1, 0, b - a) ** 1.5
-        env[b:] = 0
-        parts.append((world - pre, drop * env[:, None], pre, 0.05, K))
-        note += f"; the drop (song {drop_in}) on 'world' at {world:.2f}, out {o0:.2f}-{o1:.2f}"
     parts.append((M["coda_film"], read_audio(mw_full, MW_CODA, 274.0), 0.30, 1.2, END_K))
     mw = np.zeros((n, 2), np.float32)
     for st, x, fa, fb, k in parts:
         place(mw, st, fade(x * lvl * k, fa, fb))
-    # the song comes up under the Yahoo answer: low until Buffett says "My Way", full on "I did it my way"
-    a, c = int((p1_in + sh) * SR), int((p2_in + sh) * SR)
-    b = min(int(word_at("My", after=E.START["c_favs"]) * SR), c - int(0.3 * SR))
-    env = np.ones(n, np.float32)
-    env[a:b] = 0.18
-    env[b:c] = np.linspace(0.18, 1.0, c - b)
-    mus += mw * env[:, None]
-    print(f"  v3{M['version']}: " + ("no 4 Raws; " if A else f"4 Raws from track {M['fourraws_at']}, out "
-          f"{M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; ") +
+    if A:
+        mus += mw                                           # steady from "flip" into "I did it my way" (note 13)
+    else:
+        # the song comes up under the Yahoo answer: low until Buffett says "My Way", full on "I did it my way"
+        a, c = int((p1_in + sh) * SR), int((p2_in + sh) * SR)
+        b = min(int(word_at("My", after=E.START["c_favs"]) * SR), c - int(0.3 * SR))
+        env = np.ones(n, np.float32)
+        env[a:b] = 0.18
+        env[b:c] = np.linspace(0.18, 1.0, c - b)
+        mus += mw * env[:, None]
+    print(f"  v3{M['version']}: " + (f"Succession from track {M['succession_at']}, out on 'flip' at {flip:.2f}; " if A
+          else f"4 Raws from track {M['fourraws_at']}, out {M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; ") +
           f"My Way from {p1_in + sh:.2f}, 'I did it my way' at {p2_in + sh:.2f}, {note}, 'I faced it all' at {faced:.2f}, "
           f"the chord at {M['coda_film']:.2f}; {len(flashes)} clicks")
     # ducking under speech; the cold open a little higher; none under the Yahoo clip; A's drop less ducked
@@ -1248,10 +1481,12 @@ def build_audio_v3():
         sm[i] = sm[i - 1] + coef * (d[i] - sm[i - 1])
     sm = np.repeat(sm, hop)[:n]
     depth = np.full(n, 10 ** (-11 / 20), np.float32)
-    depth[: int(E.START["c_open"] * SR + 8.35 * SR)] = 10 ** (-7 / 20)
-    depth[int((E.START["c_favs"] - 0.1) * SR): int((E.START["c_myway"] + 4.30 - 0.30) * SR)] = 1.0
-    if A:
-        depth[int(M["world_film"] * SR): int(E.START["c_mill"] * SR)] = 10 ** (-10 / 20)
+    if A:                                                   # the cold open; then ducked as everywhere, but never
+        depth[: int(E.START[E.ORDER[1]] * SR)] = 10 ** (-7 / 20)       # under the sung "I did it my way"
+        depth[int((p2_in + sh - 0.1) * SR): int((E.START["c_myway"] + 4.30 - 0.30) * SR)] = 1.0
+    else:
+        depth[: int(E.START["c_open"] * SR + 8.35 * SR)] = 10 ** (-7 / 20)
+        depth[int((E.START["c_favs"] - 0.1) * SR): int((E.START["c_myway"] + 4.30 - 0.30) * SR)] = 1.0
     mus *= (1 - sm * (1 - depth))[:, None]
     end = int(TOTAL * SR)
     dia, mus = dia[:end], mus[:end]
@@ -1286,12 +1521,14 @@ def build_audio_v3():
 
 
 if __name__ == "__main__":
-    assert SCR and os.path.isdir(SCR), "usage: prep.py <scratch>/wb [scene ...] [--audio] [--sheet] [--jobs N]"
+    assert SCR and os.path.isdir(SCR), "usage: prep.py <scratch>/wb [scene ...] [--audio] [--mg] [--sheet] [--jobs N]"
     if "--sheet" in sys.argv:
         sheet()
     if "--audio" in sys.argv:
         build_audio_v3() if V3 else build_audio()
-    todo = [s for s in SCENES if (not ONLY or s[0] in ONLY)] if (ONLY or not ({"--sheet", "--audio"} & set(sys.argv))) else []
+    if "--mg" in sys.argv:
+        mg_assets()
+    todo = [s for s in SCENES if (not ONLY or s[0] in ONLY)] if (ONLY or not ({"--sheet", "--audio", "--mg"} & set(sys.argv))) else []
     if todo:
         todo.sort(key=lambda s: -(s[2] - s[1]))            # the longest first
         with ProcessPoolExecutor(min(JOBS, len(todo))) as ex:
