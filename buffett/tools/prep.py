@@ -1406,6 +1406,8 @@ AUDIO_SRC = {   # key -> file under the scratch folder, and the source time the 
     "consider_voc": ("sep/out/htdemucs/consider_mix/vocals.wav", 0.0),     # the consider clip 0-14.2
     "funny_voc": ("sep/out/htdemucs/funny_mix/vocals.wav", 277.50),       # funniest 277.5-292.0 (GCC-PHAT, ratio 97)
     "test_voc": ("sep/out/htdemucs/test_mix/vocals.wav", 254.0),          # testing 254-264
+    "q_test": ("sep/out/htdemucs/test_mix/vocals.wav", 254.0),            # M r2: the same mic check as a quote
+    "q_wonder": ("sep/out/htdemucs/q_wonder/vocals.wav", 605.5),          # M r2: Lasting Lessons 605.5-612.5
     "job_voc": ("sep/out/htdemucs/job_mix/vocals.wav", 0.0),              # the job clip
     "charlie_voc": ("sep/out/htdemucs/charlie_mix/vocals.wav", 0.0),      # charlie 0-10
     # version M (the montage): Demucs's voice stem of each quote's excerpt (its source time at the file's start), and
@@ -1556,6 +1558,7 @@ def build_audio():
 FOURRAWS = "music/fourraws.mp3"
 SUCCESSION = "music_in/succession.mp3"                         # the user's Succession theme (A r4)
 MW_NOVOX = "sep/out/htdemucs/mw_full/no_vocals.wav"           # the whole of My Way without its vocal, from song 0
+MW_VOX = "sep/out/htdemucs/mw_full/vocals.wav"               # its vocal alone, from song 0 (M r2: the sung lines, no band)
 
 
 def shutter():
@@ -1761,6 +1764,8 @@ def build_audio_v3(plain=True, sfx=True):
     K = 10 ** (-3.0 / 20) if A or MV else 1.0              # A: the music 3 dB down against B's, the ending as it was
     flip = M["flip_film"]
     if MV:
+        pass                # M r2 (the user on r1: "remove bgm completely"): no Leanin; My Way's band out below
+    elif False:
         # Leanin (Slowed): film 0 = track leanin_at, so its second drop lands on the hook's last cut; levelled on its
         # body after that drop as B levels 4 Raws; out under the song question, which the voices then have alone
         lr = read_audio(f"{SCR}/music/leanin.mp3", 73.0, 100.0)
@@ -1810,6 +1815,12 @@ def build_audio_v3(plain=True, sfx=True):
         (p2_end, read_audio(mw_full, p4_in, MW_END + 0.35), xf, 0.35, END_K),
     ]
     parts.append((M["coda_film"], read_audio(mw_full, MW_CODA, 274.0), 0.30, 1.2, END_K))
+    if MV:                  # M r2: no band at all: the sung lines in the singer's voice alone (Demucs's vocal stem),
+        vox = f"{SCR}/{MW_VOX}"             # "I did it my way" and "I faced it all ... and did it my way", no chord
+        lvl = 10 ** ((-21.0 - rms_db(read_audio(vox, 99.0, 105.0))) / 20)
+        parts = [(p2_in + sh, read_audio(vox, p2_in, MW_WAY_END + 0.30), xf, 0.30, 1.0),
+                 (p2_end, read_audio(vox, p4_in, MW_END + 0.35), xf, 0.35, 1.0)]
+        note = "no band: the sung lines alone"
     mw = np.zeros((n, 2), np.float32)
     for st, x, fa, fb, k in parts:
         place(mw, st, fade(x * lvl * k, fa, fb))
@@ -1823,8 +1834,7 @@ def build_audio_v3(plain=True, sfx=True):
         env[a:b] = 0.18
         env[b:c] = np.linspace(0.18, 1.0, c - b)
         mus += mw * env[:, None]
-    print(f"  v3{M['version']}: " + (f"Leanin from track {M['leanin_at']:.2f}, out {M['leanin_out'][0]:.2f}-"
-                                       f"{M['leanin_out'][1]:.2f}; " if MV else "no music before the song; " if A
+    print(f"  v3{M['version']}: " + ("no music; " if MV else "no music before the song; " if A
           else f"4 Raws from track {M['fourraws_at']}, out {M['fourraws_out'][0]:.2f}-{M['fourraws_out'][1]:.2f}; "
                f"My Way from {p1_in + sh:.2f}, ") +
           f"'I did it my way' at {p2_in + sh:.2f}, {note}, 'I faced it all' at {faced:.2f}, "

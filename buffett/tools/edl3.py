@@ -44,7 +44,10 @@ ORDER = {
           "c_give", "c_end"],
     # version M, the montage (the user on A r7): the hook, six of his lines, the song question at the halfway mark
     # and the sung "I did it my way", "The world is a great movie to watch", the sung end
-    "M": ["c_open", "c_q1", "c_q2", "c_q3", "c_q4", "c_q5", "c_q6", "c_favs", "c_myway", "c_job", "c_end"],
+    # r2 (the user on r1): "Testing, one million, two million" and "a wonderful business at a fair price" between
+    # "with people I love" and "how rich you are"; the full answer "It's undoubtedly, it's My Way"; no music
+    "M": ["c_open", "c_q1", "c_q2", "c_test", "c_wonder", "c_q3", "c_q4", "c_q5", "c_q6", "c_favs", "c_myway", "c_job",
+          "c_end"],
 }
 
 # version A's texture (the user's notes 1, 2, 5, 8, 9, 13, 15 on A r2): the paper, dust and grain at TEX_A of version
@@ -136,6 +139,9 @@ QUOTES_M = [   # scene, the separated voice (prep.AUDIO_SRC), its pieces in sour
     ("c_q1", "q_lucky", [(0.13, 3.74)]),           # "I was lucky in that I, I found out what I loved doing very early
                                                    #  in life." (the White House interview)
     ("c_q2", "q_love", [(43.86, 46.18)]),          # "I get to do what I love every day with people I love." (2014)
+    ("c_test", "q_test", [(258.75, 260.72)]),      # r2: "Testing. One million, two million." (Terry College mic check)
+    ("c_wonder", "q_wonder", [(606.40, 611.30)]),  # r2: "I would rather buy a wonderful business at a fair price than a
+                                                   #  fair business at a wonderful price." (Lasting Lessons, a lecture)
     ("c_q3", "q_rich", [(543.05, 545.84)]),        # "If you really want to measure how rich you are, it's how many
                                                    #  people love you." (CBS)
     ("c_q4", "q_uncond", [(93.38, 94.86), (96.17, 97.52)]),   # "there's no power on earth [in my view] like
@@ -254,6 +260,15 @@ def scenes_local_m(S, loc):
         "c_q5": (L["c_q5"], [S(0.0, half(7), "advice2023", 147.39, crop=(260, 30, 1250, 703), **z3),
                              S(half(7), L["c_q5"], "lasting", 29.0, **z3)]),
         "c_q6": (L["c_q6"], [S(0.0, L["c_q6"], "life307", 252.855, crop=(380, 0, 1536, 864), **z3)]),   # the HBO credit off
+        # r2: the mic check on its lecture tape (the Testing hook's crop and unsharp mask), and the wonderful-business
+        # line at the lecture (its 4:3 picture inside the frame's bars cropped as c_end's shot of the same talk)
+        "c_test": (L["c_test"], [S(0.0, L["c_test"], "testing", 258.75 - Q_LEAD, crop=TEST_CROP, sharp=0.9, **z3)]),
+        "c_wonder": (L["c_wonder"], [S(0.0, L["c_wonder"], "lasting", 606.40 - Q_LEAD, crop=(250, 60, 1424, 801),
+                                       **z3)]),
+        # r2 (the user: "when he says 'my way', I want you to add that line also ... it is undoubtedly"): the whole
+        # answer, as version B has it: the question to the clip's cut at 17.985, then "It's undoubtedly, it's My Way"
+        "c_favs": (5.77, [S(0.00, 2.7333, "favs", 15.25, bloom_in=0.20, grad=0.55, **z3),
+                          S(2.7333, 5.77, "favs", 17.9833, zoom=(1.0, 1.05), focus=(0.5, 0.4), bloom_out=0.12)]),
     })
     end = loc["c_end"][1]
     out["c_end"] = (END_M, end[:-1] + [dict(end[-1], t1=END_M)])
@@ -589,7 +604,7 @@ def apply(g):
             out += [(t, a, b, "cold") for t, a, b in p]
         for w in _words("favs"):
             s0, s1 = w["src_start"], w["src_end"]
-            if V in ("A", "M"):                          # note 4: "It's undoubtedly," cut
+            if V == "A":                                 # note 4: "It's undoubtedly," cut (M r2: back in)
                 if s0 < FAVS_Q[1]:
                     out.append((w["text"], favs_at + s0 - FAVS_Q[0], favs_at + s1 - FAVS_Q[0], "favs"))
                 elif s0 >= FAVS_A[0]:
@@ -630,8 +645,7 @@ def apply(g):
     dialogue = [(at, "test_voc" if n == "test" else "bestthing", a, b, 0.0, 1.0) for at, n, a, b in cold_pieces]
     dialogue += [(job_at, "job_voc", JOB_IN, JOB_OUT, 0.0, JOB_TEMPO)]
     if V == "M":            # the song question's two voices without the clip's room and bed; the six quotes
-        dialogue += [(favs_at, "favs_voc", FAVS_Q[0], FAVS_Q[1], 0.0, 1.0),
-                     (favs_at + FAVS_Q[1] - FAVS_Q[0], "favs_voc", FAVS_A[0], 20.95, 0.0, 1.0)]
+        dialogue += [(favs_at, "favs_voc", 15.25, 20.95, 0.0, 1.0)]    # r2: the whole answer, "It's undoubtedly"
         dialogue += [(at, key, a, b, 0.0, 1.0) for at, key, a, b in quote_pieces]
     elif V == "A":
         dialogue += [(favs_at, "favs", FAVS_Q[0], FAVS_Q[1], 0.0, 1.0),

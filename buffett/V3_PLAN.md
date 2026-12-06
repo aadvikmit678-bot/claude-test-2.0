@@ -465,3 +465,30 @@ Checked:
 - Every scene join cuts on its own frame. The bloom into "I did it my way" brightens a frame before its cut, as A's
   does.
 - The face check is clean, apart from its false hits on the hook's curtain and the hand in "to watch".
+
+### Version M, second round (r2)
+
+The user on r1:
+- "remove bgm completely";
+- "when he says 'my way', I want you to add that line also ... it is undoubtedly";
+- "add two or three more dialogues of him also, like 'testing 1 million, 2 million', and also 'there are three
+  things that can destroy a man: liquor, leverage, ladies'";
+- more of his advice from the documentaries and Lasting Lessons.
+
+What changed:
+- **No music.** Leanin and My Way's band are out (`prep.build_audio_v3`, the `MV` branch). The sung lines ("I did it
+  my way", "I faced it all ... and did it my way") play as the singer's voice alone: Demucs's vocal stem of My Way
+  (`prep.MW_VOX`), levelled near his speech. There is no chord on the end card.
+- **The whole answer**: "It's undoubtedly, it's My Way", as version B has it (`c_favs`, 5.77 s).
+- **Two more of his lines**, between "with people I love" and "how rich you are":
+  - "Testing. One million, two million.": the Terry College mic check (`c_test`), with the Testing hook's crop,
+    sharpening and type.
+  - "I would rather buy a wonderful business at a fair price than a fair business at a wonderful price.": Lasting
+    Lessons 606.4–611.3, at a lecture (`c_wonder`, cropped as `c_end`'s shot of the same talk). It came from a
+    transcript of Lasting Lessons (wav2vec2's greedy transcript, since whisper.cpp's build is gone), aligned at a
+    mean score of 0.96.
+- **"Liquor, ladies and leverage" is in none of the clips on hand.** The searches covered:
+  - every catalogued transcript;
+  - Lasting Lessons;
+  - the four short clips in `new/`.
+- The film is 70.1 s.

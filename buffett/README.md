@@ -1,4 +1,4 @@
-# Warren Buffett (16:9, 60 fps; versions 1 and 2: 138.5 s, version 3: A 107.35 s, B 113.45 s; the montage: 60.35 s)
+# Warren Buffett (16:9, 60 fps; versions 1 and 2: 138.5 s, version 3: A 107.35 s, B 113.45 s; the montage: 70.1 s)
 
 This is a HyperFrames project. A short film on Warren Buffett, made from video footage only (no photographs):
 - a cold open of his own answers to students;
@@ -129,7 +129,7 @@ and `HF_DE_PARALLEL_STREAM=true` with more than one worker) with `--max-bitrate 
     the clip by `tools/user_clip_sfx.py` and played as the clip has them;
   - placed, mixed and critiqued with the Real SFX skill, and listened to with earshot (critique, timeline); neither
     adds a sound of its own to the film.
-- **The montage's six lines** (version M), from the user's Drive clips:
+- **The montage's lines** (version M), from the user's Drive clips:
   - "I was lucky…" and "there's no power on earth like unconditional love" from the White House interview
     (`src/advisor.mp4`, its WH.GOV bug cropped off);
   - "I get to do what I love…" from "Warren Buffett's Words of Advice, From the Archives" (`src/archives.mp4`);
@@ -137,6 +137,8 @@ and `HF_DE_PARALLEL_STREAM=true` with more than one worker) with `--max-bitrate 
   - "I've never known anybody that was basically kind…" from "Warren Buffett's Life Advice … Berkshire 2023"
     (`src/advice2023.mp4`, its subtitles and watermark cropped off);
   - "I just got very very very lucky" from `src/life307.mp4` (its HBO credit cropped off);
+  - r2: "I would rather buy a wonderful business at a fair price ..." from Lasting Lessons (`new/lasting.mp4`), and
+    the "Testing. One million, two million." mic check (`src/testing.mp4`);
   - B-roll from Becoming Warren Buffett (his boyhood portrait, the photo with his wife) and Lasting Lessons.
 - **The "Testing" hook (A r7's second hook version):** Buffett's mic check at the University of Georgia's Terry
   College of Business (`src/testing.mp4`, from the user's Drive; "Testing. One million, two million.").

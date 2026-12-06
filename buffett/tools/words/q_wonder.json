@@ -1,0 +1,154 @@
+[
+{
+"text": "I",
+"start": 0.181,
+"end": 0.201,
+"score": 0.991,
+"src_start": 606.481,
+"src_end": 606.501
+},
+{
+"text": "would",
+"start": 0.241,
+"end": 0.422,
+"score": 0.912,
+"src_start": 606.541,
+"src_end": 606.722
+},
+{
+"text": "rather",
+"start": 0.462,
+"end": 0.662,
+"score": 0.922,
+"src_start": 606.762,
+"src_end": 606.962
+},
+{
+"text": "buy",
+"start": 0.703,
+"end": 0.823,
+"score": 0.991,
+"src_start": 607.003,
+"src_end": 607.123
+},
+{
+"text": "a",
+"start": 0.883,
+"end": 0.903,
+"score": 0.992,
+"src_start": 607.183,
+"src_end": 607.203
+},
+{
+"text": "wonderful",
+"start": 0.964,
+"end": 1.285,
+"score": 0.979,
+"src_start": 607.264,
+"src_end": 607.585
+},
+{
+"text": "business",
+"start": 1.345,
+"end": 1.726,
+"score": 0.936,
+"src_start": 607.645,
+"src_end": 608.026
+},
+{
+"text": "at",
+"start": 1.807,
+"end": 1.847,
+"score": 0.998,
+"src_start": 608.107,
+"src_end": 608.147
+},
+{
+"text": "a",
+"start": 1.907,
+"end": 1.927,
+"score": 0.987,
+"src_start": 608.207,
+"src_end": 608.227
+},
+{
+"text": "fair",
+"start": 1.987,
+"end": 2.148,
+"score": 0.97,
+"src_start": 608.287,
+"src_end": 608.448
+},
+{
+"text": "price",
+"start": 2.248,
+"end": 2.549,
+"score": 0.987,
+"src_start": 608.548,
+"src_end": 608.849
+},
+{
+"text": "than",
+"start": 3.111,
+"end": 3.232,
+"score": 0.792,
+"src_start": 609.411,
+"src_end": 609.532
+},
+{
+"text": "a",
+"start": 3.272,
+"end": 3.292,
+"score": 0.977,
+"src_start": 609.572,
+"src_end": 609.592
+},
+{
+"text": "fair",
+"start": 3.332,
+"end": 3.473,
+"score": 0.958,
+"src_start": 609.632,
+"src_end": 609.773
+},
+{
+"text": "business",
+"start": 3.533,
+"end": 3.814,
+"score": 0.997,
+"src_start": 609.833,
+"src_end": 610.114
+},
+{
+"text": "at",
+"start": 3.874,
+"end": 3.914,
+"score": 0.945,
+"src_start": 610.174,
+"src_end": 610.214
+},
+{
+"text": "a",
+"start": 3.954,
+"end": 3.974,
+"score": 0.993,
+"src_start": 610.254,
+"src_end": 610.274
+},
+{
+"text": "wonderful",
+"start": 4.035,
+"end": 4.316,
+"score": 0.997,
+"src_start": 610.335,
+"src_end": 610.616
+},
+{
+"text": "price.",
+"start": 4.376,
+"end": 5.038,
+"score": 0.865,
+"src_start": 610.676,
+"src_end": 611.338
+}
+]

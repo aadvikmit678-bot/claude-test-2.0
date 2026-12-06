@@ -1,0 +1,42 @@
+[
+{
+"text": "Testing.",
+"start": 0.101,
+"end": 0.484,
+"score": 0.827,
+"src_start": 258.801,
+"src_end": 259.184
+},
+{
+"text": "One",
+"start": 0.968,
+"end": 1.069,
+"score": 0.995,
+"src_start": 259.668,
+"src_end": 259.769
+},
+{
+"text": "million,",
+"start": 1.109,
+"end": 1.371,
+"score": 0.933,
+"src_start": 259.809,
+"src_end": 260.071
+},
+{
+"text": "two",
+"start": 1.573,
+"end": 1.654,
+"score": 0.635,
+"src_start": 260.273,
+"src_end": 260.354
+},
+{
+"text": "million.",
+"start": 1.734,
+"end": 1.976,
+"score": 0.897,
+"src_start": 260.434,
+"src_end": 260.676
+}
+]

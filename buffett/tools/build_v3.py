@@ -293,6 +293,11 @@ M_QUOTES = {   # each group ends where he pauses, where it can: "I was lucky in 
     "c_q1": [("I was lucky in that", "c", 880), ("I found out / what I loved doing", "c", 830),
              ("very early in life", "c", 880)],
     "c_q2": [("I get to do what I love", "c", 880), ("every day / with people I love", "c", 830)],
+    # r2: the mic check as the Testing hook had it (TEST_TYPE: on the whiteboard right of his head, the digits as he
+    # says them), and the wonderful-business line under him at the lecture, split at his pause after "fair price"
+    "c_test": TEST_TYPE,
+    "c_wonder": [("I would rather buy / a wonderful business", "c", 830), ("at a fair price", "c", 880),
+                 ("than a fair business / at a wonderful price", "c", 830)],
     # the CBS close-up: his face fills the right two thirds down to the frame's foot, his hair from x 1000 at the top;
     # his line is quick, so four groups in the room at the top left (x 100-1014), the last ("people / love you") narrow
     # enough to stay over the cut on the hug's dark corner, clear of his glasses (x 100-566)
@@ -308,7 +313,7 @@ M_QUOTES = {   # each group ends where he pauses, where it can: "I was lucky in 
 M_HOLD = dict(hold=0.20, max_lag=0.20, swap=0.12)   # quick speech: each group's last word whole for 0.2 s at least
 # the interviewer's head fills the middle and leans left to x 615: the question left of it (x 160-570)
 M_FAVS = [("What is / your", "l", 600, 160), ("favorite / all-time", "l", 600, 160), ("song?", "l", 600, 160),
-          ("it's My Way", "l", 660)]
+          ("It's undoubtedly", "l", 660, 150), ("it's My Way", "l", 660, 150)]    # r2: his whole answer, left of him
 M_JOB = [("The world", "c", 880), ("is a great movie", "c", 880),   # one line over the three flash clips
          ("to watch", "c", 880),
          ("but you don't want", "c", 935),               # in the car: below his chin
@@ -709,8 +714,9 @@ def captions():
     if M3:                    # the montage: every line in the cold open's type, no voiceover groups
         pal = palmer(c, cold, "c_open", M_OPEN)
         q = T.Said("q")
-        for scene in ("c_q1", "c_q2", "c_q3", "c_q4", "c_q5", "c_q6"):
-            pal += palmer(c, q, scene, M_QUOTES[scene], over_cut=scene == "c_q3", **M_HOLD)   # "you." 0.1 s before
+        for scene in ("c_q1", "c_q2", "c_test", "c_wonder", "c_q3", "c_q4", "c_q5", "c_q6"):
+            said = Shown(q) if scene == "c_test" else q                    # "1 million": the digits for his "One"
+            pal += palmer(c, said, scene, M_QUOTES[scene], over_cut=scene == "c_q3", **M_HOLD)   # "you." 0.1 s before
                                                                                                 # its cut
         q.done()
         pal += palmer(c, fav, "c_favs", M_FAVS)
