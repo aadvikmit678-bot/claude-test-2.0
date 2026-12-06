@@ -2,31 +2,37 @@
 
 - **Version 3, two cuts.** Every Frame.io note on version 2 (all 26) is in both projects. Version A has also had a
   third and a fourth round.
-  - `buffett_v3a/`, version A r5 (107.77 s), r4 with the cold open the user asked for on the r4 render:
-    - the 16 Frame.io notes on A r3 (f.io/8aCLDQiJ);
-    - the cold open on Buffett and Munger speaking up to "exceptionally", then r3's B-roll exactly as it was, cut
-      on the end of "yourself";
-    - the Succession theme from its track 15 s until "flip phone", then My Way's instrumental, steady until the
-      sung "I did it my way";
-    - "The same man took Berkshire Hathaway, a failing textile mill" as the opening graphic of reel DgiKYN7IpUS
-      (`compositions/millmg.html`), its BERKSHIRE HATHAWAY part frame by frame on the reel's MATHEMATICS, with
-      the user's photos;
-    - the song's last lines big and centred.
+  - `buffett_v3a/`, version A r7 (107.35 s):
+    - r5's cold open, the user's clip and the Rubin wall;
+    - r6: no music before the sung "I did it my way"; the user's own Berkshire Hathaway clip for the mill line; the
+      sung lines in the cold open's type;
+    - r7: the second "Charlie" cut; the line under "greatest" painted out; one style per caption (the Rubin reel
+      re-watched, REFERENCES_v3.md);
+    - an SFX cut from the user's Drive packs, two CC0 Openverse whooshes and the mill clip's own effects (real-sfx
+      skill; `tools/sfx_cues.py`, `sfx_pin.py`, `user_clip_sfx.py`).
 
-    Its 12 scenes are baked into `assets/bg3a/`, the graphic's pictures into `assets/mg/`. r3's changes (the user's
-    clip, the cold open, the Rubin wall and type) are kept.
+    Its 12 scenes are baked into `assets/bg3a/`.
+  - `buffett_v3a_test/`, A r7 with the "Testing, one million, two million" mic check as its hook (BUFFETT_HOOK=test,
+    101.58 s). Its cold open is in `assets/bg3a_test/`, its mix in `assets/audio/mix_v3a_test.wav`.
+  - The favourite-song hook version (99.38 s) has no project of its own: `tools/hooks.py` cuts it from r7's render,
+    stems and SFX sheet.
   - `buffett_v3b/`, version B r2 (113.45 s), in version 2's order. 4 Raws runs from the first frame to the song
     question, with its drop on the mosaic. Its scenes are in `assets/bg3/`.
 - **Renders** (in each project's `renders/`, not in git):
-  - A: `buffett_v3a_60fps_r5.mp4` is current; it was checked and sent to the user on 6 Dec. r4 (sent earlier that
-    day), r3, r2 and the first render stay beside it.
+  - A: five r7 files, checked and sent to the user on 6 Dec (V3_PLAN.md has the table):
+    - `buffett_v3a_60fps_r7.mp4` and `_r7_sfx.mp4`;
+    - `_r7_hook-testing_sfx.mp4`;
+    - `_r7_hook-song_sfx.mp4` and `_r7_hook-song_nomusic_sfx.mp4`.
+
+    They live in RAM (`/dev/shm/renders`) because the disk is full, so a container restart loses them;
+    `buffett_v3a/renders/` holds links to them. r6 and the earlier renders stay in `renders/`.
   - B: `buffett_v3b_60fps_r2.mp4` is current; the first render stays beside it.
 - **Plan and notes:**
   - `V3_PLAN.md`: scene clocks, both orders and their music, what changed on review, and version A's third and
     fourth rounds.
   - `README.md`: the rebuild steps and the type notes.
   - `REFERENCES_v3.md`: the Rick Rubin and Palmer Luckey reel studies.
-- **Next:** the user's notes on A r4.
+- **Next:** the user's choice among the r7 versions (no SFX, SFX, Testing hook, song hook with or without music).
 - **What the user already approved:**
   - version 1's caps over his own clips;
   - the counters ($150 billion, $600 million, 99%). In version 3 the $600 million and 99% counters sit in the lower

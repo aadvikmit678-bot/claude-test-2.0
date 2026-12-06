@@ -278,3 +278,87 @@ r5 (the user on the r4 render): the cold open as above, the two-shot to "excepti
 Nothing else changes. Render: `buffett_v3a/renders/buffett_v3a_60fps_r5.mp4` (not in git), 6467 frames, 272 MiB,
 the same checks as r4 (joins, loudness −16.0 LUFS, the cold open frame by frame against r3 from "good" to
 "yourself": the same shots and groups).
+
+## Version A, sixth and seventh rounds (r6, r7) and the two hook versions
+
+r6 (the user on r5):
+
+- No music before the sung "I did it my way": Succession and My Way's instrumental are out of the first half.
+- The user's own Berkshire Hathaway clip plays for "The same man took Berkshire Hathaway, a failing textile mill".
+- The sung lines are in the cold open's type, "my" and "way" each on its own line, and there are no dots.
+- Two renders: without sound effects, and with them. The SFX cut uses the Real SFX skill with the user's SFX Drive
+  packs and two CC0 Openverse whooshes, one sound family per kind of moment (`tools/sfx_cues.py` exports the cues,
+  `tools/sfx_pin.py` pins the palette). The user's mill clip keeps its own clicks and glitch: `tools/user_clip_sfx.py`
+  lifts them out of the clip by subtracting r3's sound, and they play in the base of the mix, as the clip has them.
+
+r7 (the user on r6):
+
+- **The second "Charlie" is out:** film 41.60–42.02 (25 frames) is cut, so four calls remain, each "Charlie" on its
+  own call. Everything after it is 0.42 s sooner: 107.35 s in all.
+- **The line under "greatest" is painted out:** in the user's clip, "investor of all time" was written under
+  "greatest" before it is said. `prep.ORACLE_ERASE` inpaints its letters frame by frame (film 9.05–9.82,
+  box 655–1265 × 722–808, luma and chroma), and the line arrives later as it should.
+- **One style per caption:** see REFERENCES_v3.md ("The type, re-watched for A r7"), `build_v3.one_style()` and
+  `HOLD_MIN`.
+
+The "Testing" hook (the user on r6: "changing the hook to 'Testing 1 million, 2 million' ... and then directly
+'Warren Buffett was the greatest investor of all time'"):
+
+- `BUFFETT_HOOK=test` (edl3, prep, build_v3) gives the cold open one shot: Buffett at the microphone at the Terry
+  College of Business, `src/testing.mp4` 258.66–260.86. That is "Testing. One million, two million.", cut just before
+  his "okay" (the tape has no "three million").
+- The shot is cropped to 448 × 252 with an unsharp mask (`sharp`), and has the cold open's slow push.
+- Its sound is the separated voice (`test_voc`).
+- The type is the cold open's: "Testing", "1 million", "2 million", left-aligned on the whiteboard beside his head.
+- The rest is version A r7, 5.77 s sooner: 101.58 s in all. Project `buffett_v3a_test/`. Its baked cold open is
+  `assets/bg3a_test/c_open.mp4`, beside relative links to `bg3a`'s other scenes; its mix is `mix_v3a_test.wav`.
+- Its first 2.5 s are rendered from a copy of that project with the root's `data-duration` at 2.5. The copy must sit
+  beside the other projects: the renderer leaves out media and sub-compositions outside the project's parent folder.
+  `tools/hooks.py video test` then joins those 2.20 s with r7's frames from "Warren Buffett" on.
+
+The favourite-song hook (the user on r6: "from 54 seconds to 1 minute 1 second: use this part as a hook and cut this
+part from the later half"):
+
+- The film opens on r7's c_favs and c_myway (r7 53.37–61.43): "What is your favorite all-time song?", "it's My Way",
+  and the sung "I did it my way". Then comes "Warren Buffett was the greatest investor of all time" through
+  "60 years". Then "Through all of it" to the end: 99.38 s in all.
+- `tools/hooks.py` cuts the picture from r7's render at those joins. Its sound comes from r7's stems:
+  - under the question and the answer, only the two voices (Demucs's voice stem of the Yahoo clip, at r7's level)
+    and no effects;
+  - the song faded under the cut out of the hook.
+- Two mixes:
+  - `song`: My Way's instrumental back from "Through all of it", as r7 has it there;
+  - `song_nobed`: no music after the hook.
+- Its effects are r7's sheet re-timed:
+  - the whoosh into the question now goes with c_stake's flash into "Through all of it";
+  - the riser under "it's My Way" and the whoosh out of "way" are out;
+  - the "my" and "way" clicks stay.
+
+Renders (not in git; in RAM under `/dev/shm/renders`, linked from `buffett_v3a/renders/`), all 1920×1080 at 60 fps,
+sent to the user on 6 Dec:
+
+| File | Length | Size | Loudness | Notes |
+|---|---|---|---|---|
+| `buffett_v3a_60fps_r7.mp4` | 107.35 s, 6441 frames | 271.5 MiB | −14.3 LUFS, −2.2 dBTP | rendered in 21 min, 5 MB of disk |
+| `buffett_v3a_60fps_r7_sfx.mp4` | 107.35 s | 272.4 MiB | −14.3 LUFS, −1.7 dBTP | 120 cues, 85 of 85 timed on their frame |
+| `buffett_v3a_60fps_r7_hook-testing_sfx.mp4` | 101.58 s, 6095 frames | 256.8 MiB | −14.3 LUFS, −1.4 dBTP | 118 cues, 83 of 83 on their frame |
+| `buffett_v3a_60fps_r7_hook-song_sfx.mp4` | 99.38 s, 5963 frames | 251.2 MiB | −14.4 LUFS, −2.0 dBTP | 115 cues, 82 of 82 on their frame |
+| `buffett_v3a_60fps_r7_hook-song_nomusic_sfx.mp4` | 99.38 s | 250.6 MiB | −14.6 LUFS, −1.9 dBTP | the same, no music after the hook |
+
+Checked:
+
+- Every scene join cuts on its own frame. The blooms brighten a frame before theirs, as designed.
+- The only silence over 1.5 s is the fade at the very end.
+- Each version's moments sheet matches the cut.
+- Under the song hook's question and answer the floor is −50.5 dB, against r7's −27.6 dB.
+
+The Real SFX critique on r7's cut:
+
+- hook, sync, hierarchy, headroom, loudness, speech and mono score 10;
+- variety 7.9, audibility 8.4, low end 8.5;
+- pacing 6.0: 23.6–38.1 s is Buffett speaking and the mill clip with its own effects;
+- balance 3.0: the median effect sits 17 dB under the film's sound, subtle by the brief (r6's same cue levels scored
+  7.0 at −15 dB).
+
+earshot rates it "close": 18 of 23 metrics in range, nothing critical, realness 0.93. Its two major notes are the
+user's choices: no music before the sung line, and the fade on the end card.

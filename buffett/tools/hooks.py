@@ -3,8 +3,9 @@
   test  "Testing. One million, two million." (Buffett's mic check at the Terry College, written "Testing / 1 million /
         2 million" in the cold open's type) in place of the cold open, then straight to "Warren Buffett was the greatest
         investor of all time". Its own project, ../buffett_v3a_test (BUFFETT_HOOK=test: tools/edl3.py, prep.py,
-        build_v3.py), checked like A; its first HEAD seconds are rendered from that project, the rest is r7's frames,
-        which that project repeats 5.77 s sooner. Its mix is prep.py's (mix_v3a_test.wav and stems).
+        build_v3.py), checked like A; its first HEAD seconds are rendered from a copy of that project beside it with
+        the root's data-duration at 2.5 (the renderer leaves out media outside the project's parent folder), the
+        rest is r7's frames, which that project repeats 5.77 s sooner. Its mix is prep.py's (mix_v3a_test.wav and stems).
   song  "What is your favorite all-time song?" "it's My Way" and the sung "I did it my way" (r7's c_favs and c_myway)
         as the hook, cut from the middle; then "Warren Buffett ..." on, "60 years" into "Through all of it". Under the
         question and answer nothing but the two voices: Demucs's voice stem of the Yahoo clip (its room and bed out),
