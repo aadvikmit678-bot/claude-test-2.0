@@ -449,3 +449,19 @@ Rendering: the montage's scenes (`assets/bg3m`) and mix (`assets/audio/mix_v3m.w
 is full. The renderer leaves out media outside the project's folder, so the montage renders from a self-contained copy
 in RAM, `/dev/shm/buffett_montage`. The copy holds the project's files, the fonts and pictures, and the scenes,
 hard-linked.
+
+Render, sent to the user on 6 Dec (not in git; in RAM at `/dev/shm/hf-out`, linked from `buffett_montage/renders/`):
+
+| File | Length | Size | Loudness | Notes |
+|---|---|---|---|---|
+| `buffett_montage_60fps_r1.mp4` | 60.35 s, 3621 frames, 1920×1080 at 60 fps | 155.1 MiB | −14.1 LUFS, −2.3 dBTP | rendered in 11 min, no disk used |
+
+Checked:
+
+- `check`: 0 errors. Two warnings:
+  - the captions file holds many timed groups, as A's does;
+  - one sample of "at" in "good at / something" (A's place) is 2.5:1 against the grey window.
+- No silence over 1.5 s.
+- Every scene join cuts on its own frame. The bloom into "I did it my way" brightens a frame before its cut, as A's
+  does.
+- The face check is clean, apart from its false hits on the hook's curtain and the hand in "to watch".

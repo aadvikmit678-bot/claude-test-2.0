@@ -31,6 +31,8 @@
     They live in RAM (`/dev/shm/renders`) because the disk is full, so a container restart loses them;
     `buffett_v3a/renders/` holds links to them. r6 and the earlier renders stay in `renders/`.
   - B: `buffett_v3b_60fps_r2.mp4` is current; the first render stays beside it.
+  - M: `buffett_montage_60fps_r1.mp4` (60.35 s, 155 MiB, −14.1 LUFS), checked and sent to the user on 6 Dec. It
+    lives in RAM (`/dev/shm/hf-out`), and `buffett_montage/renders/` links to it.
 - **Plan and notes:**
   - `V3_PLAN.md`: scene clocks, both orders and their music, what changed on review, and version A's third and
     fourth rounds.
