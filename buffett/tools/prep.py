@@ -30,7 +30,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import cv2
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -989,24 +989,49 @@ def sheet():
 DOTS = "dots/dots.mp4"                  # the user's dot-matrix overlay (720 x 1280, 60 fps), turned to 16:9
 PAPER = "user/paper_ref4.webp"          # the user's paper background (1672 x 941)
 MG_DIR = f"{ROOT}/assets/mg"
-MG_SIDE, MG_CARD = 1000, (340, 520)     # the frame's pictures; a flash card in its middle
-MG_CARDS = [  # (key, source second, centre x, centre y, height (fractions of the source frame), black-and-white);
-              # none of them in the film anywhere else
-    ("e_mill", 12.0, 0.33, 0.50, 1.00, True),     # the mill in the 1960s: a man beside a roll of cloth
-    ("cbs560", 300.0, 0.26, 0.52, 0.96, True),    # Warren as a boy, beside his sister
-    ("becoming", 30.0, 0.62, 0.50, 1.00, True),   # the young man by his car
-    ("life307", 120.0, 0.52, 0.42, 0.82, True),   # the wedding
-    ("e_mill", 1.0, 0.55, 0.46, 1.00, False),     # reading the paper at his desk
-    ("life307", 100.0, 0.46, 0.42, 0.82, True),   # the family
-    ("cbs560", 330.0, 0.58, 0.50, 1.00, False),   # Warren and Susie
-    ("becoming", 40.0, 0.52, 0.50, 1.00, False),  # the BRK share price over the years
-    ("e_sign2", 0.5, 0.63, 0.50, 1.00, True),     # at a reception
-    ("lasting", 705.0, 0.47, 0.52, 1.00, True),   # at the annual meeting
-    ("e_mill", 14.0, 0.50, 0.45, 1.00, True),     # the interview, in his eighties
-    ("cbs560", 60.0, 0.49, 0.50, None, False),    # held: Berkshire Hathaway among its companies, the logos' whole width
-]                                               # (x 0.22-0.76, off the channel's bug) padded with their own white
-MG_FIRST = ("life307", 160.0, 0.45, 0.42, 0.85)  # the frame's first shape (4 frames): his close-up, glitched
-MG_BASE = ("e_signing", 0.5, 0.55)               # then the sign on the mill (a square on its full height), darker
+MG_SIDE = 1000                          # the stepped frame's canvas; build_v3.millmg cuts it to the reel's shapes
+MG_BOX0, MG_BOXW = 75, 850              # the reel's octagon's box in the canvas: (u, v) fractions of it -> px
+
+
+def mg_px(u):
+    return MG_BOX0 + MG_BOXW * u
+
+
+# The stepped frame, as reel DgiKYN7IpUS's MATHEMATICS (its frames 40-63, measured; ours are 60 fps, two per reel
+# frame): 0-3 the tall panel, his glitched head; 4-7 the cross, the side pictures as dash lines; 8 on the octagon:
+# the two side pictures (the reel's two hands) with a line of text under each (its two equations); 12-15 a line-art
+# card in the middle; from 16 a photo card every 4 frames, each laid over the last at the reel's sizes; 63-70 its red
+# flashes. Everything inside the shape is baked here, on black.
+MG_HEAD = "cut/buffett12_cut_bw.png"
+MG_SIDES = [  # (photo under wb, crop centre x, y, crop height (fractions of the photo), box u0 v0 u1 v1)
+    ("photos1/03_berkshire_hathaway_mills_new_bedford_side.jpg", 0.40, 0.68, 0.35, (0.063, 0.354, 0.474, 0.539)),
+    ("photos1/03_berkshire_hathaway_mills_new_bedford_clock_tower.jpg", 0.45, 0.68, 0.30,
+     (0.579, 0.433, 0.961, 0.591)),
+]
+MG_LABELS = [  # (text, box u0 v0 u1 v1, on a dark box as the reel's left equation): the 1955 merger
+    ("Berkshire Fine Spinning", (0.063, 0.556, 0.486, 0.660), True),
+    ("+ Hathaway Mfg. Co.", (0.606, 0.640, 0.908, 0.730), False),
+]
+MG_CARD = (0.40, 0.508, 0.508)          # the reel's photo card: width (of the box), centre u, v; full height = w / 0.667
+MG_CARDS = [  # (photo under wb, crop centre x, y, crop height, black-and-white, size (of the full card's width),
+              # aspect, drop (of the box)); the user's photo packs; none of them is in the film anywhere else.
+              # Sizes, aspects and drops follow the reel's six (1, 1, .5, .75, .94, .81). The last is held.
+    ("photos4/01_annual_report_bh1955-01.jpg", 0.52, 0.50, 1.00, False, 1.00, 0.667, 0.000),
+    ("photos1/03_berkshire_hathaway_mill_sign_historic_photo.jpg", 0.50, 0.40, 0.80, True, 1.00, 0.667, 0.000),
+    ("photos4/01_annual_report_bh1962-01.jpg", 0.50, 0.50, 0.95, False, 0.50, 0.800, 0.010),
+    ("photos4/01_annual_report_bh1965-01.jpg", 0.50, 0.50, 1.00, False, 0.75, 0.680, 0.025),
+    ("photos3/01_buffett_portrait_1970s_office_phone_feet_on_desk.jpg", 0.55, 0.42, 0.85, True, 0.94, 0.667, 0.000),
+    ("photos3/01_buffett_portrait_holding_dollar_safe_deposit_boxes.jpg", 0.50, 0.50, 1.00, True, 0.81, 0.640, 0.025),
+    ("photos3/01_buffett_portrait_1980s_90s_formal_looking_at_camera.jpg", 0.50, 0.45, 0.90, False, 1.00, 0.667, 0.0),
+    ("photos1/03_berkshire_kiewit_plaza_omaha_headquarters.jpg", 0.50, 0.45, 0.80, False, 0.55, 0.750, 0.010),
+    ("photos3/01_buffett_portrait_office_suspenders_at_desk.jpg", 0.45, 0.72, 0.62, False, 0.80, 0.660, 0.020),
+    ("photos1/03_berkshire_annual_meeting_2025_crowd.jpg", 0.74, 0.50, 1.00, True, 0.94, 0.667, 0.000),
+    # held through the red flashes (the user's note on the r4 draft: not the logos): Buffett with a Berkshire
+    # Hathaway share certificate
+    ("photos1/03_berkshire_stock_certificate_buffett_holding.jpg", 0.50, 0.50, 1.00, False, 0.85, 0.660, 0.020),
+]
+MG_CARD_AT, MG_CARD_EVERY = 16, 4       # the first card's frame (in the frame's own count) and the step
+MG_RED, MG_RED2, MG_RED3 = (0.851, 0.176, 0.294), (0.722, 0.141, 0.235), (0.420, 0.067, 0.129)
 _DOTS, _DOT_R = [], []
 
 
@@ -1097,68 +1122,190 @@ def mg_paper():
     return "paper", n
 
 
-def mg_card(fr, spec):
-    """one flash card (MG_CARD) from a source frame (0..1)"""
-    key, at, fx, fy, fh, bw = spec
-    cw, chh = MG_CARD
-    if fh is not None:
-        return mg_crop(fr, fx, fy, fh, cw, chh)
-    sw = fr.shape[1]                                          # the logos: their whole width, padded with their white
-    part = fr[:, int(0.22 * sw):int(0.76 * sw)]
-    hh = int(round(part.shape[0] * cw / part.shape[1]))
-    part = cv2.resize(part, (cw, hh), interpolation=cv2.INTER_AREA)
-    card = np.empty((chh, cw, 3), np.float32)
-    card[:] = np.median(part[:6].reshape(-1, 3), axis=0)
-    card[(chh - hh) // 2:(chh - hh) // 2 + hh] = part
-    return card
+def mg_photo(path):
+    """a photo of the user's packs (under wb) as RGB float 0..1, turned upright"""
+    return np.asarray(ImageOps.exif_transpose(Image.open(f"{SCR}/{path}")).convert("RGB"), np.float32) / 255.0
+
+
+def mg_text(canvas, text, box, size=30, boxed=False):
+    """a line of the reel's equation type (Termes italic, white) centred in box (u0 v0 u1 v1), on a dark box if asked"""
+    x0, y0, x1, y1 = (int(round(mg_px(t))) for t in box)
+    if boxed:
+        canvas[y0:y1, x0:x1] = 0.085
+    font = ImageFont.truetype(f"{ROOT}/assets/fonts/TeXGyre-termes-italic.woff2", size)
+    w, h = x1 - x0, y1 - y0
+    im = Image.new("L", (w, h), 0)
+    d = ImageDraw.Draw(im)
+    l, t, r, b = d.textbbox((0, 0), text, font=font)
+    d.text(((w - (r - l)) / 2 - l, (h - (b - t)) / 2 - t), text, font=font, fill=255)
+    a = np.asarray(im, np.float32)[..., None] / 255.0
+    canvas[y0:y1, x0:x1] = canvas[y0:y1, x0:x1] * (1 - a) + 0.96 * a
+
+
+def mg_sides():
+    """the two side pictures (graded, their edges feathered into the black) as (rgb, alpha, x0, y0)"""
+    out = []
+    for path, fx, fy, fh, box in MG_SIDES:
+        x0, y0, x1, y1 = (int(round(mg_px(t))) for t in box)
+        w, h = x1 - x0, y1 - y0
+        x = mg_grade(mg_crop(mg_photo(path), fx, fy, fh, w, h), 0, bw=False, s=0.35, gain=0.92)
+        f = 22.0
+        ax = np.clip(np.minimum(np.arange(w) + 0.5, w - np.arange(w) - 0.5) / f, 0, 1)
+        ay = np.clip(np.minimum(np.arange(h) + 0.5, h - np.arange(h) - 0.5) / f, 0, 1)
+        al = (ay[:, None] * ax[None, :]) ** 1.3
+        out.append((x * al[..., None], al, x0, y0))
+    return out
+
+
+def mg_cards():
+    """the photo cards, graded, as (rgb, x0, y0) on the canvas"""
+    cw0 = MG_CARD[0] * MG_BOXW
+    out = []
+    for k, (path, fx, fy, fh, bw, size, aspect, drop) in enumerate(MG_CARDS):
+        w = int(round(cw0 * size))
+        h = int(round(w / aspect))
+        x = mg_crop(mg_photo(path), fx, fy, fh, w, h)
+        lv = tuple(np.percentile(x @ LUMA, [1.0, 99.3]))
+        x = mg_grade(x, 17 * k, bw=bw, lv=lv, s=0.25)
+        cx, cy = mg_px(MG_CARD[1]), mg_px(MG_CARD[2] + drop)
+        out.append((x, int(round(cx - w / 2)), int(round(cy - h / 2))))
+    return out
+
+
+def mg_head(variant):
+    """the panel's picture (the reel's glitched digital head): his black-and-white cut-out on black, bands slid,
+    blocks pixelated on its left, thin white guide lines to small figures at the panel's edges, two blue dots"""
+    S = MG_SIDE
+    c = np.zeros((S, S, 3), np.float32)
+    im = cv2.imread(f"{SCR}/{MG_HEAD}", cv2.IMREAD_UNCHANGED)[60:720, 150:750]   # head (y 91-420) and shoulders
+    k = 0.88                                                                   # the face ~290 px, 0.6 of the panel
+    im = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_AREA)
+    al = im[..., 3:4].astype(np.float32) / 255.0
+    g = cv2.cvtColor(im[..., :3], cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+    lo, hi = np.percentile(g[al[..., 0] > 0.5], [2, 98])
+    g = np.clip((g - lo) / max(1e-3, hi - lo), 0, 1) ** 1.15
+    x0, y0 = int(round(500 - (430 - 150) * k)), 207                         # the face's centre on the canvas's
+    h, w = min(im.shape[0], S - y0), im.shape[1]
+    c[y0:y0 + h, x0:x0 + w] = (g[:h, :, None] * al[:h])
+    rng = np.random.default_rng(1965 + variant)
+    for _ in range(5):                                       # bands slid sideways
+        yb, hb = int(rng.integers(y0 + 20, y0 + h - 60)), int(rng.integers(8, 40))
+        c[yb:yb + hb] = np.roll(c[yb:yb + hb], int(rng.choice([-1, 1]) * rng.integers(12, 55)), axis=1)
+    for _ in range(4):                                       # pixel blocks on the left of the head
+        bs = int(rng.integers(26, 64))
+        bx, by = int(rng.integers(x0 + 10, x0 + w // 2)), int(rng.integers(y0 + 40, y0 + h // 2 + 120))
+        blk = c[by:by + bs, bx:bx + bs]
+        if blk.size:
+            q = 13
+            small = cv2.resize(blk, (max(1, bs // q), max(1, bs // q)), interpolation=cv2.INTER_AREA)
+            c[by:by + bs, bx:bx + bs] = cv2.resize(small, (blk.shape[1], blk.shape[0]),
+                                                   interpolation=cv2.INTER_NEAREST)
+    font = ImageFont.truetype(f"{ROOT}/assets/fonts/TeXGyre-heros-regular.woff2", 15)
+    hud = Image.new("L", (S, S), 0)
+    d = ImageDraw.Draw(hud)
+    for (px, py), (lx, ly), txt in (((470, 360), (285, 268), "1962"), ((545, 372), (700, 300), "1965"),
+                                    ((520, 430), (702, 640), "BRK"), ((470, 470), (285, 735), "1956")):
+        d.line([(px, py), (lx, ly)], fill=210, width=1)
+        d.text((lx + (4 if lx > 500 else -40), ly - 8), txt, font=font, fill=230)
+    for yy in range(150, 210, 9):                            # the reel's tick column at the panel's top
+        d.line([(297, yy), (318, yy)], fill=140, width=1)
+    a = np.asarray(hud, np.float32)[..., None] / 255.0
+    c = c * (1 - a) + a
+    for bx, by in ((482 + 6 * variant, 300), (468, 405)):
+        cv2.circle(c, (bx, by), 6, (0.22, 0.42, 1.0), -1, cv2.LINE_AA)
+    return c
+
+
+def mg_dashes(base, variant):
+    """the cross's picture (the reel's hands as dash lines): the side pictures as short white dashes on black"""
+    y = base @ LUMA
+    c = np.zeros_like(base)
+    for yy in range(2 + variant, base.shape[0] - 1, 5):
+        row = y[yy]
+        for xx in range(0, base.shape[1], 6):
+            v = float(row[xx:xx + 6].mean())
+            if v > 0.08:
+                ln = int(round(2 + 3 * min(1.0, v * 1.6)))
+                c[yy:yy + 2, xx:xx + ln] = min(1.0, 0.72 + 0.6 * v)
+    return c
+
+
+def mg_linecard(c):
+    """the reel's line-art card (its orbits) as a compounding curve: a black card, thin white axes, the curve, dots"""
+    w = int(round(MG_CARD[0] * MG_BOXW))
+    h = int(round(w / 0.667))
+    x0, y0 = int(mg_px(MG_CARD[1]) - w / 2), int(mg_px(MG_CARD[2]) - h / 2)
+    c[y0:y0 + h, x0:x0 + w] = 0
+    ax, ay, bx, by = x0 + 34, y0 + h - 60, x0 + w - 30, y0 + 70
+    cv2.line(c, (ax, ay), (bx, ay), (0.55, 0.55, 0.55), 1, cv2.LINE_AA)
+    cv2.line(c, (ax, ay), (ax, by), (0.55, 0.55, 0.55), 1, cv2.LINE_AA)
+    xs = np.linspace(0, 1, 60)
+    pts = np.stack([ax + xs * (bx - ax), ay - (np.expm1(4.2 * xs) / np.expm1(4.2)) * (ay - by)], 1)
+    cv2.polylines(c, [np.round(pts).astype(np.int32)], False, (0.95, 0.95, 0.95), 2, cv2.LINE_AA)
+    for t in (0.2, 0.45, 0.7, 0.88, 1.0):
+        p = pts[int(round(t * 59))]
+        cv2.circle(c, (int(p[0]), int(p[1])), 4, (0.95, 0.95, 0.95), -1, cv2.LINE_AA)
+    for r in (70, 115):                                       # two faint orbits behind it
+        cv2.circle(c, (x0 + w // 2, y0 + h // 2), r, (0.35, 0.35, 0.35), 1, cv2.LINE_AA)
 
 
 def mg_frame():
     a, b = E.MG_T["frame"]
     n = f_of(b) - f_of(a)
     k0 = f_of(E.START["c_mill"] + a)
-    c0 = f_of(E.MG_T["cards"]) - f_of(a)                    # the first card's frame
-    S, (cw, chh) = MG_SIDE, MG_CARD
+    S = MG_SIDE
     enc = mg_encoder(f"{MG_DIR}/frame.mp4", S, S)
+    sides, cards = mg_sides(), mg_cards()
+    base = np.zeros((S, S, 3), np.float32)                   # the octagon's ground: the side pictures and their text
+    for rgb, al, x0, y0 in sides:
+        h, w = al.shape
+        base[y0:y0 + h, x0:x0 + w] = base[y0:y0 + h, x0:x0 + w] * (1 - al[..., None]) + rgb
+    dash_src = base.copy()
+    for text, box, boxed in MG_LABELS:
+        mg_text(base, text, box, boxed=boxed)
+    heads = [mg_head(0), mg_head(1)]
+    dashes = [mg_dashes(dash_src, 0), mg_dashes(dash_src, 1)]
 
-    def put(x):
-        enc.stdin.write((x * 255 + 0.5).astype(np.uint8).tobytes())
+    def rect(c, u0, v0, u1, v1, col, alpha=1.0):
+        x0, y0, x1, y1 = (int(round(mg_px(t))) for t in (u0, v0, u1, v1))
+        c[y0:y1, x0:x1] = c[y0:y1, x0:x1] * (1 - alpha) + np.array(col, np.float32) * alpha
 
-    rng = np.random.default_rng(1956)
-    key, at, fx, fy, fh = MG_FIRST
-    rd = Reader(key, at, 0.2)
-    lv = mg_levels(key, at, fx, fy, fh, S, S)
-    for i in range(4):                                       # his close-up, glitched: bands slid across
-        x = mg_grade(mg_crop(rd.frame((i + 0.5) / FPS * rd.r - 0.5) / 255.0, fx, fy, fh, S, S), k0 + i, lv=lv, s=0.4)
-        for _ in range(4):
-            y1, hb = int(rng.integers(0, S - 40)), int(rng.integers(12, 70))
-            x[y1:y1 + hb] = np.roll(x[y1:y1 + hb], int(rng.integers(-60, 60)), axis=1)
-        put(x)
-    rd.close()
-    key, at, fx = MG_BASE
-    rb = Reader(key, at, (n - 4) / FPS + 0.2)
-    lv = mg_levels(key, at, fx, 0.5, 1.0, S, S)
-    rc, cur, lvc, i0 = None, -1, None, 0
-    for i in range(4, n):
-        x = mg_grade(mg_crop(rb.frame((i - 4 + 0.5) / FPS * rb.r - 0.5) / 255.0, fx, 0.5, 1.0, S, S), k0 + i, lv=lv,
-                     gain=0.78)
-        if i >= c0:
-            c = min((i - c0) // 4, len(MG_CARDS) - 1)
-            if c != cur:
-                if rc:
-                    rc.close()
-                i0 = c0 + 4 * c
-                rc = Reader(MG_CARDS[c][0], MG_CARDS[c][1], (n - i0) / FPS + 0.2)
-                cur, lvc = c, None
-            card = mg_card(rc.frame((i - i0 + 0.5) / FPS * rc.r - 0.5) / 255.0, MG_CARDS[c])
-            if lvc is None:
-                lvc = tuple(np.percentile(card @ LUMA, [1.0, 99.3]))
-            x[(S - chh) // 2:(S + chh) // 2, (S - cw) // 2:(S + cw) // 2] = mg_grade(card, k0 + i, bw=MG_CARDS[c][5],
-                                                                                   lv=lvc)
-        put(x)
-    rb.close()
-    if rc:
-        rc.close()
+    for i in range(n):
+        if i < 4:
+            c = heads[i // 2].copy()
+        elif i < 8:
+            c = dashes[(i - 4) // 2].copy()
+        else:
+            c = base.copy()
+            if i < 12:                                       # the reel's little ring between the fingertips
+                for j in range(8):
+                    t = j / 8 * 2 * np.pi
+                    cv2.circle(c, (int(500 + 11 * np.cos(t)), int(462 + 11 * np.sin(t))), 2, (0.8, 0.8, 0.8), -1,
+                               cv2.LINE_AA)
+            if 12 <= i < MG_CARD_AT:
+                mg_linecard(c)
+            if 67 <= i < 69:                                 # f62: the upper-left quarter, under the cards
+                rect(c, 0.0, 0.113, 0.444, 0.382, MG_RED)
+            for k, (rgb, x0, y0) in enumerate(cards):
+                if i >= MG_CARD_AT + MG_CARD_EVERY * k:
+                    h, w = rgb.shape[:2]
+                    c[y0:y0 + h, x0:x0 + w] = rgb
+            if 63 <= i < 65:                                 # f60: the top band's left part
+                rect(c, 0.05, -0.01, 0.462, 0.093, MG_RED)
+            elif 65 <= i < 67:                               # f61: the whole top band, two reds
+                rect(c, 0.05, -0.01, 0.484, 0.093, MG_RED2)
+                rect(c, 0.488, -0.01, 0.95, 0.093, MG_RED)
+            elif 67 <= i < 69:                               # f62: the held card washed, a dark band over the top
+                rgb, x0, y0 = cards[-1]
+                h, w = rgb.shape[:2]
+                c[y0:y0 + h, x0:x0 + w] = c[y0:y0 + h, x0:x0 + w] * 0.75 + 0.25
+                rect(c, 0.0, -0.01, 1.0, 0.093, MG_RED3)
+            elif i >= 69:                                    # f63: all red, the picture through it, a black cross
+                c = c * 0.16 + np.array(MG_RED, np.float32) * 0.84 + c * 0.12
+                c[:, 497:503] = 0
+                c[497:503, :] = 0
+        c = np.clip(c + grain_at(k0 + i)[:S, :S] * 0.012, 0, 1)
+        enc.stdin.write((c * 255 + 0.5).astype(np.uint8).tobytes())
     enc.stdin.close()
     enc.wait()
     return "frame", n

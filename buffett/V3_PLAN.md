@@ -226,7 +226,8 @@ What changed, note by note:
   14 frames earlier.
 - **5 (24.11): "The world"** on the shot of him walking (life307 39.95, 0.70 s), then the click flashes for "is a
   great movie" (lasting 171, lasting 262, conversation 130, archives95 55.6) and on into life307 212.75.
-- **6 (26.85):** "but you don't want" lower and left, beside his glasses (x 569, y 563).
+- **6 (26.85):** "but you don't want" lower and left, beside his glasses, in the box the note draws (x 569, y 563).
+  It crosses the car's bright window and its dark pillar, so it stays white, as on r3, with a soft dark halo.
 - **7, 8 (31.17, 32.15):** "you would take / if you didn't / need a job" higher (y 790 → 680).
 - **9–11 (43.27, 44.03, 44.97): Charlie.** Five single "Charlie" groups, each from its call's own onset (no lead, so
   never before he says it), each gone at the cut after it; the last into the cut to Munger.
@@ -237,11 +238,27 @@ What changed, note by note:
 - **16 (90.76):** the song's last lines whole, big and centred: Instrument Serif 168 px with the white glow, each
   word on its sung onset ("I faced it all" / "and I stood tall" / "and did it my way"), each line out at its end.
 - **The mill graphic** (`compositions/millmg.html`, c_mill 0–3.6; pictures from `tools/prep.py --mg` into
-  `assets/mg/`, not in git): "The / Same / man" as the reel's "You / Posted / about" (a white box, then a stack of
-  glitched copies of "Same" in grey, pink and red, two frames each), the reel's dots coming in white over the picture;
-  the paper, its dots going, "took" in black; BERKSHIRE / HATHAWAY in red as the reel's MATHEMATICS with the stepped
-  frame in front of it (a rectangle, a cross, then the stepped circle: his close-up glitched, then the sign on the mill
-  under 12 flash cards of footage used nowhere else in the film, the last the Berkshire logos), red flash rectangles
-  at its end; then the vertical cut-out of the mill's roll of cloth on the paper, "a", "failing", "textile" around it
-  and "mill" in red under it, each word after a black box, and the cut to the full-frame mill on its next frame. Faint
-  TV lines over all of it.
+  `assets/mg/`, not in git), built frame by frame on reel DgiKYN7IpUS's opening:
+  - "The / Same / man" as the reel's "You / Posted / about": a white box, then a stack of glitched copies of "Same"
+    in grey, pink and red, two frames each; the reel's dots come in white over the picture.
+  - The paper, its dots going, "took" in black.
+  - BERKSHIRE / HATHAWAY in red as the reel's MATHEMATICS (its frames 40–63, measured; two of ours to each). The
+    words are 290 px at rest (the user: "a bit bigger"), centred on the shape. Word and shape zoom out together from
+    1.62× on the reel's ease-out curve, settle, then drift right into the cut. The shape steps as the reel's:
+    - a tall panel (his black-and-white cut-out, glitched, with thin guide lines and two blue dots);
+    - a cross (the side pictures as white dash lines);
+    - the reel's three-tier stepped octagon (708 px across).
+  - Inside the octagon, all on black:
+    - the reel's two hands are two Hathaway mill photos, with "Berkshire Fine Spinning" and "+ Hathaway Mfg. Co."
+      under them in italic in place of its equations (the 1955 merger);
+    - a line-art card (a compounding curve);
+    - then a photo card every 4 frames, each laid over the last at the reel's sizes so the earlier ones show round
+      the smaller ones. All are from the user's two Drive photo packs: the 1955, 1962 and 1965 annual reports, the
+      BERKSHIRE HATHAWAY sign, his 1970s office, the safe-deposit boxes, a 1980s portrait, Kiewit Plaza, his office,
+      the 2025 meeting;
+    - the held last card is Buffett with a Berkshire Hathaway share certificate (the user: not the logos card).
+  - The reel's red flashes in its order: the top band's left part, the whole top band in two reds, the upper-left
+    quarter under the card with the card washed, all red with a black cross.
+  - Then the vertical cut-out of the mill's roll of cloth on the paper: "a", "failing", "textile" around it and
+    "mill" in red under it, each word after a black box, and the cut to the full-frame mill on its next frame. Faint
+    TV lines over all of it.

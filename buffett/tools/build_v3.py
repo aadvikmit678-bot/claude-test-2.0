@@ -325,6 +325,13 @@ def shade(size):
             f"0 0 {0.53 * size:.0f}px rgba(255,255,255,0.11)")
 
 
+def under(size):
+    """white type over a picture half light, half dark (note 6 on A r3: "but you don't want" beside his glasses, across
+    the car's bright window and its dark pillar): a soft dark halo under it so it holds on both"""
+    return (f"0 0 {0.10 * size:.0f}px rgba(0,0,0,0.55),0 0 {0.32 * size:.0f}px rgba(0,0,0,0.38),"
+            f"0 1px 2px rgba(0,0,0,0.5)")
+
+
 def rubin_in(wid, size, pos, dark):
     """the reel's serif entrance for one word at timeline position pos (white type also glows as it settles)"""
     k = RUBIN_IN
@@ -338,7 +345,7 @@ class Groups3(T.Groups):
     """version 2's groups, with a group's middle movable off the centre line (x) to keep it off his face; in version A
     the kicker's dot ("•", no spoken word: it comes with the word before it) and the reel's serif entrance"""
 
-    def add(self, said, text, end=None, y=None, s=1.0, dark=None, x=960, shade=False):
+    def add(self, said, text, end=None, y=None, s=1.0, dark=None, x=960, shade=False, halo=False):
         chunks = text.split(" | ")
         for k, chunk in enumerate(chunks):
             lines, prev = [], None
@@ -352,7 +359,7 @@ class Groups3(T.Groups):
                     row.append((w, st) + prev)
                 lines.append(row)
             self.gs.append(dict(lines=lines, end=end if k == len(chunks) - 1 else None, y=y, s=s, dark=dark, x=x,
-                                shade=shade))
+                                shade=shade, halo=halo))
 
     def sung(self, text, times, end=None, y=T.SUNG_Y, s=1.0, dark=None, x=960):
         n = len(self.gs)
@@ -367,8 +374,9 @@ class Groups3(T.Groups):
         if dx:
             pad = f"padding-left:{2 * dx}px;" if dx > 0 else f"padding-right:{-2 * dx}px;"
             self.c.els[-1] = self.c.els[-1].replace(f'top:{g["y"]}px;', f'top:{g["y"]}px;{pad}', 1)
-        if g.get("shade"):
-            self.c.els[-1] = _SHADOWED.sub(lambda m: f"font-size:{m.group(1)}px;text-shadow:{shade(int(m.group(1)))};",
+        if g.get("shade") or g.get("halo"):
+            fx = shade if g.get("shade") else under
+            self.c.els[-1] = _SHADOWED.sub(lambda m: f"font-size:{m.group(1)}px;text-shadow:{fx(int(m.group(1)))};",
                                            self.c.els[-1])
         if A3 and not g.get("plain"):
             serif = {m.group(1): int(m.group(3)) for m in _SERIF_SPAN.finditer(self.c.els[-1])}
@@ -425,7 +433,8 @@ def scene_groups(scene, g, vo, job):
         # would take / if you didn't / need a job" higher (10, 11); "then" beside "wonderful" (12)
         g.add(job, "The ~world | is a great / *movie", y=540, s=1.45, dark=False, shade=True)   # a title: white, big, white glow
         g.add(job, "to !watch", x=1480, y=330)
-        g.add(job, "but you don't want", x=569, y=563)      # note 6 on A r3: lower and left, beside his glasses
+        g.add(job, "but you don't want", x=569, y=563, dark=False, halo=True)   # note 6 on A r3: lower and left,
+        # beside his glasses, white as on r3, with a dark halo across the bright window
         g.add(job, "to !sleepwalk | through ~life | The !important | thing to do | is to look for | the *job")
         g.add(job, "you would !take | if you didn't | !need a *job", end=at("c_job", 8.90), x=1400, y=680)   # notes
                                                                   # 7, 8 on A r3: higher
@@ -543,7 +552,8 @@ def end_lines(c):
             wid, sp = B.span(c, wd, cls="w ser", style=f"font-size:{END_SIZE}px;color:{ink};text-shadow:{rest};")
             out.append(sp)
             B.dario_in(c, wid, at("c_end", t), rest)
-        c.clip(a, b, f'<div id="{bid}" class="blk">{" ".join(out)}</div>', z=45, cls="row c", style=B.place("c", None, 540))
+        c.clip(a, b, f'<div id="{bid}" class="blk ser" style="font-size:{END_SIZE}px;">{" ".join(out)}</div>', z=45,
+               cls="row c", style=B.place("c", None, 540))     # the line's own size, so its spaces are 168 px spaces
         c.js.append(f'tl.to("#{bid}",{{opacity:0,duration:0.2,ease:"power1.in"}},{c.at(b - 0.2)});')
 
 
@@ -623,7 +633,7 @@ def titles():
 #              "failing" and "textile" beside it, "mill" in red under it, each word after a black box; then c_mill's
 #              own full-frame mill
 #   over all   the old TV's lines, faint
-MG_RED, MG_INK, MG_WHITE, MG_RED88 = "#D92D4B", "#151515", "#F4F4F4", "rgba(217,45,75,0.88)"
+MG_RED, MG_INK, MG_WHITE = "#D92D4B", "#151515", "#F4F4F4"
 MG_BOLD, MG_REG, MG_STACK = "TeXGyre-heros-bold.woff2", "TeXGyre-heros-regular.woff2", "ShortStack-Regular.woff2"
 MG_CSS = """
 @font-face{font-family:"Stack";src:url("assets/fonts/ShortStack-Regular.woff2") format("woff2");font-weight:400;font-style:normal;}
@@ -633,7 +643,7 @@ MG_CSS = """
   background-image:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;}
 .mm-sc:first-child{position:relative;}
 .mm-r{display:block;font-family:"Heros",sans-serif;font-weight:400;line-height:1;white-space:nowrap;color:#F4F4F4;}
-.mm-red{font-size:264px;color:#D92D4B;letter-spacing:-0.02em;}
+.mm-red{color:#D92D4B;letter-spacing:-0.02em;}
 .mm-s{display:inline-block;font-family:"Stack",sans-serif;font-weight:400;font-size:64px;line-height:1;white-space:nowrap;}
 """
 _MET = {}
@@ -664,18 +674,26 @@ def mg_poly(pts):
     return "polygon(" + ",".join(f"{x:.1f}px {y:.1f}px" for x, y in pts) + ")"
 
 
-def mg_circle(d=850, rows=12, c=500):
-    """the reel's stepped circle: rows of d / rows, each row's half-width the circle's at its middle, snapped to the
-    cell"""
-    cell = d / rows
-    rs, ls = [], []
-    for i in range(rows):
-        y0, y1 = c - d / 2 + i * cell, c - d / 2 + (i + 1) * cell
-        dy = abs((y0 + y1) / 2 - c)
-        h = round(float(np.sqrt((d / 2) ** 2 - dy ** 2)) / cell) * cell
-        rs += [(c + h, y0), (c + h, y1)]
-        ls += [(c - h, y0), (c - h, y1)]
-    return mg_poly(rs + ls[::-1])
+MG_BOX0, MG_BOXW = 75, 850      # the reel's octagon's box in the frame's 1000 px (prep.MG_BOX0 / MG_BOXW)
+
+
+def mg_shape(pts):
+    """a polygon given in fractions of the octagon's box, as a clip-path in the frame's px"""
+    return mg_poly([(MG_BOX0 + MG_BOXW * u, MG_BOX0 + MG_BOXW * v) for u, v in pts])
+
+
+def mg_octagon(a=0.216, b=0.059, c=0.054, d=0.219):
+    """reel DgiKYN7IpUS's stepped circle (its frame 56, measured): three tiers a side - the top a .. 1 - a wide and b
+    tall, the next c .. 1 - c down to d, then the full width"""
+    q = [(a, 0), (1 - a, 0), (1 - a, b), (1 - c, b), (1 - c, d), (1, d)]
+    return mg_shape(q + [(u, 1 - v) for u, v in reversed(q)] + [(1 - u, 1 - v) for u, v in q]
+                    + [(1 - u, v) for u, v in reversed(q)])
+
+
+def mg_cross(a=0.2165, d=0.221):
+    """the reel's cross (its frame 42): the octagon's top tier as the upright, its full-width band as the bar"""
+    return mg_shape([(a, 0), (1 - a, 0), (1 - a, d), (1, d), (1, 1 - d), (1 - a, 1 - d), (1 - a, 1), (a, 1),
+                     (a, 1 - d), (0, 1 - d), (0, d), (a, d)])
 
 
 def millmg():
@@ -736,31 +754,33 @@ def millmg():
                                       'took</span>', f"left:0;right:0;top:{mg_top(540 + 0.5 * cap_r * 340, 340, MG_REG)}px;"
                                                      "text-align:center;", 3)
 
-    # 3: BERKSHIRE / HATHAWAY, the stepped frame
+    # 3: BERKSHIRE / HATHAWAY, the stepped frame (reel DgiKYN7IpUS's MATHEMATICS, its frames 40-63, two of ours to
+    # each): the panel, the cross, the octagon (its pictures, cards and red flashes baked in frame.mp4 by prep.mg_frame).
+    # The word and the shape zoom out together from 1.62 on the reel's curve, settle, then drift right into the cut.
+    # The words are 290 px at rest (the user: "a bit bigger"), the octagon 708 px across as the reel's (0.833 of the
+    # frame's 850 px box)
     f0, f1 = (K(t) for t in E.MG_T["frame"])
-    rect = mg_poly([(240, 60), (760, 60), (760, 940), (240, 940)])
-    cross = mg_poly([(250, 70), (750, 70), (750, 250), (930, 250), (930, 750), (750, 750), (750, 930), (250, 930),
-                     (250, 750), (70, 750), (70, 250), (250, 250)])
+    size = 290
+    pitch, cap = size, cap_r * size
+    b1 = 540 - (pitch + cap) / 2 + cap
+    red = f'style="font-size:{size}px;"'
     p3 = ('<div id="mm-g3" style="position:absolute;inset:0;transform-origin:960px 540px;z-index:3;">'
-          + timed(K(1.0667), f1, '<span class="mm-r mm-red">BERKSHIRE</span>',
-                  f"left:0;right:0;top:{mg_top(315 + cap_r * 264, 264, MG_REG)}px;text-align:center;", 1)
-          + timed(K(1.4667), f1, '<span class="mm-r mm-red">HATHAWAY</span>',
-                  f"left:0;right:0;top:{mg_top(575 + cap_r * 264, 264, MG_REG)}px;text-align:center;", 1)
+          + timed(K(1.0667), f1, f'<span class="mm-r mm-red" {red}>BERKSHIRE</span>',
+                  f"left:0;right:0;top:{mg_top(b1, size, MG_REG)}px;text-align:center;", 1)
+          + timed(K(1.4667), f1, f'<span class="mm-r mm-red" {red}>HATHAWAY</span>',
+                  f"left:0;right:0;top:{mg_top(b1 + pitch, size, MG_REG)}px;text-align:center;", 1)
           + f'<div id="mm-fr" style="position:absolute;left:460px;top:40px;width:1000px;height:1000px;z-index:2;'
-            f'clip-path:{rect};">'
+            f'transform:scale(0.833);transform-origin:500px 500px;'
+            f'clip-path:{mg_shape([(0.216, 0.083), (0.784, 0.083), (0.784, 0.943), (0.216, 0.943)])};">'
           + video("frame.mp4", f0, f1, "left:0;top:0;width:1000px;height:1000px;", 1)
-          + timed(K(2.0833), K(2.15), "", f"left:250px;top:60px;width:500px;height:90px;background:{MG_RED88};", 2)
-          + timed(K(2.15), K(2.1833), "", f"left:0;top:0;width:500px;height:1000px;background:{MG_RED88};", 2)
-          + timed(K(2.15), K(2.1833), "", f"left:500px;top:0;width:500px;height:250px;background:{MG_RED88};", 2)
-          + timed(K(2.1833), f1, "", f"left:0;top:0;width:1000px;height:1000px;background:{MG_RED88};", 2)
-          + timed(K(2.1833), f1, "", "left:497px;top:0;width:6px;height:1000px;background:#000;", 3)
-          + timed(K(2.1833), f1, "", "left:0;top:497px;width:1000px;height:6px;background:#000;", 3)
           + "</div></div>")
-    js.append('tl.set("#mm-g3",{scale:1.34},0);')
-    js.append(f'tl.to("#mm-g3",{{scale:1,duration:0.133333,ease:"power2.out"}},{mg_us(f0)});')
-    js.append(f'tl.to("#mm-g3",{{scale:0.86,duration:1.05,ease:"none"}},{mg_us(K(1.1667))});')
-    js.append(f'tl.set("#mm-fr",{{clipPath:"{cross}"}},{mg_us(K(1.10))});')
-    js.append(f'tl.set("#mm-fr",{{clipPath:"{mg_circle()}"}},{mg_us(K(1.1667))});')
+    js.append('tl.set("#mm-g3",{scale:1.62},0);')
+    js.append(f'tl.to("#mm-g3",{{scale:1,duration:0.85,ease:"expo.out"}},{mg_us(f0)});')
+    js.append(f'tl.to("#mm-g3",{{x:42,duration:{mg_us(18)},ease:"power2.in"}},{mg_us(f0 + 52)});')
+    rect_b = mg_shape([(0.22, 0.029), (0.78, 0.029), (0.78, 0.985), (0.22, 0.985)])
+    js.append(f'tl.set("#mm-fr",{{clipPath:"{rect_b}"}},{mg_us(f0 + 2)});')
+    js.append(f'tl.set("#mm-fr",{{clipPath:"{mg_cross()}"}},{mg_us(f0 + 4)});')
+    js.append(f'tl.set("#mm-fr",{{clipPath:"{mg_octagon()}"}},{mg_us(f0 + 8)});')
 
     # 4: the cut-out and its words
     c0 = K(E.MG_T["cut"][0])

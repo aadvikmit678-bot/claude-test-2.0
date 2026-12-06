@@ -9,7 +9,8 @@
     - the Succession theme from its track 15 s until "flip phone", then My Way's instrumental, steady until the
       sung "I did it my way";
     - "The same man took Berkshire Hathaway, a failing textile mill" as the opening graphic of reel DgiKYN7IpUS
-      (`compositions/millmg.html`);
+      (`compositions/millmg.html`), its BERKSHIRE HATHAWAY part frame by frame on the reel's MATHEMATICS, with
+      the user's photos;
     - the song's last lines big and centred.
 
     Its 12 scenes are baked into `assets/bg3a/`, the graphic's pictures into `assets/mg/`. r3's changes (the user's
@@ -64,7 +65,8 @@ includes what the user sent in the chat:
 - their clip, `wb/user/oracle3_v6.mp4`;
 - the Succession theme, `wb/music_in/succession.mp3`;
 - the paper for the mill graphic, `wb/user/paper_ref4.webp`;
-- the dot overlay from their Drive, `wb/dots/dots.mp4`.
+- the dot overlay from their Drive, `wb/dots/dots.mp4`;
+- their two Drive photo packs, `wb/photos1`, `wb/photos3` and `wb/photos4`.
 
 If the container is reset:
 

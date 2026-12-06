@@ -55,7 +55,9 @@ python3 tools/build_v2.py                            # version 2: ../buffett_v2/
 BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --jobs 3   # version 3B's 12 scenes (assets/bg3)
 BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --jobs 3   # version 3A's 12 scenes (assets/bg3a; needs wb/user/oracle3_v6.mp4)
 BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --mg       # version 3A's mill graphic pictures (assets/mg; needs
-                                                              # wb/user/paper_ref4.webp and wb/dots/dots.mp4)
+                                                              # wb/user/paper_ref4.webp, wb/dots/dots.mp4, the user's
+                                                              # photo packs in wb/photos1, photos3, photos4 and the
+                                                              # cut-out wb/cut/buffett12_cut_bw.png)
 BUFFETT_V3=A python3 -I tools/prep.py <scratch>/wb --audio    # version 3A's mix (assets/audio/mix_v3a.wav; needs
                                                               # wb/music_in/succession.mp3)
 BUFFETT_V3=B python3 -I tools/prep.py <scratch>/wb --audio    # version 3B's mix (assets/audio/mix_v3b.wav)
@@ -100,7 +102,14 @@ and `HF_DE_PARALLEL_STREAM=true` with more than one worker) with `--max-bitrate 
   - the paper and dust textures, resized to 1080p in `assets/tex/`;
   - the music: Leanin (Slowed), My Way and, in version 3, 4 Raws (instrumental, from the user's link); in version A
     r4, the Succession theme the user sent;
-  - for version A r4's mill graphic, the user's paper background and dot-matrix overlay;
+  - for version A r4's mill graphic, the user's paper background and dot-matrix overlay, and two photo packs the user
+    put together (their `sources.txt` lists each photo's origin and licence):
+    - the Hathaway Mills in New Bedford and the Berkshire Cotton engraving (Wikimedia Commons, public domain);
+    - Kiewit Plaza (Wikimedia Commons, CC BY-SA 3.0);
+    - the 2025 annual meeting (Wikimedia Commons, CC0);
+    - the annual report covers of 1955, 1962 and 1965 and the 2025 report (© Berkshire Hathaway Inc.);
+    - editorial news photographs of Buffett (his 1970s office, the safe-deposit boxes, a 1980s portrait, his office,
+      the share certificate) and the historic BERKSHIRE HATHAWAY sign, for this edit only;
   - the voiceover;
   - version 3's footage: Lasting Lessons, Becoming Warren Buffett (the full documentary), the archive interviews
     (Charlie Rose, CNBC, the Goldman stage, Bloomberg), 60 Minutes, the blue-wall conversation, and the unreel (Munger
