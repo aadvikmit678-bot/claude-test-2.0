@@ -408,6 +408,26 @@ The user on 7 Dec, with their Frame.io notes on A r6 and the song-hook render of
 then "Through all of it" to the end: 101.38 s. No music before "Through all of it". The sung line's band fades in the
 hook's last 0.30 s, so the oracle clip's "Warren Buffett" starts on silence.
 
+### Renders (7 Dec, sent to the user; not in git, in RAM under `/dev/shm/renders`, linked from `buffett_v3a/renders/`)
+
+| File | Length | Size | Loudness |
+|---|---|---|---|
+| `buffett_r8_version2_fast-open_sfx.mp4` | 107.33 s, 6440 frames | 273 MiB | −14.1 LUFS, −1.0 dBTP |
+| `buffett_r8_version1_song-hook_sfx.mp4` | 101.38 s, 6083 frames | 257 MiB | −14.7 LUFS, −1.1 dBTP |
+
+- Version 2 is the r8 render (`buffett_v3a_60fps_r8.mp4`, rendered from the RAM mirror in 21 min) with the film's SFX
+  mix; version 1 is `tools/hooks.py video song` on that render with its own SFX mix (0.7 dB down for the true peak).
+- SFX: `tools/sfx8.py` → real-sfx `from_cues.py --ui library` → `sheet.py top` (the stems as base) → a first mix →
+  `tools/sfx8_fix.py` (every pick pinned; "Error" beeps, spinbacks, a sparkle, a musical riser and a toy wind-up
+  swapped for the user's Botanica buttons, PRISFX whooshes and shutters; the oracle clip's title hit cut to 0.45 s and
+  7 dB down) → the final mix at −14 LUFS with voice-safe ducking. 220 cues on version 2 (111 measurable, 4 off by
+  12–60 ms), 203 on version 1.
+- Checked: "Warren?" in the song question sits at the question's level (−18 dB) with a −38 dB click under it; under
+  the oracle clip's "Warren Buffett" the effects are 20–30 dB below the voice; version 1's music is gone by the cut into
+  the oracle clip.
+- The container restarted once while version 1 was cut (RAM wiped): the bakes, mixes and render were rebuilt from the
+  committed code (`render_guarded.sh` stops below 90 MB of free disk; old scratch frame folders were cleared for room).
+
 ## Version M: the one-minute montage
 
 The user on A r7 (6 Dec): a one-minute montage of Buffett speaking, like Metro Media House's Buy Beacons reel

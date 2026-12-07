@@ -10,6 +10,8 @@
     swapped by `tools/sfx8_fix.py`;
   - the four changed scenes are baked into `assets/bg3a8/` (RAM, linked; the other eight copied from `bg3a/`), the
     mix is `assets/audio/mix_v3a8.wav` (RAM, linked). Renders are made from a RAM mirror of the project.
+  - sent on 7 Dec: `buffett_r8_version2_fast-open_sfx.mp4` (107.33 s) and `buffett_r8_version1_song-hook_sfx.mp4`
+    (101.38 s), both 1920×1080 at 60 fps, −14 LUFS (V3_PLAN.md has the table and checks).
 
 - **Version 3, two cuts.** Every Frame.io note on version 2 (all 26) is in both projects. Version A has also had a
   third and a fourth round.
