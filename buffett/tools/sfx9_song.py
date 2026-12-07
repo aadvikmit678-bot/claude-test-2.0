@@ -11,9 +11,11 @@ usage: python3 -I tools/sfx9_song.py FILM_CUES.json SONG_CUES.json
 """
 import copy
 import json
+import os
 import sys
 
-import hooks
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hooks  # noqa: E402
 
 ST = hooks.ST
 src, out = sys.argv[1:3]
