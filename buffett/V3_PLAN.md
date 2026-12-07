@@ -363,6 +363,51 @@ The Real SFX critique on r7's cut:
 earshot rates it "close": 18 of 23 metrics in range, nothing critical, realness 0.93. Its two major notes are the
 user's choices: no music before the sung line, and the fade on the end card.
 
+## Version A, eighth round (r8): two versions
+
+The user on 7 Dec, with their Frame.io notes on A r6 and the song-hook render of A r7:
+
+- "I want you to make two versions":
+  - **Version 1:** the "What is your favorite all-time song?" opening (r7's song hook);
+  - **Version 2:** the Frame.io cut with its own opening, made faster.
+- "The rest of the video will be completely the same for both videos, with all the SFX and all the changes."
+- "I want that full line where Warren Buffett says, 'It's undoubtedly ... it's my way'"; "'What is your favorite
+  all-time song? Warren' is getting cut".
+- "'I did it' should be in one line. 'My way' also should be in one line, not two different lines."
+- "I want more SFX ... The SFX are not good. They are subtle and minimal."
+- "Don't put any BGM in the first part, as we have already discussed."
+
+### The notes, and what r8 does
+
+| Note (r6 time) | Asked | r8 |
+|---|---|---|
+| 1 (0:00–0:07.57) | "The entire section is good, but feels way too slow - can speed up buffet's voice - can increase by making visuals faster" | Version 2's cold open: his six phrases at 1.2x (ffmpeg rubberband, pitch and formants kept), the pauses closed to 0.04–0.10 s: 7.97 s → 5.95 s. "The best thing you can do" on the two-shot at 1.2x (picture too, in sync). "is to be exceptionally good at something" as the Hemant Taneja reel's strips (25.08–26.67 s, measured): seven 274 px upright strips of Buffett, his youth to the meetings, in from the left one every 5 frames, each white as it lands; the line built word by word across them in the serif, each word in on a brief grey box; the strips go left to right one every 3 frames, each white as the office shot takes its place. Then a flash cut a phrase. `edl3.COLD_A8`, `STRIPS`, `prep.strips_frames`, `build_v3.strip_line` |
+| 8 (0:18.25) | "change this font throughout the video to this exact font in which you have written 'Cherry Coke'" | No italics anywhere: every serif word is Termes upright (the "Cherry Coke" type) |
+| 2 (0:18.42) | "way too many different fonts, pick 2 and stick with it throughout" | Two families: Heros (regular, bold) and Termes upright. The bold italic sans, the serif italic, the bold serif of the sums and Instrument Serif (the wall's "trillion-dollar empire", the counters) all take one of the two (`build_v3.CSS_A`, `prep.Counter`'s font). The user's own clips keep their own type |
+| 3 (0:45.25–0:46.78) | "this broll stays for way too long" | The framed ledger only under "A $10,000" (1.03 s), then the papers signed under "investment" and the BERKSHIRE HATHAWAY sign under "in Berkshire" (e_signing), then the mill floor |
+| 4 (0:48.07) | "typography is too simple, no animation, no highlight / emphasis on '1965'" | The user's preset crisis-date-grid's year on the mill floor: from the onset of "1965" the frame is a negative for 4 frames, then 1972 (grey), 1969, 1967, and 1965 held with its glow flaring; "in" set over it as a kicker (`prep.YearRoll`) |
+| 5 (0:50.70) | "the '$600 million' animation would've been better off as a counter" | A counter: a new figure every 3 frames, sharp in place, 27 steps from $10,000 to $600 million, landing on "million"; "worth over" set tight over it |
+| 6 (0:54.00) | "it'd be good if there was a transition here" | "60 years" pushes in with a zoom blur into a white flash (0.20 s), the song question comes back out of it (0.30 s), with a whoosh |
+| 7, 9 (1:18.57) | "too much gap between the two lines"; "make this as rick rubin video font" | "more than" as the Rick Rubin reel's kicker ("won • / nine Grammys"): small Termes, a tenth of the figure's size over "99%", which counts in Termes |
+
+### Shared changes
+
+- **The song question whole** (both versions): "What is your favorite all-time song? Warren?" and "It's undoubtedly,
+  it's My Way." The interviewer's "Warren?" (source 17.62–17.92) sat 19 dB under her question and r3–r7's cut ended at
+  17.85, in the middle of it: it is back, lifted 13 dB, and has its own group. The two voices are Demucs's voice stem
+  (no bed under them).
+- **The sung lines** one line a group: "I did it" / "my way"; "I faced it all" / "and I stood tall" / "and did it" /
+  "my way".
+- **Sound effects** (`tools/sfx8.py` → the real-sfx skill): 220 events on version 2, 200 on version 1 (r7: 120),
+  louder. Every flash cut, strip, typed sum, counter step, year, glitch and title in the user's oracle and mill clips
+  has its sound. A soft cut whoosh plays only where nothing else sounds within 0.3 s.
+
+### Version 1 (the song hook)
+
+`tools/hooks.py song` cuts the r8 render: c_favs and c_myway (0–10.07 s), then the user's oracle clip to "60 years",
+then "Through all of it" to the end: 101.38 s. No music before "Through all of it". The sung line's band fades in the
+hook's last 0.30 s, so the oracle clip's "Warren Buffett" starts on silence.
+
 ## Version M: the one-minute montage
 
 The user on A r7 (6 Dec): a one-minute montage of Buffett speaking, like Metro Media House's Buy Beacons reel

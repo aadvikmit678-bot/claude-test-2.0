@@ -51,7 +51,8 @@ FR = 1 / FPS
 ST = E.START
 A3 = V == "A"                                                   # version A's third round (the user's notes on A r2)
 M3 = V == "M"                                                   # version M: the montage (the user on A r7)
-BGDIR = "bg3m" if M3 else f"bg3a{SUF}" if A3 else "bg3"         # A's scenes are baked on their own (less texture)
+BGDIR = "bg3m" if M3 else f"bg3a8{SUF}" if A3 else "bg3"        # A's scenes are baked on their own (less texture);
+# A r8: assets/bg3a8 (in RAM), its mix assets/audio/mix_v3a8.wav (a link to prep's RAM mix)
 
 
 def at(scene, local):
@@ -250,10 +251,18 @@ COLD = [  # "The best thing you can do is to be exceptionally good at something.
 FAVS = [  # "What is your favorite all-time song?" "It's undoubtedly, it's My Way."
     ("What is / your / favorite / all-time / song?", "l", 640, 200),  # beside his ear and jaw: higher up, his head
                                                           # leans left onto "is" and "favorite" (x 610 by 58.75 in B)
+    ("Warren?", "l", 640, 200),                           # A r8: her "Warren?" (words/favs.json)
     ("It's / undoubtedly,", "l", 660),                    # left of Buffett's close-up
     ("it's / My Way.", "l", 660),
 ]
-FAVS_A = [FAVS[0], FAVS[2]]      # A (note 4 on A r2): "it's undoubtedly" is cut, straight to "it's My Way"
+FAVS_A = FAVS                    # A r8: the question and the answer whole (A r3-r7 cut "it's undoubtedly")
+# A r8 (note 1 on A r6, the cold open fast): "The best thing you can do" on the two-shot as r7 had it, then the
+# strips' line (strip_line), then a group a flash cut, beside his face as r3-r7 placed them on these shots
+PAL_OPEN8 = [("The best / thing", "c", 360, 935), ("you / can do", "c", 360, 935)]
+PAL_OPEN8_B = [("So the / best", "r", 300, 1760), ("investment,", "r", PAL_Y), ("by far,", "r", PAL_Y),
+               ("is anything", "r", 760), ("that / develops", "l", PAL_Y), ("yourself.", "r", 760)]
+STRIP_SIZE = 90          # the strips' line: one line of the serif, white with its glow, centred (Hemant reel 25.1 s)
+STRIP_GLOW = "0 0 7px rgba(255,255,255,0.55),0 0 20px rgba(255,255,255,0.26),0 0 46px rgba(255,255,255,0.11)"
 # A (the user's request on A r2): the cold open starts on Buffett beside Munger, the two heads at the frame's sides, so
 # its first group splits at the cut into the close-up: "The best / thing" on the curtain between them, then "you / can
 # do" beside him at the microphone as before
@@ -313,6 +322,7 @@ M_QUOTES = {   # each group ends where he pauses, where it can: "I was lucky in 
 M_HOLD = dict(hold=0.20, max_lag=0.20, swap=0.12)   # quick speech: each group's last word whole for 0.2 s at least
 # the interviewer's head fills the middle and leans left to x 615: the question left of it (x 160-570)
 M_FAVS = [("What is / your", "l", 600, 160), ("favorite / all-time", "l", 600, 160), ("song?", "l", 600, 160),
+          ("Warren?", "l", 600, 160),
           ("It's undoubtedly", "l", 660, 150), ("it's My Way", "l", 660, 150)]    # r2: his whole answer, left of him
 M_JOB = [("The world", "c", 880), ("is a great movie", "c", 880),   # one line over the three flash clips
          ("to watch", "c", 880),
@@ -383,7 +393,17 @@ RUBIN_IN = dict(opacity=0.45, blur=0.046, low=0.012, glow=1.25, dur=0.32)
 CSS_A = """
 .tk{font-family:"Termes",serif;font-weight:400;font-style:normal;letter-spacing:0.01em;}
 .dot{font-family:"Termes",serif;font-weight:400;font-style:normal;}
+.ti{font-style:normal;letter-spacing:-0.018em;}
+.hbi{font-style:normal;letter-spacing:-0.026em;}
+.tb{font-weight:400;letter-spacing:-0.018em;}
+.ser{font-family:"Termes",serif;font-style:normal;letter-spacing:-0.012em;}
 """
+# A r8 (notes 2 and 8 on A r6: "way too many different fonts, pick 2 and stick with it throughout"; "instead of this
+# italic font that you have put 'drive through' in, change this font throughout the video to this exact font in which
+# you have written 'Cherry Coke'"): two families only, Heros (the sans: regular and bold) and Termes upright (the
+# "Cherry Coke" serif). The italics (the serif's and the bold sans'), the bold serif of the money and Instrument Serif
+# (the wall's "trillion-dollar empire") all take those two, by the overrides above; the counters' figures are Termes
+# too (prep.Counter)
 if A3:
     T.SIZE.update(tk=58, dot=58)
     T.WIDE.update(tk=0.44, dot=0.40)
@@ -531,6 +551,30 @@ class Groups3(T.Groups):
                     self.c.js[i] = rubin_in(m.group(1), serif[m.group(1)], m.group(2), g["is_dark"])
 
 
+def strip_line(c, said, text):
+    """A r8 (note 1 on A r6): the Hemant reel's line over its strips ("He finds a founder building AI", reel 25.1-26.7
+    s): one line of the serif built word by word on each onset, each word in on a brief grey box (the reel's two frames)
+    and a short blur; the line fades as the strips go"""
+    t0, t_out, t1 = (E.START["c_open"] + t for t in E.STRIP_T)
+    words = [(w.rstrip(".,"),) + said.take(w) for w in text.split()]
+    bid = c.uid("b")
+    spans = []
+    for w, t, _ in words:
+        wid, xid = c.uid("w"), c.uid("x")
+        spans.append(f'<span style="position:relative;display:inline-block;margin:0 0.125em;font-size:{STRIP_SIZE}px;">'
+                     f'<span id="{xid}" style="position:absolute;left:-0.06em;right:-0.06em;top:0.16em;bottom:0.04em;'
+                     f'background:rgba(190,190,190,0.40);opacity:0;"></span>'
+                     f'<span id="{wid}" class="t" style="position:relative;font-size:{STRIP_SIZE}px;color:#F6F2EA;'
+                     f'text-shadow:{STRIP_GLOW};opacity:0;">{B.esc(w)}</span></span>')
+        c.js.append(f'tl.set("#{xid}",{{opacity:1}},{c.at(t)});tl.to("#{xid}",{{opacity:0,duration:0.07,'
+                    f'ease:"power1.in"}},{c.at(t + 0.05)});')
+        c.js.append(f'tl.fromTo("#{wid}",{{opacity:0,filter:"blur(6px)"}},{{opacity:1,filter:"blur(0px)",duration:0.12,'
+                    f'ease:"power2.out"}},{c.at(t)});')
+    c.clip(words[0][1], t1, f'<div id="{bid}" style="white-space:nowrap;">{"".join(spans)}</div>', z=40,
+           cls="row c", style=B.place("c", None, 540))
+    c.js.append(f'tl.to("#{bid}",{{opacity:0,duration:0.16,ease:"power1.in"}},{c.at(t_out + 0.04)});')
+
+
 Y_DECADES = 860       # note 24: "for decades" under the headline (a newspaper now, no face)
 WALL_SIZE = 190
 
@@ -624,10 +668,12 @@ def scene_groups(scene, g, vo, job):
             g.add(vo, "@Charlie @Munger", end=scene_end("c_charlie"), y=940, s=1.2)
         else:
             g.add(vo, "@Charlie @Munger", end=scene_end("c_charlie"), y=950, x=1400)   # a name super off his close-up
-    elif scene == "c_stake" and A3:   # the Rubin reel's kicker ("won • / nine Grammys")
-        g.add(vo, "A $10,000 | ~investment | in @Berkshire | ^in / *1965", end=at("c_stake", 3.56))
-        g.add(vo, "grew into a stake | worth over", end=at("c_stake", 6.63), y=730)
-        vo.skip("$600 million")
+    elif scene == "c_stake" and A3:   # A r8: "in 1965" rolls in on the mill floor (prep.YearRoll, notes 3, 4); "worth
+        # over" set tight over the counter as its kicker (notes 5, 7, 9)
+        g.add(vo, "A $10,000 | ~investment | in @Berkshire", end=at("c_stake", 2.0833))
+        vo.skip("in 1965")
+        g.add(vo, "grew into a stake", end=E.COUNTERS["c600"]["t_kick"], y=730)
+        vo.skip("worth over $600 million")
         g.add(vo, "over the next | *60 ~years", end=scene_end("c_stake"))
     elif scene == "c_stake":
         g.add(vo, "A $10,000 | ~investment | in @Berkshire | in *1965", end=at("c_stake", 3.56))
@@ -651,8 +697,12 @@ def scene_groups(scene, g, vo, job):
         g.add(vo, "for ~decades", x=420, y=540)   # the blue wall left of him (2025)
         g.add(vo, "And in the end", end=scene_end("c_same"))
     elif scene == "c_give":
-        g.add(vo, "he !pledged | more than", end=at("c_give", 1.88), y=730)   # above the counter (99%), under the faces
-        vo.skip("99%")
+        if A3:                # A r8 (notes 7, 9 on A r6): "more than" the counter's kicker, tight over "99%"
+            g.add(vo, "he !pledged", end=E.COUNTERS["c99"]["t_kick"], y=730)
+            vo.skip("more than 99%")
+        else:
+            g.add(vo, "he !pledged | more than", end=at("c_give", 1.88), y=730)   # above the counter (99%)
+            vo.skip("99%")
         g.add(vo, f"of his ~fortune | {'^to / ' if A3 else 'to '}*charity | In the last | of his ~letters | "
                   "he !wrote this")
         g.add(vo, "*“Kindness is ~costless", s=1.15)
@@ -680,8 +730,10 @@ END_LINES = [  # A r4 (note 16 on A r3): the song's last lines, each word on its
 MYWAY_LINE = ("I did it my way", (0.03, 0.76, 1.01, 2.08, 2.81), 4.25)   # c_myway's clock ("I" is song 99.22)
 # A r6 (the user on the r5 render: "I want the last part typography to be exactly like our first part", "my" and
 # "way" written separately): the sung lines as the cold open's groups, centred, "my" and "way" each on its own line
-MYWAY_A = [("I did / it", "c", 540), ("my / way", "c", 540)]
-END_A = [("I faced / it all", "c", 540), ("and I / stood tall", "c", 540), ("and did it / my / way", "c", 540)]
+# A r8 (the user on A r7's song hook: "'I did it' should be in one line, 'my way' also should be in one line, not two
+# different lines one below the other"): each sung group one line, the end's last line as two groups
+MYWAY_A = [("I did it", "c", 540), ("my way", "c", 540)]
+END_A = [("I faced it all", "c", 540), ("and I stood tall", "c", 540), ("and did it", "c", 540), ("my way", "c", 540)]
 
 
 class Sung:
@@ -735,7 +787,12 @@ def captions():
         c.write()
         return g, pal
     spec = TEST_TYPE if HOOK == "test" else COLD_A if A3 else COLD
-    pal = palmer(c, cold, "c_open", spec) + palmer(c, fav, "c_favs", FAVS_A if A3 else FAVS)
+    if A3 and HOOK != "test":     # A r8: the cold open fast, the strips' line between its two runs of groups
+        pal = palmer(c, cold, "c_open", PAL_OPEN8, last_end=E.START["c_open"] + E.STRIP_T[0])
+        strip_line(c, cold, "is to be exceptionally good at something.")
+        pal += palmer(c, cold, "c_open", PAL_OPEN8_B) + palmer(c, fav, "c_favs", FAVS_A)
+    else:
+        pal = palmer(c, cold, "c_open", spec) + palmer(c, fav, "c_favs", FAVS_A if A3 else FAVS)
     cold.done()
     fav.done()
     if A3:                    # note 14 on A r2: his calls in the cold open's type, into the cut to Munger
@@ -1068,7 +1125,7 @@ def index(hosts=()):
     with open(p) as f:
         html = f.read()
     html = html.replace('src="assets/bg/', f'src="assets/{BGDIR}/').replace("assets/audio/mix.wav",
-                                                                        f"assets/audio/mix_v3{V.lower()}{SUF}.wav")
+                                                                        f"assets/audio/mix_v3{V.lower()}{'8' if A3 else ''}{SUF}.wav")
     if hosts:                 # A r4: the mill graphic over c_mill's first 3.6 s
         i = html.index('      <audio id="a-mix"')
         html = html[:i] + "\n".join(hosts) + "\n" + html[i:]

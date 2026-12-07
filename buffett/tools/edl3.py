@@ -112,6 +112,30 @@ TEST_A = (258.66, 260.86)
 TEST_CROP = (100, 104, 448, 252)
 COLD_A = [(0.25, "best1", 64.87, 66.14), (1.59, "best1", 67.10, 68.95), (3.65, "best2", 123.82, 125.02),
           (5.08, "best2", 125.98, 126.74), (5.94, "best2", 126.84, 127.80), (6.93, "best2", 128.37, 129.40)]
+# ------------------------------------------------------------------------------------------- version A r8
+# the user's Frame.io notes on A r6 (f.io share of buffett_v3a_60fps_r6, 7 Dec) and their two versions: the
+# favourite-song hook (tools/hooks.py song) and this film, whose cold open note 1 asks to be faster ("The entire section
+# is good, but feels way too slow - can speed up buffet's voice - can increase by making visuals faster"): his voice
+# 1.2x (rubberband, the pitch kept) with its pauses closed to 0.04-0.10 s, and the Hemant Taneja reel's "He finds a
+# founder building AI" (reel 25.08-26.67 s, measured frame by frame): seven upright strips of video, 274 px each, in
+# from the left one every 5 frames (60 fps), each white as it lands; the line built word by word across them in the
+# serif; then the strips go left to right, one every 3 frames, each white as the next shot takes its place. Then the
+# rest of the line on fast flash cuts. (piece start on the film, source, source in, source out)
+OPEN_T = 1.2
+COLD_A8 = [(0.08, "best1", 64.87, 66.00), (1.0717, "best1", 67.12, 68.88), (2.6384, "best2", 123.84, 125.04),
+           (3.6784, "best2", 125.99, 126.74), (4.3334, "best2", 126.84, 127.64), (5.0801, "best2", 128.38, 129.42)]
+OPEN_A8 = 5.95                            # the cut 0.05 s after "yourself"
+STRIP_T = (1.0667, 2.2833, 2.6333)        # the strips: in (on "is"), going from, gone (on "So")
+STRIP_EVERY, STRIP_OUT_EVERY = 5, 3       # frames between strips landing, and between strips going
+STRIPS = [  # (source, source time at the strips' start, centre x in the source frame): his youth to the meetings,
+    # each his face in its strip for the strip's whole time and no burned-in text (checked on the bake's frames)
+    ("becoming", 29.3, 857), ("e_sign", 0.5, 1059), ("archives", 140.0, 643), ("lasting", 560.0, 968),
+    ("lasting", 712.0, 911), ("conversation", 100.0, 840), ("lasting", 640.0, 960)]
+# the song question whole (the user: "'What is your favorite all-time song? Warren' is getting cut and I want that
+# full line where Warren Buffett says 'It's undoubtedly ... it's My Way'"): the interviewer's "Warren?" (source
+# 17.62-17.92, 19 dB under her question in the separated voice) is back and lifted, and so is "It's undoubtedly"
+FAVS_FULL = (15.25, 21.0167)
+WARREN = (17.58, 17.96, 13.0)             # the span lifted (source s) and by how much (dB)
 # ------------------------------------------------------------------------------------------- version M: the montage
 # the user on A r7: "a 1-minute montage video of Warren Buffett, like the starting clip ... him speaking, quotes,
 # interviews", as Metro Media House curated him (reel DgeSFDTT9Ie): the hook is A's cold open to the cut after "good
@@ -185,6 +209,7 @@ NEW_SOURCES = {
     "archives95":   ("new/archives95.mp4", None),     # Charlie Rose 2012, CNBC 2013, Goldman stage 2014, Bloomberg 2016
     "min60":        ("new/min60.mp4", None),          # 60 Minutes: the library interview, the walk with Howard
     "conversation": ("new/conversation.mp4", None),   # the blue-wall interview
+    "life222":      ("src/life222.mp4", None),        # A r8: the strips (him reading at his desk)
     "bfull":        ("new/bfull_mcd.mp4", None),      # Becoming Warren Buffett 203-245 s: the drive-thru (360p)
     "tour_360":     ("new/tour_360.mp4", (40, 0, 512, 288)),   # CNN Money's tour of his office (360p); its bug
                                                                # bottom-right (x 464-624, y 296-319) cropped off
@@ -322,6 +347,41 @@ def scenes_local_a(S, CHARLIE_BAND, b):
     give = [S(s["t0"], s["t1"], "funniest", 287.2, dim=0.5, counter="c99") if (s["src"], s["at"]) == ("cbs560", 406.5)
             else s for s in b["c_give"][1]]
     open_len = OPEN_A_CUTS[-1]
+    # r8 (note 1 on A r6): the cold open fast. The two-shot at his 1.2x for "The best thing you can do" (its picture
+    # 1.2x too, in sync); the Hemant strips for "is to be exceptionally good at something"; then r3's B-roll on a flash
+    # cut a phrase: the office "So the best", "investment", the house "by far", "is anything", "that develops",
+    # "yourself" (each from r7's own framing)
+    broll = {s["src"]: s for s in b["c_open"][1][4:]}
+    nxt = dict(broll["byint"], t0=STRIP_T[2], t1=2.6333 + 0.45, tex=0.35)
+    nxt.pop("bloom_out", None)
+    flash = dict(flash=0.8, tex=0.35)
+    c_open = [
+        S(0.0, STRIP_T[0], "bestthing", COLD_A8[0][2] - COLD_A8[0][0] * OPEN_T, crop=BEST_SHOT["crop"], clean="best",
+          tex=0.35, speed=OPEN_T),
+        S(STRIP_T[0], STRIP_T[2], STRIPS[0][0], STRIPS[0][1], strips=True, out_from=STRIP_T[1], exit_to=nxt, tex=0.35),
+        nxt,
+        dict(broll["becoming"], t0=3.0833, t1=3.6667, **flash),               # "investment"
+        dict(broll["e_house"], t0=3.6667, t1=4.3167, **flash),                # "by far"
+        dict(broll["funniest"], t0=4.3167, t1=5.0667, **flash),               # "is anything"
+        dict(broll["min60"], t0=5.0667, t1=5.5833, full=True, flash=0.8),     # "that develops"
+        dict(broll["life307"], t0=5.5833, t1=OPEN_A8, **flash),               # "yourself"
+    ]
+    for s in c_open:
+        s.pop("bloom_out", None)
+    open_len = OPEN_A8
+    # r8 (note 3: "this broll stays for way too long"): the framed ledger only under "A $10,000", then the papers
+    # signed under "investment" and the mill's BERKSHIRE HATHAWAY sign under "in Berkshire"; the mill floor from the
+    # second "in", where "1965" rolls in (note 4: "no animation, no highlight / emphasis on '1965'": the user's preset
+    # crisis-date-grid's year, the first frames a negative, then 1972, 1969, 1967 and 1965 held, with the glow).
+    # Note 6 ("it'd be good if there was a transition here"): "60 years" zooms through a white flash into the song
+    # question, which comes out of it zooming back
+    stake = b["c_stake"][1]
+    assert (stake[0]["src"], stake[1]["src"]) == ("tour_360", "g_mill"), stake[:2]
+    stake = [S(0.00, 1.0333, "tour_360", 25.0, crop=(40, 0, 512, 288), zoom=(1.0, 1.02), dim=0.55),
+             S(1.0333, 1.5833, "e_signing", 3.4, **z3),
+             S(1.5833, 2.0833, "e_signing", 0.4, **z3),
+             dict(stake[1], t0=2.0833, year="y1965")] + stake[2:]
+    stake[-1] = dict(stake[-1], zout=0.20, bloom_out=0.14)
     if HOOK == "test":
         open_len = snap(TEST_A[1] - TEST_A[0])
         c_open = [S(0.0, open_len, "testing", TEST_A[0], crop=TEST_CROP, tex=0.35, zoom=(1.0, 1.04),
@@ -330,12 +390,14 @@ def scenes_local_a(S, CHARLIE_BAND, b):
         "c_open": (open_len, c_open),
         "c_oracle": (ORACLE_LEN, "clip"),
         "c_who": (WHO_A_LEN, who),
-        # note 4 on A r2: straight from the question to "it's My Way"
-        "c_favs": (snap(FAVS_Q[1] - FAVS_Q[0] + FAVS_A[1] - FAVS_A[0]), [
-            S(0.00, FAVS_Q[1] - FAVS_Q[0], "favs", FAVS_Q[0], bloom_in=0.20, grad=0.55, **z3),
-            S(FAVS_Q[1] - FAVS_Q[0], snap(FAVS_Q[1] - FAVS_Q[0] + FAVS_A[1] - FAVS_A[0]), "favs", FAVS_A[0],
-              zoom=(1.0, 1.05), focus=(0.5, 0.4), bloom_out=0.12),
+        # r8: the question and the answer whole ("song? Warren?" and "It's undoubtedly, it's My Way"), the clip's own
+        # cut at 17.985 from her to him; in out of note 6's zoom through the white
+        "c_favs": (snap(FAVS_FULL[1] - FAVS_FULL[0]), [
+            S(0.00, 2.7333, "favs", FAVS_FULL[0], bloom_in=0.20, zin=0.30, grad=0.55, **z3),
+            S(2.7333, snap(FAVS_FULL[1] - FAVS_FULL[0]), "favs", 17.9833, zoom=(1.0, 1.05), focus=(0.5, 0.4),
+              bloom_out=0.12),
         ]),
+        "c_stake": (b["c_stake"][0], stake),
         # r4 (notes 4, 5): "The world" on the walk, then "is a", "great", "movie", "to watch" each on a clip of another
         # year in on the soft flash and its click; the rest of the job clip JOB_SHIFT sooner
         "c_job": (snap(11.30 - JOB_SHIFT), [
@@ -578,13 +640,15 @@ def apply(g):
     cold_pieces = [(c0 + 0.25, "best1", 64.87, 66.14), (c0 + 1.59, "best1", 67.10, 68.95),
                    (c0 + 3.65, "best2", 123.82, 125.02), (c0 + 5.08, "best2", 125.98, 126.74),
                    (c0 + 5.91, "best2", 126.84, 127.80), (c0 + 6.93, "best2", 128.37, 129.55)]
-    if V == "A":            # r4: piece 5 joins piece 4's picture; the last ends with "yourself" (note 1)
-        cold_pieces = [(c0 + t, n, a, b) for t, n, a, b in COLD_A]
+    tempo = 1.0
+    if V == "A":            # r8 (note 1 on A r6): his six phrases at 1.2x, the pauses closed
+        cold_pieces = [(c0 + t, n, a, b) for t, n, a, b in COLD_A8]
+        tempo = OPEN_T
         if HOOK == "test":
-            cold_pieces = [(c0, "test", TEST_A[0], TEST_A[1])]
+            cold_pieces, tempo = [(c0, "test", TEST_A[0], TEST_A[1])], 1.0
     elif V == "M":          # the hook: to "good at something"
         cold_pieces = [(c0 + t, n, a, b) for t, n, a, b in COLD_A[:2]]
-    cold_open = [[(w["text"], at + w["src_start"] - a, at + w["src_end"] - a) for w in _words(n)
+    cold_open = [[(w["text"], at + (w["src_start"] - a) / tempo, at + (w["src_end"] - a) / tempo) for w in _words(n)
                   if a <= w["src_start"] < b] for at, n, a, b in cold_pieces]
     favs_at = start["c_favs"]
 
@@ -604,7 +668,7 @@ def apply(g):
             out += [(t, a, b, "cold") for t, a, b in p]
         for w in _words("favs"):
             s0, s1 = w["src_start"], w["src_end"]
-            if V == "A":                                 # note 4: "It's undoubtedly," cut (M r2: back in)
+            if V == "A" and False:                       # note 4: "It's undoubtedly," cut (A r8, M r2: back in)
                 if s0 < FAVS_Q[1]:
                     out.append((w["text"], favs_at + s0 - FAVS_Q[0], favs_at + s1 - FAVS_Q[0], "favs"))
                 elif s0 >= FAVS_A[0]:
@@ -636,20 +700,46 @@ def apply(g):
         "c99": dict(values=["1%", "12%", "31%", "52%", "70%", "83%", "91%", "96%", "98%", "99%"],
                     suffix="", t_land=vo_film(49.03) - 0.03, cy=900, size=200),
     }
+    if V == "A":            # r8 (notes 2, 5, 7, 9 on A r6): the figures in the serif of the captions (Termes, the
+        # "Cherry Coke" type), counting: a new figure every 3 frames, sharp, each a step on from the last, landing on
+        # the spoken figure; the words before each figure set tight over it as the Rick Rubin reel's kicker ("won • /
+        # nine Grammys"): "worth over", "more than"
+        def onset(word, after):
+            return next(vo_film(w["src_start"]) for w in _words("vo")
+                        if w["text"].strip(".,").lower() == word and w["src_start"] >= after)
+        counters["c600"].update(
+            values=["$10,000", "$14,000", "$22,000", "$35,000", "$60,000", "$100,000", "$180,000", "$320,000",
+                    "$550,000", "$1 million", "$2 million", "$4 million", "$8 million", "$15 million", "$27 million",
+                    "$45 million", "$75 million", "$120 million", "$180 million", "$260 million", "$340 million",
+                    "$420 million", "$490 million", "$540 million", "$575 million", "$595 million", "$600 million"],
+            step=3, tick=True, font="termes", size=190, kicker="worth over", t_kick=onset("worth", 27.0))
+        counters["c99"].update(
+            values=["1%", "4%", "9%", "15%", "22%", "30%", "38%", "46%", "54%", "61%", "68%", "74%", "80%", "85%",
+                    "89%", "92%", "95%", "97%", "98%", "99%"],
+            step=3, tick=True, font="termes", size=210, kicker="more than", t_kick=onset("more", 46.0))
+    years = {}
+    if V == "A":            # r8 (note 4): "in 1965" as the preset crisis-date-grid's year (its frame by frame, 60 fps)
+        y_src = next(w["src_start"] for w in _words("vo") if w["text"].startswith("1965"))
+        y_on = vo_film(y_src)
+        in_on = vo_film(max(w["src_start"] for w in _words("vo") if w["text"] == "in" and w["src_start"] < y_src))
+        years["y1965"] = dict(t_on=y_on, t_kick=in_on, kicker="in", size=250, cy=545,
+                              seq=[(4, "1965", "neg"), (6, "1972", "grey"), (4, "1969", ""), (4, "1967", ""),
+                                   (0, "1965", "hold")])
     for key, scene in (() if V == "M" else (("c600", "c_stake"), ("c99", "c_give"))):
         counters[key]["t0"], counters[key]["t1"] = run(scene, key)
     if V == "A":
         del counters["c150"]                             # the user's clip has its own $150 billion
 
     ch = start.get("c_charlie")
-    dialogue = [(at, "test_voc" if n == "test" else "bestthing", a, b, 0.0, 1.0) for at, n, a, b in cold_pieces]
+    dialogue = [(at, "test_voc" if n == "test" else "bestthing", a, b, 0.0, tempo) for at, n, a, b in cold_pieces]
     dialogue += [(job_at, "job_voc", JOB_IN, JOB_OUT, 0.0, JOB_TEMPO)]
     if V == "M":            # the song question's two voices without the clip's room and bed; the six quotes
         dialogue += [(favs_at, "favs_voc", 15.25, 20.95, 0.0, 1.0)]    # r2: the whole answer, "It's undoubtedly"
         dialogue += [(at, key, a, b, 0.0, 1.0) for at, key, a, b in quote_pieces]
     elif V == "A":
-        dialogue += [(favs_at, "favs", FAVS_Q[0], FAVS_Q[1], 0.0, 1.0),
-                     (favs_at + FAVS_Q[1] - FAVS_Q[0], "favs", FAVS_A[0], 20.95, 0.0, 1.0)]
+        # r8: the two voices alone (Demucs's voice stem; no bed under them, as the user asked for the first part),
+        # whole, "Warren?" lifted (prep.build_audio_v3, WARREN)
+        dialogue += [(favs_at, "favs_voc", FAVS_FULL[0], 20.95, 0.0, 1.0)]
         dialogue += [(ch + t, "charlie_voc", a, b, 0.0, 1.0) for t, a, b in CH_AUDIO]
     else:
         dialogue += [(favs_at, "favs", 15.25, 20.95, 0.0, 1.0), (ch, "charlie_voc", 2.0, 6.0833, 0.0, 1.0)]
@@ -682,8 +772,10 @@ def apply(g):
     g.update(
         V3=V, ORDER=order, START=start, SCENES=scenes, TOTAL=total, VO_PIECES=vo_pieces, JOB_AT=job_at,
         JOB_IN=JOB_IN, JOB_OUT=JOB_OUT, JOB_TEMPO=JOB_TEMPO, vo_film=vo_film, job_film=job_film,
-        film_words=film_words, COLD_OPEN=cold_open, COUNTERS=counters, DIALOGUE=dialogue, CHARLIE_T0=ch,
+        film_words=film_words, COLD_OPEN=cold_open, COUNTERS=counters, YEARS=years, DIALOGUE=dialogue, CHARLIE_T0=ch,
         HOOK=HOOK, QUOTE_PIECES=quote_pieces, END_M=END_M, MUSIC3=music, WALLS=WALLS, WALL_EVERY=WALL_EVERY, MW_SHIFT=mw_shift, MW_FACED_FILM=faced,
         MW_P2_END=faced - 0.53, MW_CODA_FILM=faced + 12.24, TEX=TEX, CH_MUNGER=munger, ORACLE_SRC=ORACLE_SRC,
         ORACLE_DROP=ORACLE_DROP, MG_T=MG_T, MG_END=MG_END, MILL_AT=MILL_AT, MILL_SPEED=MILL_SPEED,
+        STRIPS=STRIPS, STRIP_T=STRIP_T, STRIP_EVERY=STRIP_EVERY, STRIP_OUT_EVERY=STRIP_OUT_EVERY, WARREN=WARREN,
+        OPEN_T=OPEN_T,
     )

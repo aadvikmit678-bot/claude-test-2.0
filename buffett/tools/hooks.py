@@ -1,4 +1,13 @@
-"""Version A r7's two hook versions (the user on r6), cut from A r7's render, its stems and its sound-effects sheet.
+"""Version A's hook versions, cut from version A's render, its stems and its sound-effects sheet.
+
+A r8 (the user on 7 Dec: "I want you to make two versions: with the 'What is your favorite all-time song' opening, and
+one that I have uploaded in the frame ... The rest of the video will be completely the same for both"): version 2 is
+the r8 film itself (the cold open made fast); version 1 is "song" below, cut from the r8 render: the song question
+whole ("song? Warren?" and "It's undoubtedly, it's My Way"), the sung "I did it my way" in one-line groups, then
+"Warren Buffett was the greatest investor" on, "60 years" into "Through all of it". No music in the first part (the
+user: "Don't put any BGM in the first part"): the sung line's band fades in the hook's last 0.30 s, so the oracle
+clip's "Warren" comes in clear; My Way's instrumental is back from "Through all of it", as the film has it there.
+Its sound effects are tools/sfx8.py's sheet on its own clock ("song"). The descriptions below are r7's.
 
   test  "Testing. One million, two million." (Buffett's mic check at the Terry College, written "Testing / 1 million /
         2 million" in the cold open's type) in place of the cold open, then straight to "Warren Buffett was the greatest

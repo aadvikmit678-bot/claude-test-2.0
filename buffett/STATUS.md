@@ -1,4 +1,15 @@
-# Warren Buffett film: where it stands (6 Dec 2026)
+# Warren Buffett film: where it stands (7 Dec 2026)
+
+- **Version A r8, two versions** (the user on 7 Dec; V3_PLAN.md, "Version A, eighth round"):
+  - version 2 is `buffett_v3a/` itself (107.33 s): the cold open at 1.2x on the Hemant strips, the Frame.io notes on
+    r6 applied (two type families, the shorter ledger B-roll, the 1965 year roll, the counters, the zoom into the song
+    question, the Rubin kicker over 99%), the song question whole, the sung lines one line a group;
+  - version 1 (101.38 s) is `tools/hooks.py song` on version 2's render: the song question and "I did it my way"
+    first, no music until "Through all of it";
+  - both with `tools/sfx8.py`'s sound effects (220 and 200 events) through the real-sfx skill, its odd picks
+    swapped by `tools/sfx8_fix.py`;
+  - the four changed scenes are baked into `assets/bg3a8/` (RAM, linked; the other eight copied from `bg3a/`), the
+    mix is `assets/audio/mix_v3a8.wav` (RAM, linked). Renders are made from a RAM mirror of the project.
 
 - **Version 3, two cuts.** Every Frame.io note on version 2 (all 26) is in both projects. Version A has also had a
   third and a fourth round.

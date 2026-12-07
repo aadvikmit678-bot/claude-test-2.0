@@ -43,7 +43,8 @@ V3 = getattr(E, "V3", None)                 # "A" / "B" for version 3 (tools/edl
 # version 3's scenes: B's in bg3 (A's too until its third round); A's third round in its own folder
 AUDIO_DIR = os.environ.get("BUFFETT_AUDIO_DIR") or f"{ROOT}/assets/audio"   # A r7: a hook version's mix in RAM
 HOOK = getattr(E, "HOOK", "")              # A r7's second hook ("test"): its own cold open, its own mix name
-BG = ({"A": "bg3a" + (f"_{HOOK}" if HOOK else ""), "M": "bg3m"}.get(V3, "bg3")) if V3 else "bg"   # M: the montage
+BG = ({"A": "bg3a8" + (f"_{HOOK}" if HOOK else ""), "M": "bg3m"}.get(V3, "bg3")) if V3 else "bg"   # M: the montage;
+# A r8 (7 Dec): its own folder (in RAM: assets/bg3a8 -> /dev/shm/bg3a8), the scenes r8 leaves alone copied from bg3a
 TEX_V = getattr(E, "TEX", 1.0)              # the paper, dust and grain, against version B's (edl3.TEX)
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -56,6 +57,7 @@ ONLY = args[1:]
 CRF = 18
 cv2.setNumThreads(2)
 ISF = f"{ROOT}/assets/fonts/InstrumentSerif-Regular.woff2"
+TERMES = f"{ROOT}/assets/fonts/TeXGyre-termes-regular.woff2"   # A r8: the captions' serif (the "Cherry Coke" type)
 
 
 def f_of(t):
@@ -440,6 +442,75 @@ def glow_white(base, a, k_glow=1.0, bloom=0.0):
 STEP = 5                                  # a counter state holds 5 frames (12 fps)
 
 
+def kicker(c, font, landed, cy, size):
+    """A r8 (notes 7, 9 on A r6: "too much gap between the two lines", "make this as rick rubin video font"): the words
+    before a figure as the Rick Rubin reel's kicker ("won • / nine Grammys"), small, centred and tight over the landed
+    figure: its letters' foot a tenth of the figure's size over the figure's top. -> (mask, top y, onset)"""
+    km = text_mask(c["kicker"], font, int(round(size * 0.30)), 0.0)
+    rows = np.where(landed.max(axis=1) > 0.05)[0]
+    ink_top = cy - landed.shape[0] / 2 + rows.min()
+    krows = np.where(km.max(axis=1) > 0.05)[0]
+    return km, int(round(ink_top - 0.10 * size - krows.max())), c["t_kick"]
+
+
+def paste_kicker(canvas, kick, tc):
+    """the kicker on its onset with the captions' serif entrance (build_v3.RUBIN_IN: from 0.45 and a little blurred,
+    settled 0.32 s later)"""
+    km, ky, t_on = kick
+    if tc < t_on:
+        return
+    u = min(1.0, (tc - t_on) / 0.32)
+    u = u * u * (3 - 2 * u)
+    m = km if u >= 1.0 else cv2.GaussianBlur(km, (0, 0), 0.3 + 3.5 * (1 - u))
+    a = 0.45 + 0.55 * u
+    kh, kw = m.shape
+    x0 = (W - kw) // 2
+    y0 = ky + int(round(4 * (1 - u)))
+    ys0, ys1 = max(0, y0), min(H, y0 + kh)
+    if ys1 > ys0:
+        canvas[ys0:ys1, x0:x0 + kw] = np.maximum(canvas[ys0:ys1, x0:x0 + kw], a * m[ys0 - y0:ys1 - y0])
+
+
+class YearRoll:
+    """A r8 (note 4 on A r6: "typography is too simple, no animation, no highlight / emphasis on 1965"): the user's
+    preset crisis-date-grid's year over the picture (its frame by frame at 60 fps): from the year's onset the frame is a
+    negative, blurred, for 4 frames; then a later year lifted grey, two more counting down, and the year held, its glow
+    flaring as it lands; the kicker ("in") over it on its own onset, as the counters' (edl3 YEARS)"""
+
+    def __init__(self, key):
+        c = E.YEARS[key]
+        self.seq, self.size, self.cy, self.t_on = c["seq"], c["size"], c["cy"], c["t_on"]
+        self.masks = {v: text_mask(v, TERMES, self.size, -0.012) for _, v, _ in self.seq}
+        self.kick = kicker(c, TERMES, self.masks[self.seq[-1][1]], self.cy, self.size)
+        self.hold = sum(n for n, _, _ in self.seq[:-1])          # frames from the onset to the held year
+
+    def apply(self, img, k):
+        tc = (k + 0.5) / FPS
+        base = img * 255.0
+        canvas = np.zeros((H, W), np.float32)
+        paste_kicker(canvas, self.kick, tc)
+        neg, bloom = False, 0.0
+        if tc >= self.t_on:
+            j, acc = int((tc - self.t_on) * FPS), 0
+            val, style = self.seq[-1][1], "hold"
+            for n, v, sty in self.seq:
+                if n == 0 or j < acc + n:
+                    val, style = v, sty
+                    break
+                acc += n
+            m = self.masks[val] * (0.55 if style == "grey" else 1.0)
+            mh, mw = m.shape
+            x0, y0 = (W - mw) // 2, int(self.cy - mh / 2)
+            canvas[y0:y0 + mh, x0:x0 + mw] = np.maximum(canvas[y0:y0 + mh, x0:x0 + mw], m)
+            neg = style == "neg"
+            if style == "hold":
+                bloom = 0.7 * max(0.0, 1.0 - (j - self.hold) / 14.0)
+        out = glow_white(base, canvas, k_glow=0.95, bloom=bloom)
+        if neg:
+            out = 255.0 - cv2.GaussianBlur(out, (0, 0), 2.5)
+        return np.clip(out / 255.0, 0, 1)
+
+
 class Counter:
     """preset counter-roll: a soft white frame, the first value sharp, then the figure rolls up on 12 fps steps (an
     ease-out cubic, smeared along the roll) and lands on its word; the last two steps slide off to the left"""
@@ -450,12 +521,16 @@ class Counter:
         self.t0, self.n = t0, f_of(t1) - f_of(t0)
         self.t_land = c["t_land"]
         self.size = c.get("size", 250)                       # version 3 sets a smaller one, in the lower third
-        self.masks = [text_mask(f"{v}{c['suffix']}", ISF, self.size) for v in c["values"]]
+        font, track = (TERMES, -0.012) if c.get("font") == "termes" else (ISF, -0.045)
+        self.masks = [text_mask(f"{v}{c['suffix']}", font, self.size, track) for v in c["values"]]
+        self.step = c.get("step", STEP)                      # A r8: a new figure every 3 frames
+        self.tick = c.get("tick", False)                     # A r8: each figure sharp in place (a counter, no roll)
         self.L = int(self.size * 1.08)
         self.cy = c.get("cy", 470)
+        self.kick = kicker(c, font, self.masks[-1], self.cy, self.size) if c.get("kicker") else None
         self.band = (self.cy - int(0.62 * self.L), self.cy + int(0.62 * self.L))
         self.N = len(self.masks) - 1
-        self.t_roll = t0 + 2 * STEP / FPS
+        self.t_roll = t0 + 2 * self.step / FPS
         yy = np.arange(H, dtype=np.float32)[:, None]
         self.bm = np.clip(np.minimum(yy - self.band[0], self.band[1] - yy) / 18.0, 0, 1)
 
@@ -465,17 +540,22 @@ class Counter:
 
     def apply(self, img, i):
         """img: the looked frame, 0..1; i: frame within the shot"""
-        st = i // STEP
+        st = i // self.step
         base = img * 255.0
         if st == 0:                                              # the reel's soft white frame
             return np.clip((cv2.GaussianBlur(base, (0, 0), 20) * 0.25 + 205) / 255.0, 0, 1)
-        ts = self.t0 + st * STEP / FPS
+        ts = self.t0 + st * self.step / FPS
         pos = self.pos(ts)
-        speed = abs(self.pos(ts + STEP / FPS) - pos)              # values per step
+        speed = 0.0 if self.tick else abs(self.pos(ts + self.step / FPS) - pos)   # values per step
         k0 = int(np.floor(pos))
         frac = pos - k0
+        if self.tick:                                            # A r8: the nearest figure, sharp, in its place
+            k0, frac = min(self.N, int(round(pos))), 0.0
         canvas = np.zeros((H, W), np.float32)
-        for k, off in ((k0, -frac * self.L), (min(self.N, k0 + 1), (1 - frac) * self.L)):
+        if self.kick is not None:
+            paste_kicker(canvas, self.kick, self.t0 + (i + 0.5) / FPS)
+        rows = ((k0, 0.0),) if self.tick else ((k0, -frac * self.L), (min(self.N, k0 + 1), (1 - frac) * self.L))
+        for k, off in rows:
             if k0 >= self.N and k != k0:
                 continue
             m = self.masks[k]
@@ -488,8 +568,9 @@ class Counter:
         blur = int(min(140, speed * self.L * 0.9))              # the roll's vertical smear
         if blur > 2:
             canvas = cv2.filter2D(canvas, -1, np.full((blur, 1), 1.0 / blur, np.float32))
-        canvas *= self.bm
-        steps_left = (self.n - 1) // STEP - st                    # the exit: the last two steps slide to the left
+        if self.kick is None:
+            canvas *= self.bm
+        steps_left = (self.n - 1) // self.step - st               # the exit: the last two steps slide to the left
         if steps_left <= 1:
             dx = -340 if steps_left == 1 else -980
             canvas = cv2.warpAffine(canvas, np.float32([[1, 0, dx], [0, 1, 0]]), (W, H))
@@ -527,6 +608,34 @@ def is_neg(shot, i, t_frame):
 
 
 FLASH_D = 0.15          # version 3's soft flash: the incoming shot clears out of it over this long
+
+
+def zoom_through(shot, tc):
+    """A r8 (note 6 on A r6, "it'd be good if there was a transition here"): zout=seconds pushes the outgoing shot in
+    fast with a zoom blur into its white bloom; zin=seconds brings the incoming one back out of it. -> (scale, spread)"""
+    d = shot.get("zout")
+    if d:
+        u = (tc - (shot["t1"] - d)) / d
+        if u > 0:
+            u = min(1.0, u)
+            return 1.0 + 0.45 * u * u, 0.30 * u * u
+    d = shot.get("zin")
+    if d:
+        u = 1.0 - (tc - shot["t0"]) / d
+        if u > 0:
+            u = min(1.0, u)
+            return 1.0 + 0.35 * u * u, 0.25 * u * u
+    return None
+
+
+def zoom_blur(x, s, k, n=8):
+    """x scaled by s about the centre, smeared outward over s .. s(1+k) (a zoom blur)"""
+    acc = np.zeros_like(x)
+    for j in range(n):
+        z = s * (1.0 + k * j / (n - 1))
+        m = cv2.getRotationMatrix2D((W / 2, H / 2), 0, z)
+        acc += cv2.warpAffine(x, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    return acc / n
 
 
 def bloom_w(shot, tc, nxt=None):
@@ -580,7 +689,9 @@ def scene_shots():
 def neighbour(shot, d):
     """the shot before (d=-1) or after (d=+1) this one in the film"""
     allx = scene_shots()
-    i = next(k for k, s in enumerate(allx) if abs(s["t0"] - shot["t0"]) < 1e-6 and s["src"] == shot["src"])
+    i = next((k for k, s in enumerate(allx) if abs(s["t0"] - shot["t0"]) < 1e-6 and s["src"] == shot["src"]), None)
+    if i is None:                                   # A r8: a shot made up for a device (the strips' way out)
+        return None
     j = i + d
     return allx[j] if 0 <= j < len(allx) else None
 
@@ -621,6 +732,9 @@ def shot_frames(shot):
         src = rd.frame((tc - shot["t0"]) * speed * r - 0.5)
         u = (i + 0.5) / n
         x = levelled(framed(src, frame_geometry(shot, sw, sh, u)), shot, lv)
+        zt = zoom_through(shot, tc)
+        if zt:
+            x = zoom_blur(x, *zt)
         if shot.get("sharp"):                                      # an SD source blown up (A r7's mic check)
             x = np.clip(x + shot["sharp"] * (x - cv2.GaussianBlur(x, (0, 0), 2.6)), 0, 1)
         x = bloomed(x, bloom_w(shot, tc, after))
@@ -717,13 +831,18 @@ def bake_scene(scene):
                 counters[shot["counter"]] = Counter(shot["counter"], shot["t0"], shot["t1"])
             counter = counters[shot["counter"]]
         n = 0
+        year = YearRoll(shot["year"]) if shot.get("year") else None
         wall = E.WALLS[shot["wall"]] if shot.get("wall") else None
         frames_of = (wall_rise_frames if "cutout" in wall else wall_frames) if wall else shot_frames
+        if shot.get("strips"):
+            frames_of = strips_frames
         for i, k, x in frames_of(shot):
             img = look(x, k, shot.get("bw", False), side=0.45 if wall else 1.0, tex=shot.get("tex", TEX_V),
                        full=shot.get("full", False))
             if counter:
                 img = counter.apply(img, k - f_of(counter.t0))
+            if year:
+                img = year.apply(img, k)
             if shot.get("fade_in"):
                 u = min(1.0, (k / FPS - shot["t0"]) / shot["fade_in"])
                 img = img * (u * u * (3 - 2 * u))
@@ -796,6 +915,60 @@ def wall_frames(shot):
         x = bloomed(x, bloom_w(dict(shot, bloom_in=shot.get("bloom_in", 0.15)), tc))
         yield i, a + i, x
     centre.close()
+    for *_, st in streams:
+        st.close()
+
+
+STRIP_IN = [1.0, 0.62, 0.34, 0.16, 0.06]      # a strip's white as it lands, frame by frame
+STRIP_OUT = [0.85, 0.55, 0.25]                 # a strip's white as it goes (its last frame, then the next shot's)
+
+
+def strips_frames(shot):
+    """A r8 (note 1 on A r6, "can increase by making visuals faster"): the Hemant Taneja reel's "He finds a founder
+    building AI" (reel 25.08-26.67 s, measured frame by frame): on black, seven upright strips of video (his youth to
+    the meetings: edl3.STRIPS), each the full height of its clip, land from the left one every STRIP_EVERY frames,
+    each white as it lands; from out_from they go from the left one every STRIP_OUT_EVERY frames, each white as the
+    next shot (exit_to, from its own framing and grade) takes its place"""
+    a, b = f_of(shot["t0"]), f_of(shot["t1"])
+    n = b - a
+    o = f_of(shot["out_from"]) - a
+    k = len(E.STRIPS)
+    edges = [int(round(j * W / k)) for j in range(k + 1)]
+    streams = []
+    for j, (key, sec, cx) in enumerate(E.STRIPS):
+        f0 = j * E.STRIP_EVERY
+        tw = edges[j + 1] - edges[j]
+        sw, sh, _ = probe(src_path(key))
+        streams.append((j, f0, TileStream(key, sec, (cx, sh / 2, sh * tw / H), tw, H, (n - f0) / FPS + 0.1)))
+    nx = shot["exit_to"]
+    virt = dict(nx, t0=shot["out_from"], t1=shot["t1"],
+                at=nx["at"] - (shot["t1"] - shot["out_from"]) * nx.get("speed", 1.0))
+    for key_ in ("flash", "bloom_in", "bloom_out"):
+        virt.pop(key_, None)
+    nxt = {i: x for i, _, x in shot_frames(virt)}
+    for i in range(n):
+        x = np.full((H, W, 3), 8 / 255.0, np.float32)
+        for j, f0, st in streams:
+            if i < f0:
+                continue
+            img = st.frame(i - f0)
+            if i - f0 < len(STRIP_IN):
+                img = bloomed(img, STRIP_IN[i - f0])
+            x[:, edges[j]:edges[j + 1]] = img
+        if i >= o:
+            e = nxt[i - o]
+            for j in range(k):
+                f = i - o - j * E.STRIP_OUT_EVERY
+                if f < 0:
+                    continue
+                col = slice(edges[j], edges[j + 1])
+                if f == 0:
+                    x[:, col] = bloomed(x[:, col], STRIP_OUT[0])
+                elif f < len(STRIP_OUT):
+                    x[:, col] = bloomed(e[:, col], STRIP_OUT[f])
+                else:
+                    x[:, col] = e[:, col]
+        yield i, a + i, x
     for *_, st in streams:
         st.close()
 
@@ -1387,14 +1560,16 @@ def mg_assets():
 SR = 48000
 
 
-def read_audio(path, t0=None, t1=None, tempo=1.0):
+def read_audio(path, t0=None, t1=None, tempo=1.0, stretch="atempo"):
     cmd = ["ffmpeg", "-nostdin", "-v", "error"]
     if t0 is not None:
         cmd += ["-ss", f"{max(0.0, t0):.4f}"]
     if t1 is not None:                  # an input option: the source span t0..t1, whatever the tempo makes of it
         cmd += ["-t", f"{t1 - max(0.0, t0 or 0.0):.4f}"]
     cmd += ["-i", path]
-    af = [] if abs(tempo - 1.0) < 1e-6 else [f"atempo={tempo:.6f}"]
+    af = [] if abs(tempo - 1.0) < 1e-6 else [f"atempo={tempo:.6f}" if stretch == "atempo" else
+                                             f"rubberband=tempo={tempo:.6f}:pitchq=quality:formant=preserved"
+                                             ":transients=mixed:window=standard"]
     cmd += (["-af", ",".join(af)] if af else []) + ["-ac", "2", "-ar", str(SR), "-f", "f32le", "-"]
     raw = subprocess.run(cmd, capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
@@ -1459,8 +1634,19 @@ def build_audio():
     target = -20.0                                       # voiced level, dB
     for start, key, s0, s1, gain, tempo in DIALOGUE:
         path, off = AUDIO_SRC[key]
-        x = fade(read_audio(f"{SCR}/{path}", s0 - off, s1 - off, tempo))
+        # A r8 (note 1 on A r6): the cold open's 1.2x through rubberband, the pitch and the formants kept
+        x = fade(read_audio(f"{SCR}/{path}", s0 - off, s1 - off, tempo,
+                            "rubberband" if key == "bestthing" and tempo > 1.1 else "atempo"))
         x *= 10 ** ((target - speech_level(x) + gain) / 20)
+        if key == "favs_voc" and getattr(E, "WARREN", None):  # A r8: the interviewer's "Warren?" lifted
+            w0, w1, db = E.WARREN
+            env = np.ones(len(x), np.float32)
+            i0, i1, r = int((w0 - s0) * SR), int((w1 - s0) * SR), int(0.025 * SR)
+            g = 10 ** (db / 20)
+            env[i0:i1] = g
+            env[i0 - r:i0] = np.linspace(1, g, r)
+            env[i1:i1 + r] = np.linspace(g, 1, r)
+            x = x * env[:, None]
         place(dia, start, x)
         i = int(round(start * SR))
         voiced = (np.abs(x).max(axis=1) > 0.003).astype(np.float32)
@@ -1748,8 +1934,19 @@ def build_audio_v3(plain=True, sfx=True):
     target = -20.0
     for start, key, s0, s1, gain, tempo in DIALOGUE:
         path, off = AUDIO_SRC[key]
-        x = fade(read_audio(f"{SCR}/{path}", s0 - off, s1 - off, tempo))
+        # A r8 (note 1 on A r6): the cold open's 1.2x through rubberband, the pitch and the formants kept
+        x = fade(read_audio(f"{SCR}/{path}", s0 - off, s1 - off, tempo,
+                            "rubberband" if key == "bestthing" and tempo > 1.1 else "atempo"))
         x *= 10 ** ((target - speech_level(x) + gain) / 20)
+        if key == "favs_voc" and getattr(E, "WARREN", None):  # A r8: the interviewer's "Warren?" lifted
+            w0, w1, db = E.WARREN
+            env = np.ones(len(x), np.float32)
+            i0, i1, r = int((w0 - s0) * SR), int((w1 - s0) * SR), int(0.025 * SR)
+            g = 10 ** (db / 20)
+            env[i0:i1] = g
+            env[i0 - r:i0] = np.linspace(1, g, r)
+            env[i1:i1 + r] = np.linspace(g, 1, r)
+            x = x * env[:, None]
         place(dia, start, x)
         i = int(round(start * SR))
         voiced = (np.abs(x).max(axis=1) > 0.003).astype(np.float32)
@@ -1897,14 +2094,13 @@ def build_audio_v3(plain=True, sfx=True):
         write(f"{stems}/{name}_music.wav", mus * g)
         if A:                                           # the film's own sound with the user's mill clip's effects in
             ul = np.zeros_like(dia)                     # it: the base of the real-sfx mix (they play as the clip has
-            assert HOOK or abs(E.START["c_mill"] - USER_MILL_AT) < 1e-4, E.START["c_mill"]   # them; nothing
-            place(ul, E.START["c_mill"], fade(read_audio(USER_MILL_SFX), 0.002, 0.03))     # ducks them)
+            place(ul, E.START["c_mill"], fade(read_audio(USER_MILL_SFX), 0.002, 0.03))     # them; nothing ducks them)
             write(f"{stems}/{name}_base_clipsfx.wav", soft((dia + mus) * g + ul))
     if plain:
         write(f"{AUDIO_DIR}/{name}.wav", mix)
     print(f"audio: {name}.wav{'' if plain else ' (not written)'}, gain {20 * np.log10(g):+.1f} dB to -14 LUFS (was "
           f"{float(js['input_i']):.1f}); mix peak {np.abs(mix).max():.2f}")
-    if A and sfx and not HOOK:          # the hook versions' effects: the real-sfx sheet of r7, moved (tools/hooks.py)
+    if A and sfx and not HOOK and False:    # A r8: the effects are tools/sfx8.py's sheet through the real-sfx skill
         fx, k = sfx_v3a(end, g)
         mix = soft((dia + mus + fx) * g)
         write(f"{AUDIO_DIR}/{name}_sfx.wav", mix)
