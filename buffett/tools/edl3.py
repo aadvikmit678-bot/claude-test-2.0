@@ -121,11 +121,38 @@ COLD_A = [(0.25, "best1", 64.87, 66.14), (1.59, "best1", 67.10, 68.95), (3.65, "
 # from the left one every 5 frames (60 fps), each white as it lands; the line built word by word across them in the
 # serif; then the strips go left to right, one every 3 frames, each white as the next shot takes its place. Then the
 # rest of the line on fast flash cuts. (piece start on the film, source, source in, source out)
-OPEN_T = 1.2
-COLD_A8 = [(0.08, "best1", 64.87, 66.00), (1.0717, "best1", 67.12, 68.88), (2.6384, "best2", 123.84, 125.04),
-           (3.6784, "best2", 125.99, 126.74), (4.3334, "best2", 126.84, 127.64), (5.0801, "best2", 128.38, 129.42)]
-OPEN_A8 = 5.95                            # the cut 0.05 s after "yourself"
-STRIP_T = (1.0667, 2.2833, 2.6333)        # the strips: in (on "is"), going from, gone (on "So")
+OPEN_T = 1.0     # A r9 (the user on r8: "Don't increase the speed, just keep the speed normal"): his own pace, with
+# r8's pauses kept closed (each gap as r8 had it); r8's 1.2x times are mapped onto this clock by o8()
+_T8 = 1.2
+_COLD8 = [(0.08, "best1", 64.87, 66.00), (1.0717, "best1", 67.12, 68.88), (2.6384, "best2", 123.84, 125.04),
+          (3.6784, "best2", 125.99, 126.74), (4.3334, "best2", 126.84, 127.64), (5.0801, "best2", 128.38, 129.42)]
+
+
+def _cold(tempo):
+    out, end_new, end_old = [], None, None
+    for t, n, a, b in _COLD8:
+        at = t if end_new is None else end_new + (t - end_old)
+        out.append((round(at, 4), n, a, b))
+        end_new, end_old = at + (b - a) / tempo, t + (b - a) / _T8
+    return out
+
+
+COLD_A8 = _cold(OPEN_T)
+
+
+def o8(t):
+    """an r8 cold-open time (his voice at 1.2x) on this clock: in a phrase, scaled; in a gap, its offset kept"""
+    r = t
+    for (t8, _, a, b), (tn, *_) in zip(_COLD8, COLD_A8):
+        if t < t8:
+            break
+        l8 = (b - a) / _T8
+        r = tn + (t - t8) * _T8 / OPEN_T if t < t8 + l8 else tn + (b - a) / OPEN_T + (t - t8 - l8)
+    return snap(r)
+
+
+OPEN_A8 = o8(5.95)                        # the cut 0.05 s after "yourself"
+STRIP_T = tuple(o8(t) for t in (1.0667, 2.2833, 2.6333))   # the strips: in (on "is"), going from, gone (on "So")
 STRIP_EVERY, STRIP_OUT_EVERY = 5, 3       # frames between strips landing, and between strips going
 STRIPS = [  # (source, source time at the strips' start, centre x in the source frame): his youth to the meetings,
     # each his face in its strip for the strip's whole time and no burned-in text (checked on the bake's frames)
@@ -135,6 +162,13 @@ STRIPS = [  # (source, source time at the strips' start, centre x in the source 
 # full line where Warren Buffett says 'It's undoubtedly ... it's My Way'"): the interviewer's "Warren?" (source
 # 17.62-17.92, 19 dB under her question in the separated voice) is back and lifted, and so is "It's undoubtedly"
 FAVS_FULL = (15.25, 21.0167)
+# A r9 (the user on r8: "the first animation that you did here, like the Hemant Tanuja video, I want the same to be done
+# for ... its My Way version also"): "It's undoubtedly, it's My Way." over seven more strips of him (none of the cold
+# open's), on c_favs's clock: in just before "It's", going after "Way." is said, gone by the cut to c_myway
+FAVS_STRIP_T = (3.4833, 5.2333, 5.7667)
+STRIPS_FAVS = [("lasting", 262.0, 820), ("lasting", 420.0, 840), ("lasting", 170.4, 720), ("advisor", 41.6, 372),
+               ("conversation", 130.0, 760), ("archives", 200.0, 600), ("byint", 15.0, 760)]
+STRIP_SETS = {"open": None, "favs": STRIPS_FAVS}
 WARREN = (17.58, 17.96, 13.0)             # the span lifted (source s) and by how much (dB)
 # ------------------------------------------------------------------------------------------- version M: the montage
 # the user on A r7: "a 1-minute montage video of Warren Buffett, like the starting clip ... him speaking, quotes,
@@ -352,7 +386,7 @@ def scenes_local_a(S, CHARLIE_BAND, b):
     # cut a phrase: the office "So the best", "investment", the house "by far", "is anything", "that develops",
     # "yourself" (each from r7's own framing)
     broll = {s["src"]: s for s in b["c_open"][1][4:]}
-    nxt = dict(broll["byint"], t0=STRIP_T[2], t1=2.6333 + 0.45, tex=0.35)
+    nxt = dict(broll["byint"], t0=STRIP_T[2], t1=o8(2.6333 + 0.45), tex=0.35)
     nxt.pop("bloom_out", None)
     flash = dict(flash=0.8, tex=0.35)
     c_open = [
@@ -360,11 +394,11 @@ def scenes_local_a(S, CHARLIE_BAND, b):
           tex=0.35, speed=OPEN_T),
         S(STRIP_T[0], STRIP_T[2], STRIPS[0][0], STRIPS[0][1], strips=True, out_from=STRIP_T[1], exit_to=nxt, tex=0.35),
         nxt,
-        dict(broll["becoming"], t0=3.0833, t1=3.6667, **flash),               # "investment"
-        dict(broll["e_house"], t0=3.6667, t1=4.3167, **flash),                # "by far"
-        dict(broll["funniest"], t0=4.3167, t1=5.0667, **flash),               # "is anything"
-        dict(broll["min60"], t0=5.0667, t1=5.5833, full=True, flash=0.8),     # "that develops"
-        dict(broll["life307"], t0=5.5833, t1=OPEN_A8, **flash),               # "yourself"
+        dict(broll["becoming"], t0=o8(3.0833), t1=o8(3.6667), **flash),               # "investment"
+        dict(broll["e_house"], t0=o8(3.6667), t1=o8(4.3167), **flash),                # "by far"
+        dict(broll["funniest"], t0=o8(4.3167), t1=o8(5.0667), **flash),               # "is anything"
+        dict(broll["min60"], t0=o8(5.0667), t1=o8(5.5833), full=True, flash=0.8),     # "that develops"
+        dict(broll["life307"], t0=o8(5.5833), t1=OPEN_A8, **flash),               # "yourself"
     ]
     for s in c_open:
         s.pop("bloom_out", None)
@@ -394,8 +428,12 @@ def scenes_local_a(S, CHARLIE_BAND, b):
         # cut at 17.985 from her to him; in out of note 6's zoom through the white
         "c_favs": (snap(FAVS_FULL[1] - FAVS_FULL[0]), [
             S(0.00, 2.7333, "favs", FAVS_FULL[0], bloom_in=0.20, zin=0.30, grad=0.55, **z3),
-            S(2.7333, snap(FAVS_FULL[1] - FAVS_FULL[0]), "favs", 17.9833, zoom=(1.0, 1.05), focus=(0.5, 0.4),
-              bloom_out=0.12),
+            S(2.7333, FAVS_STRIP_T[0], "favs", 17.9833, zoom=(1.0, 1.05), focus=(0.5, 0.4)),
+            # r9: the Hemant strips for "It's undoubtedly, it's My Way.", going to him as he finishes it
+            S(FAVS_STRIP_T[0], FAVS_STRIP_T[2], STRIPS_FAVS[0][0], STRIPS_FAVS[0][1], strips="favs",
+              out_from=FAVS_STRIP_T[1], tex=0.35,
+              exit_to=S(FAVS_STRIP_T[2], FAVS_STRIP_T[2] + 0.4, "favs", FAVS_FULL[0] + FAVS_STRIP_T[2],
+                        zoom=(1.03, 1.05), focus=(0.5, 0.4))),
         ]),
         "c_stake": (b["c_stake"][0], stake),
         # r4 (notes 4, 5): "The world" on the walk, then "is a", "great", "movie", "to watch" each on a clip of another
@@ -598,6 +636,11 @@ def apply(g):
             d["t0"], d["t1"] = snap(a + snap(s["t0"])), snap(a + snap(s["t1"]))
             if "wall_at" in s:                           # the wall's white frame, on the film clock
                 d["wall_at"] = snap(a + snap(s["wall_at"]))
+            if "out_from" in s:                          # A r9: the strips' way out (and its shot), on the film clock
+                d["out_from"] = snap(a + snap(s["out_from"]))
+            if isinstance(s.get("exit_to"), dict) and s["exit_to"] is not None and a > 0:
+                d["exit_to"] = dict(s["exit_to"], t0=snap(a + snap(s["exit_to"]["t0"])),
+                                    t1=snap(a + snap(s["exit_to"]["t1"])))
             if "dots" in s:                              # the mill graphic's white dots, on the film clock
                 d["dots"] = tuple(snap(a + snap(t)) for t in s["dots"])
             out.append(d)
@@ -776,6 +819,6 @@ def apply(g):
         HOOK=HOOK, QUOTE_PIECES=quote_pieces, END_M=END_M, MUSIC3=music, WALLS=WALLS, WALL_EVERY=WALL_EVERY, MW_SHIFT=mw_shift, MW_FACED_FILM=faced,
         MW_P2_END=faced - 0.53, MW_CODA_FILM=faced + 12.24, TEX=TEX, CH_MUNGER=munger, ORACLE_SRC=ORACLE_SRC,
         ORACLE_DROP=ORACLE_DROP, MG_T=MG_T, MG_END=MG_END, MILL_AT=MILL_AT, MILL_SPEED=MILL_SPEED,
-        STRIPS=STRIPS, STRIP_T=STRIP_T, STRIP_EVERY=STRIP_EVERY, STRIP_OUT_EVERY=STRIP_OUT_EVERY, WARREN=WARREN,
+        STRIPS=STRIPS, STRIP_T=STRIP_T, STRIPS_FAVS=STRIPS_FAVS, FAVS_STRIP_T=FAVS_STRIP_T, STRIP_SETS=STRIP_SETS, STRIP_EVERY=STRIP_EVERY, STRIP_OUT_EVERY=STRIP_OUT_EVERY, WARREN=WARREN,
         OPEN_T=OPEN_T,
     )

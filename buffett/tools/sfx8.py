@@ -113,6 +113,7 @@ o = ST["c_open"]
 add(o + 0.02, "whoosh", 0.9, "the film opens", len=0.45)
 clicks("c_open", ["The", "you"], 0.9)
 s0, s_out, s1 = (o + t for t in E.STRIP_T)
+add(s0 - 1.0, "riser", 0.8, "r9: into the strips", len=1.0)
 add(s0, "whoosh", 1.5, "the strips open", len=0.6)
 for j in range(len(E.STRIPS)):
     add(s0 + j * E.STRIP_EVERY / FPS, "click", 1.2 - 0.03 * j, f"strip {j + 1} lands, white")
@@ -138,8 +139,7 @@ def cf(f):
     return ST["c_oracle"] + (f if f < d0 else f - (d1 - d0 + 1)) / FPS
 
 
-add(cf(0), "hit", 0.9, "the title: Warren Buffett (short, under his first word)", keep=0.4)
-add(cf(12), "whoosh", 0.8, "'Warren' glows in", len=0.4)
+# r9 (the user: "That Warren Buffett glow ting sound SFX, we can remove that"): no hit or whoosh under the title
 add(cf(24), "click", 1.0, "'Buffett'")
 add(cf(66), "whoosh", 1.3, "the cut to 'greatest', its smear", len=0.35)
 add(cf(67), "click", 1.2, "'greatest'")
@@ -196,15 +196,23 @@ add(mf(48), "hit", 1.3, "'took' on the paper")
 add(mf(60), "hit", 2.1, "BERKSHIRE HATHAWAY")
 add(mf(64), "whoosh", 1.0, "the cross, the octagon", len=0.3)
 add(mf(140) - 1.05, "riser", 1.2, "the cards build to the red flash", len=1.05)
+# r9 (the user: "click, click, click for each frame of the ... photos coming"): a click on every card of the stepped
+# frame behind BERKSHIRE HATHAWAY (edl3.MG_T: one every 4 frames from 'cards' to the frame's end)
+f = int(round(E.MG_T["cards"] * FPS))
+while f < int(round(E.MG_T["frame"][1] * FPS)):
+    add(mf(f), "click", 1.3, "a card of the stepped frame")
+    f += 4
 add(mf(136), "glitch", 1.3, "the red flash")
 add(mf(144), "whoosh", 1.2, "to the paper: 'a failing'", len=0.35)
 add(mf(176), "click", 1.0, "'textile'")
 add(mf(204), "hit", 1.6, "'textile mill', full frame")
 wall = next(s for s in shots("c_mill") if s.get("wall"))
+add(wall["wall_at"] - 1.1, "riser", 1.3, "r9: into the wall", len=1.1)
 add(wall["wall_at"], "whoosh", 1.5, "the wall's white frame", len=0.6)
 add(wall["wall_at"], "camera", 1.2, "the wall's white frame")
 for j in range(8):
-    add(wall["wall_at"] + (P.TILE_FIRST + j * P.TILE_EVERY) / FPS, "click", 1.1, f"wall tile {j + 1}")
+    add(wall["wall_at"] + (P.TILE_FIRST + j * P.TILE_EVERY) / FPS, "camera" if j % 2 else "click", 1.35,
+        f"wall tile {j + 1}")
 add(word("trillion-dollar", ST["c_mill"])[0], "hit", 2.0, "'trillion-dollar'")
 add(word("empire", ST["c_mill"])[0], "hit", 1.3, "'empire'")
 clicks("c_mill", ["partner"], 1.0)
@@ -216,6 +224,7 @@ for w, a, b, s in WORDS:
         add(a, "click", 1.35, "'Charlie'")
 munger = ST["c_charlie"] + E.CH_MUNGER
 add(munger - 3 * len(P.TILE_SEQ) / FPS, "glitch", 1.3, "the squares")
+add(munger - 1.0, "riser", 1.0, "r9: into 'Charlie Munger'", len=1.0)
 add(munger, "hit", 1.7, "'Charlie Munger'")
 
 # ------------------------------------------------------------------------------------------------ c_stake
@@ -228,6 +237,7 @@ add(sh[2]["t0"], "hit", 1.2, "cut: the BERKSHIRE HATHAWAY sign")
 add(sh[3]["t0"], "whoosh", 1.0, "cut: the mill floor", len=0.3)
 y = E.YEARS["y1965"]
 add(y["t_kick"], "tick", 1.0, "'in', the kicker")
+add(y["t_on"] - 0.9, "riser", 1.0, "r9: into '1965'", len=0.9)
 add(y["t_on"], "glitch", 1.5, "'1965': its negative")
 for f, v in ((4, "1972"), (10, "1969"), (14, "1967")):
     add(y["t_on"] + f / FPS, "tick", 1.2, f"'{v}'")
@@ -236,11 +246,20 @@ add(word("grew", k0)[0], "click", 1.0, "'grew'")
 counter("c600")
 add(word("60", k0)[0], "click", 1.2, "'60 years'")
 cuts("c_stake", g=0.6, skip=[s["t0"] for s in sh[:4]] + [E.COUNTERS["c600"]["t0"]])
+add(ST["c_favs"] - 1.2, "riser", 1.2, "r9: into the zoom through the white", len=1.2)
 add(ST["c_favs"], "whoosh", 2.0, "note 6: the zoom through the white into the song question", len=0.6)
 add(ST["c_favs"], "camera", 1.3, "the white")
 
 # ------------------------------------------------------------------------------------------------ c_favs, c_myway (the song)
-clicks("c_favs", ["What", "Warren?", "It's", "it's"], 0.75)
+clicks("c_favs", ["What", "Warren?"], 0.75)
+# r9: the strips on "It's undoubtedly, it's My Way." (edl3.FAVS_STRIP_T, STRIPS_FAVS)
+f0, f_out, _ = (ST["c_favs"] + t for t in E.FAVS_STRIP_T)
+add(f0, "whoosh", 1.5, "the song's strips open", len=0.6)
+for j in range(len(E.STRIPS_FAVS)):
+    add(f0 + j * E.STRIP_EVERY / FPS, "click", 1.2 - 0.03 * j, f"song strip {j + 1} lands, white")
+add(word("undoubtedly", ST["c_favs"])[0], "hit", 1.3, "'undoubtedly'")
+add(word("My", ST["c_favs"])[0], "hit", 1.5, "'My Way'")
+add(f_out, "whoosh", 1.5, "the song's strips go", len=0.4)
 add(ST["c_myway"] - 1.2, "riser", 1.0, "into 'I did it my way'", len=1.2)
 my = shots("c_myway")
 add(ST["c_myway"] + 0.03, "hit", 1.3, "the song: 'I did it'")
@@ -280,6 +299,25 @@ for s in shots("c_end")[1:]:
     add(s["t0"], "wipe", 0.6, f"cut to {s['src']}", len=0.45)
 add(e0 + 13.30 - 1.4, "riser", 1.0, "into the end card", len=1.4)
 add(e0 + 13.30, "hit", 2.0, "the end card: Warren Buffett 1930 - 2026")
+
+# ------------------------------------------------------------------------------------------------ r9: every flash
+# (the user: "Camera flashes ... wherever there are flashes ... We can use the flash SFX"): a camera flash on every
+# flash cut of the film that has none yet, and risers into the counters' landings and the end
+for n, _, _, shs in E.SCENES:
+    if isinstance(shs, str):
+        continue
+    for s_ in shs:
+        if (s_.get("flash") or s_.get("year")) and not any(e["type"] == "camera" and abs(e["t"] - s_["t0"]) < 0.05
+                                                         for e in ev):
+            add(s_["t0"], "camera", 1.4, f"r9: flash cut to {s_['src']}")
+for key in ("c600", "c99"):
+    add(E.COUNTERS[key]["t_land"] - 0.8, "riser", 1.0, f"r9: into {key}'s landing", len=0.8)
+add(word("world", ST["c_job"])[0] - 0.9, "riser", 0.9, "r9: into 'The world'", len=0.9)
+
+# r9 (the user: "not a lot of risers. Three risers in the video is good enough"): the wall, the zoom through the white
+# into the song question, the end card; every other riser out
+RISERS = ("r9: into the wall", "r9: into the zoom through the white", "into the end card")
+ev = [e for e in ev if e["type"] != "riser" or e["note"] in RISERS]
 
 # ------------------------------------------------------------------------------------------------ thinning
 # the skill's rule (rawcanvas section 8, "not on every cut"): a soft cut whoosh only where nothing else sounds within

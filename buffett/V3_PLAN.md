@@ -428,6 +428,28 @@ hook's last 0.30 s, so the oracle clip's "Warren Buffett" starts on silence.
 - The container restarted once while version 1 was cut (RAM wiped): the bakes, mixes and render were rebuilt from the
   committed code (`render_guarded.sh` stops below 90 MB of free disk; old scratch frame folders were cleared for room).
 
+## Version A, ninth round (r9)
+
+The user on the two r8 renders (7 Dec):
+
+- "I wanted to keep the play pace of the initial line slow only, like it was normal. Don't increase the speed, just
+  keep the speed normal." The cold open at his own pace (`edl3.OPEN_T = 1.0`), r8's closed pauses kept; r8's cuts and
+  the strips' times mapped onto the new clock by `edl3.o8()`: 5.95 s -> 7.07 s.
+- "For the first animation that you did here, like the Hemant Tanuja video, I want the same to be done for the second
+  version, that is, its My Way version also." The song answer "It's undoubtedly, it's My Way." is built word by word
+  over seven more strips of him (`edl3.STRIPS_FAVS`, none of the cold open's: the 1980s interviews, the office, the
+  advisor and blue-wall interviews, the 2016 interview, the meeting), in from 0.07 s before "It's", going after "Way."
+  to his face (`FAVS_STRIP_T`, `prep.strips_frames` takes the set's name, `build_v3.strip_line` the scene). In both
+  versions, since c_favs is shared.
+- Sound effects: a camera flash on every flash cut; a click on every card of the stepped frame behind BERKSHIRE
+  HATHAWAY; a riser into the trillion-dollar wall, its tiles clicks and flashes; the strips' pops and sweeps on the song
+  answer; no hit or whoosh under the oracle clip's "Warren Buffett" title ("that ... glow ting sound ... remove").
+  "Three risers in the video is good enough": into the wall, into the zoom through the white into the song question,
+  into the end card; no other riser.
+- "I want SFX and everything to be the same throughout both videos. Just the first hook part is different":
+  `tools/sfx9_song.py` moves version 2's pinned cue sheet onto version 1's clock, file for file
+  (`$SP/sfx_a9.sh`).
+
 ## Version M: the one-minute montage
 
 The user on A r7 (6 Dec): a one-minute montage of Buffett speaking, like Metro Media House's Buy Beacons reel

@@ -932,10 +932,12 @@ def strips_frames(shot):
     a, b = f_of(shot["t0"]), f_of(shot["t1"])
     n = b - a
     o = f_of(shot["out_from"]) - a
-    k = len(E.STRIPS)
+    sel = shot["strips"]                     # A r9: True (the cold open's) or a set's name (edl3.STRIP_SETS)
+    strips = E.STRIPS if sel is True or not E.STRIP_SETS.get(sel) else E.STRIP_SETS[sel]
+    k = len(strips)
     edges = [int(round(j * W / k)) for j in range(k + 1)]
     streams = []
-    for j, (key, sec, cx) in enumerate(E.STRIPS):
+    for j, (key, sec, cx) in enumerate(strips):
         f0 = j * E.STRIP_EVERY
         tw = edges[j + 1] - edges[j]
         sw, sh, _ = probe(src_path(key))

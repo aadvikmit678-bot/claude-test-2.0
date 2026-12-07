@@ -551,11 +551,11 @@ class Groups3(T.Groups):
                     self.c.js[i] = rubin_in(m.group(1), serif[m.group(1)], m.group(2), g["is_dark"])
 
 
-def strip_line(c, said, text):
+def strip_line(c, said, text, scene="c_open", times=None):
     """A r8 (note 1 on A r6): the Hemant reel's line over its strips ("He finds a founder building AI", reel 25.1-26.7
     s): one line of the serif built word by word on each onset, each word in on a brief grey box (the reel's two frames)
     and a short blur; the line fades as the strips go"""
-    t0, t_out, t1 = (E.START["c_open"] + t for t in E.STRIP_T)
+    t0, t_out, t1 = (E.START[scene] + t for t in (times or E.STRIP_T))
     words = [(w.rstrip(".,"),) + said.take(w) for w in text.split()]
     bid = c.uid("b")
     spans = []
@@ -790,7 +790,10 @@ def captions():
     if A3 and HOOK != "test":     # A r8: the cold open fast, the strips' line between its two runs of groups
         pal = palmer(c, cold, "c_open", PAL_OPEN8, last_end=E.START["c_open"] + E.STRIP_T[0])
         strip_line(c, cold, "is to be exceptionally good at something.")
-        pal += palmer(c, cold, "c_open", PAL_OPEN8_B) + palmer(c, fav, "c_favs", FAVS_A)
+        pal += palmer(c, cold, "c_open", PAL_OPEN8_B)
+        # r9: the question as before, then the answer as the strips' line (edl3.FAVS_STRIP_T)
+        pal += palmer(c, fav, "c_favs", FAVS_A[:2], last_end=E.START["c_favs"] + E.FAVS_STRIP_T[0])
+        strip_line(c, fav, "It's undoubtedly, it's My Way.", "c_favs", E.FAVS_STRIP_T)
     else:
         pal = palmer(c, cold, "c_open", spec) + palmer(c, fav, "c_favs", FAVS_A if A3 else FAVS)
     cold.done()
