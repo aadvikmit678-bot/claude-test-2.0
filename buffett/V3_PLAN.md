@@ -450,6 +450,15 @@ The user on the two r8 renders (7 Dec):
   `tools/sfx9_song.py` moves version 2's pinned cue sheet onto version 1's clock, file for file
   (`$SP/sfx_a9.sh`).
 
+Renders (7 Dec, sent; in RAM under `/dev/shm/renders`, linked from `buffett_v3a/renders/`):
+
+| File | Length | Size | Loudness |
+|---|---|---|---|
+| `buffett_r9_version2_normal-open_sfx.mp4` | 108.45 s, 6507 frames | 276 MiB | -14.6 LUFS, -1.1 dBTP |
+| `buffett_r9_version1_song-hook_sfx.mp4` | 101.38 s, 6083 frames | 257 MiB | -14.7 LUFS, -1.1 dBTP |
+
+233 cues on version 2, 214 on version 1, every file shared (the one only in version 2 is in the cold open).
+
 ## Version M: the one-minute montage
 
 The user on A r7 (6 Dec): a one-minute montage of Buffett speaking, like Metro Media House's Buy Beacons reel
