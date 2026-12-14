@@ -8,99 +8,82 @@
  "burn_start": 2.95,
  "shots": [
   {
-   "name": "jet over the desert",
-   "source": "montage2.mp4",
+   "name": "Fury taking off at dusk",
+   "source": "edit_montage.mp4",
    "scene_frames": [
     0,
-    8
+    9
    ],
    "scene_seconds": [
     0.0,
-    0.267
+    0.3
    ],
    "source_seconds": [
-    38.288,
-    38.522
+    3.733,
+    4.133
    ],
-   "speed": 1.0,
+   "speed": "1.50x",
+   "interpolated": false,
+   "repeats_dropped": true,
    "crop": [
-    148,
+    100,
     0,
-    1620,
-    1080
+    1080,
+    720
    ]
   },
   {
-   "name": "drone swarm over a valley",
-   "source": "montage2.mp4",
+   "name": "Bolt drone flying at the camera",
+   "source": "bolt.mp4",
    "scene_frames": [
-    8,
-    11
+    9,
+    13
    ],
    "scene_seconds": [
-    0.267,
-    0.367
+    0.3,
+    0.433
    ],
    "source_seconds": [
-    7.716,
-    7.783
+    50.509,
+    50.709
    ],
-   "speed": 1.0,
+   "speed": "2.00x",
+   "interpolated": false,
+   "repeats_dropped": false,
    "crop": [
-    148,
+    300,
     0,
-    1620,
-    1080
+    3240,
+    2160
    ]
   },
   {
-   "name": "Sentry tower on a peak",
-   "source": "montage2.mp4",
+   "name": "Palmer, close ('his')",
+   "source": "bluechip.mp4",
    "scene_frames": [
-    11,
-    14
-   ],
-   "scene_seconds": [
-    0.367,
-    0.467
-   ],
-   "source_seconds": [
-    1.585,
-    1.652
-   ],
-   "speed": 1.0,
-   "crop": [
-    148,
-    0,
-    1620,
-    1080
-   ]
-  },
-  {
-   "name": "rocket motor static fire",
-   "source": "fight_unfair.mp4",
-   "scene_frames": [
-    14,
+    13,
     17
    ],
    "scene_seconds": [
-    0.467,
+    0.433,
     0.567
    ],
    "source_seconds": [
-    16.892,
-    16.959
+    72.739,
+    72.889
    ],
-   "speed": 1.0,
+   "speed": "1.50x",
+   "interpolated": false,
+   "repeats_dropped": false,
    "crop": [
-    150,
+    30,
     0,
-    1620,
-    1080
+    3240,
+    2160
    ]
   },
   {
-   "name": "Bolt diving at the pickup",
+   "name": "Bolt strike: the windscreen shatters",
    "source": "bolt.mp4",
    "scene_frames": [
     17,
@@ -111,10 +94,12 @@
     0.7
    ],
    "source_seconds": [
-    120.62,
-    120.72
+    119.87,
+    120.02
    ],
-   "speed": 1.0,
+   "speed": "1.50x",
+   "interpolated": false,
+   "repeats_dropped": false,
    "crop": [
     300,
     0,
@@ -123,8 +108,8 @@
    ]
   },
   {
-   "name": "fireball (on 'weapons')",
-   "source": "bolt.mp4",
+   "name": "Ghost helicopter drone ('weapons')",
+   "source": "circuit.mp4",
    "scene_frames": [
     21,
     25
@@ -134,20 +119,22 @@
     0.833
    ],
    "source_seconds": [
-    123.415,
-    123.515
+    765.515,
+    765.665
    ],
-   "speed": 1.0,
+   "speed": "1.50x",
+   "interpolated": false,
+   "repeats_dropped": false,
    "crop": [
-    300,
-    0,
-    3240,
-    2160
+    270,
+    140,
+    1410,
+    940
    ]
   },
   {
-   "name": "ANDURIL sign ('company')",
-   "source": "min60_auto.mp4",
+   "name": "tracking past the ANDURIL sign ('company')",
+   "source": "secretlab.mp4",
    "scene_frames": [
     25,
     31
@@ -157,20 +144,22 @@
     1.033
    ],
    "source_seconds": [
-    374.207,
-    374.374
+    4.796,
+    5.046
    ],
-   "speed": 1.0,
+   "speed": "1.50x",
+   "interpolated": false,
+   "repeats_dropped": false,
    "crop": [
-    282,
-    10,
-    1590,
-    1060
+    150,
+    0,
+    1620,
+    1080
    ]
   },
   {
-   "name": "Arsenal factory aerial",
-   "source": "fact.mp4",
+   "name": "factory robot arms",
+   "source": "edit1.mp4",
    "scene_frames": [
     31,
     39
@@ -180,20 +169,22 @@
     1.3
    ],
    "source_seconds": [
-    0.5,
-    0.733
+    29.167,
+    29.458
    ],
-   "speed": 1.0,
+   "speed": "1.25x",
+   "interpolated": false,
+   "repeats_dropped": false,
    "crop": [
-    148,
+    149,
     0,
-    1620,
-    1080
+    1617,
+    1078
    ]
   },
   {
-   "name": "Fury takes off ('is')",
-   "source": "jakepaul.mp4",
+   "name": "ooffaxis: jet in tracking boxes ('is')",
+   "source": "ooffaxis.mp4",
    "scene_frames": [
     39,
     51
@@ -203,20 +194,22 @@
     1.7
    ],
    "source_seconds": [
-    25.4,
-    25.767
+    3.0,
+    3.458
    ],
-   "speed": 1.0,
+   "speed": "1.25x",
+   "interpolated": false,
+   "repeats_dropped": false,
    "crop": [
-    720,
-    380,
-    1440,
-    960
+    150,
+    0,
+    1620,
+    1080
    ]
   },
   {
-   "name": "Roadrunner launch ('$61')",
-   "source": "montage2.mp4",
+   "name": "Bolt strike fireball over the pickup ('$61')",
+   "source": "bolt.mp4",
    "scene_frames": [
     51,
     68
@@ -226,15 +219,17 @@
     2.267
    ],
    "source_seconds": [
-    28.487,
-    28.94
+    122.122,
+    122.815
    ],
-   "speed": 0.85,
+   "speed": "1.30x",
+   "interpolated": false,
+   "repeats_dropped": false,
    "crop": [
-    148,
+    300,
     0,
-    1620,
-    1080
+    3240,
+    2160
    ]
   },
   {
@@ -250,9 +245,11 @@
    ],
    "source_seconds": [
     54.167,
-    54.812
+    54.83
    ],
-   "speed": "ramp 1.00x to 0.40x over 0.55 s",
+   "speed": "ramp 0.90x to 0.45x over 0.55 s",
+   "interpolated": true,
+   "repeats_dropped": true,
    "crop": [
     200,
     0,

@@ -2,7 +2,7 @@
 
 The script line is L05, "Now his weapons company is worth 61 billion dollars."
 - Voiceover: 11.84–14.76 s.
-- **Version 3 (mounted in `index.html`):** the card plays an 11-shot montage. Scene `compositions/l05-worth-montage.html`, render `renders/l05-worth-v3-montage.mp4`. See "Version 3" at the end.
+- **Version 4 (mounted in `index.html`):** the card plays a 10-shot montage where every shot visibly moves. Scene `compositions/l05-worth-montage.html`, render `renders/l05-worth-v4-montage.mp4`. See "The montage" at the end.
 - **Version 2:** the still photo. Scene `compositions/l05-worth.html`, render `renders/l05-worth-v2.mp4`.
 
 The reference is Floww's "pixel reveal" reel: https://www.instagram.com/reel/DeRssdegQgm/ (`reference/pixel-reveal-reel.mp4`).
@@ -52,45 +52,56 @@ The reference is Floww's "pixel reveal" reel: https://www.instagram.com/reel/DeR
 
 Jake Paul / Anti Fund vlog at 0:54.5, 2560×1440. Palmer has his arms up in the Anduril HQ lobby, with the Fury model behind him. It is cropped to 3:2 around him.
 
-## Version 3: an 11-shot montage on the card
+## The montage (version 4)
 
 The card plays `assets/video/l05-montage.mp4` instead of the photo. The matte, the camera, the type and the beats are the same as version 2.
 - **Built by** `scripts/build_l05_montage.py`. The cut list it last wrote is `notes/l05-montage-edl.json`.
-- **To rebuild:** `python3 scripts/build_l05_montage.py --raw <folder>`, where the folder holds the Drive footage saved under the keys in `palmer-luckey/notes/keys.tsv` (`tools/footage/drive_get.sh` downloads them).
+- **To rebuild:** `python3 scripts/build_l05_montage.py --raw <folder> --check`. The folder holds the Drive footage saved under the keys in `palmer-luckey/notes/keys.tsv` (`tools/footage/drive_get.sh` downloads them), plus your ooffaxis clip saved as `ooffaxis.mp4`.
 - **Format:** 1696 × 1130 (the card at 2×), 30 fps, 105 frames = the scene's 3.5 s. Frame k is on screen at k/30 s.
 
-**Rhythm.** Fast while the blocks reveal, then every shot is longer than the one before. Shot lengths in frames: 3, 3, 3, 3, 4, 4, then 6, 8, 12, 17, then Palmer for the last 37.
-- The reveal shows nothing until frame 5 (0.167 s) and finishes at frame 21. So the first shot runs 8 frames, and only its last 3 show.
+**Why version 3 was replaced.** Its clips read as photos. Measured as optical flow at the card's on-screen size, its Bolt wide shots moved 0.02–0.09 px per frame, the 60 Minutes sign 0.08, the Roadrunner 0.14, the factory 0.56 and the Fury 0.81: stills, in effect. Its 3-frame flashes from 24 fps sources also showed some frames twice. And the rocket (the Roadrunner launch) had to go.
+
+**Rules for version 4** (from your notes):
+- Every shot plays visibly and has a clear subject: a jet, a drone, Palmer, the factory, the strike. No plain landscapes and no rocket shots.
+- No frame is ever held. A shot plays where every output frame is a new source frame, or it is motion-interpolated.
+- The Jake Paul vlog and the Anduril sizzle edit repeat every fifth frame (24 fps footage in a 30 fps file). The builder finds the repeats by measuring each frame against the one before, drops them, and treats the footage as 24 fps. Version 3's slow motion of Palmer had a hold every fifth source frame because of this.
+- `--check` measures every shot in the finished file. A pair of frames counts as held when even its fastest-moving 5% hardly moves (under 0.25 px), and any held pair fails the build.
+
+**Your two clips:**
+- **ooffaxis (`is`):** the part at 0:02.92–0:03.83. That edit is a landscape piece turned on its side inside a vertical file (its tracking labels run sideways), so it is turned back 90° counter-clockwise to 1920 × 1080 and cropped like any 16:9 source.
+- **curiosity_films1 (`$61`):** the Bolt strike over the pickup. That edit is the same 4K Bolt shot at real speed, scaled to 720p, with repeated frames and a colour grade. The geometry matches to 0.4 px and the timing frame for frame. So the shot comes from the 4K original with that edit's grade fitted (a 3 × 3 colour matrix plus offset, mean error 1.8 of 255). It opens on the flash, passes through your frame (the spiky burst), and runs on into the billowing fireball that your edit cuts away from.
+
+**Slowing down twice over:**
+- **The cuts get longer:** 4-frame shots while the blocks reveal (frames 5–21), then 6, 8, 12, 17, then Palmer for the last 37. The first shot runs 9 frames, because the reveal shows nothing before frame 5.
+- **The playback gets slower:** 2× and 1.5× in the fast part, 1.25–1.3× in the middle, then Palmer ramps from 0.9× to 0.45× over 0.55 s (smoothstep) and holds 0.45× into the burn.
 - Cuts land on the voiceover:
-  - the fireball on "weapons";
+  - Palmer on "his";
+  - the Ghost on "weapons";
   - the sign on "company" (0.833 s);
-  - the Fury on "is" (1.300 s);
-  - the Roadrunner on "$61" (1.700 s);
+  - the ooffaxis jet on "is" (1.300 s);
+  - the strike on "$61" (1.700 s);
   - Palmer on "billion" (2.267 s).
 
-**Slowing down.** Motion interpolation (ffmpeg `minterpolate` to 120 fps, then one frame picked per output frame) slows two shots:
-- the Roadrunner plays at 0.85×;
-- Palmer ramps from 1× to 0.4× over 0.55 s (smoothstep) and holds 0.4× into the burn.
+| Frames | Shot | Source | Source time | Speed | Motion: mean / fastest 5% (px per frame) |
+| --- | --- | --- | --- | --- | --- |
+| 0–9 | Fury taking off at dusk | anduril edit montage | 0:03.73–0:04.13 | 1.50x | 4.2 / 19.6 |
+| 9–13 | Bolt drone flying at the camera | Introducing Bolt (4K) | 0:50.51–0:50.71 | 2.00x | 7.3 / 26.7 |
+| 13–17 | Palmer, close ('his') | BlueChip (4K) | 1:12.74–1:12.89 | 1.50x | 5.3 / 22.6 |
+| 17–21 | Bolt strike: the windscreen shatters | Introducing Bolt (4K) | 1:59.87–2:00.02 | 1.50x | 22.4 / 42.5 |
+| 21–25 | Ghost helicopter drone ('weapons') | The Circuit (Bloomberg) | 12:45.51–12:45.66 | 1.50x | 24.5 / 43.9 |
+| 25–31 | tracking past the ANDURIL sign ('company') | I Visited A Secret Tech Lab | 0:04.80–0:05.05 | 1.50x | 10.8 / 24.4 |
+| 31–39 | factory robot arms | anduril edit | 0:29.17–0:29.46 | 1.25x | 4.9 / 11.5 |
+| 39–51 | ooffaxis: jet in tracking boxes ('is') | your ooffaxis clip | 0:03.00–0:03.46 | 1.25x | 2.2 / 12.6 |
+| 51–68 | Bolt strike fireball over the pickup ('$61') | Introducing Bolt (4K), with your curiosity_films1 clip's grade | 2:02.12–2:02.81 | 1.30x | 0.4 / 3.1 |
+| 68–105 | Palmer, arms up ('billion') | Jake Paul vlog (1440p) | 0:54.17–0:54.83 | ramp 0.90x to 0.45x over 0.55 s | 0.8 / 3.1 |
 
-| Frames | Shot | Source | Source time |
-| --- | --- | --- | --- |
-| 0–8 | Jet over the desert | anduril montage 2 | 0:38.30 |
-| 8–11 | Drone swarm over a valley | anduril montage 2 | 0:07.70 |
-| 11–14 | Sentry tower on a peak | anduril montage 2 | 0:01.60 |
-| 14–17 | Rocket motor static fire | Anduril Fight Unfair | 0:16.90 |
-| 17–21 | Bolt diving at the pickup | Introducing Bolt (4K) | 2:00.60 |
-| 21–25 | Fireball | Introducing Bolt (4K) | 2:03.40 |
-| 25–31 | ANDURIL sign | 60 Minutes US | 6:14.20 |
-| 31–39 | Arsenal factory aerial (CG) | anduril fact | 0:00.50 |
-| 39–51 | Fury takes off | Jake Paul vlog (1440p) | 0:25.40 |
-| 51–68 | Roadrunner launch, 0.85× | anduril montage 2 | 0:28.49 |
-| 68–105 | Palmer, arms up, 1× → 0.4× | Jake Paul vlog (1440p) | 0:54.17 |
+Motion is the optical flow between consecutive frames at the card's on-screen size, measured before the burn. The fireball and Palmer score low on the mean because only part of the frame moves (the fireball, his arms); the fastest-5% column shows that part moving.
 
-**Crops.** All 3:2, centred, except two:
-- **60 Minutes sign:** starts at x 282, so the 60 MINUTES bug (left of x 275) stays out and the whole logo stays in.
-- **Fury:** a tight 1440 × 960 crop, because the jet is small in the full frame.
+**Crops.** All 3:2. Most are centred; these are not:
+- **Ghost:** starts at y 140, which keeps out the Circuit's "Anduril" credit (top left) and the Bloomberg bug (top right).
+- **Palmer close-up:** shifted left to centre his face.
 
 **Baked into the video, in step with scene time:**
 - **Texture:** the version 2 photo's grain (same seed, same strength curve). It stays still on the card while the footage moves, like the reference's.
-- **Exit burn:** the same Exposure ramp, 21 stops per second from 2.95 s. Version 3 exposes the clean frame and lays the grain on top. Dark areas stay solid, as in the reference, and the texture fades with the burn. Version 2 exposed the grain too, which left a noisy patch over the dark kiosk at the bottom right.
+- **Exit burn:** the same Exposure ramp, 21 stops per second from 2.95 s. It exposes the clean frame and lays the grain on top. Dark areas stay solid, as in the reference, and the texture fades with the burn. Version 2 exposed the grain too, which left a noisy patch over the dark kiosk at the bottom right.
 - The canvas now draws only the reveal matte and the white margin ring.
