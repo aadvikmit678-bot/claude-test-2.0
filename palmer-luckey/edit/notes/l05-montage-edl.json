@@ -5,7 +5,7 @@
   1130
  ],
  "frames": 105,
- "burn_start": 2.95,
+ "burn_start": 3.12,
  "shots": [
   {
    "name": "Fury taking off at dusk ('Now,')",
@@ -137,15 +137,15 @@
    "source": "jakepaul.mp4",
    "scene_frames": [
     68,
-    105
+    83
    ],
    "scene_seconds": [
     2.267,
-    3.5
+    2.767
    ],
    "source_seconds": [
     54.167,
-    55.367
+    54.633
    ],
    "speed": "1.00x",
    "crop": [
@@ -153,6 +153,31 @@
     0,
     2160,
     1440
+   ],
+   "grade": null,
+   "transpose": null
+  },
+  {
+   "name": "money counter flipping $100 bills ('dollars')",
+   "source": "money.mp4",
+   "scene_frames": [
+    83,
+    105
+   ],
+   "scene_seconds": [
+    2.767,
+    3.5
+   ],
+   "source_seconds": [
+    1.0,
+    1.7
+   ],
+   "speed": "1.00x",
+   "crop": [
+    0,
+    80,
+    960,
+    640
    ],
    "grade": null,
    "transpose": null

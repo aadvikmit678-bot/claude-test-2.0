@@ -56,9 +56,11 @@
       letter-spacing: -0.08em;
       text-align: right;
     }
-    /* Title: Inter Medium 93 px, line-height 1, right-aligned, 60 px right of the card. */
+    /* Title: Inter 93 px, line-height 1, right-aligned, 60 px right of the card. "is worth" is Medium (500) as in
+       the reference; "$61 billion" is Bold (700), which is 12.4 px wider, so the block sits 12 px further right
+       to keep the 60 px gap (and the end zoom stays centred on that gap). */
     #l05-title {
-      right: 283px;
+      right: 271px;
       top: 454px;
       font-size: 93px;
       line-height: 93px;
@@ -72,6 +74,10 @@
     }
     .l05-w .sz {
       visibility: hidden;
+    }
+    /* Bold words reserve their bold width */
+    .l05-b .sz {
+      font-weight: 700;
     }
     .l05-w .g {
       position: absolute;
@@ -94,7 +100,7 @@
 
           <div id="l05-small" class="l05-line clip" data-layout-allow-overflow="" data-start="0" data-duration="3.5" data-track-index="2"><span class="l05-w"><span class="sz">Now,</span><span class="g" id="l05-w1">Now,</span></span> <span class="l05-w"><span class="sz">his</span><span class="g" id="l05-w2">his</span></span><br><span class="l05-w"><span class="sz">weapons</span><span class="g" id="l05-w3">weapons</span></span> <span class="l05-w"><span class="sz">company</span><span class="g" id="l05-w4">company</span></span></div>
 
-          <div id="l05-title" class="l05-line clip" data-layout-allow-overflow="" data-start="0" data-duration="3.5" data-track-index="3"><span class="l05-w"><span class="sz">is</span><span class="g" id="l05-w5">is</span></span> <span class="l05-w"><span class="sz">worth</span><span class="g" id="l05-w6">worth</span></span><br><span class="l05-w"><span class="sz">$61</span><span class="g" id="l05-w7">$61</span></span> <span class="l05-w"><span class="sz">billion</span><span class="g" id="l05-w8">billion</span></span></div>
+          <div id="l05-title" class="l05-line clip" data-layout-allow-overflow="" data-start="0" data-duration="3.5" data-track-index="3"><span class="l05-w"><span class="sz">is</span><span class="g" id="l05-w5">is</span></span> <span class="l05-w"><span class="sz">worth</span><span class="g" id="l05-w6">worth</span></span><br><span class="l05-w l05-b"><span class="sz">$61</span><span class="g" id="l05-w7">$61</span></span> <span class="l05-w l05-b"><span class="sz">billion</span><span class="g" id="l05-w8">billion</span></span></div>
         </div>
       </div>
     </div>
@@ -114,8 +120,10 @@
         ["#l05-w8", 2.26], // billion
       ];
       const SMALL_OUT = 1.18; // lead-in line leaves as the title arrives
-      // The exit burn starts at 2.95 s (after "billion", which ends 2.92); it is baked into the video.
-      const TITLE_OUT = 3.0;
+      // "dollars" (2.75-3.26 s) cuts to the money clip on a camera flash; the exit burn starts at 3.12 s.
+      // Both are baked into the video. The title starts to leave just after the burn, as in the reference.
+      const TITLE_OUT = 3.17;
+      const TITLE_OUT_DUR = 0.33; // white by the scene's end (3.5 s)
 
       // Exponential ease-out like the reference's camera: (1 - e^-ku) / (1 - e^-k)
       const expoOut = (k) => (u) => (1 - Math.exp(-k * u)) / (1 - Math.exp(-k));
@@ -136,13 +144,14 @@
         2.0,
       );
 
-      // Words: arrive very light, thin and wide, settle to black Medium in ~5 frames
+      // Words: arrive very light, thin and wide, settle to black in ~5 frames: Medium, or Bold for "$61 billion"
+      const BOLD = new Set(["#l05-w7", "#l05-w8"]);
       for (const [sel, t] of WORDS) {
         tl.set(sel, { opacity: 1 }, t);
         tl.fromTo(
           sel,
           { color: "#e4e4e4", fontWeight: 200, scaleX: 1.06 },
-          { color: "#000000", fontWeight: 500, scaleX: 1, duration: 0.18, ease: "power2.out" },
+          { color: "#000000", fontWeight: BOLD.has(sel) ? 700 : 500, scaleX: 1, duration: 0.18, ease: "power2.out" },
           t,
         );
       }
@@ -158,10 +167,10 @@
       tl.fromTo(
         ["#l05-w5", "#l05-w6", "#l05-w7", "#l05-w8"],
         { color: "#000000" },
-        { color: "#ffffff", duration: 0.45, ease: "power1.out", immediateRender: false },
+        { color: "#ffffff", duration: TITLE_OUT_DUR, ease: "power1.out", immediateRender: false },
         TITLE_OUT,
       );
-      tl.set(["#l05-w5", "#l05-w6", "#l05-w7", "#l05-w8"], { opacity: 0 }, TITLE_OUT + 0.45);
+      tl.set(["#l05-w5", "#l05-w6", "#l05-w7", "#l05-w8"], { opacity: 0 }, TITLE_OUT + TITLE_OUT_DUR - 0.001);
 
       window.__timelines["l05-worth-montage"] = tl;
 

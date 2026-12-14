@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Build the L05 card montage as one video file (version 5: six clips at normal pace).
+"""Build the L05 card montage as one video file (version 6: seven clips at normal pace).
 
 The card in compositions/l05-worth-montage.html plays this file under the live pixel-reveal matte.
-Six clips, every one playing at its own normal speed (1x), cut on the voiceover:
+Seven clips, every one playing at its own normal speed (1x), cut on the voiceover:
   - "Now," (0-0.5 s, under the pixel reveal): the Fury taking off;
   - "his" (0.5 s): Palmer, close;
   - "company" (0.833 s): tracking past the ANDURIL sign;
   - "is" (1.300 s): the user's ooffaxis jet;
   - "$61" (1.700 s): the user's Bolt strike fireball;
-  - "billion" (2.267 s): Palmer, arms up, into the burn-out.
-Each clip is on screen for 10-17 frames (0.33-0.57 s), and the last for 37 (1.23 s).
+  - "billion" (2.267 s): Palmer, arms up;
+  - "dollars" (2.767 s, the "d" of the word): the user's money-counter clip, cut in on a camera flash,
+    then the burn-out.
+Each clip is on screen for 10-22 frames (0.33-0.73 s).
 
 24 fps footage plays at its own pace in this 30 fps file, so one frame in five shows twice, as on any editor's
 timeline. The Jake Paul vlog and the Anduril sizzle edit already carry those repeats and play frame for frame.
@@ -29,8 +31,10 @@ Keys (see palmer-luckey/notes/keys.tsv for the Drive file ids):
   secretlab = "I Visited A Secret Tech Lab.mp4"
   bolt      = "Introducing Bolt & Bolt-M.mp4"
   jakepaul  = "Day with Jake Paul, Anti Fund & Palmer Luckey, Anduril.mp4"
-A clip the user sent in chat (not on the Drive), saved under this key:
-  ooffaxis  = "Video_by_ooffaxis_0-30s.mp4" (a B&W jet edit, 1080x1920 24 fps: landscape turned on its side)
+Clips the user sent, saved under these keys:
+  ooffaxis  = "Video_by_ooffaxis_0-30s.mp4", sent in chat (a B&W jet edit, 1080x1920 24 fps: landscape turned
+              on its side)
+  money     = Drive file 1D1zhl2AuxRUD_Dy87LgEglVkGzV84noY (a bill counter flipping $100 notes, 1280x720 30 fps)
 The user's other clip, "Video_by_curiosity_films1_0-18s.mp4", is a re-edit of the Bolt footage; its pick is rebuilt
 from bolt.mp4 with that edit's colour grade (GRADES below), so the file itself is not needed.
 """
@@ -47,9 +51,15 @@ from PIL import Image, ImageFilter
 FPS = 30
 W, H = 1696, 1130  # the card at 2x; 3:2
 N = 105  # 3.5 s
-BURN_START = 2.95  # scene seconds, same as the v2 canvas burn
+BURN_START = 3.12  # scene seconds: after "dollars" lands (its "d" at 2.75 s, its "s" ends ~3.26 s)
+# The card must be white by the scene's last frame. Exposure alone leaves the deepest shadows (sRGB < ~25) dark
+# that long, so a neutral lift in linear light eases in (cubic) and reaches full white on the last frame.
+BURN_WHITE_AT = (N - 1) / 30
 BURN_STOPS_PER_S = 21.0  # measured on the reference
 INTERP_FPS = 120  # a shot marked interpolate=True is sampled from this rate
+# Camera flashes, in scene seconds: an exposure pop of `stops` on the frame at t, decaying with time constant
+# `tau` (s); the frame before rises by `pre` stops. Same linear-light exposure as the burn.
+FLASHES = [dict(t=83 / 30, stops=6.0, tau=0.04, pre=1.5)]  # the cut to the money on "dollars"
 
 # One entry per clip, in order. src = time of the first source frame shown (seconds in the source file).
 # n = frames on screen. crop = (x, y, w, h) at 3:2 in source pixels (after transpose, if any).
@@ -75,7 +85,12 @@ SHOTS = [
     dict(name="Bolt strike fireball over the pickup ('$61')", key="bolt", src=122.109, n=17,
          crop=(300, 0, 3240, 2160), grade="curiosity"),
     # The hero, from its own cut: both arms go up.
-    dict(name="Palmer, arms up ('billion')", key="jakepaul", src=54.1667, n=37, crop=(200, 0, 2160, 1440)),
+    dict(name="Palmer, arms up ('billion')", key="jakepaul", src=54.1667, n=15, crop=(200, 0, 2160, 1440)),
+    # The user's Drive clip: notes flipping through a bill counter (0:00.7-0:03.9 is the fast part). It cuts in on
+    # the "d" of "dollars" with a camera flash (FLASHES) and burns out from 3.12 s.
+    # Cropped to the notes: the counter's black housing (top right) would stay dark through the burn.
+    dict(name="money counter flipping $100 bills ('dollars')", key="money", src=1.00, n=22,
+         crop=(0, 80, 960, 640)),
 ]
 
 
@@ -143,17 +158,32 @@ def grain_field():
     return g2[:H]
 
 
+def exposure_stops(t):
+    """Extra exposure at scene time t: the camera flashes plus the exit burn."""
+    e = 0.0
+    for f in FLASHES:
+        if t >= f["t"] - 1e-9:
+            e += f["stops"] * np.exp(-(t - f["t"]) / f["tau"])
+        elif t >= f["t"] - 1 / FPS - 1e-9:
+            e += f["pre"]
+    if t >= BURN_START - 1e-9:
+        e += BURN_STOPS_PER_S * (t - BURN_START)
+    return e
+
+
 def finish(frame, grain, t):
     a = frame.astype(np.float32)
-    if t >= BURN_START - 1e-9:
+    stops = exposure_stops(t)
+    if stops > 0.01:
         # Exposure on the clean frame: every channel gains 2^E in linear light and clips at white, and a pixel
         # whose luminance has clipped goes pure white. Bright areas go first; darks stay solid shapes, as in the
         # reference (exposing the grain too would turn dark areas into salt-and-pepper noise).
-        gain = 2.0 ** (BURN_STOPS_PER_S * (t - BURN_START))
-        lin = np.power(a / 255.0, 2.2)
+        gain = 2.0 ** stops
+        lift = float(np.clip((t - BURN_START) / (BURN_WHITE_AT - BURN_START), 0, 1)) ** 3
+        lin = np.power(a / 255.0, 2.2) * gain + lift
         lum_lin = 0.2126 * lin[..., 0] + 0.7152 * lin[..., 1] + 0.0722 * lin[..., 2]
-        a = 255.0 * np.power(np.clip(lin * gain, 0, 1), 1 / 2.2)
-        a[lum_lin * gain >= 1.0] = 255.0
+        a = 255.0 * np.power(np.clip(lin, 0, 1), 1 / 2.2)
+        a[lum_lin >= 1.0] = 255.0
     # The texture sits on top, strongest in darks and gone in white, so it fades out with the burn.
     lum = (0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]) / 255.0
     amp = 16.0 * np.power(np.clip(1 - lum, 0, 1), 0.8)  # ~11 levels in darks and mids, ~1.5 in highlights
