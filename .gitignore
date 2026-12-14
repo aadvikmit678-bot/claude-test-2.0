@@ -18,6 +18,13 @@ pattinson-v5/renders/
 __pycache__/
 *.pyc
 
+# Jamie Dimon edit (dimon/, the earlier parallel build): raw Drive downloads and derived media stay local
+dimon/assets/clips/
+dimon/assets/img/
+dimon/assets/audio/
+dimon/renders/
+dimon/assets/tex/
+
 # Jamie Dimon / JPMorgan edit (jpm-dimon): Drive download, work files and derived media stay local
 dimon-src/
 dimon-work/
