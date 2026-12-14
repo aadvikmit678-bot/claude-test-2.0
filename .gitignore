@@ -92,3 +92,16 @@ buffett_v3a_test/.hyperframes/
 buffett/assets/bg3m
 buffett_montage/renders/
 buffett_montage/.hyperframes/
+
+# Anduril motion reel (anduril-reel/): anduril.com's images, brand film, logo and its commercial font files
+# (Helvetica Now Display) stay local, as do the video frames, the audio renders and out/ (renders, contact sheets).
+# assets/brand.json and assets/copy.md (the site's colours and words) are kept.
+anduril-reel/assets/shots/
+anduril-reel/assets/img/
+anduril-reel/assets/video/
+anduril-reel/assets/logo/
+anduril-reel/assets/fonts/
+anduril-reel/assets/frames/
+anduril-reel/fonts/
+anduril-reel/audio/*.wav
+out/
