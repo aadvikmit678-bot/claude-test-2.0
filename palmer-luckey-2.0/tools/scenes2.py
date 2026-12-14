@@ -40,7 +40,7 @@ def s2():
     sc.video('s2-walk', 'assets/clips/s2_walkn.mp4', 0, 83)
     starts = [0] + [sc.lw(i) for i in (10, 11, 12, 13, 14)]
     cap_line(sc, 's2-a', [9, 10, 11, 12, 13, 14], sc.lw(15), starts=starts, z=30)
-    cap_line(sc, 's2-b', [15, 16, 17, 18, 19, 20, 21], 83, z=30)
+    cap_line(sc, 's2-b', [15, 16, 17, 18, 19, 20, 21], 83, z=30, gaps=(60, 340))   # 7 words: inside 240-1680
     # f120: one high-key frame (black stays black, the picture blows out)
     sc.flash_dodge('s2-flash', 82, 1)
     return sc
@@ -57,7 +57,7 @@ P_THREE = [0.0, 0.035, 0.086, 0.165, 0.334, 0.647, 0.772, 0.838, 0.883, 0.914, 0
            0.997, 1.0]
 CARD_TOP, CARD_BOT, CARD_L, CARD_R = 96, 900, 63, 1856
 CARD_SRC = [  # clip, its B&W twin (or None), focus point in the source (px), when the card turns grey
-    ('s3_ff', 's3_ff_bw', (1400, 900), 'two'),
+    ('s3_ff', 's3_ff_bw', (1600, 900), 'two'),
     ('s3_sh', 's3_sh_bw', (1470, 560), 'three'),
     ('s3_shirt', None, (480, 600), None),
 ]
@@ -80,7 +80,7 @@ def s3():
         r2 = l2 + w2 - (w2 - w3) * p3
         l3 = r2 + 80 - 54 * p3
         r3 = l3 + w3
-        rise = (1 - p1) * (1080 - CARD_TOP + 30)
+        rise = (1 - p1) * (1080 - CARD_TOP)
         return rise, [(CARD_L, r1), (l2, r2), (l3, r3)]
     starts = [a_rise, a_two, a_three]
     lens = [70 - a for a in starts]
@@ -107,7 +107,11 @@ def s3():
             rise, cards = layout(x)
             l, r = cards[k]
             inset = f'inset({CARD_TOP}px {W - r:.1f}px {H - CARD_BOT}px {l:.1f}px round 16px)'
-            dx = min(max((l + r) / 2 - (x_base + fx * s), r - x_base - cw), l - x_base)
+            if k == 0:
+                dx = min(0.0, (r - 60) - (x_base + fx * s))
+            else:
+                dx = r - (x_base + cw)
+            dx = min(max(dx, r - x_base - cw), l - x_base)
             return {'clipPath': inset, 'y': round(rise, 1) if k == 0 else 0}, round(dx, 1)
         for x, t in sc.ticks(starts[k], 70):
             props, dx = frame(x)

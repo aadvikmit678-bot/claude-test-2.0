@@ -121,6 +121,10 @@ class Scene:
         self.ground = ground
         self.cam_children = {}
 
+    def dur(self, lf, n):
+        """a clip's duration; one that runs to the scene's end reaches half a frame past it (the host cuts it)"""
+        return D(n + 0.5) if lf + n >= self.n else D(n)
+
     def lw(self, i, lead=2):
         """local frame a word's caption appears: `lead` frames before it is said"""
         return max(0, wf(i) - self.f0 - lead)
@@ -128,7 +132,7 @@ class Scene:
     # ---- elements (lf = frame local to the scene, n = frames shown)
     def clip(self, eid, lf, n, inner, style='', z=1, cls='', inner_style='', cam=None, attrs=''):
         """A timed box (full frame by default) with an inner wrapper #<eid>-in that GSAP may move."""
-        html = (f'<div id="{eid}" class="clip {cls}" data-start="{S(lf)}" data-duration="{D(n)}" {attrs} '
+        html = (f'<div id="{eid}" class="clip {cls}" data-start="{S(lf)}" data-duration="{self.dur(lf, n)}" {attrs} '
                 f'style="position:absolute;left:0;top:0;width:{W}px;height:{H}px;z-index:{z};{style}">'
                 f'<div id="{eid}-in" style="position:absolute;left:0;top:0;width:{W}px;height:{H}px;{inner_style}">'
                 f'{inner}</div></div>')
@@ -142,7 +146,7 @@ class Scene:
         """A muted video clip, optionally inside a camera wrapper (an untimed div GSAP moves)."""
         x, y, w, h = box or (0, 0, W, H)
         r = f'data-playback-rate="{rate}" ' if rate != 1.0 else ''
-        v = (f'<video id="{eid}" class="clip" src="{src}" data-start="{S(lf)}" data-duration="{D(n)}" '
+        v = (f'<video id="{eid}" class="clip" src="{src}" data-start="{S(lf)}" data-duration="{self.dur(lf, n)}" '
              f'data-media-start="{media_start:.5f}" {r}data-hf-media-start-basis="local" muted playsinline '
              f'style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;object-fit:{fit};'
              f'z-index:{z};{extra}"></video>')
@@ -208,11 +212,12 @@ class Scene:
 
     # ---- timeline
     def set(self, sel, lf, props):
-        self.js.append(f'tl.set({json.dumps(sel)}, {json.dumps(props)}, {T(lf)});')
+        # never before 0: a negative position shifts the scene's whole GSAP timeline (measured: 2 frames late)
+        self.js.append(f'tl.set({json.dumps(sel)}, {json.dumps(props)}, {max(0.0, float(T(lf))):.5f});')
 
     def tween(self, sel, lf, n, frm, to, ease='expo.out'):
         to = dict(to, duration=n / FPS, ease=ease)
-        self.js.append(f'tl.fromTo({json.dumps(sel)}, {json.dumps(frm)}, {json.dumps(to)}, {T(lf)});')
+        self.js.append(f'tl.fromTo({json.dumps(sel)}, {json.dumps(frm)}, {json.dumps(to)}, {max(0.0, float(T(lf))):.5f});')
 
     def steps(self, sel, lf, vals, every=1):
         """Hold-and-snap keys (graphics on twos when every=2): vals = [props, props, ...] one per step."""
@@ -235,7 +240,7 @@ class Scene:
         return out
 
     def set_at(self, sel, t, props):
-        self.js.append(f'tl.set({json.dumps(sel)}, {json.dumps(props)}, {t:.5f});')
+        self.js.append(f'tl.set({json.dumps(sel)}, {json.dumps(props)}, {max(0.0, t):.5f});')
 
     def path(self, sel, lf, keys, settle=True, blur=None, kblur=0.15, nd=3):
         """Smooth motion through per-frame keys (one dict per design frame from lf, the reference's positions): every

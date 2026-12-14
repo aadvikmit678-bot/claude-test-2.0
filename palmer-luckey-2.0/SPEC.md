@@ -111,3 +111,16 @@ on that grid; every move gets a value on each 60 fps frame, through the referenc
 | S8 | "Palmer Luckey" lands like "November 19th" (f404-440) | "His name is" on the plain shot; white frame with his stepped black silhouette; name on a black plate behind the cut-out; white plate; grey halftone plate; "Luckey" appended; exit negative / desaturated / overexposed |
 | S9 | the old "At 17" was bad; the clones part in the centre | "At" small and "17" a centred hero word resolving from pixel blocks; the clone row and its line centred |
 | S10 | a video, not the still | the 2012 Kickstarter clip (WSJ 1:31.3, his workshop) under "in his parents' garage" |
+
+### Final check (v8)
+
+Every chat note and every Frame.io comment re-checked on the decoded 60 fps file, next to the reference frame by frame
+(hook f0-24, "sold 53 Million copies" f31-81, the cards f936-1182, "4.7 billion dollars" f151-180, "November 19th"
+f404-440, "Leaker" f443-448, "first" f97-101) and across the whole film every 6th frame. Fixed on the way:
+- card 1's picture holds still while it narrows, as the reference's; it is pushed along by the incoming card only once
+  that card reaches the flip-flops (cards 2 and 3 travel with their right edge, as the reference's card 2 does)
+- the card rise starts on the reference's first sliver
+- "dressed like he's headed to the beach" sits inside 240-1680 like every other line
+- timing: no GSAP set before 0 (a negative position shifted the whole S3 timeline 2 frames late), and clips that run to
+  a scene's end reach past it (at 60 fps the last quarter frame of a scene showed one black frame at every boundary
+  on an even film frame)
