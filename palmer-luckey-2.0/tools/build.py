@@ -167,6 +167,12 @@ class Scene:
         self.clip(eid, lf, n, '', style=f'background:{color};mix-blend-mode:screen', z=z,
                   attrs='data-layout-allow-occlusion')
 
+    def flash_dodge(self, eid, lf, n=1, z=90, color='#ffffff'):
+        """The reference's high-key frame (f120): black stays near black, the picture and type blow out toward white
+        (white in overlay doubles the darks and clips everything above mid-grey)."""
+        self.clip(eid, lf, n, '', style=f'background:{color};mix-blend-mode:overlay', z=z,
+                  attrs='data-layout-allow-occlusion')
+
     def flash_grey(self, eid, lf, n=1, z=90):
         """A desaturated frame: a grey layer in color blend keeps the luma and drops the hue."""
         self.clip(eid, lf, n, '', style='background:#808080;mix-blend-mode:saturation', z=z,
@@ -374,16 +380,30 @@ def s1():
     sc.img('s1-silA', 'assets/img/s1_sil_dangerous.png', 25, 1, x=sx, y=sy, w=sw, z=2)
     sc.steps('#s1-hero-t', 26, [{'scaleY': 2.1}, {'scaleY': 2.1}, {'scaleY': 2.1}, {'scaleY': 2.1},
                                 {'scaleY': 1.25}, {'scaleY': 1.25}, {'scaleY': 1.0}])
-    # pixel words: this / is the / most (each 2-3 frames before it is said), shrinking on f20, f22, f24
-    stack = [('s1-w1', 'this', 1, 1190, 0), ('s1-w2', 'is', 9, 1110, 150), ('s1-w3', 'the', 13, 1320, 150),
-             ('s1-w4', 'most', 16, 1200, 300)]
-    for eid, wd, lf, x, y in stack:
-        sc.img(eid, f'assets/img/s1_px_{wd}_w.png', lf, 25 - lf, x=x, y=y + 150, z=10, style='height:110px',
-               inner_style='transform-origin:1390px 380px')
-    sc.img('s1-w1k', 'assets/img/s1_px_this_k.png', 2, 1, x=1190, y=110, z=11, style='height:110px')
-    sc.steps('#s1-w1-in', 1, [{'y': -190}, {'y': -40}, {'y': -150}, {'y': -70}, {'y': -22}, {'y': -6}, {'y': 0}])
-    sc.steps('#s1-w2-in', 9, [{'x': 1120}, {'x': 560}, {'x': 160}, {'x': 0}])
-    sc.steps('#s1-w4-in', 16, [{'y': 380, 'scale': 1.7}, {'y': 150, 'scale': 1.3}, {'y': 0, 'scale': 1.0}])
+    # the hook words as the reference's "grand / theft / auto": chunky pixel letters about 230 px tall, a 3-line stack
+    # on the right half (Palmer's face holds the left). "this" drops in from the top edge (black on the inverted
+    # frame f2, then white, settling with no bounce), "is" enters from the right edge, "the" is appended, "most"
+    # rises from below oversized and settles; the stack shrinks on f20, f22, f24 between the silhouette frames
+    from PIL import Image
+    sz = {wd: Image.open(os.path.join(ROOT, 'assets', 'img', f's1_pw_{wd}.png')).size
+          for wd in ('this', 'is', 'the', 'most')}
+    cx, gap, lead = 1455, 40, 12
+    y1 = 70
+    y2 = y1 + sz['this'][1] + lead
+    y3 = y2 + sz['is'][1] + lead
+    w2 = sz['is'][0] + gap + sz['the'][0]
+    pos = {'this': (cx - sz['this'][0] // 2, y1), 'is': (cx - w2 // 2, y2),
+           'the': (cx - w2 // 2 + sz['is'][0] + gap, y2), 'most': (cx - sz['most'][0] // 2, y3)}
+    oy = (y1 + y3 + sz['most'][1]) // 2
+    stack = [('s1-w1', 'this', 3), ('s1-w2', 'is', 10), ('s1-w3', 'the', 13), ('s1-w4', 'most', 15)]
+    for eid, wd, lf in stack:
+        x, y = pos[wd]
+        sc.img(eid, f'assets/img/s1_pw_{wd}.png', lf, 25 - lf, x=x, y=y, z=10, inner_style=f'transform-origin:{cx}px {oy}px')
+    sc.img('s1-w1k', 'assets/img/s1_pw_this_k.png', 2, 1, x=pos['this'][0], y=y1 - 150, z=11)
+    sc.steps('#s1-w1-in', 3, [{'y': -60}, {'y': -20}, {'y': -6}, {'y': 0}])
+    sc.steps('#s1-w2-in', 10, [{'x': 640}, {'x': 210}, {'x': 50}, {'x': 0}])
+    sc.steps('#s1-w4-in', 15, [{'y': 430, 'scale': 1.6}, {'y': 190, 'scale': 1.3}, {'y': 50, 'scale': 1.08},
+                               {'y': 0, 'scale': 1.0}])
     allw = ['#s1-w1-in', '#s1-w2-in', '#s1-w3-in', '#s1-w4-in']
     sc.set(allw, 20, {'scale': 0.78})
     sc.set(allw, 22, {'scale': 0.56})

@@ -90,6 +90,18 @@ def run(cmd):
     return r
 
 
+def is_hdr(src):
+    """a PQ (HDR10) source, e.g. the Iron Man 4K clip: it must be tone-mapped, or the renderer promotes the whole
+    film to HDR and drops every blend mode"""
+    t = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=color_transfer',
+                        '-of', 'csv=p=0', src], capture_output=True, text=True).stdout.strip()
+    return t in ('smpte2084', 'arib-std-b67')
+
+
+TONEMAP = ('zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,'
+           'zscale=t=bt709:m=bt709:r=tv,format=yuv420p')
+
+
 def make_clip(name, spec, out_dir=CLIPS, size=None):
     src, t0, dur, crop, look, speed = spec
     out = os.path.join(out_dir, f'{name}.mp4')
@@ -97,7 +109,7 @@ def make_clip(name, spec, out_dir=CLIPS, size=None):
         return out
     if size is None:
         size = (960, 1200) if name.startswith('s3_') else (1920, 1080)
-    vf = []
+    vf = [TONEMAP] if is_hdr(src) else []
     if crop:
         x, y, w, h = crop
         vf.append(f'crop={w}:{h}:{x}:{y}')
@@ -110,6 +122,7 @@ def make_clip(name, spec, out_dir=CLIPS, size=None):
     vf.append('format=yuv420p')
     run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t0:.3f}', '-t', f'{dur * speed:.3f}', '-i', src,
          '-vf', ','.join(vf), '-an', '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', '-g', '12',
+         '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
          '-movflags', '+faststart', out])
     return out
 

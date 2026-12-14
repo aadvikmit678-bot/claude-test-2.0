@@ -102,8 +102,8 @@ def s2():
     # the line goes behind him once he is out of the box; the next line is behind him too
     sc.set([f'#s2-a{k}' for k in range(5)], 19, {'zIndex': 7})
     cap_line(sc, 's2-b', [15, 16, 17, 18, 19, 20], 83, z=30)
-    # f120: one high-key frame
-    sc.flash_high('s2-flash', 82, 1)
+    # f120: one high-key frame (black stays black, the picture blows out)
+    sc.flash_dodge('s2-flash', 82, 1)
     return sc
 
 
@@ -234,8 +234,9 @@ def s5():
         x += tw(word(i) + ' ', size, ls=HERO_LS) + HERO_LS * size
     # f32-90 (reference f121-179): the money flip-book, a new macro shot every few frames; its first frame
     # bleached with the type in black
-    sc.video('s5-flip', 'assets/clips/s5_flip.mp4', 32, 59, rate=0.95)
-    sc.flash_high('s5-bleach', 32, 1, color='#c9c9c4')
+    # s5_flip2 = s5_flip without its dark first 3 frames and the black frame 52 (52 frames, played over 59)
+    sc.video('s5-flip', 'assets/clips/s5_flip2.mp4', 32, 59, rate=0.88)
+    sc.flash_dodge('s5-bleach', 32, 1)
     # "is worth" small, centred on top (like "That's")
     w_is, w_wo = tw('is', MONEY_SMALL, ls=-0.08), tw('worth', MONEY_SMALL, ls=-0.08)
     sp = 0.26 * MONEY_SMALL
@@ -304,7 +305,7 @@ def s6():
     sc.video('s6-kid', 'assets/clips/s6_kid.mp4', 0, 42)
     cap_line(sc, 's6-a', [40, 41, 42, 43, 44, 45], sc.lw(46), z=45)
     L2 = cap_line(sc, 's6-b', [46, 47, 48], sc.lw(49), z=45)
-    cap_line(sc, 's6-c', [49, 50, 51], 74, z=45)
+    cap_line(sc, 's6-c', [49, 50, 51], 74, z=45, color=DARK, span=(170, 1130))   # clear of the card
     # the face-tracking reticle on "kid": white corner brackets closing in, a blinking translucent cyan box
     lk = sc.lw(44)
     rx, ry, rw, rh = 780, 150, 660, 720
@@ -338,17 +339,20 @@ def s6():
     for j, c in enumerate(order):
         sc.set('#s6-card .s6-c', g0 + 3 * j, {'opacity': 0})
         sc.set(f'#s6-c{c}', g0 + 3 * j, {'opacity': 1})
-    selbox(sc, 's6-selc', g0 + len(grow), 74 - g0 - len(grow), fx, fy, fw, fh, z=40)
+    lp = sc.lw(49)                                     # "for": the paper comes with the line's first word
+    selbox(sc, 's6-selc', g0 + len(grow), lp - g0 - len(grow), fx, fy, fw, fh, z=40)
     white_card(sc, 's6-flash', g0, 1, fx, fy, fw, fh, z=25, color='#ffffff')
-    # "for pocket money": 1-bit pixel bills and a coin print in on twos, each as grey blocks first
-    lp = sc.lw(50)
+    # "for pocket money": the ground cuts to paper (the reference's "DMCA takedowns", f784-811); black type, the
+    # handles go dark, 1-bit pixel bills and a coin print in on twos, each as grey blocks first
+    sc.solid('s6-paper', lp, 74 - lp, PAPER, z=15)
+    selbox(sc, 's6-selk', lp, 72 - lp, fx, fy, fw, fh, z=40, color=DARK)
     for k, (img, x, y) in enumerate((('bill', 250, 180), ('coin', 700, 230), ('bill', 360, 700),
                                       ('bill', 820, 660))):
         f0 = lp + 2 * k
         sc.img(f's6-g{k}', f'assets/img/s6_px_{img}_grey.png', f0, 1, x=x, y=y, z=18)
-        sc.img(f's6-i{k}', f'assets/img/s6_px_{img}.png', f0 + 1, 72 - f0 - 1, x=x, y=y, z=18)
-    # f72 (reference f461): a white stamp of the next subject over the shot, then back
-    sc.img('s6-stamp', 'assets/img/s7_stamp_fury.png', 72, 1, z=60)
+        sc.img(f's6-i{k}', f'assets/img/s6_px_{img}_k.png', f0 + 1, 72 - f0 - 1, x=x, y=y, z=18)
+    # f72 (reference f411 / f461): one frame of white with the next subject, the Fury, as a black silhouette
+    sc.img('s6-stamp', 'assets/img/s7_sil_fury.png', 72, 1, z=60)
     return sc
 
 
@@ -389,14 +393,16 @@ def s7():
     for r_i in range(3):
         f0 = lo + 2 + r_i * 6
         n = 92 - f0
-        dots = ''.join(f'<circle cx="{math.cos(2 * math.pi * k / 56) * 100:.1f}" '
-                       f'cy="{math.sin(2 * math.pi * k / 56) * 100:.1f}" r="4.5"/>' for k in range(56))
+        dots = ''
+        for rr, cnt in ((100, 90), (109, 98), (118, 106)):
+            dots += ''.join(f'<circle cx="{math.cos(2 * math.pi * k / cnt) * rr:.1f}" '
+                            f'cy="{math.sin(2 * math.pi * k / cnt) * rr:.1f}" r="2.6"/>' for k in range(cnt))
         sc.clip(f's7-ring{r_i}', f0, n, f'<svg width="{W}" height="{H}" style="position:absolute;left:0;top:0">'
                                         f'<g transform="translate({gx},{gy})"><g id="s7-rg{r_i}" fill="{INK}">'
-                                        f'{dots}</g></g></svg>', z=19)
+                                        f'{dots}</g></g></svg>', z=19, attrs='data-layout-allow-occlusion')
         for k in range(0, n, 2):
-            sc.set(f'#s7-rg{r_i}', f0 + k, {'scale': round(1.7 + k * 0.32, 2),
-                                            'opacity': round(max(0.0, 1 - k / 20), 2), 'svgOrigin': f'{gx} {gy}'})
+            sc.set(f'#s7-rg{r_i}', f0 + k, {'scale': round(1.6 + k * 0.42, 2),
+                                            'opacity': round(max(0.0, 0.85 - k / 22), 2), 'svgOrigin': '0 0'})
     cap_line(sc, 's7-c', [62, 63], 92)
     sc.flash_negative('s7-inv1', 76, 1)
     sc.flash_negative('s7-inv2', 79, 2)
@@ -432,7 +438,7 @@ def s8():
     sc.clip('s8-nm39', 39, 2, name_html(), z=5)
     sc.flash_negative('s8-neg', 39, 1)
     sc.flash_grey('s8-grey', 40, 1)
-    sc.solid('s8-wh', 41, 1, '#ffffff', z=40)
+    sc.flash_high('s8-wh', 41, 1, color='#bdbdb9', z=40)
     sc.clip('s8-blk-type', 41, 1, name_html(color=DARK), z=41)
     sc.solid('s8-blk', 42, 8, BLACK, z=45)
     return sc
@@ -460,11 +466,11 @@ def s9():
     cap_line(sc, 's9-a', [71, 72], 36)
     # a row of 8 clones going from 1-bit white to colour, left to right on twos; white inversions
     l_row = 36
-    xs = [round(960 + (i - 3.5) * 225 - 105) for i in range(8)]
+    xs = [round(960 + (i - 3.5) * 165 - 105) for i in range(8)]
     for i in range(8):
         smear_filter(sc, f's9-mb{i}')
         sc.img(f's9-cl{i}', f'assets/img/s9_clone_{i}.png', l_row + 2 * i, 89 - l_row - 2 * i, x=xs[i], y=240, w=210,
-               h=235, z=10, inner_style=f'transform-origin:{xs[i] + 105}px 357px;filter:url(#s9-mb{i})')
+               h=235, z=10 + i, inner_style=f'transform-origin:{xs[i] + 105}px 357px;filter:url(#s9-mb{i})')
     sc.flash_negative('s9-inv1', 42, 2)
     sc.flash_negative('s9-inv2', 46, 2)
     cap_line(sc, 's9-b', [73, 74, 75, 76, 77, 78], sc.lw(79))
@@ -507,10 +513,11 @@ def s9():
 def s10():
     sc = Scene('s10', 690, 777)
     # the forge (Iron Man's cave): the hammer, the sparks; young Palmer with his prototype. Still frames.
+    l_in = sc.lw(85)                                   # "in": the garage line and the prototype shot
     sc.video('s10-ham', 'assets/clips/s10_hammer.mp4', 0, 12, media_start=0.05)
-    sc.video('s10-spk', 'assets/clips/s10_sparks.mp4', 12, 10, media_start=0.3)
-    sc.video('s10-pro', 'assets/clips/s10_proto.mp4', 22, 24, media_start=0.0)
-    cap_line(sc, 's10-a', [80, 81, 82, 83, 84], 22)
+    sc.video('s10-spk', 'assets/clips/s10_sparks.mp4', 12, l_in - 12, media_start=0.3)
+    sc.video('s10-pro', 'assets/clips/s10_proto.mp4', l_in, 46 - l_in, media_start=0.0)
+    cap_line(sc, 's10-a', [80, 81, 82, 83, 84], l_in)
     cap_line(sc, 's10-b', [85, 86, 87, 88], 46)
     # black: a cool dot where the logo will be; on "Oculus" the mark grows out of it and the letters build one a
     # frame (the reference's Windows logo, pane by pane); "Rift"; then a flash

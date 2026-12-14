@@ -68,21 +68,28 @@ def billion_pixels(x, base, size=450, ls=-0.068):
     h = a.shape[0]
     ys = np.clip(base - (base - np.arange(h)) / 2.0, 0, h - 1).astype(int)     # stretch 2x upward about the baseline
     st = Image.fromarray(a[ys])
-    mosaic_rgba(st, 44, levels=3).save(os.path.join(IMG, 'px_billion.png'))
+    mosaic_rgba(st, 44, levels=1).save(os.path.join(IMG, 'px_billion.png'))     # solid white blocks, as at f151
     print('pixel billion')
 
 
 def hangar_dissolve():
-    """Masks for the hangar reveal: the silhouette, then blocks of the frame joining it in a fixed order."""
+    """Masks for the hangar reveal: the silhouette, then 40 px blocks of the frame joining it, nearest first, so the
+    picture spreads outward from the shape (the reference's f187-189)"""
+    import cv2
     sil = np.array(Image.open(os.path.join(IMG, 's5_mask_hangar.png')).convert('RGBA'))[..., 3] > 127
-    bs = 60
+    bs = 40
     gw, gh = B.W // bs, B.H // bs
+    dist = cv2.distanceTransform((~sil).astype(np.uint8), cv2.DIST_L2, 5)
     rng = np.random.default_rng(7)
-    order = rng.permutation(gw * gh)
-    for k, frac in enumerate((0.22, 0.5, 0.8)):
+    cells = []
+    for gy in range(gh):
+        for gx in range(gw):
+            d = dist[gy * bs + bs // 2, gx * bs + bs // 2]
+            cells.append((d + rng.uniform(0, 260), gx, gy))
+    cells.sort()
+    for k, frac in enumerate((0.25, 0.55, 0.85)):
         m = sil.copy()
-        for i in order[:int(len(order) * frac)]:
-            gx, gy = i % gw, i // gw
+        for _, gx, gy in cells[:int(len(cells) * frac)]:
             m[gy * bs:(gy + 1) * bs, gx * bs:(gx + 1) * bs] = True
         rgba = np.zeros(m.shape + (4,), np.uint8)
         rgba[..., :3] = 255
@@ -114,6 +121,48 @@ def grey_blocks(name, block=18):
     Image.fromarray(a).save(os.path.join(IMG, name.replace('.png', '_grey.png')))
 
 
+def pixel_word(text, block=13, rows=15, color=B.INK):
+    """the reference's hook words ("grand", "theft", "auto"): chunky letters drawn about 15 px tall, thresholded,
+    then blown up with nearest neighbour into 13 px blocks (about 230 px tall)"""
+    f = B.pil_font('HN Heavy', round(rows / 0.74))
+    bb = f.getbbox(text)
+    w, h = bb[2] - bb[0] + 2, bb[3] - bb[1] + 2
+    im = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(im).text((1 - bb[0], 1 - bb[1]), text, font=f, fill=255)
+    im = im.point(lambda v: 255 if v > 110 else 0).resize((w * block, h * block), Image.NEAREST)
+    out = Image.new('RGBA', im.size, ink_rgba(color)[:3] + (0,))
+    out.putalpha(im)
+    return out
+
+
+def hook_words():
+    for wd in ('this', 'is', 'the', 'most'):
+        pixel_word(wd).save(os.path.join(IMG, f's1_pw_{wd}.png'))
+    pixel_word('this', color='#0b0c0e').save(os.path.join(IMG, 's1_pw_this_k.png'))
+    print('hook pixel words')
+
+
+def money_flip2():
+    """the money flip-book without its dark first 3 frames and the black frame 52"""
+    import subprocess
+    c = os.path.join(B.ROOT, 'assets', 'clips')
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(c, 's5_flip.mp4'), '-vf',
+                    "select='not(lt(n\\,3))*not(eq(n\\,52))',setpts=N/24/TB", '-r', '24', '-c:v', 'libx264', '-crf',
+                    '14', '-preset', 'slow', '-g', '12', '-pix_fmt', 'yuv420p', '-an', os.path.join(c, 's5_flip2.mp4')],
+                   check=True)
+    print('money flip-book')
+
+
+def ink_icons():
+    """black versions of the 1-bit money icons, for the paper ground"""
+    for n in ('s6_px_bill', 's6_px_coin'):
+        im = Image.open(os.path.join(IMG, n + '.png')).convert('RGBA')
+        a = np.array(im)
+        a[..., :3] = (11, 12, 14)
+        Image.fromarray(a).save(os.path.join(IMG, n + '_k.png'))
+    print('ink icons')
+
+
 def sim_dither():
     """the simulator as the reference's 1-bit figure on black: the image's local detail (a high-pass), Floyd-Steinberg
     dithered in 3 px blocks, on twos"""
@@ -132,6 +181,7 @@ def sim_dither():
 
 if __name__ == '__main__':
     hero_pixels()
+    hook_words()
     import scenes2
     billion_pixels(*scenes2.BILLION_XB)
     hangar_dissolve()
@@ -139,4 +189,6 @@ if __name__ == '__main__':
     for n in ('s6_px_bill.png', 's6_px_coin.png'):
         grey_blocks(n)
     sim_dither()
+    money_flip2()
+    ink_icons()
     print('fx2 done')
