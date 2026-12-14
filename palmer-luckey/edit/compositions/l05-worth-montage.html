@@ -32,6 +32,18 @@
       object-fit: cover;
       display: block;
     }
+    /* "dollars": the money clip takes the whole screen, above the card and the type (built by
+       scripts/build_l05_montage.py with its camera flash, grain and burn-out baked in). */
+    #l05-dollars {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      display: block;
+      z-index: 10;
+    }
     /* The AE-style luma matte (Gradient Ramp + Turbulent Noise + Mosaic 55x55 + Exposure + Posterize),
        drawn as white over the video: the background is pure white. The exit burn is baked into the video. */
     #l05-matte {
@@ -104,6 +116,8 @@
         </div>
       </div>
     </div>
+    <!-- "dollars" (frame 83 = 2.767 s, the "d" of the word) to the end: full screen -->
+    <video id="l05-dollars" class="clip" src="assets/video/l05-dollars.mp4" muted playsinline data-layout-allow-occlusion="" data-start="2.7666" data-duration="0.7334" data-track-index="4"></video>
   </div>
 
   <script>
@@ -120,8 +134,9 @@
         ["#l05-w8", 2.26], // billion
       ];
       const SMALL_OUT = 1.18; // lead-in line leaves as the title arrives
-      // "dollars" (2.75-3.26 s) cuts to the money clip on a camera flash; the exit burn starts at 3.12 s.
-      // Both are baked into the video. The title starts to leave just after the burn, as in the reference.
+      // "dollars" (2.75-3.26 s) cuts to the full-screen money clip (#l05-dollars) on a camera flash; the exit burn
+      // starts at 3.12 s. Both are baked into the videos. The title starts to leave just after the burn, as in the
+      // reference (it is under the money clip by then; this keeps the scene right if the insert is removed).
       const TITLE_OUT = 3.17;
       const TITLE_OUT_DUR = 0.33; // white by the scene's end (3.5 s)
 

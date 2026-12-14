@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the L05 card montage as one video file (version 6: seven clips at normal pace).
+"""Build the L05 card montage and its full-screen "dollars" insert (version 7).
 
 The card in compositions/l05-worth-montage.html plays this file under the live pixel-reveal matte.
 Seven clips, every one playing at its own normal speed (1x), cut on the voiceover:
@@ -8,10 +8,9 @@ Seven clips, every one playing at its own normal speed (1x), cut on the voiceove
   - "company" (0.833 s): tracking past the ANDURIL sign;
   - "is" (1.300 s): the user's ooffaxis jet;
   - "$61" (1.700 s): the user's Bolt strike fireball;
-  - "billion" (2.267 s): Palmer, arms up;
-  - "dollars" (2.767 s, the "d" of the word): the user's money-counter clip, cut in on a camera flash,
-    then the burn-out.
-Each clip is on screen for 10-22 frames (0.33-0.73 s).
+  - "billion" (2.267 s): Palmer, arms up, to the scene's end.
+Then on "dollars" (2.767 s, the "d" of the word) the user's money-counter clip takes the whole screen, above the
+card and the type, cut in on a camera flash, and burns out to white (INSERTS, a second file).
 
 24 fps footage plays at its own pace in this 30 fps file, so one frame in five shows twice, as on any editor's
 timeline. The Jake Paul vlog and the Anduril sizzle edit already carry those repeats and play frame for frame.
@@ -57,9 +56,7 @@ BURN_START = 3.12  # scene seconds: after "dollars" lands (its "d" at 2.75 s, it
 BURN_WHITE_AT = (N - 1) / 30
 BURN_STOPS_PER_S = 21.0  # measured on the reference
 INTERP_FPS = 120  # a shot marked interpolate=True is sampled from this rate
-# Camera flashes, in scene seconds: an exposure pop of `stops` on the frame at t, decaying with time constant
-# `tau` (s); the frame before rises by `pre` stops. Same linear-light exposure as the burn.
-FLASHES = [dict(t=83 / 30, stops=6.0, tau=0.04, pre=1.5)]  # the cut to the money on "dollars"
+FULL_W, FULL_H = 1920, 1080  # full-screen inserts
 
 # One entry per clip, in order. src = time of the first source frame shown (seconds in the source file).
 # n = frames on screen. crop = (x, y, w, h) at 3:2 in source pixels (after transpose, if any).
@@ -85,12 +82,17 @@ SHOTS = [
     dict(name="Bolt strike fireball over the pickup ('$61')", key="bolt", src=122.109, n=17,
          crop=(300, 0, 3240, 2160), grade="curiosity"),
     # The hero, from its own cut: both arms go up.
-    dict(name="Palmer, arms up ('billion')", key="jakepaul", src=54.1667, n=15, crop=(200, 0, 2160, 1440)),
-    # The user's Drive clip: notes flipping through a bill counter (0:00.7-0:03.9 is the fast part). It cuts in on
-    # the "d" of "dollars" with a camera flash (FLASHES) and burns out from 3.12 s.
-    # Cropped to the notes: the counter's black housing (top right) would stay dark through the burn.
-    dict(name="money counter flipping $100 bills ('dollars')", key="money", src=1.00, n=22,
-         crop=(0, 80, 960, 640)),
+    dict(name="Palmer, arms up ('billion')", key="jakepaul", src=54.1667, n=37, crop=(200, 0, 2160, 1440)),
+]
+
+# Full-screen inserts: separate files that cover the whole frame, above the card and the type. Each starts at the
+# scene frame `start` and runs to the scene's end. flash = a camera flash on its first frame: an exposure pop of
+# `stops`, decaying with time constant `tau` (s), in the same linear light as the burn.
+INSERTS = [
+    # The user's Drive clip: notes flipping through a bill counter (0:00.7-0:03.9 is the fast part). It takes the
+    # whole screen on the "d" of "dollars" (VO 14.59 s = scene 2.75 s; frame 83 = 2.767 s) and burns out to white.
+    dict(name="money counter flipping $100 bills, full screen ('dollars')", key="money", src=1.00, start=83,
+         crop=(0, 0, 1280, 720), out="assets/video/l05-dollars.mp4", flash=dict(stops=6.0, tau=0.04)),
 ]
 
 
@@ -111,14 +113,15 @@ def probe_fps(path):
     return float(Fraction(out))
 
 
-def extract(shot, raw_dir):
+def extract(shot, raw_dir, size=(W, H)):
     path = os.path.join(raw_dir, shot["key"] + ".mp4")
     native = probe_fps(path)
     first = round(shot["src"] * native) / native  # snap to a real frame of the file
     start = first - 0.25 / native  # seek a hair early: the first decoded frame is `first`
     x, y, w, h = shot["crop"]
     turn = f"transpose={shot['transpose']}," if shot.get("transpose") is not None else ""
-    resize = f"{turn}crop={w}:{h}:{x}:{y},scale={W}:{H}:flags=lanczos+accurate_rnd+full_chroma_int"
+    ow, oh = size
+    resize = f"{turn}crop={w}:{h}:{x}:{y},scale={ow}:{oh}:flags=lanczos+accurate_rnd+full_chroma_int"
     to_rgb = "scale=in_color_matrix=bt709:in_range=tv:flags=accurate_rnd+full_chroma_int,format=rgb24"
     speed = shot.get("speed", 1.0)
     offs = [k * speed / FPS for k in range(shot["n"])]
@@ -138,9 +141,9 @@ def extract(shot, raw_dir):
     cmd += ["-fps_mode", "passthrough", "-frames:v", str(shot["n"]), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
     raw = subprocess.run(cmd, check=True, capture_output=True).stdout
     frames = np.frombuffer(raw, np.uint8)
-    if frames.size != shot["n"] * W * H * 3:
-        raise SystemExit(f"{shot['name']}: got {frames.size // (W * H * 3)} frames, wanted {shot['n']}")
-    frames = frames.reshape(shot["n"], H, W, 3)
+    if frames.size != shot["n"] * ow * oh * 3:
+        raise SystemExit(f"{shot['name']}: got {frames.size // (ow * oh * 3)} frames, wanted {shot['n']}")
+    frames = frames.reshape(shot["n"], oh, ow, 3)
     if shot.get("grade"):
         g = GRADES[shot["grade"]].astype(np.float32)
         frames = np.stack([np.clip(f.astype(np.float32) @ g[:3] + g[3], 0, 255).round().astype(np.uint8)
@@ -148,32 +151,36 @@ def extract(shot, raw_dir):
     return frames, first, offs
 
 
-def grain_field():
-    """The v2 photo's texture: seeded, organic (0.7 px blur), 2-3 px specks at the card's 2x size."""
-    rng = np.random.default_rng(20261214)
-    g = rng.standard_normal((566, 848)).astype(np.float32)
+def grain_field(size=(W, H)):
+    """The v2 photo's texture: seeded, organic (0.7 px blur), one noise sample per on-screen pixel. The card file is
+    the card at 2x, so its noise is drawn at 848x566 and doubled (2-3 px specks); a full-screen insert is at 1x."""
+    if size == (W, H):
+        rng = np.random.default_rng(20261214)
+        g = rng.standard_normal((566, 848)).astype(np.float32)
+        gi = Image.fromarray(((g * 40) + 128).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
+        g2 = (np.asarray(gi.resize((1696, 1131), Image.BICUBIC)).astype(np.float32) - 128) / 40
+        g2 /= g2.std()
+        return g2[:H]
+    rng = np.random.default_rng(20261215)
+    g = rng.standard_normal((size[1], size[0])).astype(np.float32)
     gi = Image.fromarray(((g * 40) + 128).clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.7))
-    g2 = (np.asarray(gi.resize((1696, 1131), Image.BICUBIC)).astype(np.float32) - 128) / 40
-    g2 /= g2.std()
-    return g2[:H]
+    g2 = (np.asarray(gi).astype(np.float32) - 128) / 40
+    return g2 / g2.std()
 
 
-def exposure_stops(t):
-    """Extra exposure at scene time t: the camera flashes plus the exit burn."""
+def exposure_stops(t, flash=None, flash_t=None):
+    """Extra exposure at scene time t: a camera flash (from flash_t) plus the exit burn."""
     e = 0.0
-    for f in FLASHES:
-        if t >= f["t"] - 1e-9:
-            e += f["stops"] * np.exp(-(t - f["t"]) / f["tau"])
-        elif t >= f["t"] - 1 / FPS - 1e-9:
-            e += f["pre"]
+    if flash and t >= flash_t - 1e-9:
+        e += flash["stops"] * np.exp(-(t - flash_t) / flash["tau"])
     if t >= BURN_START - 1e-9:
         e += BURN_STOPS_PER_S * (t - BURN_START)
     return e
 
 
-def finish(frame, grain, t):
+def finish(frame, grain, t, flash=None, flash_t=None):
     a = frame.astype(np.float32)
-    stops = exposure_stops(t)
+    stops = exposure_stops(t, flash, flash_t)
     if stops > 0.01:
         # Exposure on the clean frame: every channel gains 2^E in linear light and clips at white, and a pixel
         # whose luminance has clipped goes pure white. Bright areas go first; darks stay solid shapes, as in the
@@ -190,7 +197,7 @@ def finish(frame, grain, t):
     return np.round(np.clip(a + (grain * amp)[..., None], 0, 255)).astype(np.uint8)
 
 
-def check(path, edl):
+def check(path, edl, burn_frame=None):
     """Optical flow between consecutive frames of each clip, in px per frame at the card's on-screen size.
     mean = the whole frame; p95 = the fastest-moving 5% (a fireball or a pair of arms over a still background).
     A pair is a repeat when even its fastest 5% hardly moves. 24 fps footage at its own pace repeats one frame in
@@ -206,7 +213,8 @@ def check(path, edl):
                           "-pix_fmt", "gray", "-"], check=True, capture_output=True).stdout
     fr = np.frombuffer(raw, np.uint8).reshape(-1, dh, dw)
     ok = True
-    burn_frame = int(np.ceil(BURN_START * FPS))
+    if burn_frame is None:
+        burn_frame = int(np.ceil(BURN_START * FPS))
     for s in edl:
         a, b = s["scene_frames"]
         b = min(b, burn_frame)
@@ -236,16 +244,19 @@ def main():
     args = ap.parse_args()
     assert sum(s["n"] for s in SHOTS) == N, "clips must fill the 105 frames exactly"
 
-    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-    enc = subprocess.Popen(
-        ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-         "-framerate", str(FPS), "-i", "-",
-         "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
-         "-c:v", "libx264", "-preset", "slow", "-crf", str(args.crf), "-tune", "grain",
-         "-g", "15", "-keyint_min", "1",
-         "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-         "-movflags", "+faststart", args.out],
-        stdin=subprocess.PIPE)
+    def encoder(out, w, h):
+        os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
+        return subprocess.Popen(
+            ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}",
+             "-framerate", str(FPS), "-i", "-",
+             "-vf", "scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int,format=yuv420p",
+             "-c:v", "libx264", "-preset", "slow", "-crf", str(args.crf), "-tune", "grain",
+             "-g", "15", "-keyint_min", "1",
+             "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+             "-movflags", "+faststart", out],
+            stdin=subprocess.PIPE)
+
+    enc = encoder(args.out, W, H)
     grain = grain_field()
     edl, k = [], 0
     for shot in SHOTS:
@@ -263,13 +274,41 @@ def main():
     enc.stdin.close()
     if enc.wait() != 0:
         raise SystemExit("encode failed")
+    print("wrote", args.out)
+
+    inserts = []
+    full_grain = grain_field((FULL_W, FULL_H))
+    for ins in INSERTS:
+        n = N - ins["start"]
+        frames, first, offs = extract(dict(ins, n=n), args.raw, size=(FULL_W, FULL_H))
+        ienc = encoder(ins["out"], FULL_W, FULL_H)
+        for i, f in enumerate(frames):
+            t = (ins["start"] + i) / FPS
+            ienc.stdin.write(finish(f, full_grain, t, ins.get("flash"), ins["start"] / FPS).tobytes())
+        ienc.stdin.close()
+        if ienc.wait() != 0:
+            raise SystemExit("encode failed: " + ins["out"])
+        inserts.append(dict(
+            name=ins["name"], source=ins["key"] + ".mp4", file=ins["out"],
+            scene_frames=[ins["start"], N], scene_seconds=[round(ins["start"] / FPS, 4), round(N / FPS, 4)],
+            source_seconds=[round(first, 3), round(first + offs[-1], 3)], speed="1.00x", crop=ins["crop"],
+            flash=ins.get("flash")))
+        print(f"{ins['start']:3d}-{N:3d}  full screen  {ins['name']}  -> {ins['out']}")
+
     if args.edl:
         os.makedirs(os.path.dirname(args.edl) or ".", exist_ok=True)
         with open(args.edl, "w") as fh:
-            json.dump(dict(fps=FPS, size=[W, H], frames=N, burn_start=BURN_START, shots=edl), fh, indent=1)
-    print("wrote", args.out, "and", args.edl)
-    if args.check and not check(args.out, edl):
-        raise SystemExit("a clip holds a frame: see the flags above")
+            json.dump(dict(fps=FPS, size=[W, H], frames=N, burn_start=BURN_START, shots=edl, inserts=inserts),
+                      fh, indent=1)
+    print("wrote", args.edl)
+    if args.check:
+        ok = check(args.out, edl)
+        for ins in inserts:
+            a = ins["scene_frames"][0]
+            ok &= check(ins["file"], [dict(ins, scene_frames=[0, N - a])],
+                        burn_frame=int(np.ceil(BURN_START * FPS)) - a)
+        if not ok:
+            raise SystemExit("a clip holds a frame: see the flags above")
 
 
 if __name__ == "__main__":

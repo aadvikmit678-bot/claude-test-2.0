@@ -137,15 +137,15 @@
    "source": "jakepaul.mp4",
    "scene_frames": [
     68,
-    83
+    105
    ],
    "scene_seconds": [
     2.267,
-    2.767
+    3.5
    ],
    "source_seconds": [
     54.167,
-    54.633
+    55.367
    ],
    "speed": "1.00x",
    "crop": [
@@ -156,16 +156,19 @@
    ],
    "grade": null,
    "transpose": null
-  },
+  }
+ ],
+ "inserts": [
   {
-   "name": "money counter flipping $100 bills ('dollars')",
+   "name": "money counter flipping $100 bills, full screen ('dollars')",
    "source": "money.mp4",
+   "file": "assets/video/l05-dollars.mp4",
    "scene_frames": [
     83,
     105
    ],
    "scene_seconds": [
-    2.767,
+    2.7667,
     3.5
    ],
    "source_seconds": [
@@ -175,12 +178,14 @@
    "speed": "1.00x",
    "crop": [
     0,
-    80,
-    960,
-    640
+    0,
+    1280,
+    720
    ],
-   "grade": null,
-   "transpose": null
+   "flash": {
+    "stops": 6.0,
+    "tau": 0.04
+   }
   }
  ]
 }

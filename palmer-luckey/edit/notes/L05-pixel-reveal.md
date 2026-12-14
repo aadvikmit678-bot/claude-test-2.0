@@ -2,7 +2,7 @@
 
 The script line is L05, "Now his weapons company is worth 61 billion dollars."
 - Voiceover: 11.84–14.76 s.
-- **Version 6 (mounted in `index.html`):** the card plays a 7-clip montage at normal pace. "$61 billion" is bold, and "dollars" cuts to a money counter on a camera flash. Scene `compositions/l05-worth-montage.html`, render `renders/l05-worth-v6-montage.mp4`. See "The montage" at the end.
+- **Version 7 (mounted in `index.html`):** the card plays a 6-clip montage at normal pace, with "$61 billion" in bold. On "dollars" the money counter takes the full screen on a camera flash, then burns out to white. Scene `compositions/l05-worth-montage.html`, render `renders/l05-worth-v7-montage.mp4`. See "The montage" at the end.
 - **Version 2:** the still photo. Scene `compositions/l05-worth.html`, render `renders/l05-worth-v2.mp4`.
 
 The reference is Floww's "pixel reveal" reel: https://www.instagram.com/reel/DeRssdegQgm/ (`reference/pixel-reveal-reel.mp4`).
@@ -52,7 +52,7 @@ The reference is Floww's "pixel reveal" reel: https://www.instagram.com/reel/DeR
 
 Jake Paul / Anti Fund vlog at 0:54.5, 2560×1440. Palmer has his arms up in the Anduril HQ lobby, with the Fury model behind him. It is cropped to 3:2 around him.
 
-## The montage (version 6)
+## The montage (version 7)
 
 The card plays `assets/video/l05-montage.mp4` instead of the photo. The matte, the camera and the beats are the same as version 2.
 - **Built by** `scripts/build_l05_montage.py`. The cut list it last wrote is `notes/l05-montage-edl.json`.
@@ -78,6 +78,9 @@ The card plays `assets/video/l05-montage.mp4` instead of the photo. The matte, t
 - **Version 6:**
   - "$61 billion" in bold;
   - your money clip on "dollars", brief, with a camera flash and the same texture.
+- **Version 7:**
+  - the money clip full screen, exactly on "dollars", not on "billion";
+  - everything before it as it was.
 
 **Rules now:**
 - Every clip plays at its own normal speed (1×). Nothing is sped up or slowed down.
@@ -101,25 +104,27 @@ The card plays `assets/video/l05-montage.mp4` instead of the photo. The matte, t
 | 25–39 | tracking past the ANDURIL sign ('company') | I Visited A Secret Tech Lab | 0:04.80–0:05.23 | 7.2 / 16.1 |
 | 39–51 | ooffaxis: jet in tracking boxes ('is') | your ooffaxis clip, turned to landscape | 0:03.00–0:03.37 | 2.0 / 11.8 |
 | 51–68 | Bolt strike fireball over the pickup ('$61') | Introducing Bolt (4K), with your curiosity_films1 clip's grade | 2:02.12–2:02.66 | 0.4 / 2.9 |
-| 68–83 | Palmer, arms up ('billion') | Jake Paul vlog (1440p) | 0:54.17–0:54.63 | 1.4 / 6.0 |
-| 83–105 | money counter flipping $100 bills ('dollars') | your Drive clip (bill counter) | 0:01.00–0:01.70 | 7.9 / 26.8 |
+| 68–105 | Palmer, arms up ('billion'), inside the card (covered from frame 83) | Jake Paul vlog (1440p) | 0:54.17–0:55.37 | 1.9 / 8.7 |
+| 83–105 | **Full screen:** money counter flipping $100 bills ('dollars') | your Drive clip (bill counter) | 0:01.00–0:01.70 | 7.1 / 23.8 |
 
 Motion is the optical flow between consecutive frames at the card's on-screen size, measured before the burn. The fireball scores low on the mean because only part of the frame moves.
 
-**"dollars": the camera flash and the burn-out**
-- **The flash:** an exposure pop on the cut frame, in the same linear light as the burn. It is +6 stops on frame 83, decaying with a 0.04 s time constant (+2.6, +1.1, +0.5 stops on the next frames), and the frame before rises +1.5 stops. Frame 83 is almost white, and the notes come out of it by frame 85.
-- **The burn:** starts at 3.12 s instead of 2.95 s, so the money is clear for about a third of a second (frames 85–94). The exposure ramp is the same 21 stops per second. A neutral lift in linear light eases in (cubic) over the burn and reaches white on the last frame. Without it, the deepest shadows between the notes would still be dark when the scene ends.
-- **The crop:** the money clip is cropped to the notes (0, 80, 960 × 640), leaving out the counter's black housing.
-- **The title:** starts to leave at 3.17 s, just after the burn, as in the reference, and is white by 3.5 s.
+**"dollars": full screen, with a camera flash, then the burn-out**
+- **The insert:** a second file, `assets/video/l05-dollars.mp4` (1920 × 1080, 22 frames), on the scene's top layer as `#l05-dollars`. It covers the card and the type from frame 83 (2.767 s, the "d" of "dollars") to the end. It shows the whole frame of your clip: the bill counter and the notes flipping through it.
+- **The cut:** everything before it is as it was. The card's last clip (Palmer, arms up) runs underneath to the end.
+- **The flash:** an exposure pop on the insert's first frame, in the same linear light as the burn. It is +6 stops on frame 83, decaying with a 0.04 s time constant (+2.6, +1.1, +0.5 stops on the next frames). Frame 83 is almost white, and the notes come out of it by frame 85.
+- **The burn:** starts at 3.12 s, so the money is clear for about a third of a second. The exposure ramp is the same 21 stops per second. A neutral lift in linear light eases in (cubic) and reaches white on the last frame. Without it, the counter's black housing and the shadows between the notes would still be dark when the scene ends.
+- **The texture:** the same grain at full-screen scale (one noise sample per screen pixel, the same blur and strength curve).
+- **The check:** the video carries `data-layout-allow-occlusion`, because it is meant to cover the title.
 
 **The title.** "is worth" is Inter Medium (500), as in the reference; "$61 billion" is Inter Bold (700). Bold makes that line 12.4 px wider at 93 px (445.4 → 457.8, measured in Chromium). So the block sits 12 px further right (`right: 271px`), which keeps the reference's 60 px gap to the card. The end zoom stays centred on that gap. The words still arrive light and thin, and settle to Medium, or to Bold for "$61" and "billion".
 
 **Your clips:**
 - **ooffaxis (`is`):** the part at 0:02.92–0:03.83. That edit is a landscape piece turned on its side inside a vertical file (its tracking labels run sideways), so it is turned back 90° counter-clockwise to 1920 × 1080 and cropped like any 16:9 source.
 - **curiosity_films1 (`$61`):** the Bolt strike over the pickup. That edit is the same 4K Bolt shot at real speed, scaled to 720p, with a colour grade. The geometry matches to 0.4 px and the timing frame for frame. So the clip comes from the 4K original with that edit's grade fitted (a 3 × 3 colour matrix plus offset, mean error 1.8 of 255). It opens on the flash, passes through your frame (the spiky burst), and runs on into the fireball.
-- **Bill counter (`dollars`):** 0:01.00–0:01.70 of your Drive clip, where the notes flip fastest. It is native 30 fps, with no repeated frames.
+- **Bill counter (`dollars`, full screen):** 0:01.00–0:01.70 of your Drive clip, where the notes flip fastest. It is native 30 fps, with no repeated frames, and scaled from 1280 × 720 to the full frame.
 
-**Crops.** All 3:2. The Palmer close-up is shifted left to centre his face; the money clip is cropped to the notes; the rest are centred.
+**Crops.** All 3:2. The Palmer close-up is shifted left to centre his face; the rest are centred. The money insert is the full 16:9 frame.
 
 **Baked into the video, in step with scene time:**
 - **Texture:** the version 2 photo's grain (same seed, same strength curve), on every clip, the money included. It stays still on the card while the footage moves, like the reference's.
