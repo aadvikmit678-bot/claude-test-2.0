@@ -1,0 +1,304 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: "Inter HF", sans-serif;
+      font-optical-sizing: none;
+      font-variation-settings: "opsz" 14;
+    }
+    /* Camera: three nested wrappers, like a null in After Effects.
+       m1 = entry slide, m2 = the push when the title arrives, zoom = the push-in during the burn. */
+    .l05-cam {
+      position: absolute;
+      inset: 0;
+    }
+    /* The photo card: 3:2, centred vertically, same size as the reference card (848x565). */
+    #l05-card {
+      position: absolute;
+      left: 284px;
+      top: 258px;
+      width: 848px;
+      height: 565px;
+    }
+    #l05-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    /* The AE-style luma matte (Gradient Ramp + Turbulent Noise + Mosaic 55x55 + Exposure + Posterize)
+       and the exposure burn, drawn as white over the photo: the background is pure white. */
+    #l05-matte {
+      position: absolute;
+      left: -4px;
+      top: -4px;
+      width: 856px;
+      height: 573px;
+    }
+    .l05-line {
+      position: absolute;
+      white-space: nowrap;
+      color: #000000;
+      font-weight: 500;
+    }
+    /* Small lead-in line: right edge 20 px left of the card, tight tracking like the reference. */
+    #l05-small {
+      right: 1656px;
+      top: 486px;
+      font-size: 54px;
+      line-height: 54px;
+      letter-spacing: -0.08em;
+      text-align: right;
+    }
+    /* Title: Inter Medium 93 px, line-height 1, right-aligned, 60 px right of the card. */
+    #l05-title {
+      right: 283px;
+      top: 454px;
+      font-size: 93px;
+      line-height: 93px;
+      text-align: right;
+    }
+    /* Each word reserves its final width (the sizer), and the visible glyphs animate on top,
+       so a word's weight/tracking change never shifts its neighbours. */
+    .l05-w {
+      position: relative;
+      display: inline-block;
+    }
+    .l05-w .sz {
+      visibility: hidden;
+    }
+    .l05-w .g {
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #000000;
+      opacity: 0;
+      transform-origin: 0% 60%;
+    }
+  </style>
+
+  <div data-hf-id="hf-ghi7" id="root" data-composition-id="l05-worth" data-width="1920" data-height="1080">
+    <div data-hf-id="hf-7bih" id="l05-m1" class="l05-cam">
+      <div data-hf-id="hf-b9mi" id="l05-m2" class="l05-cam">
+        <div data-hf-id="hf-f8xq" id="l05-zoom" class="l05-cam">
+          <div data-hf-id="hf-tins" id="l05-card" class="clip" data-start="0" data-duration="3.5" data-track-index="0">
+            <img data-hf-id="hf-mbii" id="l05-photo" class="clip" src="assets/img/palmer-lobby-arms-up.jpg" alt="Palmer Luckey in the Anduril lobby, arms up" data-start="0" data-duration="3.5" data-track-index="1">
+            <canvas data-hf-id="hf-8kx1" id="l05-matte" width="1712" height="1146"></canvas>
+          </div>
+
+          <div data-hf-id="hf-vyq6" id="l05-small" class="l05-line clip" data-layout-allow-overflow="" data-start="0" data-duration="3.5" data-track-index="2"><span data-hf-id="hf-dnya" class="l05-w"><span data-hf-id="hf-4zmu" class="sz">Now,</span><span data-hf-id="hf-at24" class="g" id="l05-w1">Now,</span></span> <span data-hf-id="hf-u5ly" class="l05-w"><span data-hf-id="hf-63t2" class="sz">his</span><span data-hf-id="hf-cr7d" class="g" id="l05-w2">his</span></span><br><span data-hf-id="hf-ujwz" class="l05-w"><span data-hf-id="hf-n7zb" class="sz">weapons</span><span data-hf-id="hf-ywbv" class="g" id="l05-w3">weapons</span></span> <span data-hf-id="hf-uy80" class="l05-w"><span data-hf-id="hf-ybs5" class="sz">company</span><span data-hf-id="hf-5k9g" class="g" id="l05-w4">company</span></span></div>
+
+          <div data-hf-id="hf-ux02" id="l05-title" class="l05-line clip" data-layout-allow-overflow="" data-start="0" data-duration="3.5" data-track-index="3"><span data-hf-id="hf-s62t" class="l05-w"><span data-hf-id="hf-v2nm" class="sz">is</span><span data-hf-id="hf-1zws" class="g" id="l05-w5">is</span></span> <span data-hf-id="hf-skdu" class="l05-w"><span data-hf-id="hf-a0iu" class="sz">worth</span><span data-hf-id="hf-toxt" class="g" id="l05-w6">worth</span></span><br data-hf-id="hf-x5px"><span data-hf-id="hf-syov" class="l05-w"><span data-hf-id="hf-76gr" class="sz">$61</span><span data-hf-id="hf-wjkr" class="g" id="l05-w7">$61</span></span> <span data-hf-id="hf-tczw" class="l05-w"><span data-hf-id="hf-qpmr" class="sz">billion</span><span data-hf-id="hf-j5e6" class="g" id="l05-w8">billion</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // ---------- timing (scene seconds; 0 = VO 11.84 s, the start of "Now") ----------
+      const WORDS = [
+        ["#l05-w1", 0.0], // Now,
+        ["#l05-w2", 0.52], // his
+        ["#l05-w3", 0.64], // weapons
+        ["#l05-w4", 0.84], // company
+        ["#l05-w5", 1.3], // is
+        ["#l05-w6", 1.54], // worth
+        ["#l05-w7", 1.7], // $61
+        ["#l05-w8", 2.26], // billion
+      ];
+      const SMALL_OUT = 1.18; // lead-in line leaves as the title arrives
+      const BURN_START = 2.95; // after "billion" (ends 2.92)
+      const TITLE_OUT = 3.0;
+
+      // Exponential ease-out like the reference's camera: (1 - e^-ku) / (1 - e^-k)
+      const expoOut = (k) => (u) => (1 - Math.exp(-k * u)) / (1 - Math.exp(-k));
+      // Exponential ease-in for the zoom: (e^au - 1) / (e^a - 1)
+      const expoIn = (a) => (u) => (Math.exp(a * u) - 1) / (Math.exp(a) - 1);
+
+      const tl = gsap.timeline({ paused: true });
+
+      // Camera move 1: the reference's entry, measured: expo-out k=4, 629 px over 1.5 s
+      tl.fromTo("#l05-m1", { x: 629 }, { x: 0, duration: 1.5, ease: expoOut(4) }, 0);
+      // Camera move 2: the reference's push, measured: power2.inOut, 200 px over 0.65 s
+      tl.fromTo("#l05-m2", { x: 200 }, { x: 0, duration: 0.65, ease: "power2.inOut" }, 0.98);
+      // Camera move 3: exponential push-in about the card/title gap, peaking during the burn
+      tl.fromTo(
+        "#l05-zoom",
+        { scale: 1, transformOrigin: "1161.5px 540px" },
+        { scale: 1.54, transformOrigin: "1161.5px 540px", duration: 1.35, ease: expoIn(9.72) },
+        2.0,
+      );
+
+      // Words: arrive very light, thin and wide, settle to black Medium in ~5 frames
+      for (const [sel, t] of WORDS) {
+        tl.set(sel, { opacity: 1 }, t);
+        tl.fromTo(
+          sel,
+          { color: "#e4e4e4", fontWeight: 200, scaleX: 1.06 },
+          { color: "#000000", fontWeight: 500, scaleX: 1, duration: 0.18, ease: "power2.out" },
+          t,
+        );
+      }
+      // Lead-in line leaves (reverse of the entrance, accelerating)
+      tl.fromTo(
+        ["#l05-w1", "#l05-w2", "#l05-w3", "#l05-w4"],
+        { color: "#000000" },
+        { color: "#ffffff", duration: 0.2, ease: "power2.in", immediateRender: false },
+        SMALL_OUT,
+      );
+      tl.set(["#l05-w1", "#l05-w2", "#l05-w3", "#l05-w4"], { opacity: 0 }, SMALL_OUT + 0.2);
+      // Title leaves during the burn
+      tl.fromTo(
+        ["#l05-w5", "#l05-w6", "#l05-w7", "#l05-w8"],
+        { color: "#000000" },
+        { color: "#ffffff", duration: 0.45, ease: "power1.out", immediateRender: false },
+        TITLE_OUT,
+      );
+      tl.set(["#l05-w5", "#l05-w6", "#l05-w7", "#l05-w8"], { opacity: 0 }, TITLE_OUT + 0.45);
+
+      window.__timelines["l05-worth"] = tl;
+
+      // ---------- the matte (drawn from time alone) ----------
+      const canvas = document.getElementById("l05-matte");
+      const ctx = canvas.getContext("2d");
+      const M = 8; // 4 CSS px margin at 2x
+      const FW = canvas.width, FH = canvas.height; // full canvas incl. margin
+      const CW = FW - 2 * M, CH = FH - 2 * M; // 1696 x 1130: the photo area (2x the card)
+      const NB = 55; // Mosaic: 55 horizontal x 55 vertical blocks
+      const bx = Array.from({ length: NB + 1 }, (_, i) => Math.round((i * CW) / NB));
+      const by = Array.from({ length: NB + 1 }, (_, j) => Math.round((j * CH) / NB));
+
+      // Gradient Ramp (Radial): start (1.7, -11.4) black -> end (2175.3, 1214.2) white on a 1920x1080 layer,
+      // scaled to the card.
+      const SX = (1.7 / 1920) * CW, SY = (-11.4 / 1080) * CH;
+      const EX = (2175.3 / 1920) * CW, EY = (1214.2 / 1080) * CH;
+      const RAD = Math.hypot(EX - SX, EY - SY);
+
+      // Turbulent Noise stand-in: seeded fractal value noise, ~44 px features at the 848-px card size.
+      function hash(ix, iy) {
+        let h = (ix * 374761393 + iy * 668265263 + 1013904223) | 0;
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        h = h ^ (h >>> 16);
+        return (h >>> 0) / 4294967295;
+      }
+      function vnoise(x, y) {
+        const ix = Math.floor(x), iy = Math.floor(y);
+        const fx = x - ix, fy = y - iy;
+        const sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
+        const a = hash(ix, iy), b = hash(ix + 1, iy), c = hash(ix, iy + 1), d = hash(ix + 1, iy + 1);
+        return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+      }
+      function fbm(x, y) {
+        let v = 0, amp = 0.5, f = 1, norm = 0;
+        for (let o = 0; o < 3; o++) {
+          v += amp * vnoise(x * f + o * 17.3, y * f - o * 9.1);
+          norm += amp; amp *= 0.5; f *= 2;
+        }
+        return v / norm;
+      }
+      // Per-block value: radial ramp + noise (block-averaged, as Mosaic with Sharp Colors off does)
+      const blockV = new Float32Array(NB * NB);
+      const FEATURE = 44 * 2; // in canvas px (2x)
+      for (let j = 0; j < NB; j++) {
+        for (let i = 0; i < NB; i++) {
+          let r = 0, n = 0;
+          // average 3x3 samples inside the block
+          for (let sj = 0; sj < 3; sj++) {
+            for (let si = 0; si < 3; si++) {
+              const px = bx[i] + ((si + 0.5) / 3) * (bx[i + 1] - bx[i]);
+              const py = by[j] + ((sj + 0.5) / 3) * (by[j + 1] - by[j]);
+              r += Math.min(1, Math.hypot(px - SX, py - SY) / RAD);
+              n += fbm(px / FEATURE, py / FEATURE);
+            }
+          }
+          r /= 9; n /= 9;
+          blockV[j * NB + i] = r + 0.3 * (n - 0.5);
+        }
+      }
+      // Exposure keyframed linearly + Posterize 2: the threshold halves every 0.21 s (measured);
+      // the late term finishes the top-left corner by ~0.85 s like the reference.
+      function threshold(t) {
+        return 0.77 * Math.pow(2, -(t - 0.187) / 0.21) - 0.25 * Math.min(1, Math.max(0, (t - 0.55) / 0.3));
+      }
+
+      // EXIT burn, as After Effects Exposure: every channel gains 2^E in linear light and clips at white.
+      // Colours come from the textured photo (what is on screen); where the CLEAN photo has clipped the
+      // pixel is forced pure white, so the texture never leaves specks in burned areas.
+      let linR = null, linG = null, linB = null, cleanLin = null, burnImg = null;
+      const ENC = new Uint8ClampedArray(4097); // linear 0..1 -> sRGB-ish 8-bit (gamma 2.2)
+      for (let i = 0; i <= 4096; i++) ENC[i] = Math.round(255 * Math.pow(i / 4096, 1 / 2.2));
+      function pixelsOf(src) {
+        const im = new Image();
+        im.src = src;
+        return im.decode().then(() => {
+          const off = document.createElement("canvas");
+          off.width = CW; off.height = CH;
+          const o = off.getContext("2d");
+          o.drawImage(im, 0, 0, CW, CH);
+          return o.getImageData(0, 0, CW, CH).data;
+        });
+      }
+      const ready = Promise.all([
+        pixelsOf("assets/img/palmer-lobby-arms-up.jpg"),
+        pixelsOf("assets/img/palmer-lobby-arms-up-clean.jpg"),
+      ]).then(([tex, clean]) => {
+        const n = CW * CH;
+        linR = new Float32Array(n); linG = new Float32Array(n); linB = new Float32Array(n); cleanLin = new Float32Array(n);
+        const DEC = new Float32Array(256);
+        for (let i = 0; i < 256; i++) DEC[i] = Math.pow(i / 255, 2.2);
+        for (let q = 0, p = 0; q < n; q++, p += 4) {
+          linR[q] = DEC[tex[p]]; linG[q] = DEC[tex[p + 1]]; linB[q] = DEC[tex[p + 2]];
+          cleanLin[q] = 0.2126 * DEC[clean[p]] + 0.7152 * DEC[clean[p + 1]] + 0.0722 * DEC[clean[p + 2]];
+        }
+        burnImg = ctx.createImageData(CW, CH);
+      });
+      window.__hf = window.__hf || {};
+      window.__hf.buildReady = window.__hf.buildReady || {};
+      window.__hf.buildReady["l05-matte"] = ready;
+
+      function renderAt(t) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, FW, FH);
+        // white margin ring: hides the photo's antialiased edge pixels at every moment
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, FW, M); ctx.fillRect(0, FH - M, FW, M);
+        ctx.fillRect(0, 0, M, FH); ctx.fillRect(FW - M, 0, M, FH);
+        ctx.setTransform(1, 0, 0, 1, M, M);
+        if (t < 1.0) {
+          // ENTER: white over every block still below the threshold
+          const th = threshold(t);
+          ctx.fillStyle = "#ffffff";
+          for (let j = 0; j < NB; j++) {
+            for (let i = 0; i < NB; i++) {
+              if (blockV[j * NB + i] < th) ctx.fillRect(bx[i], by[j], bx[i + 1] - bx[i], by[j + 1] - by[j]);
+            }
+          }
+        } else if (t >= BURN_START && cleanLin) {
+          // EXIT: Exposure ramp, ~21 stops per second (measured on the reference)
+          const gain = Math.pow(2, 21 * (t - BURN_START));
+          const bd = burnImg.data;
+          for (let q = 0, p = 0; q < cleanLin.length; q++, p += 4) {
+            if (cleanLin[q] * gain >= 1) { bd[p] = 255; bd[p + 1] = 255; bd[p + 2] = 255; bd[p + 3] = 255; continue; }
+            bd[p] = ENC[Math.min(4096, (linR[q] * gain * 4096) | 0)];
+            bd[p + 1] = ENC[Math.min(4096, (linG[q] * gain * 4096) | 0)];
+            bd[p + 2] = ENC[Math.min(4096, (linB[q] * gain * 4096) | 0)];
+            bd[p + 3] = 255;
+          }
+          ctx.putImageData(burnImg, M, M);
+        }
+      }
+      window.addEventListener("hf-seek", (e) => {
+        if (!cleanLin) e.detail.waitUntil(ready.then(() => renderAt(e.detail.time)));
+        renderAt(e.detail.time);
+      });
+      ready.then(() => renderAt(0));
+      renderAt(0);
+    })();
+  </script>
+</template>
