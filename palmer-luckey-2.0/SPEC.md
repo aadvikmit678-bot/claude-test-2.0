@@ -124,3 +124,16 @@ f404-440, "Leaker" f443-448, "first" f97-101) and across the whole film every 6t
 - timing: no GSAP set before 0 (a negative position shifted the whole S3 timeline 2 frames late), and clips that run to
   a scene's end reach past it (at 60 fps the last quarter frame of a scene showed one black frame at every boundary
   on an even film frame)
+
+## v9: corrections after v8 (the user)
+
+| Note | Built |
+| --- | --- |
+| 60 fps felt too fast: back to the original frame rate | renders at 24 fps (the reference's); every move steps through the reference's own per-frame positions |
+| no zoom-out on "man in Silicon Valley"; the difference rectangle back | the line holds still over the arms-crossed shot; the difference rectangle sweeps across "Silicon Valley" |
+| the shorts card was half black; use a video | TED 4:47-4:50, full body on stage in shorts, fills the card |
+| the Facebook wordmark first, then the other "Facebook" | wordmark over Zuckerberg f0-7, then the label lands (slice, box, grey card, white) and stays; never both |
+| the lockup zoomed out and joined in; it was a match cut | a match cut to black: the three words exactly where they sat on the pages, held still |
+| "dollars" was bad | a clean cut-in at full strength, then the panoramic widen |
+| the iPhone pictures only after the square was full | the pictures are inside the square while it grows, a new one every 2 frames |
+| "Palmer Luckey" distorted, the halftone grain bad: back to the original | the original S8: B&W plate, cut-out and name on one clock, the original yellow outline; S7's white silhouette frame before it |

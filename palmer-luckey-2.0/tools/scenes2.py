@@ -139,29 +139,30 @@ def s4():
     lab_w = tw('Facebook', 90, ls=-0.05) + 60
     lab_x = round(hl_x - 50 - lab_w)
     rx = hl_x + hl_w + 50
-    # f0-11: Zuckerberg at his desk. One "Facebook", set like every other word (the user's note): it lands the way
-    # the reference's "sold" does (f31 a glitch slice, f32 the label box) and stays where it is for the whole beat;
-    # no wordmark, nothing flies
+    # f0-7: Zuckerberg at his desk with the Facebook wordmark over him, as it was first (the user: the wordmark first,
+    # then the other "Facebook"; never both at once, nothing moving); f8-11 the wordmark gone, "Facebook" lands the
+    # way the reference's "sold" does (f31 a glitch slice, f32 the label box, f33 the grey high-key card, f35
+    # overexposed white) and stays where it is for the whole beat
     sc.video('s4-soc', 'assets/clips/s4_social.mp4', 0, 12)
-    sc.clip('s4-slice', 3, 1,
+    logo = open(os.path.join(ROOT, 'assets', 'img', 'facebook_2015_white.svg')).read()
+    logo = logo[logo.index('<svg'):].replace('width="266px" height="100px"', 'width="940" height="353"')
+    sc.clip('s4-logo', 0, 8, f'<div style="position:absolute;left:490px;top:352px;width:940px;height:353px">{logo}</div>',
+            z=10)
+    sc.clip('s4-slice', 8, 1,
             f'<div style="position:absolute;left:{lab_x - 30}px;top:{lab_base - 92}px;width:{lab_w + 380:.0f}px;'
             f'height:70px;background:#000"></div>'
             f'<div style="position:absolute;left:{lab_x + 240}px;top:{lab_base - 78}px;width:460px;height:42px;'
             f'background:#8b8f92"></div>'
             f'<div style="position:absolute;left:{lab_x + 150}px;top:{lab_base - 90}px;font:66px/1 \'HN Medium\';'
             f'color:#fff;transform:scaleX(1.7);transform-origin:0 0">Facebook</div>', z=30)
-    label(sc, 's4-lab0', 4, 1, 'Facebook', lab_x, lab_base, z=30)
-    # f5 (ref f33): a portrait card of the frame gone grey and high key; f6 (ref f34): the frame grey; f7 (ref f35):
-    # overexposed white with the word in black; f8-11 the shot again with the label
-    sc.clip('s4-card', 5, 1, '<div style="position:absolute;left:330px;top:140px;width:672px;height:792px;'
-                             '-webkit-backdrop-filter:grayscale(1) brightness(1.55) contrast(0.85);'
-                             'backdrop-filter:grayscale(1) brightness(1.55) contrast(0.85)"></div>', z=20,
+    label(sc, 's4-lab0', 9, 1, 'Facebook', lab_x, lab_base, z=30)
+    sc.clip('s4-card', 10, 1, '<div style="position:absolute;left:330px;top:140px;width:672px;height:792px;'
+                              '-webkit-backdrop-filter:grayscale(1) brightness(1.55) contrast(0.85);'
+                              'backdrop-filter:grayscale(1) brightness(1.55) contrast(0.85)"></div>', z=20,
             attrs='data-layout-allow-occlusion')
-    label(sc, 's4-labw', 5, 2, 'Facebook', lab_x, lab_base, bg=INK, fg=DARK, z=45)
-    sc.flash_grey('s4-grey', 6, 1, z=25)
-    sc.flash_high('s4-wh', 7, 1, z=25, color='#e9e9e6')
-    sc.text('s4-labk', 7, 1, 'Facebook', lab_x + 30, base=lab_base, size=90, ls=-0.05, color=DARK, z=45)
-    label(sc, 's4-lab1', 8, 4, 'Facebook', lab_x, lab_base, z=30)
+    label(sc, 's4-labw', 10, 1, 'Facebook', lab_x, lab_base, bg=INK, fg=DARK, z=45)
+    sc.flash_high('s4-wh', 11, 1, z=25, color='#e9e9e6')
+    sc.text('s4-labk', 11, 1, 'Facebook', lab_x + 30, base=lab_base, size=90, ls=-0.05, color=DARK, z=45)
     # f12-30 (ref f40-69): the found headlines, a new page every 1-2 frames, light and dark, "fired" on one spot
     seq = [('cnet_l', 2), ('wsjb_d', 2), ('cnet_d', 2), ('wsjc_d', 2), ('wsjb_l', 2), ('cnet_l', 1), ('wsjd_l', 2),
            ('cnet_d', 2), ('wsjc_l', 2), ('wsjd_d', 2), ('cnet_l', 2)]
@@ -186,13 +187,23 @@ def s4():
         label(sc, eid, a, b - a, txt, rx, lab_base, z=20)
     sc.set('#s4-rb0-in', lh, {'filter': 'url(#s4-rb-mb)'})
     sc.path('#s4-rb0-in', lh, [{'x': W - rx - 55}, {'x': 300}, {'x': 90}, {'x': 18}, {'x': 0}], blur='s4-rb-mb')
-    # f33-54 (ref f70-79): cut to black, the same three in the lockup, "fired" big in the centre; the group pulls back
-    # as the small words close in from both sides
-    lockup(sc, 's4-lock', p_end, 55 - p_end, 'Facebook', 'fired', 'him at 24', center_big=True, b_size=200)
+    # f33-54: a match cut to black (the user): the same three words exactly where they sat on the pages, the label's
+    # word and the box's words at 90 px, "fired" at the pages' size and place; they hold, no zoom, nothing joins in
+    f_size = cap / 0.72
+
+    def match(color):
+        return (f'<div style="position:absolute;left:{lab_x + 30}px;top:{lab_base - 0.76 * 90:.1f}px;'
+                f'font:90px/1 \'HN Medium\';letter-spacing:-0.05em;color:{color};white-space:nowrap">Facebook</div>'
+                f'<div style="position:absolute;left:{wx}px;top:{wy + cap - 0.76 * f_size:.1f}px;'
+                f'font:{f_size:.1f}px/1 \'HN Medium\';letter-spacing:-0.05em;color:{color};white-space:nowrap">'
+                f'fired</div>'
+                f'<div style="position:absolute;left:{rx + 30}px;top:{lab_base - 0.76 * 90:.1f}px;'
+                f'font:90px/1 \'HN Medium\';letter-spacing:-0.05em;color:{color};white-space:nowrap">him at 24</div>')
+    sc.clip('s4-match', p_end, 55 - p_end, match(INK), z=55)
     # f55-56 (ref f78-79): the strobe; the user's montage takes over on its own white frame (S5)
     sc.solid('s4-st1', 55, 1, PAPER, z=60)
-    lockup_final(sc, 's4-lk', 55, 1, 'Facebook', 'fired', 'him at 24', color=DARK, center_big=True, b_size=200)
-    lockup_final(sc, 's4-lw', 56, 1, 'Facebook', 'fired', 'him at 24', center_big=True, b_size=200)
+    sc.clip('s4-lk', 55, 1, match(DARK), z=61)
+    sc.clip('s4-lw', 56, 1, match(INK), z=61)
     return sc
 
 
@@ -236,24 +247,22 @@ def s5():
     clip_start = (sc.f0 - 0.5) / FPS
     sc.video('s5-l05', 'assets/clips/s5_l05.mp4', 0, 66, media_start=clip_start - L05_T0)
     # f66-95: our money montage in its place, first frame bleached; only "dollars" is written (the montage already
-    # said "$61 billion"), animated like our "billion": big pixel blocks, held 2x tall for 4 frames, 1.45x for 3,
-    # at rest, then the reference's panoramic widen (f166-179); then black
+    # said "$61 billion"): it cuts in clean at full strength like the reference's "dollars." (f164), then the
+    # reference's panoramic widen (f166-179); then black
     m0 = 66
     sc.video('s5-flip', 'assets/clips/s5_flip3.mp4', m0, 96 - m0)
     sc.flash_dodge('s5-bleach', m0, 1)
     xd, base = DOLLARS_XB
     wd = tw('dollars', MONEY_BIG, ls=HERO_LS)
     ld = sc.lw(39)
-    sc.img('s5-dpx', 'assets/img/px_dollars.png', ld, 1, z=30)
     hd, cd = letters_html('s5-D', 'dollars', xd, base, MONEY_BIG, HERO_LS)
-    sc.clip('s5-dol', ld + 1, 96 - ld - 1, f'<div id="s5-dol-g" style="position:absolute;left:0;top:0;width:{W}px;'
+    sc.clip('s5-dol', ld, 96 - ld, f'<div id="s5-dol-g" style="position:absolute;left:0;top:0;width:{W}px;'
                                            f'height:{H}px;transform-origin:{xd + wd / 2:.0f}px '
                                            f'{base - 0.36 * MONEY_BIG:.0f}px" data-layout-allow-overlap>{hd}</div>',
             z=30, attrs='data-layout-allow-overlap')
-    sc.steps('#s5-dol-g', ld + 1, [{'scaleY': 2.0}] * 4 + [{'scaleY': 1.45}] * 3 + [{'scaleY': 1.0}])
     # the panoramic widen: the middle of the word holds, letters move out and stretch wider the further out they sit
     # (the cube of their distance), faster every frame; the ends dip and tilt a little
-    p0, p1 = ld + 8, 95
+    p0, p1 = ld + 2, 95                                # the reference: "dollars." f164, the widen f166-179
     x0 = xd + wd / 2
 
     def frac(x):
@@ -318,7 +327,7 @@ def s6():
     sc.clip('s6-k2', lk + 2, 1, card(270, 820) + kid(DARK, 130, 3.2), z=46)
     sc.clip('s6-k3', lk + 3, until - lk - 3, kid(INK, 104, 1.0, cy=CAP_BASE - 0.36 * 104), z=46)
     # "iPhones": the selection box snaps onto the word, then grows big slowly, on twos (the reference's low frame
-    # rate), into the card; the pictures come out of it from the inside, then a new one every 2 frames
+    # rate), into the card; the broken-iPhone pictures are inside it while it grows, a new one every 2 frames
     L2 = cap_line(sc, 's6-b', [46, 47, 48], sc.lw(49), z=45)
     cap_line(sc, 's6-c', [49, 50, 51], 74, z=45, color=DARK, span=(170, 1130))   # clear of the card
     xi, wi_, li = L2[48]
@@ -339,15 +348,16 @@ def s6():
                color='#ffffff' if f < lp else DARK)
         if f < lp < f + n:
             selbox(sc, f's6-sgk{k}', lp, f + n - lp, *gbox(p), z=40, color=DARK)
-    p0 = g0 + 2 * (len(grow) - 1)                    # the box is full
     order = [0, 6, 1, 7, 2, 8, 3, 9, 4, 10, 5, 11]
     cards = ''.join(f'<img class="s6-c" id="s6-c{k}" src="assets/img/s6_card_{k}.jpg" style="position:absolute;'
                     f'left:{fx:.0f}px;top:{fy}px;width:{fw}px;height:{fh}px;opacity:0">' for k in range(12))
-    sc.clip('s6-card', p0, 72 - p0, cards, z=20,
-            inner_style=f'transform-origin:{fx + fw / 2:.0f}px {fy + fh / 2:.0f}px')
-    sc.steps('#s6-card-in', p0, [{'scale': 0.3}, {'scale': 0.3}, {'scale': 0.66}, {'scale': 0.66}, {'scale': 1.0}])
+    sc.clip('s6-card', g0, 72 - g0, cards, z=20)
+    for k, p in enumerate(grow):                      # the window grows with the square, on twos
+        bx, by, bw, bh = gbox(p)
+        sc.set('#s6-card-in', g0 + 2 * k, {'clipPath': f'inset({by:.1f}px {W - bx - bw:.1f}px {H - by - bh:.1f}px '
+                                                        f'{bx:.1f}px)'})
     for j_, c in enumerate(order):
-        f = p0 + (0 if j_ == 0 else 4 + 2 * j_)
+        f = g0 + 2 * j_
         if f >= 72:
             break
         sc.set('#s6-card .s6-c', f, {'opacity': 0})
@@ -398,10 +408,10 @@ def s7():
              f'<line x1="-{gr}" y1="0" x2="{gr}" y2="0"/><path d="M-{gr * 0.87:.0f} -{gr * 0.5:.0f} '
              f'Q0 -{gr * 0.3:.0f} {gr * 0.87:.0f} -{gr * 0.5:.0f}"/><path d="M-{gr * 0.87:.0f} {gr * 0.5:.0f} '
              f'Q0 {gr * 0.3:.0f} {gr * 0.87:.0f} {gr * 0.5:.0f}"/></g></svg>')
-    sc.clip('s7-globe', lo, 93 - lo, globe, z=20)
+    sc.clip('s7-globe', lo, 92 - lo, globe, z=20)
     for r_i in range(3):
         f0 = lo + 2 + r_i * 6
-        n = 93 - f0
+        n = 92 - f0
         dots = ''
         for rr, cnt in ((100, 90), (109, 98), (118, 106)):
             dots += ''.join(f'<circle cx="{math.cos(2 * math.pi * k / cnt) * rr:.1f}" '
@@ -410,9 +420,11 @@ def s7():
                                         f'<g transform="translate({gx},{gy})"><g id="s7-rg{r_i}" fill="{INK}">'
                                         f'{dots}</g></g></svg>', z=19, attrs='data-layout-allow-occlusion')
         sc.set(f'#s7-rg{r_i}', f0, {'svgOrigin': '0 0'})
-        sc.each(f'#s7-rg{r_i}', f0, 93, lambda x, f0=f0: {'scale': 1.6 + max(0.0, x - f0) * 0.42,
+        sc.each(f'#s7-rg{r_i}', f0, 92, lambda x, f0=f0: {'scale': 1.6 + max(0.0, x - f0) * 0.42,
                                                           'opacity': max(0.0, 0.85 - max(0.0, x - f0) / 22)})
-    cap_line(sc, 's7-c', [62, 63], 93, gap=440)
+    cap_line(sc, 's7-c', [62, 63], 92, gap=440)
+    # f92 (reference f411): white with the next shot's subject as a black pixel silhouette
+    sc.img('s7-sil', 'assets/img/s8_sil_palmer.png', 92, 1, z=60)
     sc.flash_negative('s7-inv1', 76, 1)
     sc.flash_negative('s7-inv2', 79, 2)
     return sc
@@ -431,22 +443,14 @@ def name_html(color=INK, show_luckey=True):
 
 def s8():
     sc = Scene('s8', 551, 601)
-    # the reference's "November 19th" (f404-440): the line before it rides a normal shot ("On launch day"); then one
-    # frame of white with the subject as a black stepped silhouette (f411), the name on a black plate behind the
-    # cut-out (f412), the plate white (f413), then the plate in grey halftone with the name behind him (f414-437),
-    # the second word appended (f426); exit negative, desaturated, overexposed white with black type (f438-440)
-    m0, rate = 4 / FPS, 0.9
-    lp, ll = sc.lw(67) + 1, sc.lw(68) + 1               # "Palmer", "Luckey"
-    sc.video('s8-arms', 'assets/clips/s8_arms.mp4', 0, lp - 1, media_start=m0, rate=rate)
-    cap_line(sc, 's8-a', [64, 65, 66], lp - 1, z=20)
-    sc.img('s8-sil', 'assets/img/s8_sil_palmer.png', lp - 1, 1, z=60)
-
-    def ms(lf):                                          # the same moment of the shot for a clip starting at lf
-        return m0 + lf / FPS * rate
-    sc.solid('s8-blkp', lp, 1, BLACK, z=1)
-    sc.solid('s8-whp', lp + 1, 1, PAPER, z=6)
-    sc.video('s8-plate', 'assets/clips/s8_arms_ht.mp4', lp + 2, 41 - lp - 2, media_start=ms(lp + 2), rate=rate)
-    sc.video('s8-cut', 'assets/cut/s8_arms.webm', lp, 41 - lp, media_start=ms(lp), rate=rate, z=10)
+    m0 = 4 / FPS
+    # the original (v5), which the user wants back: the B&W plate, the name behind his head, the colour cut-out with
+    # the yellow stepped outline on top, all three on one clock; f1 (reference f413): one frame with the plate white
+    sc.video('s8-plate', 'assets/clips/s8_arms_bw.mp4', 0, 41, media_start=m0, rate=0.9)
+    sc.solid('s8-white', 1, 1, PAPER, z=2)
+    sc.video('s8-cut', 'assets/cut/s8_arms.webm', 0, 41, media_start=m0, rate=0.9, z=10)
+    cap_line(sc, 's8-a', [64, 65, 66], sc.lw(67), z=20)
+    lp, ll = sc.lw(67), sc.lw(68)
     sc.clip('s8-pal', lp, ll - lp, name_html(show_luckey=False), z=5)
     sc.clip('s8-name', ll, 39 - ll, name_html(), z=5)
     # exit triplet (reference f438-440): negative, desaturated, overexposed white with black type; then black

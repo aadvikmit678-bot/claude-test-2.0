@@ -20,7 +20,7 @@ import json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
 FPS = 24                         # the design grid (the reference's frame rate)
-RFPS = 60                        # the render rate
+RFPS = 24                        # the render rate: the reference's own (the user: the 60 fps version felt too fast)
 W, H = 1920, 1080
 TOTAL = 777                      # 32.375 s
 BLACK, PAPER, YELLOW, CYAN = '#08090B', '#F0EFEB', '#EDCA17', '#1794C6'
@@ -242,7 +242,7 @@ class Scene:
     def set_at(self, sel, t, props):
         self.js.append(f'tl.set({json.dumps(sel)}, {json.dumps(props)}, {max(0.0, t):.5f});')
 
-    def path(self, sel, lf, keys, settle=True, blur=None, kblur=0.15, nd=3):
+    def path(self, sel, lf, keys, settle=True, blur=None, kblur=0.08, nd=3):
         """Smooth motion through per-frame keys (one dict per design frame from lf, the reference's positions): every
         60 fps frame gets the value of a monotone cubic through them, arriving at rest when settle. blur = the id of
         a smear_filter: its stdDeviation follows the speed (px per 60 fps frame, x and y)."""
@@ -261,7 +261,7 @@ class Scene:
                 else:
                     vx = v.get('x', 0) - prev.get('x', 0)
                     vy = v.get('y', 0) - prev.get('y', 0)
-                self.set_at(f'#{blur}-g', t, {'attr': {'stdDeviation': f'{abs(vx) * kblur:.1f} {abs(vy) * kblur:.1f}'}})
+                self.set_at(f'#{blur}-g', t, {'attr': {'stdDeviation': f'{min(abs(vx) * kblur, 16):.1f} {min(abs(vy) * kblur, 16):.1f}'}})
             prev = v
         if blur:
             self.set_at(f'#{blur}-g', (lf + m + 0.7) / FPS, {'attr': {'stdDeviation': '0 0'}})
@@ -556,44 +556,35 @@ def s1():
     sc.img('s1-white', 'assets/img/s1_white_f41.jpg', 41, 1, z=40)
     sc.text('s1-labk', 41, 1, 'man', lab_x + 30, base=lab_base, size=90, ls=-0.05, color='#0b0c0e', z=45)
     # f42-70: a plain cut to the arms-crossed shot, which stays behind the type (the user: no black). "man", "in",
-    # "Silicon Valley" are written on it, and from "Silicon" the whole line pulls back (the reference's lockup move)
-    # while it is being said, so it lands in sync
+    # "Silicon Valley" are written on it, held still (the user: no zoom-out at all), and the difference rectangle
+    # sweeps across "Silicon Valley" (black on the picture's light parts, white on its dark ones)
     sc.video('s1-b', 'assets/clips/s1_b.mp4', 42, 29, media_start=0.10, z=3)
     x_in = x0 + w_lab + 34
     x_sv = x_in + w_in + 40
-    gcy = hl_base - 0.36 * hs
-    sc.camera('s1-gcam', z=30, origin=f'960px {gcy:.0f}px')
-    sc.camera('s1-gl', z=1, cam='s1-gcam')
     label(sc, 's1-man2', 42, 29, 'man', x0, lab_base, z=30)
-    sc.cam_children['s1-gl'].append(sc.els.pop())
     l_in = wf(6) - 2
-    sc.text('s1-in', l_in, 71 - l_in, 'in', round(x_in), base=hl_base, size=hs, ls=HERO_LS, z=31, cam='s1-gl')
+    sc.text('s1-in', l_in, 71 - l_in, 'in', round(x_in), base=hl_base, size=hs, ls=HERO_LS, z=46)
     l_sv = wf(7) - 2
-    sc.text('s1-sv', l_sv, 71 - l_sv, 'Silicon Valley', round(x_sv), base=hl_base, size=hs, ls=HERO_LS, z=31,
-            cam='s1-gcam')
-    ks = [lock_p(k, 14) for k in range(15)]
-    sc.path('#s1-gcam', l_sv, [{'scale': 1 - (1 - LOCK_END_SCALE) * p} for p in ks], nd=5)
-    sc.path('#s1-gl', l_sv, [{'x': 22 * p} for p in ks], nd=2)
+    sc.text('s1-sv', l_sv, 71 - l_sv, 'Silicon Valley', round(x_sv), base=hl_base, size=hs, ls=HERO_LS, z=30)
+    hl_w = round(w_sv + 36)
+    sc.clip('s1-hl', wf(7), 71 - wf(7),
+            f'<div id="s1-hl-b" style="position:absolute;left:{round(x_sv) - 18}px;top:{hl_base - 128}px;'
+            f'width:{hl_w}px;height:168px;background:#fff;transform-origin:0 50%"></div>',
+            z=31, style='mix-blend-mode:difference', attrs='data-layout-allow-occlusion')
+    sc.steps('#s1-hl-b', wf(7), [{'scaleX': v} for v in (0.09, 0.22, 0.35, 0.48, 0.6, 0.71, 0.81, 0.9, 0.96, 1.0)])
     # f71-74 strobe on plain paper and black (the user: no video under the flashes): the line dark on paper, white
     # on black, then "and" where S2's line puts it
 
     def line_final(eid, lf, dark):
         fg, bx_bg, bx_fg = (DARK, DARK, PAPER) if dark else (INK, INK, DARK)
-        sc_ = LOCK_END_SCALE
-
-        def X(x):
-            return 960 + (x - 960) * sc_
-
-        def Y(y):
-            return gcy + (y - gcy) * sc_
         top = lab_base - BASEL['HN Medium'] * 90 - 12
-        html = (f'<div style="position:absolute;left:{X(x0 + 22):.1f}px;top:{Y(top):.1f}px;'
-                f'padding:{12 * sc_:.1f}px {30 * sc_:.1f}px 0 {30 * sc_:.1f}px;background:{bx_bg};color:{bx_fg};'
-                f'font:{90 * sc_:.1f}px/1 \'HN Medium\';letter-spacing:-0.05em;white-space:nowrap">man</div>'
-                f'<div style="position:absolute;left:{X(x_in + 22):.1f}px;top:{Y(hl_base - 0.76 * hs):.1f}px;'
-                f'font:{hs * sc_:.1f}px/1 \'HN Medium\';letter-spacing:{HERO_LS}em;color:{fg};white-space:nowrap">'
-                f'in</div><div style="position:absolute;left:{X(x_sv):.1f}px;top:{Y(hl_base - 0.76 * hs):.1f}px;'
-                f'font:{hs * sc_:.1f}px/1 \'HN Medium\';letter-spacing:{HERO_LS}em;color:{fg};white-space:nowrap">'
+        html = (f'<div style="position:absolute;left:{x0}px;top:{top:.1f}px;padding:12px 30px 0 30px;'
+                f'background:{bx_bg};color:{bx_fg};font:90px/1 \'HN Medium\';letter-spacing:-0.05em;'
+                f'white-space:nowrap">man</div>'
+                f'<div style="position:absolute;left:{x_in:.1f}px;top:{hl_base - 0.76 * hs:.1f}px;'
+                f'font:{hs}px/1 \'HN Medium\';letter-spacing:{HERO_LS}em;color:{fg};white-space:nowrap">in</div>'
+                f'<div style="position:absolute;left:{x_sv:.1f}px;top:{hl_base - 0.76 * hs:.1f}px;'
+                f'font:{hs}px/1 \'HN Medium\';letter-spacing:{HERO_LS}em;color:{fg};white-space:nowrap">'
                 f'Silicon Valley</div>')
         sc.clip(eid, lf, 1, html, z=62)
     sc.solid('s1-st1', 71, 1, PAPER, z=60)

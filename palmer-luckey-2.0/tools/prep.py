@@ -26,7 +26,7 @@ FORCE = '--force' in sys.argv
 FPS = 24
 # the film renders at 60 fps: sources shot at 30 / 25 fps keep their own rate (no cut-out depends on them; s1_a and
 # s8_arms stay at 24 with their cut-outs and baked frames)
-NATIVE = {'s1_b': 30, 's7_taxi': 30, 's7_fly': 30, 's3_sign': 30, 's3_shirt': 25, 's3_sh': 30}
+NATIVE = {'s1_b': 30, 's7_taxi': 30, 's7_fly': 30, 's3_sign': 30, 's3_shirt': 25, 's3_sh': 30, 's3_sh_bw': 30}
 
 M_OPP = os.path.join(DIMON, 'Black ROCK LARRY FINK', 'cinematic',
                      '💻🚀 Create Opportunities, Not Excuses  Online Income & Success Mindset [0-13.7s].mp4')
@@ -72,7 +72,8 @@ SHOTS = {
     # workshop, for "in his parents' garage" (a real video, not the still)
     's2_walkn': (f'{K}/circuit.mp4', 749.30, 3.62, (0, 108, 1728, 972), None, 1.0),
     's3_ff': (f'{K}/zuck_fired.mp4', 192.62, 3.00, None, None, 1.0),
-    's3_sh': (f'{K}/min60_auto.mp4', 83.76, 3.00, None, None, 1.0),
+    # shorts (the user: the studio portrait left the card half black; a real video): TED, full body on stage, 4:47-4:50
+    's3_sh': (f'{K}/ted.mp4', 287.00, 3.00, None, None, 1.0),
     's6_bench': (f'{K}/wsj.mp4', 92.56, 1.46, (40, 170, 1312, 738), 'vig', 1.0),
     's10_kick': (f'{K}/wsj.mp4', 91.27, 1.25, (40, 170, 1312, 738), 'vig', 1.0),
     # S7 jets
