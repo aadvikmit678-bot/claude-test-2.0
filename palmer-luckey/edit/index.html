@@ -11,6 +11,20 @@
         font-weight: 100 900;
         font-display: block;
       }
+      @font-face {
+        /* Inter Black, made static with its overlapping contours merged (for outlined type: no inner lines) */
+        font-family: "Inter Black Outline HF";
+        src: url("assets/fonts/Inter-Black-NoOverlap.ttf") format("truetype");
+        font-weight: 900;
+        font-display: block;
+      }
+      @font-face {
+        font-family: "Playfair HF";
+        src: url("assets/fonts/PlayfairDisplay-Italic-Variable.ttf") format("truetype");
+        font-weight: 400 900;
+        font-style: italic;
+        font-display: block;
+      }
       * {
         margin: 0;
         padding: 0;
@@ -33,40 +47,54 @@
     </style>
   </head>
   <body>
-    <!-- Palmer Luckey edit. For now only L05: "Now his weapons company is worth 61 billion dollars."
-         Version 7 (mounted): the card plays a 6-clip montage, then on "dollars" the money clip takes the full
-         screen; compositions/l05-worth-montage.html.
-         Version 2 (the still photo) is compositions/l05-worth.html: to go back, set this host's id,
-         data-composition-id and data-composition-src to l05-worth. -->
+    <!-- Palmer Luckey edit, on the voiceover's own clock (scene time = VO time). Built so far:
+         L01-L02 (0-6.64 s): compositions/l01-opening.html, in the style of the v1_forge reel.
+         L05 (from frame 355 = 11.8333 s, "Now" at VO 11.84; to 15.3333 s): compositions/l05-worth-montage.html (version 7: a 6-clip montage in the card, then the
+         money clip full screen on "dollars"). Version 2 (the still photo) is compositions/l05-worth.html: to use it,
+         set the L05 host's id, data-composition-id and data-composition-src to l05-worth.
+         Hosts start on a frame (n/30 s), so each scene's frames match its standalone render exactly.
+         Render one scene with: render --start <host start> --end <host end>, e.g. --start 0 --end 6.64 for the
+         opening and --start 11.8333 --end 15.3333 for L05. -->
     <div
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="3.5"
+      data-duration="15.3333"
       data-width="1920"
       data-height="1080"
       data-fps="30"
       data-motion-blur="on"
     >
       <div
+        id="l01-opening"
+        data-composition-id="l01-opening"
+        data-composition-src="compositions/l01-opening.html"
+        data-start="0"
+        data-duration="6.64"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
+      <div
         id="l05-worth-montage"
         data-composition-id="l05-worth-montage"
         data-composition-src="compositions/l05-worth-montage.html"
-        data-start="0"
+        data-start="11.8333"
         data-duration="3.5"
         data-track-index="0"
         data-track-kind="graphics"
         data-width="1920"
         data-height="1080"
       ></div>
-      <!-- Voiceover from L05 ("Now, his weapons company is worth $61 billion"), 11.84 s into the VO -->
+      <!-- The voiceover, from its start -->
       <audio
-        id="l05-vo"
+        id="vo"
         class="clip"
         src="assets/audio/palmer-vo.mp3"
         data-start="0"
-        data-duration="3.5"
-        data-media-start="11.84"
+        data-duration="15.3333"
+        data-media-start="0"
         data-volume="1"
         data-track-index="1"
       ></audio>

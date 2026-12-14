@@ -293,9 +293,25 @@
           ctx.putImageData(burnImg, M, M);
         }
       }
+      // hf-seek carries the film's (root) time; this scene's own time starts at its host's data-start. Sum the
+      // data-start of every composition host above the canvas (once mounted, a host keeps data-composition-id and
+      // data-start, while the scene's inner root has both removed): 0 when this scene is the root.
+      let hostStart = null;
+      function sceneTime(t) {
+        if (hostStart === null) {
+          hostStart = 0;
+          for (let el = canvas.parentElement; el; el = el.parentElement) {
+            if (el.hasAttribute("data-composition-id") || el.hasAttribute("data-composition-src")) {
+              hostStart += parseFloat(el.getAttribute("data-start")) || 0;
+            }
+          }
+        }
+        return t - hostStart;
+      }
       window.addEventListener("hf-seek", (e) => {
-        if (!cleanLin) e.detail.waitUntil(ready.then(() => renderAt(e.detail.time)));
-        renderAt(e.detail.time);
+        const t = sceneTime(e.detail.time);
+        if (!cleanLin) e.detail.waitUntil(ready.then(() => renderAt(t)));
+        renderAt(t);
       });
       ready.then(() => renderAt(0));
       renderAt(0);
