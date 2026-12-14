@@ -134,6 +134,6 @@ f404-440, "Leaker" f443-448, "first" f97-101) and across the whole film every 6t
 | the shorts card was half black; use a video | TED 4:47-4:50, full body on stage in shorts, fills the card |
 | the Facebook wordmark first, then the other "Facebook" | wordmark over Zuckerberg f0-7, then the label lands (slice, box, grey card, white) and stays; never both |
 | the lockup zoomed out and joined in; it was a match cut | a match cut to black: the three words exactly where they sat on the pages, held still |
-| "dollars" was bad | a clean cut-in at full strength, then the panoramic widen |
+| "dollars" was bad; then: no panoramic expand, come exactly like the reference | "dollars." exactly as the reference's (f164): 148 px, left edge x 768, baseline 879, full stop kept, cut in on one frame, held still, then black |
 | the iPhone pictures only after the square was full | the pictures are inside the square while it grows, a new one every 2 frames |
 | "Palmer Luckey" distorted, the halftone grain bad: back to the original | the original S8: B&W plate, cut-out and name on one clock, the original yellow outline; S7's white silhouette frame before it |

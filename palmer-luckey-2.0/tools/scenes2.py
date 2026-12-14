@@ -246,38 +246,15 @@ def s5():
     # up to the last frame of its "$61 billion" card (its frame 82); its closing money-counting b-roll is cut
     clip_start = (sc.f0 - 0.5) / FPS
     sc.video('s5-l05', 'assets/clips/s5_l05.mp4', 0, 66, media_start=clip_start - L05_T0)
-    # f66-95: our money montage in its place, first frame bleached; only "dollars" is written (the montage already
-    # said "$61 billion"): it cuts in clean at full strength like the reference's "dollars." (f164), then the
-    # reference's panoramic widen (f166-179); then black
+    # f66-95: our money montage in its place, first frame bleached; only "dollars." is written (the montage already
+    # said "$61 billion"), coming in exactly like the reference's "dollars."; then black
     m0 = 66
     sc.video('s5-flip', 'assets/clips/s5_flip3.mp4', m0, 96 - m0)
     sc.flash_dodge('s5-bleach', m0, 1)
-    xd, base = DOLLARS_XB
-    wd = tw('dollars', MONEY_BIG, ls=HERO_LS)
+    # "dollars." exactly as the reference's comes (f164): cut in at full strength, 148 px, -0.08 em, its left edge at
+    # x 768, baseline 879, the full stop kept; it holds still (the user: no panoramic expand, nothing else)
     ld = sc.lw(39)
-    hd, cd = letters_html('s5-D', 'dollars', xd, base, MONEY_BIG, HERO_LS)
-    sc.clip('s5-dol', ld, 96 - ld, f'<div id="s5-dol-g" style="position:absolute;left:0;top:0;width:{W}px;'
-                                           f'height:{H}px;transform-origin:{xd + wd / 2:.0f}px '
-                                           f'{base - 0.36 * MONEY_BIG:.0f}px" data-layout-allow-overlap>{hd}</div>',
-            z=30, attrs='data-layout-allow-overlap')
-    # the panoramic widen: the middle of the word holds, letters move out and stretch wider the further out they sit
-    # (the cube of their distance), faster every frame; the ends dip and tilt a little
-    p0, p1 = ld + 2, 95                                # the reference: "dollars." f164, the widen f166-179
-    x0 = xd + wd / 2
-
-    def frac(x):
-        t = min(max((x - p0) / (p1 - p0), 0.0), 1.0) * 15
-        return (4.7 * t + 0.38 * t * t) / (4.7 * 15 + 0.38 * 225)
-    for j_, c in enumerate(cd):
-        d = c - x0
-        u = d / 560
-
-        def fn(x, d=d, u=u):
-            a = frac(x)
-            A = 0.62 * a
-            return {'x': A * d * u * u, 'scaleX': 1 + 3 * A * u * u, 'y': 30 * a * abs(u) ** 3,
-                    'rotation': 7 * a * (1 if d > 0 else -1) * u * u}
-        sc.each(f'#s5-D{j_}', p0, p1 + 1, fn, nd=2)
+    sc.text('s5-dollars', ld, 96 - ld, 'dollars.', 768, base=879, size=MONEY_SMALL, ls=-0.08, z=30)
     sc.solid('s5-blk', 96, 3, BLACK, z=70)
     return sc
 
