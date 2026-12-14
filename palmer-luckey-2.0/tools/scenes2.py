@@ -246,15 +246,25 @@ def s5():
     # up to the last frame of its "$61 billion" card (its frame 82); its closing money-counting b-roll is cut
     clip_start = (sc.f0 - 0.5) / FPS
     sc.video('s5-l05', 'assets/clips/s5_l05.mp4', 0, 66, media_start=clip_start - L05_T0)
-    # f66-95: our money montage in its place, first frame bleached; only "dollars." is written (the montage already
-    # said "$61 billion"), coming in exactly like the reference's "dollars."; then black
+    # f66-95: our money montage in its place, first frame bleached; only "dollars" is written (the montage already
+    # said "$61 billion"); then black
     m0 = 66
     sc.video('s5-flip', 'assets/clips/s5_flip3.mp4', m0, 96 - m0)
     sc.flash_dodge('s5-bleach', m0, 1)
-    # "dollars." exactly as the reference's comes (f164): cut in at full strength, 148 px, -0.08 em, its left edge at
-    # x 768, baseline 879, the full stop kept; it holds still (the user: no panoramic expand, nothing else)
+    # "dollars" written where the reference writes "4.7 billion" (the user): big, the same 450 px type, centred on
+    # the frame on that line's baseline, and landing the way its "billion" lands (f151-159): coarse pixel blocks,
+    # finer blocks, then the smooth word, all stretched 3.4x tall about its middle (it fills the frame's height) for
+    # three frames, 1.45x for three, then at rest. It then holds still: no panoramic expand
+    xd, base = DOLLARS_XB
+    wd = tw('dollars', MONEY_BIG, ls=HERO_LS)
     ld = sc.lw(39)
-    sc.text('s5-dollars', ld, 96 - ld, 'dollars.', 768, base=879, size=MONEY_SMALL, ls=-0.08, z=30)
+    org = f'{xd + wd / 2:.0f}px {base - 0.36 * MONEY_BIG:.0f}px'
+    tall = f'transform-origin:{org};transform:scaleY(3.4)'
+    sc.img('s5-dpa', 'assets/img/px_dollars_a.png', ld, 1, z=30, inner_style=tall)
+    sc.img('s5-dpb', 'assets/img/px_dollars_b.png', ld + 1, 1, z=30, inner_style=tall)
+    sc.text('s5-dollars', ld + 2, 96 - ld - 2, 'dollars', xd, base=base, size=MONEY_BIG, ls=HERO_LS, z=30,
+            inner_style=f'transform-origin:{org}')
+    sc.steps('#s5-dollars-in', ld + 2, [{'scaleY': 3.4}] * 3 + [{'scaleY': 1.45}] * 3 + [{'scaleY': 1.0}])
     sc.solid('s5-blk', 96, 3, BLACK, z=70)
     return sc
 

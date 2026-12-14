@@ -275,16 +275,14 @@ def plate_halftone():
 
 
 def dollars_pixels():
-    """our "dollars" lands like the reference's "billion": big pixel blocks, already stretched 2x about its middle"""
+    """our "dollars" lands like the reference's "billion" (f151-152): the word as coarse blocks, then finer blocks, at
+    its own place and size; the tall stretch is applied in the scene, the same one the live word starts with"""
     import fx2
     import scenes2
     x, base = scenes2.DOLLARS_XB
     im = fx2.draw_word('dollars', x, base, 450, 'HN Medium', B.HERO_LS)
-    a = np.array(im)
-    h = a.shape[0]
-    mid = base - 0.36 * 450
-    ys = np.clip(mid - (mid - np.arange(h)) / 2.0, 0, h - 1).astype(int)
-    fx2.mosaic_rgba(Image.fromarray(a[ys]), 44, levels=1).save(os.path.join(IMG, 'px_dollars.png'))
+    fx2.mosaic_rgba(im, 44, levels=1).save(os.path.join(IMG, 'px_dollars_a.png'))
+    fx2.mosaic_rgba(im, 20, levels=1).save(os.path.join(IMG, 'px_dollars_b.png'))
     print('pixel dollars')
 
 

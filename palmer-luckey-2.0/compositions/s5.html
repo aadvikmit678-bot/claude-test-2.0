@@ -16,12 +16,20 @@
 <video id="s5-l05" class="clip" src="assets/clips/s5_l05.mp4" data-start="-0.01042" data-duration="2.75000" data-media-start="0.01417" data-hf-media-start-basis="local" muted playsinline style="position:absolute;left:0px;top:0px;width:1920px;height:1080px;object-fit:cover;z-index:1;"></video>
 <video id="s5-flip" class="clip" src="assets/clips/s5_flip3.mp4" data-start="2.73958" data-duration="1.25000" data-media-start="0.00000" data-hf-media-start-basis="local" muted playsinline style="position:absolute;left:0px;top:0px;width:1920px;height:1080px;object-fit:cover;z-index:1;"></video>
 <div id="s5-bleach" class="clip " data-start="2.73958" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:90;background:#ffffff;mix-blend-mode:overlay"><div id="s5-bleach-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"></div></div>
-<div id="s5-dollars" class="clip " data-start="3.07292" data-duration="0.91667"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><div id="s5-dollars-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div id="s5-dollars-t" style="position:absolute;left:768px;top:766.5px;font-family:'HN Medium';font-size:148px;line-height:1;letter-spacing:-0.08em;color:#F7F8F3;white-space:nowrap;">dollars.</div></div></div>
+<div id="s5-dpa" class="clip " data-start="3.07292" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><div id="s5-dpa-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:960px 544px;transform:scaleY(3.4)"><img src="assets/img/px_dollars_a.png" style="position:absolute;left:0px;top:0px;"></div></div>
+<div id="s5-dpb" class="clip " data-start="3.11458" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><div id="s5-dpb-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:960px 544px;transform:scaleY(3.4)"><img src="assets/img/px_dollars_b.png" style="position:absolute;left:0px;top:0px;"></div></div>
+<div id="s5-dollars" class="clip " data-start="3.15625" data-duration="0.83333"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><div id="s5-dollars-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:960px 544px"><div id="s5-dollars-t" style="position:absolute;left:351px;top:364.0px;font-family:'HN Medium';font-size:450px;line-height:1;letter-spacing:-0.068em;color:#F7F8F3;white-space:nowrap;">dollars</div></div></div>
 <div id="s5-blk" class="clip " data-start="3.98958" data-duration="0.14583" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:70;background:#08090B;"><div id="s5-blk-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"></div></div>
 </div>
 <script>
 const tl = gsap.timeline({paused: true});
-
+tl.set("#s5-dollars-in", {"scaleY": 3.4}, 3.15417);
+tl.set("#s5-dollars-in", {"scaleY": 3.4}, 3.19583);
+tl.set("#s5-dollars-in", {"scaleY": 3.4}, 3.23750);
+tl.set("#s5-dollars-in", {"scaleY": 1.45}, 3.27917);
+tl.set("#s5-dollars-in", {"scaleY": 1.45}, 3.32083);
+tl.set("#s5-dollars-in", {"scaleY": 1.45}, 3.36250);
+tl.set("#s5-dollars-in", {"scaleY": 1.0}, 3.40417);
 window.__timelines = window.__timelines || {};
 window.__timelines["s5"] = tl;
 </script>
