@@ -1,8 +1,9 @@
 // S9 "sucks": the row of 8 headset clones is knocked out of frame. Rigid bodies (cannon-es), fixed 240 Hz
-// steps, sampled at 24 fps, written as per-frame CSS transforms. Deterministic: same input, same output.
+// steps, sampled at the render rate (node sim.mjs 60 -> ../s9_physics60.json; no argument: 24 fps, ../s9_physics.json),
+// written as per-frame CSS transforms. Deterministic: same input, same output.
 import * as CANNON from 'cannon-es';
 import fs from 'fs';
-const N = 8, PX = 100, FPS = 24, FRAMES = 18, SUB = 10;
+const FPS = Number(process.argv[2] || 24), N = 8, PX = 100, FRAMES = Math.round(18 * FPS / 24), SUB = 240 / FPS;
 const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -42, 0) });
 world.broadphase = new CANNON.SAPBroadphase(world);
 world.solver.iterations = 12;
@@ -31,5 +32,5 @@ for (let f = 0; f < FRAMES; f++) {
   }));
   for (let s = 0; s < SUB; s++) world.step(1 / (FPS * SUB));
 }
-fs.writeFileSync('../s9_physics.json', JSON.stringify(out));
+fs.writeFileSync(FPS === 24 ? '../s9_physics.json' : `../s9_physics${FPS}.json`, JSON.stringify(out));
 console.log('frames', out.frames.length, 'last', JSON.stringify(out.frames[FRAMES - 1][0]), JSON.stringify(out.frames[FRAMES - 1][7]));

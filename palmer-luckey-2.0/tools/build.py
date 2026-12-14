@@ -1,8 +1,10 @@
 """Write index.html and compositions/s*.html for the 30 s Palmer Luckey edit (GTA 6 leak reel style).
 
-Every time is a frame at 24 fps. A scene's elements use frames local to the scene. Hosts and clips start a quarter
-of a frame early, so every rendered frame samples inside the window, and a video's clip frame k is sampled at
-k + 0.5.
+The film renders at 60 fps. It is laid out on the reference's 24 fps grid: every time is a design frame at 24 fps,
+local to its scene (lf). Hosts and clips start a quarter of a design frame early, and sets 0.3 early, so a set and
+the clip it belongs to switch on the same 60 fps frame. Cuts, cut-ins and held steps stay on the 24 fps grid (each
+lasts 2 or 3 frames at 60 fps); everything that moves gets a value on every 60 fps frame (Scene.path), interpolated
+through the reference's own per-frame positions, so motion is smooth.
 
 Type is measured from the reference reel (Helvetica Neue Medium throughout, tracked tight):
     captions      78 px, -0.06 em, baseline y 568, a centred line with wide gaps (x 240-1680)
@@ -13,15 +15,17 @@ Type is measured from the reference reel (Helvetica Neue Medium throughout, trac
 
     python3 -I tools/build.py
 """
-import json, os, sys
+import json, math, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..'))
-FPS = 24
+FPS = 24                         # the design grid (the reference's frame rate)
+RFPS = 60                        # the render rate
 W, H = 1920, 1080
 TOTAL = 777                      # 32.375 s
 BLACK, PAPER, YELLOW, CYAN = '#08090B', '#F0EFEB', '#EDCA17', '#1794C6'
 INK = '#F7F8F3'
+DARK = '#0b0c0e'
 WORDS = json.load(open(os.path.join(HERE, 'words.json')))
 
 CAP_SIZE, CAP_LS, CAP_BASE = 78, -0.06, 568
@@ -49,7 +53,27 @@ def word(i):
 
 
 def T(f):
-    return f'{f / FPS:.5f}'
+    return f'{(f - 0.3) / FPS:.5f}'
+
+
+def pchip(ys, s, end0=None, end1=None):
+    """Monotone cubic (Fritsch-Carlson) through ys at 0, 1, ..., m, at s (clamped). end0/end1 override the end
+    slopes (0 = arrive at rest)."""
+    m = len(ys) - 1
+    if m <= 0:
+        return ys[0]
+    s = min(max(s, 0.0), float(m))
+    k = min(int(s), m - 1)
+    t = s - k
+    d = [ys[i + 1] - ys[i] for i in range(m)]
+    tan = [0.0] * (m + 1)
+    tan[0] = d[0] if end0 is None else end0
+    tan[m] = d[m - 1] if end1 is None else end1
+    for i in range(1, m):
+        tan[i] = 0.0 if d[i - 1] * d[i] <= 0 else 2.0 / (1.0 / d[i - 1] + 1.0 / d[i])
+    y0, y1, m0, m1 = ys[k], ys[k + 1], tan[k], tan[k + 1]
+    return ((2 * t ** 3 - 3 * t ** 2 + 1) * y0 + (t ** 3 - 2 * t ** 2 + t) * m0 + (-2 * t ** 3 + 3 * t ** 2) * y1
+            + (t ** 3 - t ** 2) * m1)
 
 
 def S(f):
@@ -74,6 +98,10 @@ def pil_font(fam, size):
 def tw(txt, size, fam='HN Medium', ls=CAP_LS):
     """visual width of a line set with letter-spacing (Chrome adds it after every glyph; the last one is empty)"""
     return pil_font(fam, size).getlength(txt) + (len(txt) - 1) * ls * size
+
+
+# "At 17" (the user's note on v5): "17" a centred hero word, resolving from pixel blocks like the reference's "first"
+HEROES['seventeen'] = ('17', round(960 - tw('17', 470, 'HN Medium', HERO_LS) / 2), 800, 470, 'HN Medium', HERO_LS, 22)
 
 
 FONTS = """
@@ -191,6 +219,55 @@ class Scene:
         for k, p in enumerate(vals):
             self.set(sel, lf + k * every, p)
 
+    # ---- 60 fps motion
+    def ticks(self, lf0, lf1):
+        """The 60 fps frames inside design frames lf0 .. lf1-1, as [(x, t)]: x is the design time (x = lf exactly
+        where a 24 fps render would sample frame lf; one 60 fps frame is 0.4), t the local time a set sits at to
+        land on that frame."""
+        out = []
+        j = math.ceil((self.f0 + lf0 - 0.5) / 0.4 - 1e-9)
+        while True:
+            x = 0.4 * j - self.f0
+            if x >= lf1 - 0.5 - 1e-9:
+                break
+            out.append((x, (x + 0.2) / FPS))
+            j += 1
+        return out
+
+    def set_at(self, sel, t, props):
+        self.js.append(f'tl.set({json.dumps(sel)}, {json.dumps(props)}, {t:.5f});')
+
+    def path(self, sel, lf, keys, settle=True, blur=None, kblur=0.15, nd=3):
+        """Smooth motion through per-frame keys (one dict per design frame from lf, the reference's positions): every
+        60 fps frame gets the value of a monotone cubic through them, arriving at rest when settle. blur = the id of
+        a smear_filter: its stdDeviation follows the speed (px per 60 fps frame, x and y)."""
+        m = len(keys) - 1
+        props = list(keys[0].keys())
+        ser = {p: [float(k[p]) for k in keys] for p in props}
+        prev = None
+        for x, t in self.ticks(lf, lf + m + 1):
+            s = x - lf
+            v = {p: round(pchip(ser[p], s, end1=0.0 if settle else None), nd) for p in props}
+            self.set_at(sel, t, v)
+            if blur:
+                if prev is None:
+                    vx = (pchip(ser['x'], s + 0.4) - pchip(ser['x'], s)) if 'x' in ser else 0
+                    vy = (pchip(ser['y'], s + 0.4) - pchip(ser['y'], s)) if 'y' in ser else 0
+                else:
+                    vx = v.get('x', 0) - prev.get('x', 0)
+                    vy = v.get('y', 0) - prev.get('y', 0)
+                self.set_at(f'#{blur}-g', t, {'attr': {'stdDeviation': f'{abs(vx) * kblur:.1f} {abs(vy) * kblur:.1f}'}})
+            prev = v
+        if blur:
+            self.set_at(f'#{blur}-g', (lf + m + 0.7) / FPS, {'attr': {'stdDeviation': '0 0'}})
+
+    def each(self, sel, lf0, lf1, fn, nd=3):
+        """A set on every 60 fps frame of lf0 .. lf1-1 with fn(x) -> props (x = design time)."""
+        for x, t in self.ticks(lf0, lf1):
+            p = fn(x)
+            if p is not None:
+                self.set_at(sel, t, {k: (round(v, nd) if isinstance(v, float) else v) for k, v in p.items()})
+
     # ---- output
     def _render(self, items):
         out = []
@@ -274,23 +351,33 @@ def label(sc, eid, lf, n, txt, x, base, size=90, bg=BLACK, fg=INK, z=40, ls=-0.0
     return x + w + 60
 
 
-# the reference lockup pulling back 14 % (f70-79): scale, and the local gap between the small and big words
-LOCK_SCALE = (1.0, 0.965, 0.933, 0.915, 0.898, 0.885, 0.876, 0.873, 0.872, 0.871)
-LOCK_GAP = (149, 148, 147, 147, 147, 120, 85, 63, 48, 39)
+# the reference lockup (f70-79): the group pulls back to 87.1 % while the small words close in on the big one, from
+# gaps of 150 (left) and 121 (right) to about 28 px on screen. One move, eased out, on every 60 fps frame: the big
+# word holds its centre, the small words come in from both sides (no second push, nothing jitters)
+LOCK_END_SCALE = 0.871
+LOCK_END_GAP = 32                # before the scale: 28 px on screen
+LOCK_DUR = 12                    # design frames
+
+
+def lock_p(k, dur=LOCK_DUR):
+    s = min(max(k / dur, 0.0), 1.0)
+    return 1 - (1 - s) ** 3
 
 
 def lockup(sc, eid, lf, n, left, big, right='', cy=540, s_size=CAP_SIZE, b_size=160, color=INK, z=55,
-           animate=True, colors=None):
-    """small BIG small, vertically centred on cy, the whole group centred on x 960."""
+           animate=True, gaps=(150, 121), center_big=False, final=False, dur=LOCK_DUR):
+    """small BIG small, vertically centred on cy; the group (or, center_big, the big word) centred on x 960"""
     wl = tw(left, s_size) if left else 0
     wr = tw(right, s_size) if right else 0
     wb = tw(big, b_size, ls=-0.05)
-    g = LOCK_GAP[0]
-    total = wb + (wl + g if left else 0) + (wr + g if right else 0)
-    x = 960 - total / 2
-    xl = x
-    xb = x + (wl + g if left else 0)
-    xr = xb + wb + g
+    gl, gr = gaps
+    if center_big:
+        xb = 960 - wb / 2
+    else:
+        total = wb + (wl + gl if left else 0) + (wr + gr if right else 0)
+        xb = 960 - total / 2 + (wl + gl if left else 0)
+    xl = xb - gl - wl
+    xr = xb + wb + gr
     bb = cy + 0.355 * b_size
     sb = cy + 0.26 * s_size
     ox = xb + wb / 2
@@ -302,28 +389,36 @@ def lockup(sc, eid, lf, n, left, big, right='', cy=540, s_size=CAP_SIZE, b_size=
                                                                                      -0.05)
     inner += span(f'{eid}-r', right, xr, s_size, sb, CAP_LS) if right else ''
     sc.clip(eid, lf, n, inner, z=z, inner_style=f'transform-origin:{ox:.0f}px {cy}px')
-    if animate:
-        for k in range(len(LOCK_SCALE)):
-            if k >= n:
-                break
-            sc.set(f'#{eid}-in', lf + k, {'scale': LOCK_SCALE[k]})
-            d = LOCK_GAP[0] - LOCK_GAP[k]
-            if left:
-                sc.set(f'#{eid} .{eid}-l', lf + k, {'x': d})
-            if right:
-                sc.set(f'#{eid} .{eid}-r', lf + k, {'x': -d})
+
+    def state(p):
+        return ({'scale': 1 - (1 - LOCK_END_SCALE) * p}, (gl - LOCK_END_GAP) * p, -(gr - LOCK_END_GAP) * p)
+    if final:
+        g, dl, dr = state(1.0)
+        sc.set(f'#{eid}-in', lf, g)
+        if left:
+            sc.set(f'#{eid} .{eid}-l', lf, {'x': round(dl, 2)})
+        if right:
+            sc.set(f'#{eid} .{eid}-r', lf, {'x': round(dr, 2)})
+    elif animate:
+        ks = [state(lock_p(k, dur)) for k in range(min(dur, n - 1) + 1)]
+        sc.path(f'#{eid}-in', lf, [k[0] for k in ks], nd=5)
+        if left:
+            sc.path(f'#{eid} .{eid}-l', lf, [{'x': k[1]} for k in ks], nd=2)
+        if right:
+            sc.path(f'#{eid} .{eid}-r', lf, [{'x': k[2]} for k in ks], nd=2)
+    return xl, xb, xr, wl, wb, wr
 
 
-def lockup_final(sc, eid, lf, n, left, big, right='', color=INK, z=61, cy=540):
+def lockup_final(sc, eid, lf, n, left, big, right='', color=INK, z=61, cy=540, **kw):
     """the lockup as it rests after the pull-back (for the strobe frames)"""
-    lockup(sc, eid, lf, n, left, big, right, color=color, z=z, cy=cy, animate=False)
-    k = len(LOCK_SCALE) - 1
-    sc.set(f'#{eid}-in', lf, {'scale': LOCK_SCALE[k]})
-    d = LOCK_GAP[0] - LOCK_GAP[k]
-    if left:
-        sc.set(f'#{eid} .{eid}-l', lf, {'x': d})
-    if right:
-        sc.set(f'#{eid} .{eid}-r', lf, {'x': -d})
+    return lockup(sc, eid, lf, n, left, big, right, color=color, z=z, cy=cy, final=True, **kw)
+
+
+def smear_filter(sc, fid):
+    """an SVG blur whose x/y spread is keyed per frame: the smear of a fast move along its direction"""
+    sc.els.append(f'<svg width="0" height="0" style="position:absolute;left:0;top:0"><filter id="{fid}" '
+                  f'x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB">'
+                  f'<feGaussianBlur id="{fid}-g" stdDeviation="0 0"/></filter></svg>')
 
 
 def selbox(sc, eid, lf, n, x, y, w, h, z=42, hs=16, stroke=2, color='#ffffff', poly=None, cam=None):
@@ -336,6 +431,26 @@ def selbox(sc, eid, lf, n, x, y, w, h, z=42, hs=16, stroke=2, color='#ffffff', p
         inner += (f'<div style="position:absolute;left:{px - hs / 2:.0f}px;top:{py - hs / 2:.0f}px;width:{hs}px;'
                   f'height:{hs}px;background:{color}"></div>')
     sc.clip(eid, lf, n, inner, z=z, cam=cam)
+
+
+def selbox_live(sc, eid, lf, n, corners_fn, z=42, hs=16, stroke=2, color='#ffffff'):
+    """a selection box whose four corners move on every 60 fps frame: corners_fn(x) -> [(px, py)] * 4"""
+    inner = (f'<svg width="{W}" height="{H}" style="position:absolute;left:0;top:0;overflow:visible">'
+             f'<polygon id="{eid}-poly" points="0,0 0,0 0,0 0,0" fill="none" stroke="{color}" '
+             f'stroke-width="{stroke}"/></svg>')
+    for i in range(4):
+        inner += (f'<div id="{eid}-h{i}" style="position:absolute;left:{-hs / 2:.0f}px;top:{-hs / 2:.0f}px;'
+                  f'width:{hs}px;height:{hs}px;background:{color}"></div>')
+    sc.clip(eid, lf, n, inner, z=z)
+    last = None
+    for x, t in sc.ticks(lf, lf + n):
+        pts = [(round(px, 1), round(py, 1)) for px, py in corners_fn(x)]
+        if pts == last:
+            continue
+        sc.set_at(f'#{eid}-poly', t, {'attr': {'points': ' '.join(f'{px},{py}' for px, py in pts)}})
+        for i, (px, py) in enumerate(pts):
+            sc.set_at(f'#{eid}-h{i}', t, {'x': px, 'y': py})
+        last = pts
 
 
 def hero(sc, eid, lf, n, name, z=20, origin='50% 100%', color=INK, extra='', cam=None):
@@ -352,8 +467,8 @@ def hero_pixel(sc, eid, lf, name, n=1, z=20, cam=None):
 
 # ===================================================================== S1 hook (f0-74)
 def line_a():
-    """S2's first spread line, "and he walks into the": S1's strobe ends on its first word, in place."""
-    return cap_positions([9, 10, 11, 12, 13])
+    """S2's first spread line, "and he walks into the Pentagon": S1's strobe ends on its first word, in place."""
+    return cap_positions([9, 10, 11, 12, 13, 14])
 
 
 def s1():
@@ -363,16 +478,16 @@ def s1():
     sx, sy, sw, sh = lay['sil']
     hero_img = (f'<img id="{{id}}" src="assets/img/s1_hero.png" style="position:absolute;left:{hx}px;top:{hy}px;'
                 f'width:{hw}px;height:{hh}px;transform-origin:50% 50%">')
-    # f0-11 the mosaic resolving (baked), then the clean shot
-    sc.video('s1-mos', 'assets/clips/s1_mosaic.mp4', 0, 12)
+    # f0-6 the mosaic resolving (baked; the user: the glitch on Palmer ends early), the clean shot from f7
+    sc.video('s1-mos', 'assets/clips/s1_mosaic.mp4', 0, 7)
     sc.camera('s1-cam', z=2)
-    sc.video('s1-a', 'assets/clips/s1_a.mp4', 12, 28, media_start=12 / FPS, cam='s1-cam')
-    # DANGEROUS between the plate and the cut-out
-    sc.in_cam('s1-cam', f'<div id="s1-hero" class="clip" data-start="{S(26)}" data-duration="{D(14)}" '
+    sc.video('s1-a', 'assets/clips/s1_a.mp4', 7, 35, media_start=7 / FPS, cam='s1-cam')
+    # DANGEROUS between the plate and the cut-out, until the cut at f42 (no fly-away: a plain cut)
+    sc.in_cam('s1-cam', f'<div id="s1-hero" class="clip" data-start="{S(26)}" data-duration="{D(16)}" '
                         f'style="position:absolute;left:0;top:0;width:{W}px;height:{H}px;z-index:2">'
                         + hero_img.replace('{id}', 's1-hero-t') + '</div>')
     sc.in_cam('s1-cam', f'<video id="s1-subj" class="clip" src="assets/cut/s1_a_subj.webm" '
-                        f'data-start="{S(25)}" data-duration="{D(15)}" data-media-start="{25 / FPS:.5f}" '
+                        f'data-start="{S(25)}" data-duration="{D(17)}" data-media-start="{25 / FPS:.5f}" '
                         f'data-hf-media-start-basis="local" muted '
                         f'playsinline style="position:absolute;left:0;top:0;width:{W}px;height:{H}px;z-index:3">'
                         f'</video>')
@@ -380,10 +495,10 @@ def s1():
     sc.img('s1-silA', 'assets/img/s1_sil_dangerous.png', 25, 1, x=sx, y=sy, w=sw, z=2)
     sc.steps('#s1-hero-t', 26, [{'scaleY': 2.1}, {'scaleY': 2.1}, {'scaleY': 2.1}, {'scaleY': 2.1},
                                 {'scaleY': 1.25}, {'scaleY': 1.25}, {'scaleY': 1.0}])
-    # the hook words as the reference's "grand / theft / auto": chunky pixel letters about 230 px tall, a 3-line stack
-    # on the right half (Palmer's face holds the left). "this" drops in from the top edge (black on the inverted
-    # frame f2, then white, settling with no bounce), "is" enters from the right edge, "the" is appended, "most"
-    # rises from below oversized and settles; the stack shrinks on f20, f22, f24 between the silhouette frames
+    # the hook words as the reference's "grand / theft / auto": chunky pixel letters, a 3-line stack on the right
+    # half. "this" drops in from the top edge (black on the inverted frame f2), "is" enters from the right edge, "the"
+    # is appended, "most" rises from below oversized and settles. The stack holds still and is gone at f21 (the
+    # user: no zoom-out, and it does not come back between the DANGEROUS frames)
     from PIL import Image
     sz = {wd: Image.open(os.path.join(ROOT, 'assets', 'img', f's1_pw_{wd}.png')).size
           for wd in ('this', 'is', 'the', 'most')}
@@ -398,31 +513,25 @@ def s1():
     stack = [('s1-w1', 'this', 3), ('s1-w2', 'is', 10), ('s1-w3', 'the', 13), ('s1-w4', 'most', 15)]
     for eid, wd, lf in stack:
         x, y = pos[wd]
-        sc.img(eid, f'assets/img/s1_pw_{wd}.png', lf, 25 - lf, x=x, y=y, z=10, inner_style=f'transform-origin:{cx}px {oy}px')
+        smear_filter(sc, f'{eid}-mb')
+        sc.img(eid, f'assets/img/s1_pw_{wd}.png', lf, 21 - lf, x=x, y=y, z=10,
+               inner_style=f'transform-origin:{cx}px {oy}px', style=f'filter:url(#{eid}-mb)')
     sc.img('s1-w1k', 'assets/img/s1_pw_this_k.png', 2, 1, x=pos['this'][0], y=y1 - 150, z=11)
-    sc.steps('#s1-w1-in', 3, [{'y': -60}, {'y': -20}, {'y': -6}, {'y': 0}])
-    sc.steps('#s1-w2-in', 10, [{'x': 640}, {'x': 210}, {'x': 50}, {'x': 0}])
-    sc.steps('#s1-w4-in', 15, [{'y': 430, 'scale': 1.6}, {'y': 190, 'scale': 1.3}, {'y': 50, 'scale': 1.08},
-                               {'y': 0, 'scale': 1.0}])
-    allw = ['#s1-w1-in', '#s1-w2-in', '#s1-w3-in', '#s1-w4-in']
-    sc.set(allw, 20, {'scale': 0.78})
-    sc.set(allw, 22, {'scale': 0.56})
-    sc.set(allw, 24, {'scale': 0.38})
-    sc.set(allw, 21, {'opacity': 0})
-    sc.set(allw, 22, {'opacity': 1})
-    sc.set(allw, 23, {'opacity': 0})
-    sc.set(allw, 24, {'opacity': 1})
-    # glitch blocks (1-bit copies of the picture) on f12, f14, f15-16
-    sc.img('s1-g1', 'assets/img/s1_glitch_a.png', 12, 1, x=1430, y=70, z=12)
-    sc.img('s1-g2', 'assets/img/s1_glitch_b.png', 14, 1, x=300, y=760, z=12)
-    sc.img('s1-g3', 'assets/img/s1_glitch_c.png', 15, 2, x=1340, y=520, z=12)
-    # f21, f23: the white silhouette over everything (the stack shows on f20, f22, f24)
+    # the moves pass through the reference's own per-frame positions ("grand" f3-6, "theft" f8-11, "auto" f13-16),
+    # smooth at 60 fps, smeared along their speed
+    sc.path('#s1-w1-in', 3, [{'y': -60}, {'y': -20}, {'y': -6}, {'y': 0}], blur='s1-w1-mb')
+    sc.path('#s1-w2-in', 10, [{'x': 640}, {'x': 210}, {'x': 50}, {'x': 0}], blur='s1-w2-mb')
+    sc.path('#s1-w4-in', 15, [{'y': 430, 'scale': 1.6}, {'y': 190, 'scale': 1.3}, {'y': 50, 'scale': 1.08},
+                              {'y': 0, 'scale': 1.0}], blur='s1-w4-mb')
+    # the reference's glitch panels (f12 grey with a white dot cluster, f13 near-white with "auto" rising, f14 white),
+    # one frame each at its sizes (tools/fx3.py), clear of the words and the face
+    sc.img('s1-g1', 'assets/img/s1_glitch_a.png', 12, 1, x=1440, y=820, z=12)
+    sc.img('s1-g2', 'assets/img/s1_glitch_b.png', 15, 1, x=224, y=800, z=12)
+    sc.img('s1-g3', 'assets/img/s1_glitch_c.png', 16, 1, x=70, y=90, z=12)
+    # f21, f23: the white DANGEROUS silhouette flashes over the shot
     for f in (21, 23):
         sc.img(f's1-sil{f}', 'assets/img/s1_sil_dangerous.png', f, 1, x=sx, y=sy, w=sw, z=15)
-    # "man": the label box lands left of the word (f38, like "sold"); glitch slice f37, square greyscale card f39,
-    # greyscale f40, white f41, alone on black f42-43, flying away f44-45
-    # the label sits where it will stay for the whole beat (the reference's "sold" never moves): left of the line
-    # "in Silicon Valley", which is set like a found headline
+    # "man": the glitch slice f37, the label f38, square greyscale card f39, greyscale f40, overexposed white f41
     hl_base, hs = 610, 150
     w_in, w_sv = tw('in', hs, ls=HERO_LS), tw('Silicon Valley', hs, ls=HERO_LS)
     w_lab = tw('man', 90, ls=-0.05) + 60
@@ -441,35 +550,53 @@ def s1():
     sc.img('s1-grey', 'assets/img/s1_grey_f40.jpg', 40, 1, z=40)
     sc.img('s1-white', 'assets/img/s1_white_f41.jpg', 41, 1, z=40)
     sc.text('s1-labk', 41, 1, 'man', lab_x + 30, base=lab_base, size=90, ls=-0.05, color='#0b0c0e', z=45)
-    sc.solid('s1-blk', 42, 4, BLACK, z=35)
-    sc.clip('s1-fly', 42, 4, hero_img.replace('{id}', 's1-fly-t'), z=41)
-    sc.steps('#s1-fly-t', 42, [{'scale': 1.0}, {'scale': 0.93, 'rotation': -1, 'x': 12, 'y': -6},
-                               {'scale': 0.46, 'rotation': -9, 'x': 160, 'y': -70},
-                               {'scale': 0.1, 'rotation': -18, 'x': 280, 'y': -110}])
-    label(sc, 's1-labb', 42, 4, 'man', lab_x, lab_base, z=45)
-    # f46-62: the arms-crossed shot, held still; the label stays, "in" (already up on the black frames) and
-    # "Silicon Valley" beside it, and the highlight sweeps across "Silicon Valley"
-    sc.video('s1-b', 'assets/clips/s1_b.mp4', 46, 17, media_start=0.10, z=3)
-    label(sc, 's1-man2', 46, 17, 'man', x0, hl_base - 18, z=30)
+    # f42-70: a plain cut to the arms-crossed shot, which stays behind the type (the user: no black). "man", "in",
+    # "Silicon Valley" are written on it, and from "Silicon" the whole line pulls back (the reference's lockup move)
+    # while it is being said, so it lands in sync
+    sc.video('s1-b', 'assets/clips/s1_b.mp4', 42, 29, media_start=0.10, z=3)
     x_in = x0 + w_lab + 34
     x_sv = x_in + w_in + 40
-    sc.text('s1-in', wf(6) - 2, 63 - (wf(6) - 2), 'in', round(x_in), base=hl_base, size=hs, ls=HERO_LS, z=46)
-    sc.text('s1-sv', wf(7) - 2, 63 - (wf(7) - 2), 'Silicon Valley', round(x_sv), base=hl_base, size=hs, ls=HERO_LS,
-            z=30)
-    hl_w = round(w_sv + 36)
-    sc.clip('s1-hl', wf(7), 63 - wf(7),
-            f'<div id="s1-hl-b" style="position:absolute;left:{round(x_sv) - 18}px;top:{hl_base - 128}px;'
-            f'width:{hl_w}px;height:{168}px;background:#fff;transform-origin:0 50%"></div>',
-            z=31, style='mix-blend-mode:difference')
-    sc.steps('#s1-hl-b', wf(7), [{'scaleX': v} for v in (0.09, 0.22, 0.35, 0.48, 0.6, 0.71, 0.81, 0.9, 0.96, 1.0)])
-    # f63-70: black, the lockup pulling back 14 % while the small words close in; f71-74 strobe carrying the
-    # change to "and", which sits where S2's line puts it
-    sc.solid('s1-blk2', 63, 12, BLACK, z=50)
-    lockup(sc, 's1-lock', 63, 8, 'man in', 'Silicon Valley')
+    gcy = hl_base - 0.36 * hs
+    sc.camera('s1-gcam', z=30, origin=f'960px {gcy:.0f}px')
+    sc.camera('s1-gl', z=1, cam='s1-gcam')
+    label(sc, 's1-man2', 42, 29, 'man', x0, lab_base, z=30)
+    sc.cam_children['s1-gl'].append(sc.els.pop())
+    l_in = wf(6) - 2
+    sc.text('s1-in', l_in, 71 - l_in, 'in', round(x_in), base=hl_base, size=hs, ls=HERO_LS, z=31, cam='s1-gl')
+    l_sv = wf(7) - 2
+    sc.text('s1-sv', l_sv, 71 - l_sv, 'Silicon Valley', round(x_sv), base=hl_base, size=hs, ls=HERO_LS, z=31,
+            cam='s1-gcam')
+    ks = [lock_p(k, 14) for k in range(15)]
+    sc.path('#s1-gcam', l_sv, [{'scale': 1 - (1 - LOCK_END_SCALE) * p} for p in ks], nd=5)
+    sc.path('#s1-gl', l_sv, [{'x': 22 * p} for p in ks], nd=2)
+    # f71-74 strobe on plain paper and black (the user: no video under the flashes): the line dark on paper, white
+    # on black, then "and" where S2's line puts it
+
+    def line_final(eid, lf, dark):
+        fg, bx_bg, bx_fg = (DARK, DARK, PAPER) if dark else (INK, INK, DARK)
+        sc_ = LOCK_END_SCALE
+
+        def X(x):
+            return 960 + (x - 960) * sc_
+
+        def Y(y):
+            return gcy + (y - gcy) * sc_
+        top = lab_base - BASEL['HN Medium'] * 90 - 12
+        html = (f'<div style="position:absolute;left:{X(x0 + 22):.1f}px;top:{Y(top):.1f}px;'
+                f'padding:{12 * sc_:.1f}px {30 * sc_:.1f}px 0 {30 * sc_:.1f}px;background:{bx_bg};color:{bx_fg};'
+                f'font:{90 * sc_:.1f}px/1 \'HN Medium\';letter-spacing:-0.05em;white-space:nowrap">man</div>'
+                f'<div style="position:absolute;left:{X(x_in + 22):.1f}px;top:{Y(hl_base - 0.76 * hs):.1f}px;'
+                f'font:{hs * sc_:.1f}px/1 \'HN Medium\';letter-spacing:{HERO_LS}em;color:{fg};white-space:nowrap">'
+                f'in</div><div style="position:absolute;left:{X(x_sv):.1f}px;top:{Y(hl_base - 0.76 * hs):.1f}px;'
+                f'font:{hs * sc_:.1f}px/1 \'HN Medium\';letter-spacing:{HERO_LS}em;color:{fg};white-space:nowrap">'
+                f'Silicon Valley</div>')
+        sc.clip(eid, lf, 1, html, z=62)
     sc.solid('s1-st1', 71, 1, PAPER, z=60)
+    sc.solid('s1-st2', 72, 1, BLACK, z=60)
     sc.solid('s1-st3', 73, 1, PAPER, z=60)
-    lockup_final(sc, 's1-lockk', 71, 1, 'man in', 'Silicon Valley', color='#0b0c0e')
-    lockup_final(sc, 's1-lockw', 72, 1, 'man in', 'Silicon Valley')
+    sc.solid('s1-st4', 74, 1, BLACK, z=60)
+    line_final('s1-lnk', 71, True)
+    line_final('s1-lnw', 72, False)
     t, x, _ = line_a()[0]
     sc.text('s1-and-k', 73, 1, t, x, base=CAP_BASE, color='#0b0c0e', z=62)
     sc.text('s1-and-w', 74, 1, t, x, base=CAP_BASE, z=62)
@@ -499,7 +626,7 @@ html,body{{margin:0;width:{W}px;height:{H}px;overflow:hidden;background:{BLACK}}
 <body>
 <!-- Palmer Luckey, the first 30 s, in the GTA 6 leak reel's style. Written by tools/build.py. -->
 <div id="root" data-composition-id="main" data-start="0" data-duration="{D(total)}" data-width="{W}"
-     data-height="{H}" data-fps="{FPS}">
+     data-height="{H}" data-fps="{RFPS}">
 {chr(10).join(hosts)}
 <audio id="vo" src="assets/audio/vo.wav" data-start="0" data-duration="{D(total)}" data-volume="1"
        data-track-index="1"></audio>

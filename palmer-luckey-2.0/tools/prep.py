@@ -24,6 +24,9 @@ for d in (CLIPS, CUT, IMG, WORK):
     os.makedirs(d, exist_ok=True)
 FORCE = '--force' in sys.argv
 FPS = 24
+# the film renders at 60 fps: sources shot at 30 / 25 fps keep their own rate (no cut-out depends on them; s1_a and
+# s8_arms stay at 24 with their cut-outs and baked frames)
+NATIVE = {'s1_b': 30, 's7_taxi': 30, 's7_fly': 30, 's3_sign': 30, 's3_shirt': 25, 's3_sh': 30}
 
 M_OPP = os.path.join(DIMON, 'Black ROCK LARRY FINK', 'cinematic',
                      '💻🚀 Create Opportunities, Not Excuses  Online Income & Success Mindset [0-13.7s].mp4')
@@ -63,6 +66,15 @@ SHOTS = {
     # S6 kid
     # the Kickstarter face from 91.65 (cut to the soldering bench at 92.55); the crop drops WSJ's bug and lower third
     's6_kid': (f'{K}/wsj.mp4', 91.65, 2.60, (40, 170, 1312, 738), 'vig', 1.0),
+    # v6 (the user's notes): S2 the plain walk at normal speed (the whole shot, 749.19-753.0); S3 cards: flip-flops in
+    # the Shawn Ryan wide (192.57 cut in), shorts in the 60 Minutes studio portrait (83.7 cut in); S6 the 2012 bench
+    # (92.54-94.04) for "So how does a kid who fixed broken"; S10 the 2012 Kickstarter clip (91.25-92.54), shot in his
+    # workshop, for "in his parents' garage" (a real video, not the still)
+    's2_walkn': (f'{K}/circuit.mp4', 749.30, 3.62, (0, 108, 1728, 972), None, 1.0),
+    's3_ff': (f'{K}/zuck_fired.mp4', 192.62, 3.00, None, None, 1.0),
+    's3_sh': (f'{K}/min60_auto.mp4', 83.76, 3.00, None, None, 1.0),
+    's6_bench': (f'{K}/wsj.mp4', 92.56, 1.46, (40, 170, 1312, 738), 'vig', 1.0),
+    's10_kick': (f'{K}/wsj.mp4', 91.27, 1.25, (40, 170, 1312, 738), 'vig', 1.0),
     # S7 jets
     's7_taxi': (f'{K}/jakepaul.mp4', 24.80, 0.50, None, None, 1.0),
     's7_fly': (f'{K}/jakepaul.mp4', 25.10, 0.80, None, None, 1.0),
@@ -116,7 +128,7 @@ def make_clip(name, spec, out_dir=CLIPS, size=None):
     vf.append(f'scale={size[0]}:{size[1]}:flags=lanczos')
     if speed != 1.0:
         vf.append(f'setpts=PTS/{speed}')
-    vf.append(f'fps={FPS}')
+    vf.append(f'fps={NATIVE.get(name, FPS)}')
     if LOOK.get(look):
         vf.append(LOOK[look])
     vf.append('format=yuv420p')

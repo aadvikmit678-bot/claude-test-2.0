@@ -87,3 +87,27 @@ Measured on the reference at full resolution (`reel-analysis/gta6-leak-mmh-style
 - Any channel bug or burned caption on screen.
 - Commas and full stops in captions.
 - A picture changing more than 200 ms away from a spoken word (except the 1-frame punctuation).
+
+## v6: the user's notes on v5 (chat and the Frame.io review), as built
+
+Renders at 60 fps (root `data-fps` 60), laid out on the reference's 24 fps grid. Cuts, cut-ins and held steps stay
+on that grid; every move gets a value on each 60 fps frame, through the reference's own per-frame positions
+(`Scene.path`, monotone cubic), smeared along its speed where it is fast. Sources shot at 30 / 25 fps keep their rate.
+
+| Where | Note | Built |
+| --- | --- | --- |
+| S1 f0-11 | the glitch on Palmer ends earlier | mosaic f1-6 (with the reference's 16 px dot clusters), clean from f7 |
+| S1 f12-16 | the GTA glitch rectangles and flashes | the reference's three panels at its sizes: grey with a white dot cluster (f12), near-white (f15), white (f16) |
+| S1 f20-24 | no zoom-out of "this is the most", and it does not come back | the stack holds, gone at f21; f21/f23 white DANGEROUS flashes over the shot |
+| S1 f41-45 | DANGEROUS exits on a normal cut; no black | plain cut at f42 to the arms-crossed shot |
+| S1 f42-70 | "man in Silicon Valley" zooms out while it is said, on the video | from "Silicon" (2.04 s) the line pulls back to 87 % over 14 frames; strobe f71-74 on plain paper/black |
+| S2 | a normal video of him walking, with the text | the Circuit walk (749.3 s) at normal speed, both spread lines; no box, cut-out or strip |
+| S3 | the reference's "Pc Build" cards (f936-1182) | card 1 rises from the bottom edge; card 2 slides in from the right as card 1 narrows and goes grey; card 3 pushes in, three columns; progress per frame copied from the reference. Flip-flops: Shawn Ryan wide (192.6 s); shorts: the 60 Minutes studio portrait (83.8 s); Hawaiian shirt: unchanged |
+| S4 | one "Facebook", no wordmark, nothing flying | the label lands like "sold" (slice, box) over Zuckerberg and stays; the flip-book of the two real headlines, full frame, "fired" centred, the highlight from a thin bar at the F; "him at 24" box slides in; lockup "Facebook fired him at 24" pulls back as one |
+| S5 | the user's montage in full, only its money b-roll cut | montage f0-82 ("Now, his weapons company is worth $61 billion"), then our money flip-book with only "dollars": pixel blocks, 2x tall, 1.45x, rest, the panoramic widen, black |
+| S6 f12 | no blue reticle, something from the reference | the reference's "Leaker" (f445-448): tall white card, stretched word, card, word at rest (italic serif) |
+| S6 f40-72 | the iPhone box grows big slowly, pictures come from inside, more pictures, no white frame | box grows on twos (6 steps), first picture grows out of its centre, then a new picture every 2 frames (12 pictures) |
+| S7 | the globe in the centre, between "on" and "earth" | globe and rings at (960, 540), the two words 440 px apart around it |
+| S8 | "Palmer Luckey" lands like "November 19th" (f404-440) | "His name is" on the plain shot; white frame with his stepped black silhouette; name on a black plate behind the cut-out; white plate; grey halftone plate; "Luckey" appended; exit negative / desaturated / overexposed |
+| S9 | the old "At 17" was bad; the clones part in the centre | "At" small and "17" a centred hero word resolving from pixel blocks; the clone row and its line centred |
+| S10 | a video, not the still | the 2012 Kickstarter clip (WSJ 1:31.3, his workshop) under "in his parents' garage" |

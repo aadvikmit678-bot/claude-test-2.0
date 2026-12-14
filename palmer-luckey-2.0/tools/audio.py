@@ -24,15 +24,14 @@ CUES = [
     (1, 'glitch/mid', 'onset', -20),             # the mosaic hook
     (26, 'reverse_swell/short', 'peak', -15),    # DANGEROUS lands
     (71, 'whoosh_fast/whip', 'peak', -18),       # strobe into "and"
-    (81, 'knock/snap', 'onset', -24),            # the selection box snaps onto "walks"
     (157, 'shutter/snap', 'onset', -22),         # the high-key frame
-    (158, 'ui_pop/soft', 'onset', -22),          # card 1 lands (white first)
-    (180, 'ui_pop/soft', 'onset', -22),          # card 2
-    (196, 'ui_pop/soft', 'onset', -22),          # card 3
-    (283, 'whoosh_fast/whip', 'peak', -18),      # strobe into "Now"
-    (293, 'glitch/data', 'onset', -22),          # the pixel-block dissolve
-    (348, 'cut_hit/punch', 'onset', -15),        # "billion" lands
-    (426, 'shutter/dslr', 'onset', -18),         # the iPhone photo's camera flash
+    (161, 'whoosh_fast/crisp', 'peak', -24),     # card 1 rises (the fast middle of the reference's rise)
+    (182, 'whoosh_fast/crisp', 'peak', -24),     # card 2 slides in
+    (197, 'whoosh_fast/crisp', 'peak', -24),     # card 3 pushes in
+    (283, 'whoosh_fast/whip', 'peak', -18),      # strobe into the user's montage
+    (288, 'glitch/data', 'onset', -22),          # the montage's pixel-block reveal
+    (359, 'cut_hit/punch', 'onset', -15),        # "dollars" lands
+    (436, 'shutter/dslr', 'onset', -18),         # the first iPhone picture comes out of the box
     (473, 'whoosh_big/jet', 'peak', -15),        # FIGHTER
     (485, 'glitch/burst', 'onset', -22),         # the dithered negative
     (570, 'whoosh_big/thump_deep', 'onset', -13),  # the name: the one boom
