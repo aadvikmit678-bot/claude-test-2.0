@@ -1,0 +1,152 @@
+"""The sound: the user's Succession main title as the only music, ducked under the voiceover, and a sparse set of
+effects on picture events (the reference uses about one every 2-4 s, always on something seen).
+
+    python3 -I tools/audio.py
+
+Writes assets/audio/music.wav (the bed, already ducked and faded) and assets/audio/sfx.wav (every effect placed on
+its frame). index.html plays vo.wav (the voiceover brought to -16 LUFS), music.wav and sfx.wav.
+"""
+import json, os, subprocess, sys
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..'))
+AUD = os.path.join(ROOT, 'assets', 'audio')
+WORK = os.path.join(ROOT, '..', 'palmer-src', 'work2', 'sfx')
+MUSIC = os.path.join(ROOT, '..', 'palmer-src', 'music', 'succession.mp3')
+FPS, TOTAL = 24, 777
+DUR = TOTAL / FPS
+SR = 48000
+MUSIC_IN = 1.42           # the track's first boom lands on frame 0
+
+# (film frame, earshot bank id, align on 'onset' or 'peak', gain dB)
+CUES = [
+    (1, 'glitch/mid', 'onset', -20),             # the mosaic hook
+    (26, 'reverse_swell/short', 'peak', -15),    # DANGEROUS lands
+    (71, 'whoosh_fast/whip', 'peak', -18),       # strobe into "and"
+    (81, 'knock/snap', 'onset', -24),            # the selection box snaps onto "walks"
+    (157, 'shutter/snap', 'onset', -22),         # the high-key frame
+    (158, 'ui_pop/soft', 'onset', -22),          # card 1 lands (white first)
+    (180, 'ui_pop/soft', 'onset', -22),          # card 2
+    (196, 'ui_pop/soft', 'onset', -22),          # card 3
+    (283, 'whoosh_fast/whip', 'peak', -18),      # strobe into "Now"
+    (293, 'glitch/data', 'onset', -22),          # the pixel-block dissolve
+    (348, 'cut_hit/punch', 'onset', -15),        # "billion" lands
+    (426, 'shutter/dslr', 'onset', -18),         # the iPhone photo's camera flash
+    (473, 'whoosh_big/jet', 'peak', -15),        # FIGHTER
+    (485, 'glitch/burst', 'onset', -22),         # the dithered negative
+    (570, 'whoosh_big/thump_deep', 'onset', -13),  # the name: the one boom
+    (590, 'glitch/crush', 'onset', -21),         # the exit triplet
+    (674, 'cut_hit/sub', 'onset', -15),          # "sucks"
+    (676, 'whoosh_fast/crisp', 'peak', -21),     # the clones knocked away
+    (746, 'riser/dark', 'peak', -19),            # the dot builds the logo
+    (774, 'shutter/film', 'onset', -15),         # the closing flash
+    (774, 'cut_hit/sub', 'onset', -16),          # and the low hit under it
+]
+
+
+def run(cmd):
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode:
+        raise SystemExit(f'FAILED: {" ".join(cmd)[:300]}\n{r.stderr[-1500:]}')
+    return r.stdout
+
+
+def read_wav(path):
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', path, '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'],
+                         capture_output=True, check=True).stdout
+    return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+
+
+def write_wav(path, a):
+    p = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-',
+                        '-c:a', 'pcm_s16le', path], input=a.astype(np.float32).tobytes(), capture_output=True)
+    if p.returncode:
+        raise SystemExit(p.stderr.decode()[-800:])
+
+
+def sfx():
+    os.makedirs(WORK, exist_ok=True)
+    out = np.zeros((int(DUR * SR) + SR, 2), np.float32)
+    for f, sid, align, gain in CUES:
+        wav = os.path.join(WORK, sid.replace('/', '_') + '.wav')
+        if not os.path.exists(wav):
+            run(['earshot', 'sfx', 'render', sid, '-o', wav])
+        a = read_wav(wav)
+        mono = np.abs(a).max(1)
+        onset = int(np.argmax(mono > mono.max() * 0.05))
+        peak = int(np.argmax(mono))
+        at = int(f / FPS * SR) - (peak if align == 'peak' else onset)
+        a = a * (10 ** (gain / 20)) / max(1e-6, mono.max())          # gain relative to full scale
+        s0 = max(0, at)
+        a = a[s0 - at:]
+        n = min(len(a), len(out) - s0)
+        out[s0:s0 + n] += a[:n]
+    out = out[:int(DUR * SR)]
+    fade = int(0.3 * SR)
+    out[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    write_wav(os.path.join(AUD, 'sfx.wav'), out)
+    print('sfx', len(CUES), 'cues, peak', round(20 * np.log10(np.abs(out).max() + 1e-9), 1), 'dBFS')
+
+
+def vo_norm():
+    """the voiceover as delivered is quiet (-26.6 LUFS): bring it to -16 LUFS, peaks under -1.5 dBTP"""
+    run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(AUD, 'vo.mp3'), '-af',
+         'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', str(SR), '-ac', '2', '-c:a', 'pcm_s16le', os.path.join(AUD, 'vo.wav')])
+
+
+def lufs_of(a):
+    tmp = os.path.join(WORK, '_lufs.wav')
+    write_wav(tmp, a)
+    r = subprocess.run(['ffmpeg', '-v', 'info', '-nostats', '-i', tmp, '-af', 'ebur128', '-f', 'null', '-'],
+                       capture_output=True, text=True).stderr
+    import re
+    return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', r)[-1])
+
+
+def music(target=-31.0, duck_db=-9.0):
+    """the bed from the track's first boom; ducked under the voice by its envelope (attack 60 ms, release 350 ms)
+    so it sits about 16 dB under the voice and rises in the gaps; faded over the last 0.3 s"""
+    m = read_wav(MUSIC)[int(MUSIC_IN * SR):int((MUSIC_IN + DUR) * SR)]
+    v = read_wav(os.path.join(AUD, 'vo.wav'))[:len(m)].mean(1)
+    if len(v) < len(m):
+        v = np.pad(v, (0, len(m) - len(v)))
+    win = int(0.04 * SR)
+    env = np.sqrt(np.convolve(v * v, np.ones(win) / win, mode='same'))
+    speech = env > 10 ** (-42 / 20)
+    want = np.where(speech, 10 ** (duck_db / 20), 1.0)
+    g = np.empty_like(want)
+    a_att, a_rel = np.exp(-1 / (0.06 * SR)), np.exp(-1 / (0.35 * SR))
+    cur = 1.0
+    for i in range(len(want)):                       # one-pole follower: quick to duck, slow to come back
+        k = a_att if want[i] < cur else a_rel
+        cur = k * cur + (1 - k) * want[i]
+        g[i] = cur
+    out = m * g[:, None]
+    out *= 10 ** ((target - lufs_of(out)) / 20)
+    fade = int(0.3 * SR)
+    out[-fade:] *= np.linspace(1, 0, fade)[:, None]
+    write_wav(os.path.join(AUD, 'music.wav'), out)
+    print('music bed', round(len(out) / SR, 3), 's')
+
+
+def levels():
+    """integrated loudness of each stem and of the sum"""
+    def lufs(args):
+        r = subprocess.run(['ffmpeg', '-v', 'info', '-nostats'] + args + ['-af', 'ebur128', '-f', 'null', '-'],
+                           capture_output=True, text=True).stderr
+        i = r.rfind('I:')
+        return r[i:i + 20].split('\n')[0].strip()
+    for n in ('vo.wav', 'music.wav', 'sfx.wav'):
+        print(n, lufs(['-i', os.path.join(AUD, n)]))
+
+
+if __name__ == '__main__':
+    os.makedirs(os.path.dirname(MUSIC), exist_ok=True)
+    if not os.path.exists(MUSIC):
+        raise SystemExit(f'put the Succession main title at {MUSIC}')
+    os.makedirs(WORK, exist_ok=True)
+    vo_norm()
+    music()
+    sfx()
+    levels()

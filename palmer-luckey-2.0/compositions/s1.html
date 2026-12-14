@@ -1,0 +1,120 @@
+<template>
+<style>
+
+@font-face{font-family:'HN Medium';src:url('assets/fonts/HelveticaNeue-Medium.otf') format('opentype');font-display:block}
+@font-face{font-family:'HN Bold';src:url('assets/fonts/HelveticaNeue-Bold.otf') format('opentype');font-display:block}
+@font-face{font-family:'HN Heavy';src:url('assets/fonts/HelveticaNeue-Heavy.otf') format('opentype');font-display:block}
+@font-face{font-family:'HN Black';src:url('assets/fonts/HelveticaNeue-Black.otf') format('opentype');font-display:block}
+@font-face{font-family:'Coolvetica';src:url('assets/fonts/Coolvetica-HvComp.otf') format('opentype');font-display:block}
+@font-face{font-family:'Instrument Serif';src:url('assets/fonts/InstrumentSerif-Regular.ttf') format('truetype');font-display:block}
+
+#root{position:absolute;inset:0;overflow:hidden;background:#08090B}
+#root *{box-sizing:border-box}
+
+</style>
+<div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+<video id="s1-mos" class="clip" src="assets/clips/s1_mosaic.mp4" data-start="-0.01042" data-duration="0.50000" data-media-start="0.00000" data-hf-media-start-basis="local" muted playsinline style="position:absolute;left:0px;top:0px;width:1920px;height:1080px;object-fit:cover;z-index:1;"></video>
+<div id="s1-cam" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:2;transform-origin:50% 50%;"><video id="s1-a" class="clip" src="assets/clips/s1_a.mp4" data-start="0.48958" data-duration="1.16667" data-media-start="0.50000" data-hf-media-start-basis="local" muted playsinline style="position:absolute;left:0px;top:0px;width:1920px;height:1080px;object-fit:cover;z-index:1;"></video><div id="s1-hero" class="clip" data-start="1.07292" data-duration="0.58333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:2"><img id="s1-hero-t" src="assets/img/s1_hero.png" style="position:absolute;left:92px;top:230px;width:1736px;height:233px;transform-origin:50% 50%"></div><video id="s1-subj" class="clip" src="assets/cut/s1_a_subj.webm" data-start="1.03125" data-duration="0.62500" data-media-start="1.04167" data-hf-media-start-basis="local" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"></video></div>
+<div id="s1-silA" class="clip " data-start="1.03125" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:2;"><div id="s1-silA-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_sil_dangerous.png" style="position:absolute;left:92px;top:230px;width:1728px;"></div></div>
+<div id="s1-w1" class="clip " data-start="0.03125" data-duration="1.00000" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:10;"><div id="s1-w1-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:1390px 380px"><img src="assets/img/s1_px_this_w.png" style="position:absolute;left:1190px;top:150px;height:110px"></div></div>
+<div id="s1-w2" class="clip " data-start="0.36458" data-duration="0.66667" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:10;"><div id="s1-w2-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:1390px 380px"><img src="assets/img/s1_px_is_w.png" style="position:absolute;left:1110px;top:300px;height:110px"></div></div>
+<div id="s1-w3" class="clip " data-start="0.53125" data-duration="0.50000" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:10;"><div id="s1-w3-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:1390px 380px"><img src="assets/img/s1_px_the_w.png" style="position:absolute;left:1320px;top:300px;height:110px"></div></div>
+<div id="s1-w4" class="clip " data-start="0.65625" data-duration="0.37500" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:10;"><div id="s1-w4-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:1390px 380px"><img src="assets/img/s1_px_most_w.png" style="position:absolute;left:1200px;top:450px;height:110px"></div></div>
+<div id="s1-w1k" class="clip " data-start="0.07292" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:11;"><div id="s1-w1k-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_px_this_k.png" style="position:absolute;left:1190px;top:110px;height:110px"></div></div>
+<div id="s1-g1" class="clip " data-start="0.48958" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:12;"><div id="s1-g1-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_glitch_a.png" style="position:absolute;left:1430px;top:70px;"></div></div>
+<div id="s1-g2" class="clip " data-start="0.57292" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:12;"><div id="s1-g2-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_glitch_b.png" style="position:absolute;left:300px;top:760px;"></div></div>
+<div id="s1-g3" class="clip " data-start="0.61458" data-duration="0.08333" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:12;"><div id="s1-g3-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_glitch_c.png" style="position:absolute;left:1340px;top:520px;"></div></div>
+<div id="s1-sil21" class="clip " data-start="0.86458" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:15;"><div id="s1-sil21-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_sil_dangerous.png" style="position:absolute;left:92px;top:230px;width:1728px;"></div></div>
+<div id="s1-sil23" class="clip " data-start="0.94792" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:15;"><div id="s1-sil23-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_sil_dangerous.png" style="position:absolute;left:92px;top:230px;width:1728px;"></div></div>
+<div id="s1-slice" class="clip " data-start="1.53125" data-duration="0.04167"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><div id="s1-slice-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div style="position:absolute;left:335px;top:500px;width:820px;height:70px;background:#000"></div><div style="position:absolute;left:575px;top:514px;width:460px;height:42px;background:#8b8f92"></div><div style="position:absolute;left:495px;top:502px;font:66px/1 'HN Medium';color:#fff;transform:scaleX(1.7);transform-origin:0 0">man</div></div></div>
+<div id="s1-lab" class="clip " data-start="1.57292" data-duration="0.04167"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><div id="s1-lab-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div style="position:absolute;left:365px;top:512px;padding:12px 30px 0 30px;background:#08090B;color:#F7F8F3;font:90px/1 'HN Medium';letter-spacing:-0.05em;white-space:nowrap">man</div></div></div>
+<div id="s1-card" class="clip " data-start="1.61458" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:40;"><div id="s1-card-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_card_f39.png" style="position:absolute;left:520px;top:150px;"></div></div>
+<div id="s1-labw" class="clip " data-start="1.61458" data-duration="0.08333"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:45;"><div id="s1-labw-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div style="position:absolute;left:365px;top:512px;padding:12px 30px 0 30px;background:#F7F8F3;color:#0b0c0e;font:90px/1 'HN Medium';letter-spacing:-0.05em;white-space:nowrap">man</div></div></div>
+<div id="s1-grey" class="clip " data-start="1.65625" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:40;"><div id="s1-grey-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_grey_f40.jpg" style="position:absolute;left:0px;top:0px;"></div></div>
+<div id="s1-white" class="clip " data-start="1.69792" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:40;"><div id="s1-white-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img src="assets/img/s1_white_f41.jpg" style="position:absolute;left:0px;top:0px;"></div></div>
+<div id="s1-labk" class="clip " data-start="1.69792" data-duration="0.04167"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:45;"><div id="s1-labk-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div id="s1-labk-t" style="position:absolute;left:395px;top:523.6px;font-family:'HN Medium';font-size:90px;line-height:1;letter-spacing:-0.05em;color:#0b0c0e;white-space:nowrap;">man</div></div></div>
+<div id="s1-blk" class="clip " data-start="1.73958" data-duration="0.16667" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:35;background:#08090B;"><div id="s1-blk-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"></div></div>
+<div id="s1-fly" class="clip " data-start="1.73958" data-duration="0.16667"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:41;"><div id="s1-fly-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><img id="s1-fly-t" src="assets/img/s1_hero.png" style="position:absolute;left:92px;top:230px;width:1736px;height:233px;transform-origin:50% 50%"></div></div>
+<div id="s1-labb" class="clip " data-start="1.73958" data-duration="0.16667"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:45;"><div id="s1-labb-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div style="position:absolute;left:365px;top:512px;padding:12px 30px 0 30px;background:#08090B;color:#F7F8F3;font:90px/1 'HN Medium';letter-spacing:-0.05em;white-space:nowrap">man</div></div></div>
+<video id="s1-b" class="clip" src="assets/clips/s1_b.mp4" data-start="1.90625" data-duration="0.70833" data-media-start="0.10000" data-hf-media-start-basis="local" muted playsinline style="position:absolute;left:0px;top:0px;width:1920px;height:1080px;object-fit:cover;z-index:3;"></video>
+<div id="s1-man2" class="clip " data-start="1.90625" data-duration="0.70833"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><div id="s1-man2-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div style="position:absolute;left:365px;top:512px;padding:12px 30px 0 30px;background:#08090B;color:#F7F8F3;font:90px/1 'HN Medium';letter-spacing:-0.05em;white-space:nowrap">man</div></div></div>
+<div id="s1-in" class="clip " data-start="1.78125" data-duration="0.83333"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:46;"><div id="s1-in-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div id="s1-in-t" style="position:absolute;left:630px;top:496.0px;font-family:'HN Medium';font-size:150px;line-height:1;letter-spacing:-0.068em;color:#F7F8F3;white-space:nowrap;">in</div></div></div>
+<div id="s1-sv" class="clip " data-start="1.94792" data-duration="0.66667"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><div id="s1-sv-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div id="s1-sv-t" style="position:absolute;left:782px;top:496.0px;font-family:'HN Medium';font-size:150px;line-height:1;letter-spacing:-0.068em;color:#F7F8F3;white-space:nowrap;">Silicon Valley</div></div></div>
+<div id="s1-hl" class="clip " data-start="2.03125" data-duration="0.58333"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:31;mix-blend-mode:difference"><div id="s1-hl-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div id="s1-hl-b" style="position:absolute;left:764px;top:482px;width:810px;height:168px;background:#fff;transform-origin:0 50%"></div></div></div>
+<div id="s1-blk2" class="clip " data-start="2.61458" data-duration="0.50000" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:50;background:#08090B;"><div id="s1-blk2-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"></div></div>
+<div id="s1-lock" class="clip " data-start="2.61458" data-duration="0.33333"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:55;"><div id="s1-lock-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:1143px 540px"><div class="s1-lock-l" style="position:absolute;left:345.3px;top:501.0px;font:78px/1 'HN Medium';letter-spacing:-0.06em;color:#F7F8F3;white-space:nowrap">man in</div><div class="s1-lock-b" style="position:absolute;left:712.1px;top:475.2px;font:160px/1 'HN Medium';letter-spacing:-0.05em;color:#F7F8F3;white-space:nowrap">Silicon Valley</div></div></div>
+<div id="s1-st1" class="clip " data-start="2.94792" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:60;background:#F0EFEB;"><div id="s1-st1-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"></div></div>
+<div id="s1-st3" class="clip " data-start="3.03125" data-duration="0.04167" data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:60;background:#F0EFEB;"><div id="s1-st3-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"></div></div>
+<div id="s1-lockk" class="clip " data-start="2.94792" data-duration="0.04167"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:61;"><div id="s1-lockk-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:1143px 540px"><div class="s1-lockk-l" style="position:absolute;left:345.3px;top:501.0px;font:78px/1 'HN Medium';letter-spacing:-0.06em;color:#0b0c0e;white-space:nowrap">man in</div><div class="s1-lockk-b" style="position:absolute;left:712.1px;top:475.2px;font:160px/1 'HN Medium';letter-spacing:-0.05em;color:#0b0c0e;white-space:nowrap">Silicon Valley</div></div></div>
+<div id="s1-lockw" class="clip " data-start="2.98958" data-duration="0.04167"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:61;"><div id="s1-lockw-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:1143px 540px"><div class="s1-lockw-l" style="position:absolute;left:345.3px;top:501.0px;font:78px/1 'HN Medium';letter-spacing:-0.06em;color:#F7F8F3;white-space:nowrap">man in</div><div class="s1-lockw-b" style="position:absolute;left:712.1px;top:475.2px;font:160px/1 'HN Medium';letter-spacing:-0.05em;color:#F7F8F3;white-space:nowrap">Silicon Valley</div></div></div>
+<div id="s1-and-k" class="clip " data-start="3.03125" data-duration="0.04167"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:62;"><div id="s1-and-k-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div id="s1-and-k-t" style="position:absolute;left:240px;top:508.7px;font-family:'HN Medium';font-size:78px;line-height:1;letter-spacing:-0.06em;color:#0b0c0e;white-space:nowrap;">and</div></div></div>
+<div id="s1-and-w" class="clip " data-start="3.07292" data-duration="0.04167"  style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:62;"><div id="s1-and-w-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px;"><div id="s1-and-w-t" style="position:absolute;left:240px;top:508.7px;font-family:'HN Medium';font-size:78px;line-height:1;letter-spacing:-0.06em;color:#F7F8F3;white-space:nowrap;">and</div></div></div>
+</div>
+<script>
+const tl = gsap.timeline({paused: true});
+tl.set("#s1-hero-t", {"scaleY": 2.1}, 1.08333);
+tl.set("#s1-hero-t", {"scaleY": 2.1}, 1.12500);
+tl.set("#s1-hero-t", {"scaleY": 2.1}, 1.16667);
+tl.set("#s1-hero-t", {"scaleY": 2.1}, 1.20833);
+tl.set("#s1-hero-t", {"scaleY": 1.25}, 1.25000);
+tl.set("#s1-hero-t", {"scaleY": 1.25}, 1.29167);
+tl.set("#s1-hero-t", {"scaleY": 1.0}, 1.33333);
+tl.set("#s1-w1-in", {"y": -190}, 0.04167);
+tl.set("#s1-w1-in", {"y": -40}, 0.08333);
+tl.set("#s1-w1-in", {"y": -150}, 0.12500);
+tl.set("#s1-w1-in", {"y": -70}, 0.16667);
+tl.set("#s1-w1-in", {"y": -22}, 0.20833);
+tl.set("#s1-w1-in", {"y": -6}, 0.25000);
+tl.set("#s1-w1-in", {"y": 0}, 0.29167);
+tl.set("#s1-w2-in", {"x": 1120}, 0.37500);
+tl.set("#s1-w2-in", {"x": 560}, 0.41667);
+tl.set("#s1-w2-in", {"x": 160}, 0.45833);
+tl.set("#s1-w2-in", {"x": 0}, 0.50000);
+tl.set("#s1-w4-in", {"y": 380, "scale": 1.7}, 0.66667);
+tl.set("#s1-w4-in", {"y": 150, "scale": 1.3}, 0.70833);
+tl.set("#s1-w4-in", {"y": 0, "scale": 1.0}, 0.75000);
+tl.set(["#s1-w1-in", "#s1-w2-in", "#s1-w3-in", "#s1-w4-in"], {"scale": 0.78}, 0.83333);
+tl.set(["#s1-w1-in", "#s1-w2-in", "#s1-w3-in", "#s1-w4-in"], {"scale": 0.56}, 0.91667);
+tl.set(["#s1-w1-in", "#s1-w2-in", "#s1-w3-in", "#s1-w4-in"], {"scale": 0.38}, 1.00000);
+tl.set(["#s1-w1-in", "#s1-w2-in", "#s1-w3-in", "#s1-w4-in"], {"opacity": 0}, 0.87500);
+tl.set(["#s1-w1-in", "#s1-w2-in", "#s1-w3-in", "#s1-w4-in"], {"opacity": 1}, 0.91667);
+tl.set(["#s1-w1-in", "#s1-w2-in", "#s1-w3-in", "#s1-w4-in"], {"opacity": 0}, 0.95833);
+tl.set(["#s1-w1-in", "#s1-w2-in", "#s1-w3-in", "#s1-w4-in"], {"opacity": 1}, 1.00000);
+tl.set("#s1-fly-t", {"scale": 1.0}, 1.75000);
+tl.set("#s1-fly-t", {"scale": 0.93, "rotation": -1, "x": 12, "y": -6}, 1.79167);
+tl.set("#s1-fly-t", {"scale": 0.46, "rotation": -9, "x": 160, "y": -70}, 1.83333);
+tl.set("#s1-fly-t", {"scale": 0.1, "rotation": -18, "x": 280, "y": -110}, 1.87500);
+tl.set("#s1-hl-b", {"scaleX": 0.09}, 2.04167);
+tl.set("#s1-hl-b", {"scaleX": 0.22}, 2.08333);
+tl.set("#s1-hl-b", {"scaleX": 0.35}, 2.12500);
+tl.set("#s1-hl-b", {"scaleX": 0.48}, 2.16667);
+tl.set("#s1-hl-b", {"scaleX": 0.6}, 2.20833);
+tl.set("#s1-hl-b", {"scaleX": 0.71}, 2.25000);
+tl.set("#s1-hl-b", {"scaleX": 0.81}, 2.29167);
+tl.set("#s1-hl-b", {"scaleX": 0.9}, 2.33333);
+tl.set("#s1-hl-b", {"scaleX": 0.96}, 2.37500);
+tl.set("#s1-hl-b", {"scaleX": 1.0}, 2.41667);
+tl.set("#s1-lock-in", {"scale": 1.0}, 2.62500);
+tl.set("#s1-lock .s1-lock-l", {"x": 0}, 2.62500);
+tl.set("#s1-lock-in", {"scale": 0.965}, 2.66667);
+tl.set("#s1-lock .s1-lock-l", {"x": 1}, 2.66667);
+tl.set("#s1-lock-in", {"scale": 0.933}, 2.70833);
+tl.set("#s1-lock .s1-lock-l", {"x": 2}, 2.70833);
+tl.set("#s1-lock-in", {"scale": 0.915}, 2.75000);
+tl.set("#s1-lock .s1-lock-l", {"x": 2}, 2.75000);
+tl.set("#s1-lock-in", {"scale": 0.898}, 2.79167);
+tl.set("#s1-lock .s1-lock-l", {"x": 2}, 2.79167);
+tl.set("#s1-lock-in", {"scale": 0.885}, 2.83333);
+tl.set("#s1-lock .s1-lock-l", {"x": 29}, 2.83333);
+tl.set("#s1-lock-in", {"scale": 0.876}, 2.87500);
+tl.set("#s1-lock .s1-lock-l", {"x": 64}, 2.87500);
+tl.set("#s1-lock-in", {"scale": 0.873}, 2.91667);
+tl.set("#s1-lock .s1-lock-l", {"x": 86}, 2.91667);
+tl.set("#s1-lockk-in", {"scale": 0.871}, 2.95833);
+tl.set("#s1-lockk .s1-lockk-l", {"x": 110}, 2.95833);
+tl.set("#s1-lockw-in", {"scale": 0.871}, 3.00000);
+tl.set("#s1-lockw .s1-lockw-l", {"x": 110}, 3.00000);
+window.__timelines = window.__timelines || {};
+window.__timelines["s1"] = tl;
+</script>
+</template>

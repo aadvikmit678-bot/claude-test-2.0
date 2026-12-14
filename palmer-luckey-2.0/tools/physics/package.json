@@ -1,0 +1,1 @@
+{ "name": "s9-physics", "private": true, "type": "module", "dependencies": { "cannon-es": "^0.20.0" } }

@@ -1,0 +1,86 @@
+# Palmer Luckey: the first 30 seconds, in the GTA 6 leak reel's style
+
+The reference is the Metro Media House–style reel "GTA 6 sold 53 million copies in its very first week",
+analysed frame by frame in `reel-analysis/gta6-leak-mmh-style/ANALYSIS.md`. GTA frame numbers below (`gf`) point at
+the device being copied. Our frames (`f`) are 0-based at 24 fps.
+
+- **Format:** 1920×1080, 24 fps. 777 frames = 32.375 s: voiceover lines L01–L10, ending after "Oculus Rift."
+  (31.85 s), before "At 21" (32.45 s).
+- **Voiceover:** the delivered file at its natural speed, brought from −26.6 to −17 LUFS (`assets/audio/vo.wav`).
+  Word times come from forced alignment (`tools/align.py` → `tools/words.json`, about 20 ms), not Whisper, which
+  drifts 0.1–0.4 s here.
+- **Music:** only the Succession main title theme (extended intro), from its first boom (track 1.42 s) at f0,
+  ducked 9 dB under the voice by its envelope (60 ms down, 350 ms back up): −31 LUFS overall, about 16 dB under the
+  speech, rising in the pauses; faded over the last 0.3 s (`tools/audio.py`).
+- **Sound effects:** sparse, as in the reference (about one every 3 s):
+  - a click when a card or frame lands;
+  - a whoosh on fast moves;
+  - a glitch tick on glitches;
+  - one boom on the name;
+  - a camera flash on the one photo moment;
+  - no "glow ting", at most 3 risers.
+  They sit on their own track, so they can be muted.
+- **Pictures:** video first; photos only where no video exists (the cracked-iPhone photo, the old VR helmet drawing).
+- **Footage looks** are baked in `tools/prep.py`: crops that remove channel bugs and burned text, B&W plates,
+  pixel mosaic, dither, the cool green money grade and the vignette. No grain anywhere (the reference has σ = 0).
+
+## The look (from the reference, as numbers)
+
+Measured on the reference at full resolution (`reel-analysis/gta6-leak-mmh-style/`), not estimated.
+
+| | |
+|---|---|
+| Grounds | black `#08090B`, paper `#F0EFEB` |
+| Type colour | `#F7F8F3` (measured 247, 248, 243) |
+| Typeface | Helvetica Neue Medium for everything: captions, hero words, numbers, labels (the reference's "first", "4.7 billion", "the Multibillion" and "known" all fit Medium at −0.068 em, not Bold) |
+| Spread captions | 78 px, −0.06 em, baseline y 568. The line is laid out once, centred across x 240–1680 with gaps of 110–340 px between words; each word cuts in at its place, full strength, 2 frames before it is said. No commas or full stops |
+| Bottom-edge line (cards) | the same type on baseline y 1012 |
+| Hero words | −0.068 em: "Pentagon" 290 px, "beach" 360 px, "61 billion" 450 px, "Palmer Luckey" 437 px condensed to 71 % (the reference's "November 19th"), "his weapons company" 200 px bottom-left |
+| Label box | black box, 90 px text, padding 12 px top, 30 px sides |
+| Lockup | 78 px small words, 160 px big word, centred on y 540; pulls back to 0.871 over 9 frames while the small words close from 149 to 39 px (the reference's f70–79) |
+| Small money lines | 148 px, −0.08 em ("is worth", "dollars", like "That's") |
+| Selection box | 2 px white outline, 16 px square white handles |
+| Cut-out outline | 14 px, yellow, staircase edges (the matte is pixelated in 6 px steps before it is dilated) |
+| Flashes | single frames: white, black, negative (difference blend), desaturated, overexposed, bleached first frame |
+
+## How things arrive and move (the user's rule, and the reference's)
+
+- **No zoom, push, pull or pan of our own.** Footage holds its frame. What moves is the footage itself, the cuts and
+  the reference's own devices.
+- **Caption words cut in** on one frame at full strength. No fade, no slide, no blur-in (measured: every spread word
+  in the reference goes from nothing to full brightness in one frame).
+- **Hero words resolve from pixels** in three frames: big blocks (22 px), small blocks (8 px), sharp (the reference's
+  "first" f99–101 and "week" f107–110).
+- **Stretch on entry** where the reference does it: held tall, then snapped down in steps, no overshoot ("billion"
+  2× for 5 frames; "sucks" 3× for 3 frames; "17" rising 1.34× and relaxing over 6 frames).
+- **Motion blur only on fast moves**, along the move and sized to the speed (the reference's f942 smears at
+  152 px a frame, its slow moves are crisp). Here only the clones knocked away on "sucks" move that fast.
+- **The box grows the photo** on ones over 9 frames; the people grow with it (629 → 809 px in the reference) and keep
+  that size through the tilted card and the strip.
+
+## Shot list
+
+| Scene | Frames | Voiceover | Device (`gf`) | Footage |
+|---|---|---|---|---|
+| S1 hook | 0–74 | "This is the most dangerous man in Silicon Valley" | Pixel-mosaic portrait resolving on twos, inverted threshold frame f2, pixel words dropping in, glitch blocks (gf1–18). White silhouette of the hero alternating with the word stack (gf19–22). DANGEROUS lands stretched **behind Palmer** (cut-out). Glitch slice, "man" label box, square greyscale card, greyscale frame, overexposed white, then the word alone flying into depth (gf31–39). "in Silicon Valley" set like a found headline over the second shot with the highlight sweeping across it, then the black lockup pulling back 14 % (gf70–77) and a W/B/W/B strobe (gf78–81). | Jake Paul vlog 3:59.2 (Palmer, Roadrunner behind); 2:22.0 (arms crossed, looking up) |
+| S2 walk | 75–157 | "and he walks into the Pentagon dressed like he's headed to the beach" | Spread words on black, selection box on "walks", the walk growing out of the box: B&W plate + colour cut-out with yellow stepped outline. The box flies up into a tilted card on "Pentagon", the plate becoming the Pentagon, then drops into a strip; Palmer walks out of the strip over PENTAGON. "beach" lands top-right as the strip opens on palm trees (gf82–119). | The Circuit 12:30.5 (hallway walk, shorts and flip-flops); 8:08 (the Pentagon); 5:01 / 5:03.6 (palms, his Autopia car) |
+| S3 outfit | 158–227 | "Flip-flops, shorts, Hawaiian shirt" | The reference's cover wall: three rounded cards land in place, each as a blank white card for one frame first, then its clip (nothing slides); the spoken words run along the bottom edge, one under each card (gf226–247, gf1176). | 60 Minutes floor sign "no open toe shoes"; The Circuit 1:27 (shorts and flip-flops); 60 Minutes AU (the Hawaiian shirt) |
+| S4 fired | 228–286 | "Facebook fired him at 24" | The Facebook wordmark held over Zuckerberg (The Social Network) like the reference's logo over its key art, alone on black, flying into depth (gf23–38); then the headline flip-book: a page every 2 frames with "fired" on one spot, the "Facebook" label box and caret, the highlight sweeping across "fired" (gf40–69). Then black, "fired him at **24**" pulling back 14 % (gf70–79), and the strobe carrying "Now" (gf78–81). | The Social Network 1:30; The Circuit 5:51 (CNET headline), WSJ 1:43.5 / 1:45; your 12 headline screenshots once they're taken |
+| S5 worth | 287–383 | "Now his weapons company is worth 61 billion dollars" | White silhouette of the next shot, the shot inside it, pixel dissolve (gf181–189); "his weapons company" heavy white, bottom-left, word by word (gf190–199). Then the money macro flip-book (a shot every 3–5 frames, cool green, soft, vignetted): "$61" typed, BILLION pixel → 2× tall for 5 frames → two steps down (gf121–179), "dollars", and the type bending away like a sheet (gf174–180). | Anduril hangar doors 5.8 s; "Create Opportunities" $1-bill macros; the counting machine |
+| S6 kid | 384–457 | "So how does a kid who fixed broken iPhones for pocket money" | Young Palmer's Kickstarter face with the face-tracking reticle and blinking translucent cyan box on "kid" (gf463–479); the soldering bench on "fixed"; on "iPhones" the selection box snaps onto the word and a card grows out of it on black, a repair photo every 3 frames, a camera flash on the first (gf86–99); 1-bit pixel bills land as grey blocks first, on twos (gf784–811); a white stamp of the Fury (gf461). | WSJ 1:31.6–1:33.4; your iPhone-repair photos |
+| S7 jets | 458–550 | "end up building fighter jets for the most powerful military on earth" | One-frame threshold silhouette of the Fury (gf411); FIGHTER, then JETS, in wide type across the top and a dithered negative flip (gf736–757); a cut every 5–7 frames for the military; a globe icon with halftone rings and white inversions on "earth" (gf592–610). | Jake Paul vlog 0:24.8 / 0:25.2 (Fury taxi, flight); Secret Tech Lab 2:56.3 (take-off); Fight Unfair 17.5–20.0; The Circuit 15:38 (F-16s) |
+| S8 name | 551–600 | "His name is Palmer Luckey" | Colour cut-out, yellow stepped outline, B&W plate, one frame of white plate, PALMER then LUCKEY huge **behind** him, then the exit triplet: negative, greyscale, overexposed white with black type (gf412–440). One boom. | Jake Paul vlog 0:54.0 (both arms up) |
+| S9 seventeen | 601–689 | "At 17, he decides every VR headset on the market sucks" | "17" pixel → condensed, rising 1.34× tall and relaxing over 6 frames (gf504–518). The Army VR simulator in 1-bit dither on twos. A row of 8 headset clones going from 1-bit white to colour (gf325–343). On "sucks" they fall with physics (precomputed), while SUCKS lands 3× tall, squashes to normal and erodes into blocks (gf248–263). | The Circuit 7:22 (soldier in a VR headset); 7:21 (old VR helmet drawing) |
+| S10 Oculus | 690–776 | "so he builds his own in his parents' garage, Oculus Rift" | Forge and sparks for "builds his own", young Palmer with his prototype for "garage", then black: a glowing dot builds the Oculus logo, which blooms into light (gf865–888). | Iron Man cave 6.6 / 12.0; The Circuit 5:14.6 (young Palmer with the Rift prototype); the Oculus SVG |
+
+## Banned
+
+- Bounce, elastic or overshoot.
+- Crossfades between worlds.
+- Any zoom, push, pull or pan we add ourselves, slow or fast.
+- Fades or blur-ins on words.
+- Idle wobble or float.
+- Grain.
+- Any channel bug or burned caption on screen.
+- Commas and full stops in captions.
+- A picture changing more than 200 ms away from a spoken word (except the 1-frame punctuation).

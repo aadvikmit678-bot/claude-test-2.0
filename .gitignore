@@ -108,3 +108,12 @@ out/
 
 # Palmer Luckey edit: the Drive folder "Palmer Lucky" downloaded raw (about 3 GB) stays local
 palmer-src/
+
+# Palmer Luckey 2.0 (palmer-luckey-2.0/): the cut clips, cut-outs, audio stems and the licensed Helvetica Neue
+# fonts stay local; rebuild them with tools/prep.py, fx.py, fx2.py and audio.py from palmer-src/
+palmer-luckey-2.0/assets/clips/
+palmer-luckey-2.0/assets/cut/
+palmer-luckey-2.0/assets/audio/
+palmer-luckey-2.0/assets/fonts/
+palmer-luckey-2.0/tools/__pycache__/
+palmer-luckey-2.0/.transcode-cache/
