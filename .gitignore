@@ -105,3 +105,6 @@ anduril-reel/assets/frames/
 anduril-reel/fonts/
 anduril-reel/audio/*.wav
 out/
+
+# Palmer Luckey edit: the Drive folder "Palmer Lucky" downloaded raw (about 3 GB) stays local
+palmer-src/
