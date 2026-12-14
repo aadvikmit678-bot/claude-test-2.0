@@ -1,0 +1,89 @@
+{
+ "url": "https://www.anduril.com",
+ "title": "Transforming U.S. Defense Capabilities with Advanced Technology | Anduril",
+ "description": "Anduril Industries builds advanced autonomous systems and defense technology to protect US and allied forces. Creating the future of national security through AI, robotics, and cutting-edge engineering. ",
+ "themeColor": [
+  "#000000",
+  "#ffffff"
+ ],
+ "text_colors": [
+  [
+   "#ffffff",
+   320
+  ],
+  [
+   "#010101",
+   16
+  ],
+  [
+   "#000000",
+   1
+  ]
+ ],
+ "background_colors": [
+  [
+   "#8e9291",
+   60
+  ],
+  [
+   "#505544",
+   40
+  ],
+  [
+   "#f1f0ea",
+   20
+  ],
+  [
+   "#010101",
+   9
+  ],
+  [
+   "#dff140",
+   0
+  ],
+  [
+   "#ffffff",
+   0
+  ]
+ ],
+ "font_families": [
+  [
+   "HelveticaNowDisplay",
+   331
+  ],
+  [
+   "Times New Roman",
+   6
+  ]
+ ],
+ "font_weights": [
+  [
+   "HelveticaNowDisplay 400",
+   233
+  ],
+  [
+   "HelveticaNowDisplay 500",
+   78
+  ],
+  [
+   "HelveticaNowDisplay 700",
+   20
+  ],
+  [
+   "Times New Roman 400",
+   6
+  ]
+ ],
+ "css_vars": {
+  "--is-mob": "0",
+  "--theme-color-background": "#010101",
+  "--theme-color-text": "#fff"
+ },
+ "wordmark": {
+  "text": "",
+  "font": "HelveticaNowDisplay, Helvetica, Arial, sans-serif",
+  "weight": "400",
+  "tracking": "-0.144px",
+  "html": "<svg xmlns:xlink=\"http://www.w3.org/1999/xlink\" role=\"img\" class=\"Sprite\" viewBox=\"0 0 100 19\"><title>Anduril Logo</title><use xlink:href=\"#sprite-anduril-logo\"></use></svg>"
+ }
+}
