@@ -12,13 +12,6 @@
         font-display: block;
       }
       @font-face {
-        /* Inter Black, made static with its overlapping contours merged (for outlined type: no inner lines) */
-        font-family: "Inter Black Outline HF";
-        src: url("assets/fonts/Inter-Black-NoOverlap.ttf") format("truetype");
-        font-weight: 900;
-        font-display: block;
-      }
-      @font-face {
         font-family: "Playfair HF";
         src: url("assets/fonts/PlayfairDisplay-Italic-Variable.ttf") format("truetype");
         font-weight: 400 900;
@@ -48,13 +41,16 @@
   </head>
   <body>
     <!-- Palmer Luckey edit, on the voiceover's own clock (scene time = VO time). Built so far:
-         L01-L02 (0-6.64 s): compositions/l01-opening.html, in the style of the v1_forge reel.
+         L01 (0-3.0 s, "This is the most dangerous man in Silicon Valley,"): not built (the v1 opening was cut).
+         L02 (3.0-6.64 s, from frame 90): compositions/l02-pentagon.html, in the style of the v1_forge reel. Its walking
+         Palmers come in two casts: three different ones (default) or the same one three times - set it on the host:
+         data-variable-values='{"walkers":"assets/video/l02-scene-same.mp4"}'.
          L05 (from frame 355 = 11.8333 s, "Now" at VO 11.84; to 15.3333 s): compositions/l05-worth-montage.html (version 7: a 6-clip montage in the card, then the
          money clip full screen on "dollars"). Version 2 (the still photo) is compositions/l05-worth.html: to use it,
          set the L05 host's id, data-composition-id and data-composition-src to l05-worth.
          Hosts start on a frame (n/30 s), so each scene's frames match its standalone render exactly.
-         Render one scene with: render --start <host start> --end <host end>, e.g. --start 0 --end 6.64 for the
-         opening and --start 11.8333 --end 15.3333 for L05. -->
+         Render one scene with: render --start <host start> --end <host end>, e.g. --start 3 --end 6.64 for L02
+         and --start 11.8333 --end 15.3333 for L05. -->
     <div
       id="root"
       data-composition-id="main"
@@ -66,11 +62,11 @@
       data-motion-blur="on"
     >
       <div
-        id="l01-opening"
-        data-composition-id="l01-opening"
-        data-composition-src="compositions/l01-opening.html"
-        data-start="0"
-        data-duration="6.64"
+        id="l02-pentagon"
+        data-composition-id="l02-pentagon"
+        data-composition-src="compositions/l02-pentagon.html"
+        data-start="3"
+        data-duration="3.64"
         data-track-index="0"
         data-track-kind="graphics"
         data-width="1920"

@@ -1,0 +1,253 @@
+<template>
+  <style>
+    /* L02, "and he walks into the Pentagon dressed like he's headed to the beach." Mounted at VO 3.0 s (frame 90);
+       here 0 s = VO frame 90. Style: the v1_forge reel, 1.6-4.85 s there, measured frame by frame.
+       Footage (the collage, the cell-by-cell "rectangle flash" into the paper grid, the Pentagon and the three
+       walking Palmers) is baked by scripts/build_l02_pentagon.py; the type, the negative boxes, the dark flicker
+       and the mesh are here. */
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #0e0e0e;
+      font-family: "Inter HF", sans-serif;
+    }
+    #pg-scene {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      object-fit: cover;
+      display: block;
+    }
+    .pg-o {
+      display: inline-block;
+      opacity: 0;
+    }
+    .pg-i {
+      display: inline-block;
+    }
+
+    /* collage words: italic serif, white with a soft glow */
+    #pg-c {
+      position: absolute;
+      left: 528px;
+      top: 616px;
+      white-space: nowrap;
+      font-family: "Playfair HF", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 56px;
+      line-height: 1;
+      color: #f8f8f8;
+    }
+    #pg-c .pg-i {
+      text-shadow:
+        0 0 3px rgba(255, 255, 255, 0.8),
+        0 0 14px rgba(255, 255, 255, 0.35);
+    }
+
+    /* the negative boxes before the cells come in: everything under them inverted */
+    .pg-neg {
+      position: absolute;
+      background: #ffffff;
+      mix-blend-mode: difference;
+    }
+    #pg-neg1 {
+      left: 815px;
+      top: 290px;
+      width: 300px;
+      height: 300px;
+    }
+    #pg-neg2 {
+      left: 780px;
+      top: 245px;
+      width: 370px;
+      height: 355px;
+    }
+    #pg-neg3 {
+      left: 650px;
+      top: 348px;
+      width: 630px;
+      height: 457px;
+    }
+
+    /* red italic words over the grid: they cut in smeared, heavy and haloed, hold, then sharpen in steps */
+    #pg-red {
+      position: absolute;
+      left: 0;
+      top: 472px;
+      width: 1920px;
+      text-align: center;
+      white-space: nowrap;
+      font-family: "Playfair HF", serif;
+      font-style: italic;
+      font-weight: 600;
+      font-size: 96px;
+      line-height: 1;
+      color: #b0101e;
+    }
+    /* each red word: a mover (slide + weight) holding the glow and the type. The glow is a copy of the word with a
+       very thick stroke, blurred into a soft red cloud (a text-shadow is far too faint on thin italic strokes) */
+    #pg-red .pg-m {
+      position: relative;
+      display: inline-block;
+    }
+    #pg-red .pg-gl {
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #d0142c;
+      -webkit-text-stroke: 30px #d81e3c;
+      filter: blur(40px);
+      opacity: 0;
+    }
+    #pg-red .pg-t {
+      position: relative;
+      display: inline-block;
+    }
+
+    /* small black words, cut on one by one */
+    #pg-bw {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      font-family: "Inter HF", sans-serif;
+      font-weight: 400;
+      font-optical-sizing: none;
+      font-variation-settings: "opsz" 14;
+      font-size: 33px;
+      line-height: 1;
+      color: #121212;
+    }
+    #pg-bw .pg-o {
+      position: absolute;
+      top: 543px;
+    }
+    #pg-flick {
+      position: absolute;
+      inset: 0;
+      background: #000000;
+      opacity: 0.76;
+    }
+    /* the fine mesh over everything, type included (the reference's 5 px / 30 degree screen) */
+    #pg-screen {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+
+  <div
+    id="root"
+    data-composition-id="l02-pentagon"
+    data-width="1920"
+    data-height="1080"
+    data-composition-variables='[{"id":"walkers","type":"enum","label":"Walking Palmers","default":"assets/video/l02-scene.mp4","options":[{"value":"assets/video/l02-scene.mp4","label":"Three different Palmers (TED + The Circuit x2)"},{"value":"assets/video/l02-scene-same.mp4","label":"The same Palmer three times (TED)"}]}]'
+  >
+    <!-- the baked footage; which cast of walking Palmers is a variable (set it on the host in index.html) -->
+    <video id="pg-scene" class="clip" src="assets/video/l02-scene.mp4" data-var-src="walkers" muted playsinline data-start="0" data-duration="3.64" data-track-index="1"></video>
+
+    <!-- "and he walks into the Pentagon" on the collage (VO frames 93-115); covered cell by cell from frame 122 -->
+    <div id="pg-c" class="clip" data-start="0" data-duration="1.1323" data-track-index="2"><span class="pg-o" id="pg-c1"><span class="pg-i">and</span></span> <span class="pg-o" id="pg-c2"><span class="pg-i">he</span></span> <span class="pg-o" id="pg-c3"><span class="pg-i">walks</span></span> <span class="pg-o" id="pg-c4"><span class="pg-i">into</span></span> <span class="pg-o" id="pg-c5"><span class="pg-i">the</span></span> <span class="pg-o" id="pg-c6"><span class="pg-i">Pentagon</span></span></div>
+
+    <!-- negative boxes: face (frames 113-114), taller (115-116), the card below the top row (117-118) -->
+    <div id="pg-neg1" class="pg-neg clip" data-layout-allow-occlusion="" data-start="0.7657" data-duration="0.0667" data-track-index="3"></div>
+    <div id="pg-neg2" class="pg-neg clip" data-layout-allow-occlusion="" data-start="0.8323" data-duration="0.0667" data-track-index="3"></div>
+    <div id="pg-neg3" class="pg-neg clip" data-layout-allow-occlusion="" data-start="0.899" data-duration="0.0667" data-track-index="3"></div>
+
+    <!-- "dressed like" in red (VO frames 129 and 138), gone after the dark frame (145). Out of the render-time motion
+         blur: its moves are held steps, and the blur pass clipped the glow to the moving box -->
+    <div id="pg-red" class="clip" data-motion-blur="off" data-layout-allow-overflow="" data-layout-allow-overlap="" data-start="1.2990" data-duration="0.5667" data-track-index="4"><span class="pg-o" id="pg-r1"><span class="pg-m"><span class="pg-gl" aria-hidden="true">dressed</span><span class="pg-t">dressed</span></span></span> <span class="pg-o" id="pg-r2"><span class="pg-m"><span class="pg-gl" aria-hidden="true">like</span><span class="pg-t">like</span></span></span></div>
+
+    <!-- "he's headed to the beach." in small black type (VO frames 147-166) -->
+    <div id="pg-bw" class="clip" data-start="1.8990" data-duration="1.741" data-track-index="5"><span class="pg-o" id="pg-b1" style="left: 690px"><span class="pg-i">he's</span></span><span class="pg-o" id="pg-b2" style="left: 855px"><span class="pg-i">headed</span></span><span class="pg-o" id="pg-b3" style="left: 1070px"><span class="pg-i">to</span></span><span class="pg-o" id="pg-b4" style="left: 1207px"><span class="pg-i">the</span></span><span class="pg-o" id="pg-b5" style="left: 1362px"><span class="pg-i">beach.</span></span></div>
+
+    <!-- the dark frame (VO frame 145) -->
+    <div id="pg-flick" class="clip" data-layout-allow-occlusion="" data-start="1.8323" data-duration="0.0333" data-track-index="6"></div>
+
+    <img id="pg-screen" class="clip" src="assets/img/l02-screen.png" alt="" data-layout-allow-occlusion="" data-start="0" data-duration="3.64" data-track-index="7" />
+  </div>
+
+  <script>
+    (function () {
+      // VO frame f (30 fps) -> this scene's time (it starts at VO frame 90), a hair early so a frame never misses its set
+      const F = (f) => (f - 90) / 30 - 0.001;
+      const tl = gsap.timeline({ paused: true });
+
+      // ---------- collage words: each arrives bright and soft and sharpens (~5 frames) ----------
+      const COLLAGE = [
+        ["#pg-c1", 93], // and
+        ["#pg-c2", 95], // he
+        ["#pg-c3", 99], // walks
+        ["#pg-c4", 107], // into
+        ["#pg-c5", 111], // the
+        ["#pg-c6", 114], // Pentagon
+      ];
+      for (const [id, f] of COLLAGE) {
+        tl.set(id, { opacity: 1 }, F(f));
+        tl.fromTo(
+          `${id} .pg-i`,
+          { filter: "blur(7px)", scale: 1.06, textShadow: "0 0 8px rgba(255,255,255,1), 0 0 34px rgba(255,255,255,0.95)" },
+          {
+            filter: "blur(0px)",
+            scale: 1,
+            textShadow: "0 0 3px rgba(255,255,255,0.8), 0 0 14px rgba(255,255,255,0.35)",
+            duration: 0.18,
+            ease: "power2.out",
+          },
+          F(f),
+        );
+      }
+      // the old scene darkens (x0.55) from frame 118 and is replaced cell by cell: the line goes with its cells
+      tl.set("#pg-c", { opacity: 0.55 }, F(118));
+      tl.set("#pg-c", { clipPath: "inset(0px 0px 0px 92px)" }, F(122)); // left column (x < 620) is grid now
+      tl.set("#pg-c", { clipPath: "inset(0px 0px 0px 717px)" }, F(123)); // centre column (x < 1245)
+
+      // ---------- red words: measured frame by frame on the reference's "That's where" ----------
+      // Each word cuts in heavy and smeared inside a big red glow that tints the paper, holds that state for three
+      // to four frames (the "low frame rate" look), then snaps sharp in two steps while sliding left; the glow
+      // lingers a few frames more. Per frame after the cut-in: [blur px, weight, glow 0-1, x offset px]
+      const STEPS = [
+        [5.0, 860, 1.0, 26],
+        [5.0, 860, 1.0, 21],
+        [4.8, 850, 0.95, 16],
+        [4.2, 820, 0.85, 11],
+        [2.2, 720, 0.55, 5],
+        [0.6, 640, 0.3, 1],
+        [0, 600, 0.16, 0],
+        [0, 600, 0.08, 0],
+        [0, 600, 0, 0],
+      ];
+      for (const [id, f0] of [
+        ["#pg-r1", 129], // dressed (VO 4.30)
+        ["#pg-r2", 138], // like (VO 4.60)
+      ]) {
+        tl.set(id, { opacity: 1 }, F(f0));
+        STEPS.forEach(([b, w, g, x], k) => {
+          tl.set(`${id} .pg-m`, { fontWeight: w, x }, F(f0 + k));
+          tl.set(`${id} .pg-t`, { filter: b > 0 ? `blur(${b}px)` : "none" }, F(f0 + k));
+          tl.set(`${id} .pg-gl`, { opacity: g }, F(f0 + k));
+        });
+      }
+
+      // ---------- small words: hard cuts, one by one ----------
+      for (const [id, f] of [
+        ["#pg-b1", 147], // he's (VO 4.86)
+        ["#pg-b2", 151], // headed (5.02)
+        ["#pg-b3", 158], // to (5.28)
+        ["#pg-b4", 163], // the (5.44)
+        ["#pg-b5", 166], // beach. (5.54)
+      ]) {
+        tl.set(id, { opacity: 1 }, F(f));
+      }
+
+      window.__timelines["l02-pentagon"] = tl;
+    })();
+  </script>
+</template>
