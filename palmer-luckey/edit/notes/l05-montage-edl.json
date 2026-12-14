@@ -1,0 +1,264 @@
+{
+ "fps": 30,
+ "size": [
+  1696,
+  1130
+ ],
+ "frames": 105,
+ "burn_start": 2.95,
+ "shots": [
+  {
+   "name": "jet over the desert",
+   "source": "montage2.mp4",
+   "scene_frames": [
+    0,
+    8
+   ],
+   "scene_seconds": [
+    0.0,
+    0.267
+   ],
+   "source_seconds": [
+    38.288,
+    38.522
+   ],
+   "speed": 1.0,
+   "crop": [
+    148,
+    0,
+    1620,
+    1080
+   ]
+  },
+  {
+   "name": "drone swarm over a valley",
+   "source": "montage2.mp4",
+   "scene_frames": [
+    8,
+    11
+   ],
+   "scene_seconds": [
+    0.267,
+    0.367
+   ],
+   "source_seconds": [
+    7.716,
+    7.783
+   ],
+   "speed": 1.0,
+   "crop": [
+    148,
+    0,
+    1620,
+    1080
+   ]
+  },
+  {
+   "name": "Sentry tower on a peak",
+   "source": "montage2.mp4",
+   "scene_frames": [
+    11,
+    14
+   ],
+   "scene_seconds": [
+    0.367,
+    0.467
+   ],
+   "source_seconds": [
+    1.585,
+    1.652
+   ],
+   "speed": 1.0,
+   "crop": [
+    148,
+    0,
+    1620,
+    1080
+   ]
+  },
+  {
+   "name": "rocket motor static fire",
+   "source": "fight_unfair.mp4",
+   "scene_frames": [
+    14,
+    17
+   ],
+   "scene_seconds": [
+    0.467,
+    0.567
+   ],
+   "source_seconds": [
+    16.892,
+    16.959
+   ],
+   "speed": 1.0,
+   "crop": [
+    150,
+    0,
+    1620,
+    1080
+   ]
+  },
+  {
+   "name": "Bolt diving at the pickup",
+   "source": "bolt.mp4",
+   "scene_frames": [
+    17,
+    21
+   ],
+   "scene_seconds": [
+    0.567,
+    0.7
+   ],
+   "source_seconds": [
+    120.62,
+    120.72
+   ],
+   "speed": 1.0,
+   "crop": [
+    300,
+    0,
+    3240,
+    2160
+   ]
+  },
+  {
+   "name": "fireball (on 'weapons')",
+   "source": "bolt.mp4",
+   "scene_frames": [
+    21,
+    25
+   ],
+   "scene_seconds": [
+    0.7,
+    0.833
+   ],
+   "source_seconds": [
+    123.415,
+    123.515
+   ],
+   "speed": 1.0,
+   "crop": [
+    300,
+    0,
+    3240,
+    2160
+   ]
+  },
+  {
+   "name": "ANDURIL sign ('company')",
+   "source": "min60_auto.mp4",
+   "scene_frames": [
+    25,
+    31
+   ],
+   "scene_seconds": [
+    0.833,
+    1.033
+   ],
+   "source_seconds": [
+    374.207,
+    374.374
+   ],
+   "speed": 1.0,
+   "crop": [
+    282,
+    10,
+    1590,
+    1060
+   ]
+  },
+  {
+   "name": "Arsenal factory aerial",
+   "source": "fact.mp4",
+   "scene_frames": [
+    31,
+    39
+   ],
+   "scene_seconds": [
+    1.033,
+    1.3
+   ],
+   "source_seconds": [
+    0.5,
+    0.733
+   ],
+   "speed": 1.0,
+   "crop": [
+    148,
+    0,
+    1620,
+    1080
+   ]
+  },
+  {
+   "name": "Fury takes off ('is')",
+   "source": "jakepaul.mp4",
+   "scene_frames": [
+    39,
+    51
+   ],
+   "scene_seconds": [
+    1.3,
+    1.7
+   ],
+   "source_seconds": [
+    25.4,
+    25.767
+   ],
+   "speed": 1.0,
+   "crop": [
+    720,
+    380,
+    1440,
+    960
+   ]
+  },
+  {
+   "name": "Roadrunner launch ('$61')",
+   "source": "montage2.mp4",
+   "scene_frames": [
+    51,
+    68
+   ],
+   "scene_seconds": [
+    1.7,
+    2.267
+   ],
+   "source_seconds": [
+    28.487,
+    28.94
+   ],
+   "speed": 0.85,
+   "crop": [
+    148,
+    0,
+    1620,
+    1080
+   ]
+  },
+  {
+   "name": "Palmer, arms up ('billion')",
+   "source": "jakepaul.mp4",
+   "scene_frames": [
+    68,
+    105
+   ],
+   "scene_seconds": [
+    2.267,
+    3.5
+   ],
+   "source_seconds": [
+    54.167,
+    54.812
+   ],
+   "speed": "ramp 1.00x to 0.40x over 0.55 s",
+   "crop": [
+    200,
+    0,
+    2160,
+    1440
+   ]
+  }
+ ]
+}
