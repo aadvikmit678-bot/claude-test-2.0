@@ -1,0 +1,42 @@
+{
+"key": "anduril_16",
+"video": "/tmp/claude-0/s/552539787023/scratchpad/pl/raw/anduril_16.mp4",
+"duration": 16.12,
+"width": 1916,
+"height": 1080,
+"fps": 24.0,
+"audio": true,
+"n_shots": 4,
+"n_kept": 4,
+"shots": [
+{
+"i": 0,
+"t0": 0.0,
+"t1": 1.71
+},
+{
+"i": 1,
+"t0": 1.71,
+"t1": 3.38
+},
+{
+"i": 2,
+"t0": 3.38,
+"t1": 12.54
+},
+{
+"i": 3,
+"t0": 12.54,
+"t1": 16.12
+}
+],
+"kept": [
+0,
+1,
+2,
+3
+],
+"sheets": [
+"/tmp/claude-0/s/552539787023/scratchpad/pl/sheets/anduril_16_sheet01.jpg"
+]
+}

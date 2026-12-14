@@ -1,0 +1,41 @@
+{
+"key": "ironman_mk2",
+"video": "/tmp/claude-0/s/552539787023/scratchpad/pl/raw/ironman_mk2.mp4",
+"duration": 50.99,
+"width": 1920,
+"height": 1080,
+"fps": 30.0,
+"audio": true,
+"n_shots": 4,
+"n_kept": 3,
+"shots": [
+{
+"i": 0,
+"t0": 0.0,
+"t1": 0.17
+},
+{
+"i": 1,
+"t0": 0.17,
+"t1": 3.53
+},
+{
+"i": 2,
+"t0": 3.53,
+"t1": 49.8
+},
+{
+"i": 3,
+"t0": 49.8,
+"t1": 50.99
+}
+],
+"kept": [
+0,
+1,
+2
+],
+"sheets": [
+"/tmp/claude-0/s/552539787023/scratchpad/pl/sheets/ironman_mk2_sheet01.jpg"
+]
+}

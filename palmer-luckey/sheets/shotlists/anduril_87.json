@@ -1,0 +1,30 @@
+{
+"key": "anduril_87",
+"video": "/tmp/claude-0/s/552539787023/scratchpad/pl/raw/anduril_87.mp4",
+"duration": 8.82,
+"width": 1916,
+"height": 1080,
+"fps": 59.94,
+"audio": true,
+"n_shots": 2,
+"n_kept": 2,
+"shots": [
+{
+"i": 0,
+"t0": 0.0,
+"t1": 6.07
+},
+{
+"i": 1,
+"t0": 6.07,
+"t1": 8.82
+}
+],
+"kept": [
+0,
+1
+],
+"sheets": [
+"/tmp/claude-0/s/552539787023/scratchpad/pl/sheets/anduril_87_sheet01.jpg"
+]
+}

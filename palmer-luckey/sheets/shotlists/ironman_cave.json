@@ -1,0 +1,24 @@
+{
+"key": "ironman_cave",
+"video": "/tmp/claude-0/s/552539787023/scratchpad/pl/raw/ironman_cave.mp4",
+"duration": 51.66,
+"width": 3840,
+"height": 2160,
+"fps": 23.976,
+"audio": true,
+"n_shots": 1,
+"n_kept": 1,
+"shots": [
+{
+"i": 0,
+"t0": 0.0,
+"t1": 51.66
+}
+],
+"kept": [
+0
+],
+"sheets": [
+"/tmp/claude-0/s/552539787023/scratchpad/pl/sheets/ironman_cave_sheet01.jpg"
+]
+}

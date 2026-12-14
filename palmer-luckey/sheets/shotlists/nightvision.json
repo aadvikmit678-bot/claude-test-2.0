@@ -1,0 +1,30 @@
+{
+"key": "nightvision",
+"video": "/tmp/claude-0/s/552539787023/scratchpad/pl/raw/nightvision.mp4",
+"duration": 44.72,
+"width": 1916,
+"height": 1080,
+"fps": 30.0,
+"audio": true,
+"n_shots": 2,
+"n_kept": 2,
+"shots": [
+{
+"i": 0,
+"t0": 0.0,
+"t1": 42.63
+},
+{
+"i": 1,
+"t0": 42.63,
+"t1": 44.72
+}
+],
+"kept": [
+0,
+1
+],
+"sheets": [
+"/tmp/claude-0/s/552539787023/scratchpad/pl/sheets/nightvision_sheet01.jpg"
+]
+}

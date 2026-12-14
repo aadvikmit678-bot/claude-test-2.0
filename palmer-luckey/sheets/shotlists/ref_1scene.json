@@ -1,0 +1,30 @@
+{
+"key": "ref_1scene",
+"video": "/tmp/claude-0/s/552539787023/scratchpad/pl/raw/ref_1scene.mp4",
+"duration": 34.16,
+"width": 736,
+"height": 414,
+"fps": 23.976,
+"audio": true,
+"n_shots": 2,
+"n_kept": 2,
+"shots": [
+{
+"i": 0,
+"t0": 0.0,
+"t1": 29.7
+},
+{
+"i": 1,
+"t0": 29.7,
+"t1": 34.16
+}
+],
+"kept": [
+0,
+1
+],
+"sheets": [
+"/tmp/claude-0/s/552539787023/scratchpad/pl/sheets/ref_1scene_sheet01.jpg"
+]
+}

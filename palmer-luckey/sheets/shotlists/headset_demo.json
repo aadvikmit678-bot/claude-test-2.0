@@ -1,0 +1,24 @@
+{
+"key": "headset_demo",
+"video": "/tmp/claude-0/s/552539787023/scratchpad/pl/raw/headset_demo.mp4",
+"duration": 60.14,
+"width": 1080,
+"height": 1920,
+"fps": 30.0,
+"audio": true,
+"n_shots": 1,
+"n_kept": 1,
+"shots": [
+{
+"i": 0,
+"t0": 0.0,
+"t1": 60.14
+}
+],
+"kept": [
+0
+],
+"sheets": [
+"/tmp/claude-0/s/552539787023/scratchpad/pl/sheets/headset_demo_sheet01.jpg"
+]
+}
