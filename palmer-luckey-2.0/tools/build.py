@@ -22,7 +22,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 FPS = 24                         # the design grid (the reference's frame rate)
 RFPS = 24                        # the render rate: the reference's own (the user: the 60 fps version felt too fast)
 W, H = 1920, 1080
-TOTAL = 777                      # 32.375 s
+TOTAL = 1497                     # 62.375 s (the first 30 s end at f777)
 BLACK, PAPER, YELLOW, CYAN = '#08090B', '#F0EFEB', '#EDCA17', '#1794C6'
 INK = '#F7F8F3'
 DARK = '#0b0c0e'
@@ -643,8 +643,8 @@ window.__timelines["main"] = gsap.timeline({{ paused: true }});
 
 if __name__ == '__main__':
     sys.path.insert(0, HERE)
-    import scenes2
-    scenes = [s1] + scenes2.SCENES
+    import scenes2, scenes3
+    scenes = [s1] + scenes2.SCENES + scenes3.SCENES
     only = [a for a in sys.argv[1:]]
     os.makedirs(os.path.join(ROOT, 'compositions'), exist_ok=True)
     built = [f() for f in scenes]

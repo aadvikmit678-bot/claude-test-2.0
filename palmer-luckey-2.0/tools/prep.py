@@ -41,6 +41,8 @@ LOOK = {
     'money': 'eq=saturation=0.38:contrast=1.1:brightness=-0.03,colorbalance=rs=-0.05:gs=0.05:bs=0.03:rm=-0.04:gm=0.03,'
              'gblur=sigma=1.3,vignette=angle=0.75',
     'dark': 'eq=contrast=1.08:brightness=-0.02,vignette=angle=0.55',
+    'dim80': "lutyuv=y='16+(val-16)*0.80'",      # a darker plate under thin white type
+    'dim70': "lutyuv=y='16+(val-16)*0.70'",
 }
 
 # name: (source, in s, duration s, crop (x, y, w, h) in source px or None, look, speed)

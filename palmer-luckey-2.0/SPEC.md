@@ -137,3 +137,75 @@ f404-440, "Leaker" f443-448, "first" f97-101) and across the whole film every 6t
 | "dollars": written where the reference writes "4.7 billion", big, coming in the way that line does, no expand | "dollars" at 450 px, centred on that line's baseline (706); it lands like the reference's "billion" (f151-159): coarse pixel blocks, finer blocks, the smooth word 3.4x tall for three frames, 1.45x for three, at rest; then it holds still until black |
 | the iPhone pictures only after the square was full | the pictures are inside the square while it grows, a new one every 2 frames |
 | "Palmer Luckey" distorted, the halftone grain bad: back to the original | the original S8: B&W plate, cut-out and name on one clock, the original yellow outline; S7's white silhouette frame before it |
+
+## v12: the next 30 seconds (film f777-1496, VO 32.4-62.4 s)
+
+Lines L11-L19 on the devices of the reference's second half (ref f766-1467), each measured frame by frame at full
+resolution and rebuilt with this story's words and footage. The film is now 1497 frames (62.375 s) at 24 fps.
+
+| Scene | Film frames | Line | The reference's device (ref frames) | Picture |
+| --- | --- | --- | --- | --- |
+| S11 | 777-880 | "At 21, Zuckerberg buys the whole thing for 2 billion dollars." | "At first" drops in, the line scrolls up as one body with a rounded card, a row of words under the card, a giant figure over it with the spoken words as labels (f922-1061) | Circuit 5:29-5:34, Zuckerberg on stage, then in the Rift |
+| S12 | 881-935 | "That's where the story was supposed to end." | a blue square stretches into a gradient bar that wipes across; the line decodes behind it out of scrambled letters; the music stops on the last word (f889-921) | type on the reference's dark ground |
+| S13 | 936-1033 | "24. Rich. A couple of Lambos. Never work again." | a shot arrives growing from 0.72 to 1 in seven frames with a word on its centre, replaced in place; a line appended on the next shot; captions either side of a cut-out with a stepped cyan outline (f812-851, f1325-1342) | 60 Minutes 8:01 on stage; the user's two Lamborghini photos (no Lamborghini footage exists); Circuit 5:03 driving |
+| S14 | 1034-1178 | "But instead of retiring to a beach, Palmer takes his flip-flops into the Pentagon and starts building weapons." | "INSTEAD" from a slit to the full frame with the last shot inside its letters and two negative frames (f1343-1360); a one-frame montage under a jumping label, 1-bit frames, a dithered picture, a three-frame dissolve; four words cut in on one row, held (f1361-1425) | Circuit 5:01 palms; TED 2:34 full body, flip-flops; Circuit 8:08 the Pentagon; factory stills from WSJ, the Arsenal film, Circuit and the Bolt film; Bolt 2:02, the strike |
+| S15 | 1179-1302 | "He names the company Anduril, after the sword from Lord of the Rings that was broken and forged again." | the next picture arrives through its own shapes (f1222-1230, ours f1170-1178 over S14); a zoom through it into a giant glowing mark that pulls back to a small white one; a rounded square traces itself in neon round it (f1231-1251); words set round the badge with their heads to the centre, each larger, each arriving out of focus from outside the frame while the camera pulls back; the frame racks out of focus (f1252-1281); a card pulls back to half its size in five frames, hangs, rushes in, drifts across its headline and dives into its photo, which becomes the shot (f1282-1325) | a real fireball plate; the Anduril logo's own symbol; the Andúril replica cut out of the user's photo, over real sparks |
+| S16 | 1303-1441 | "Built drones that hunt on their own. Towers that never sleep. Fighter jets with no pilots." | the card carousel: card 1 rises, card 2 slides in while card 1 narrows and turns grey, card 3 the same; a row under the cards; a giant figure over the newest card with the spoken words as labels; the figure leaves letter by letter, cut by the card's edge, and is typed small into the card's corner (f943-1221) | Bolt 0:49-0:55; Sentry (Circuit 10:56, montage 2 0:01-0:03, WSJ 2:08); Fury (montage 2 0:36-0:39) |
+| S17 | 1442-1496 | "And one brain running all of it." | black; one row of words on baseline 539, each cut in before it is said and held, white type with a bloom (f1426-1467) | type on black, as the reference ends |
+
+### Measured values (in `tools/scenes3.py`, `tools/prep3.py`, `tools/prep4.py`, `tools/prep5.py`, `tools/cards.py`)
+
+- Type is Helvetica Neue Medium throughout, tracked -0.065 to -0.075 em: hero words 152 px with their ink centred on
+  (959, 538); the appended line 102 px on baseline 567, 133 px between words; side captions 66 px on baseline 560; the
+  four-word row 61 px on baseline 539 at x 248, 549, 1260, 1553; the last row 72 px on baseline 539, x 244-1670.
+- Words cut in one or two frames before they are spoken and hold still. The reference animates type only where these
+  scenes do: the drop of "At" and the giant glyphs, the decode, the typed read-outs and first ring word, the ring's
+  words arriving, the figure and labels on cards 2 and 3.
+- The reference's lens over the second half: nothing inside 500 px of the centre; toward the corners the picture dims
+  to 76 %, 30 % of it becomes a soft copy (sigma 5.5 px) with red displaced up-left and blue down-right by 4 px.
+- The ring: badge rim 196 px; the ring's scale per frame 2.136, 2.09, 2.045, 1.98, 1.93, 1.836, 1.745, 1.645, 1.536,
+  1.427, 1.30, 1.173, 1.127, 1.09, 1.045, 1.027, 1.01, 1 (ref f1252-1267), then 0.93, 0.85, 0.77, 0.70, 0.65 while it
+  racks out of focus. Ours holds on the badge and its name until the next word is due, then makes that same move.
+- The card: its width on the frame 1330, 977, 794, 716, 673, 637, 631, 631, 636, 645, 659, 679, 705, 737, 779, 836,
+  896, 980 px with turns of +1.5 to -9.2 degrees, then the close-up at 1.62-1.83x drifting from x 1322 to 540.
+- The cards: 62-1858 x 59-897, radius 16; two cards 62-945 | 975-1858; three 62-643 | 669-1251 | 1277-1858. The figure
+  on card 2 drops 93, 50, 35, 25, 19, 14, 10, 6, 4, 1 px (ref "40"); the one on card 3 rises 43, 29, 20, 15, 10, 7, 4,
+  3, 2, 1 px under a mark that climbs 171 px from the card's middle (ref "30" and its logo); their labels rise.
+- The last row's bloom is a sum of blurs of the type (sigma 8, 14, 30, 60, 100, 160 px at gains 0.168, 0.183, 0.276,
+  0.22, 0.96, 0.185), fitted to ref f1456 with an rms error of 1.6 levels; it is baked, because a CSS shadow that
+  wide comes out in bands.
+
+### Nothing here moves on its own
+
+No zoom, push or pan that is not the reference's: S13's shot arrival (seven frames), the ring's pull-back and the
+card's moves are the reference's own, on its own per-frame values. One device was left out on purpose: the
+reference's 18 % pull-back and roll on the cut-out shot (f1325-1331).
+
+### Stills
+
+The only stills are the two Lamborghini photographs (the user's; there is no Lamborghini footage), the sword on the
+card (the user's photo of the replica, cut out; it comes alive with real sparks) and the one-frame montage, which
+is stills in the reference too.
+
+### Sound
+
+The Succession main title runs on under the voice (ducked 9 dB), stops on "end" and comes back with the next line
+(the reference stops its music on the same device, 37.8-38.65 s). Seventeen more effects on things seen. Mastered to
+-14 LUFS.
+
+### Rebuilding it
+
+```
+python3 -I tools/prep3.py && python3 -I tools/prep4.py && python3 -I tools/prep5.py   # clips and pictures
+python3 -I tools/audio.py                                                             # voice, music, effects
+python3 -I tools/build.py                                                             # compositions and index.html
+```
+
+`assets/fonts/` (not in git) needs Helvetica Neue and, for the card's headline, Barlow Condensed Bold (Google Fonts,
+Open Font License).
+
+### Credits to carry if this is published
+
+Lamborghini photographs and the sword photograph: Wikimedia Commons, see `sources.txt` in the user's image folders
+(the sword photo by Bea.miau, CC0; the Lamborghini photos' authors are listed there). Stock fire and sparks: Mixkit
+and Pixabay, from the user's stock folders.

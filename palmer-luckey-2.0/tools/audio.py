@@ -14,7 +14,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 AUD = os.path.join(ROOT, 'assets', 'audio')
 WORK = os.path.join(ROOT, '..', 'palmer-src', 'work2', 'sfx')
 MUSIC = os.path.join(ROOT, '..', 'palmer-src', 'music', 'succession.mp3')
-FPS, TOTAL = 24, 777
+FPS, TOTAL = 24, 1497
 DUR = TOTAL / FPS
 SR = 48000
 MUSIC_IN = 1.42           # the track's first boom lands on frame 0
@@ -41,7 +41,26 @@ CUES = [
     (746, 'riser/dark', 'peak', -19),            # the dot builds the logo
     (774, 'shutter/film', 'onset', -15),         # the closing flash
     (774, 'cut_hit/sub', 'onset', -16),          # and the low hit under it
+    # ---- the second 30 s
+    (800, 'whoosh_fast/crisp', 'peak', -24),     # the card scrolls up into place
+    (842, 'cut_hit/punch', 'onset', -17),        # the giant "2" drops
+    (883, 'glitch/data', 'onset', -22),          # the bar wipes, the line decodes
+    (936, 'whoosh_fast/whip', 'peak', -20),      # the stage shot arrives
+    (1044, 'glitch/burst', 'onset', -21),        # INSTEAD goes negative
+    (1132, 'glitch/data', 'onset', -22),         # the one-frame montage
+    (1156, 'impact/blast', 'onset', -14),        # the strike
+    (1182, 'whoosh_big/jet', 'peak', -16),       # through the fire to the mark
+    (1199, 'riser/dark', 'peak', -20),           # the badge traces itself
+    (1254, 'shutter/snap', 'onset', -20),        # the card pops in
+    (1272, 'whoosh_fast/whip', 'peak', -19),     # and rushes back at the camera
+    (1297, 'cut_hit/punch', 'onset', -18),       # the photo becomes the shot: sparks
+    (1307, 'whoosh_fast/crisp', 'peak', -24),    # card 1 rises
+    (1355, 'whoosh_fast/crisp', 'peak', -24),    # card 2 slides in
+    (1398, 'whoosh_fast/crisp', 'peak', -24),    # card 3 pushes in
+    (1418, 'whoosh_big/jet', 'peak', -19),       # Fury
+    (1484, 'cut_hit/sub', 'onset', -18),         # "it."
 ]
+MUSIC_OUT = (922.5, 936.0)     # the music stops on "end" and comes back with the next line (ref: 37.8-38.65 s)
 
 
 def run(cmd):
@@ -123,6 +142,11 @@ def music(target=-31.0, duck_db=-9.0):
         g[i] = cur
     out = m * g[:, None]
     out *= 10 ** ((target - lufs_of(out)) / 20)
+    a, b = int(MUSIC_OUT[0] / FPS * SR), int(MUSIC_OUT[1] / FPS * SR)       # the stop: 50 ms out, 60 ms back in
+    fo, fi = int(0.05 * SR), int(0.06 * SR)
+    out[a - fo:a] *= np.linspace(1, 0, fo)[:, None]
+    out[a:b] = 0
+    out[b:b + fi] *= np.linspace(0, 1, fi)[:, None]
     fade = int(0.3 * SR)
     out[-fade:] *= np.linspace(1, 0, fade)[:, None]
     write_wav(os.path.join(AUD, 'music.wav'), out)
