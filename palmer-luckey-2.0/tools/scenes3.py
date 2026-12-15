@@ -1,17 +1,19 @@
-"""Scenes 11-17: the second 30 s of the edit (film f777-1497), imported by build.py. Frames are local to each
-scene (lf), 24 fps.
+"""Scenes after the user's VR video (film f777 to the end), imported by build.py. Frames are local to each scene
+(lf), 24 fps; each scene sits on the v13 timeline by tools/timeline.py.
 
-Each scene is one device of the reference reel's second half (GTA 6 leak reel, ref f766-1467), measured frame by
-frame at full resolution and rebuilt with the Palmer story's words and footage:
-- S11 "At 21 ... 2 billion dollars": the reference's "At first" drop, the rigid scroll up to a rounded card, spread
-  captions under it and giant type over it with word labels (ref f922-1061)
+Our scenes are devices of the reference reel's second half (GTA 6 leak reel, ref f766-1467), measured frame by frame
+at full resolution and rebuilt with the Palmer story's words and footage:
 - S12 "That's where the story was supposed to end": the reference's decode line, a gradient bar that wipes across and
   leaves pixel type resolving out of scrambled lowercase (ref f889-921)
+The user's own l11-l29-v3 takes four lines (u11, u13, u15 and the end, utail): "At 21 ...", "Twenty-four, rich ...",
+"after the sword ... forged again" and "Silicon Valley hated it ... military headsets with him".
 Nothing here moves the picture on its own: no zoom, push or pan. What moves is the reference's own type and cards,
 on the reference's own per-frame values (hold-and-snap keys: one value per frame, no easing in between, and no motion
 blur, as measured on the reference's scroll at 351 px a frame).
 """
 import json, math, os
+
+import timeline
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -90,15 +92,9 @@ def lens_text(sc, eid, lf, n, txt, x, base, size=72, ls=-0.07, font='HN Medium',
                         f'height:{size}px">{"".join(layers)}</div>', z=z, cam=cam, inner_style=inner_style)
 
 
-# ===================================================================== S11 at 21 (film f777-881)
-# L11 "At 21, Zuckerberg buys the whole thing for 2 billion dollars."  Ref f922-1061 ("At first ... 2 FPS").
-DROP_AT = [-92, -49, -34, -24, -16, -11, -7, -4, -1, 0]          # "At", px above its place, from the frame it cuts in
-DROP_2ND = [-84, -44, -32, -23, -17, -12, -8, -2, -1, 0]         # the second word ("first"), 6 frames later there
-SCROLL = [0, 1, 5, 11, 31, 46, 66, 92, 128, 179, 257, 412, 763, 918, 996, 1046, 1109, 1129, 1144, 1156, 1164,
-          1170, 1174, 1176, 1177]                                # the world's travel up, px, one value a frame
+# ===================================================================== the card devices (S16 uses them)
+# Ref f922-1061 ("At first ... 2 FPS"): the giant glyphs' drop, the row under the cards, the labels under the glyphs
 DROP_BIG = [-65, -45, -34, -26, -14, -10, -7, -5, -3, -1, 0]     # the giant glyphs ("FPS" f1031-1041)
-CARD_E = (62, 59, 1796, 838)     # the card at rest: x, y, w, h; radius 16
-HEAD, HEAD_LS, HEAD_BASE = 109, -0.05, 575                       # "At first": 109 px, baseline 575, word gap 38
 CAP_E, CAP_E_LS, CAP_E_BASE = 72, -0.07, 1013                    # the words under the card
 BIG, BIG_BASE = 616, 698                                         # "2 FPS": 616 px, ink y 259-698
 LABEL_BASE = 790                                                 # the small words under the giant glyphs
@@ -122,60 +118,6 @@ def cap_row(sc, prefix, items, until, z=30, left=66, right=1856, slots=None):
         lens_text(sc, f'{prefix}{k}', lf, until - lf, t, round(x), CAP_E_BASE, size=CAP_E, ls=CAP_E_LS, z=z)
 
 
-def s11():
-    sc = Scene('s11', 777, 881, ground=GROUND_E)
-    n = sc.n
-    cx, cy, cw, ch = CARD_E
-    # ---- the world: the headline and the card are one rigid body; it travels up SCROLL from lf 12
-    a_scroll = 12
-    sc.camera('s11-world', z=5)
-    la, ra, _, _ = ink('At', HEAD, ls=HEAD_LS)
-    lb, rb, _, _ = ink('21', HEAD, ls=HEAD_LS)
-    total = (ra - la) + 38 + (rb - lb)
-    x_at = 960 - total / 2 - la
-    x_21 = 960 - total / 2 + (ra - la) + 38 - lb
-    gone = a_scroll + 14                                          # the line has left the top by then
-    sc.text('s11-at', 0, gone, 'At', round(x_at), base=HEAD_BASE, size=HEAD, ls=HEAD_LS, z=6, cam='s11-world')
-    sc.steps('#s11-at-in', 0, [{'y': v} for v in DROP_AT])
-    sc.text('s11-21', 3, gone - 3, '21', round(x_21), base=HEAD_BASE, size=HEAD, ls=HEAD_LS, z=6, cam='s11-world')
-    sc.steps('#s11-21-in', 3, [{'y': v} for v in DROP_2ND])
-    sc.steps('#s11-world', a_scroll, [{'y': -v} for v in SCROLL])
-    rest = a_scroll + len(SCROLL) - 1
-    # ---- the card: 1177 px below its resting place; the footage is baked with the lens (soft, split edges)
-    world_top = cy + SCROLL[-1]
-    m = CARD_MARGIN
-    sc.camera('s11-card', z=4, cam='s11-world',
-              style=f'left:{cx - m}px;top:{world_top - m}px;width:{cw + 2 * m}px;height:{ch + 2 * m}px')
-    cut = 65
-    sc.video('s11-v1', 'assets/clips/s11_zuck_a_card.mp4', a_scroll + 6, cut - (a_scroll + 6), z=1, cam='s11-card',
-             box=(0, 0, cw + 2 * m, ch + 2 * m))
-    sc.video('s11-v2', 'assets/clips/s11_zuck_b_card.mp4', cut, n - cut, z=1, cam='s11-card',
-             box=(0, 0, cw + 2 * m, ch + 2 * m))
-    # the card's tag ("Pc Build": 32 px, 45 px in, baseline 76 px down, 60 % white)
-    lens_text(sc, 's11-tag', a_scroll + 6, n - (a_scroll + 6), 'Facebook × Oculus', cx + 45, world_top + 76, size=32,
-              ls=-0.03, z=7, cam='s11-world', alpha=0.72, at=(cx + 45, cy + 66))
-    # ---- the words under the card: a group is replaced when the next group's first word comes
-    cap_row(sc, 's11-a', [('Zuckerberg', 22), ('buys', 35), ('the', 41)], 45)
-    cap_row(sc, 's11-b', [('whole', 45), ('thing', 52), ('for', 59)], n)
-    # ---- "$2B" over the card, each glyph when its word is said; its word sits under it, left edges aligned
-    glyphs = [('$', 512, 83, 'dollars', 82), ('2', BIG, 65, 'two', 65), ('B', BIG, 73, 'billion', 72)]
-    boxes = [ink(g, sz) for g, sz, *_ in glyphs]
-    gap = 38
-    total = sum(r - l for l, r, _, _ in boxes) + gap * (len(glyphs) - 1)
-    x = 960 - total / 2
-    mid = BIG_BASE - 435 / 2                                      # the numerals' middle: the "$" is centred on it
-    for (g, sz, lf, lab, lf_lab), (l, r, t, b) in zip(glyphs, boxes):
-        base = BIG_BASE if sz == BIG else mid - (t + b) / 2
-        eid = f's11-g{lab}'
-        sc.text(eid, lf, n - lf, g, round(x - l), base=round(base, 1), size=sz, ls=0, z=20)
-        sc.steps(f'#{eid}-in', lf, [{'y': v} for v in DROP_BIG])
-        ll, _, _, _ = ink(lab, CAP_E, ls=CAP_E_LS)
-        lens_text(sc, f's11-l{lab}', lf_lab, n - lf_lab, lab, round(x - ll), LABEL_BASE, size=CAP_E, ls=CAP_E_LS, z=21)
-        x += (r - l) + gap
-    return sc
-
-
-CARD_MARGIN = 16                 # the baked card clips carry this much ground around the card (the lens spills)
 
 
 # ===================================================================== S12 the story (film f881-936)
@@ -229,19 +171,9 @@ def s12():
     return sc
 
 
-# ===================================================================== S13 24, rich (film f936-1034)
-# The reference's "to / wipe / out / the", then "open source projects" (ref f812-851), then its cut-out shot
-# (ref f1325-1342):
-# - the first shot arrives small and grows to full size about the frame's centre in seven frames, its word riding
-#   with it; black shows where the picture does not reach yet (measured by aligning ref f812-818 on f819)
-# - one big word at the centre, replaced in place (152 px, each word centred by its own ink)
-# - a cut, and smaller words appended at fixed places on one line (102 px, baseline 567, 133 px apart)
-# - a cut, the person cut out over a stair-stepped cyan outline, and words at fixed places around them (66 px)
-ARRIVE = [0.7213, 0.8369, 0.8967, 0.9394, 0.9687, 0.9901, 0.9974]     # ref f812-818; 1 from f819
+# ===================================================================== one big word at the centre
+# The reference's "wipe" / "out" (ref f818, f823): 152 px, each word centred by its own ink ("weapons" in S14)
 HERO_SZ, HERO_LS_B, HERO_C = 152, -0.065, (959, 538)                  # "wipe" 297x137, "out" 198x104 (ref f818, f823)
-SPREAD_SZ, SPREAD_LS, SPREAD_BASE, SPREAD_GAP = 102, -0.075, 567, 133  # "open source projects" (ref f842)
-SIDE_SZ, SIDE_LS, SIDE_BASE = 66, -0.07, 560                          # "they could double dip." (ref f1340)
-SIDE_X = (187, 569, 1243, 1580)                                       # where those four words start
 
 
 def hero_word(sc, eid, lf, n, txt, cam=None, z=20):
@@ -249,40 +181,6 @@ def hero_word(sc, eid, lf, n, txt, cam=None, z=20):
     l, r, t, b = ink(txt, HERO_SZ, 'HN Medium', HERO_LS_B)
     sc.text(eid, lf, n, txt, round(HERO_C[0] - (l + r) / 2, 1), base=HERO_C[1] - (t + b) / 2, size=HERO_SZ,
             font='HN Medium', ls=HERO_LS_B, z=z, cam=cam)
-
-
-def spread_line(sc, prefix, words, starts, until, size, ls, base, gap=None, xs=None, z=20):
-    """words appended at fixed places on one line: centred as a whole with `gap` between them, or starting at xs"""
-    ws = [tw(t, size, 'HN Medium', ls) for t in words]
-    if xs is None:
-        x, xs = 960 - (sum(ws) + gap * (len(ws) - 1)) / 2, []
-        for w in ws:
-            xs.append(round(x))
-            x += w + gap
-    for k, (t, x, lf) in enumerate(zip(words, xs, starts)):
-        lens_text(sc, f'{prefix}{k}', lf, until - lf, t, x, base, size=size, ls=ls, z=z)
-    return xs
-
-
-def s13():
-    sc = Scene('s13', 936, 1034)
-    # ---- "24" / "rich": the stage shot grows in from the cut, the word with it (f936-972)
-    sc.camera('s13-cam', z=2, origin='960px 540px')
-    sc.video('s13-stage', 'assets/clips/s13_stage_lens.mp4', 0, 37, box=(-290, 3, 2292, 1364), cam='s13-cam')
-    sc.steps('#s13-cam', 0, [{'scale': v} for v in ARRIVE] + [{'scale': 1}])
-    hero_word(sc, 's13-24', 0, 23, '24', cam='s13-cam')
-    hero_word(sc, 's13-rich', 23, 14, 'rich', cam='s13-cam')
-    # ---- "a couple of Lambos": two photographs, the words appended on one line (f973-1003)
-    sc.img('s13-la', 'assets/img/s13_lambo_a.jpg', 37, 10, w=W, h=H, z=2)
-    sc.img('s13-lb', 'assets/img/s13_lambo_b.jpg', 47, 21, w=W, h=H, z=2)
-    spread_line(sc, 's13-sp', ['a', 'couple', 'of', 'Lambos'], [37, 39, 44, 47], 68, SPREAD_SZ, SPREAD_LS,
-                SPREAD_BASE, gap=SPREAD_GAP)
-    # ---- "never work again": Palmer driving, cut out over the cyan outline, the words either side (f1004-1033)
-    sc.video('s13-car', 'assets/clips/s13_car_lens.mp4', 68, 30, media_start=2 / FPS, z=2)
-    sc.video('s13-cut', 'assets/cut/s13_car_cut.webm', 68, 30, z=6)
-    spread_line(sc, 's13-nv', ['never', 'work', 'again'], [68, 74, 79], 98, SIDE_SZ, SIDE_LS, SIDE_BASE,
-                xs=[SIDE_X[0], SIDE_X[1], SIDE_X[3]])
-    return sc
 
 
 # ===================================================================== S14 instead (film f1034-1166)
@@ -324,16 +222,16 @@ def j_run(sc, prefix, items, until, x0, x1, z=20):
 
 
 def s14():
-    sc = Scene('s14', 1034, 1179, ground=GROUND_E)
+    sc = Scene('s14', 1034, 1153, ground=GROUND_E)
     lw = lambda f: f - sc.f0
     # ---- INSTEAD (f1034-1046)
     sc.video('s14-word', 'assets/clips/s14_instead.mp4', 0, 13, z=2)
-    # ---- "of retiring to a beach" (f1047-1077)
+    # ---- "of retiring to a beach" (f1047-1077): the user: the gaps were too wide and "to a" too tight; the words
+    # now sit evenly, as "Palmer takes his flip-flops" does (left at 248, about 140 px apart)
     a, b = lw(1047), lw(1078)
     sc.video('s14-beach', 'assets/clips/s14_beach_lens.mp4', a, b - a, z=2)
-    x_a = J_X[2] + tw('to a', J_SZ, 'HN Medium', J_LS) - tw('a', J_SZ, 'HN Medium', J_LS)
-    j_line(sc, 's14-b', [('of', a, J_X[0]), ('retiring', a, J_X[1]), ('to', lw(1057), J_X[2]), ('a', lw(1061), x_a),
-                         ('beach', lw(1063), None)], b)
+    j_run(sc, 's14-b', [('of', a), ('retiring', a), ('to', lw(1057)), ('a', lw(1061)), ('beach', lw(1063))], b,
+          J_X[0], P_RIGHT)
     # ---- "Palmer takes his flip-flops" (f1078-1108)
     a, b = lw(1078), lw(1109)
     sc.video('s14-palmer', 'assets/clips/s14_palmer_lens.mp4', a, b - a, z=2)
@@ -342,18 +240,27 @@ def s14():
     a, b = lw(1109), lw(1132)
     sc.video('s14-pent', 'assets/clips/s14_pent_lens.mp4', a, b - a, z=2)
     j_line(sc, 's14-i', [('into', a, J_X[0]), ('the', lw(1113), J_X[1]), ('Pentagon', lw(1117), None)], b)
-    # ---- "and starts building": the montage, the dither and the dissolve (f1132-1152)
+    # ---- "and starts building": the montage, the dither and the dissolve into the user's clip (f1132-1152)
     a, b = lw(1132), lw(1153)
     sc.video('s14-build', 'assets/clips/s14_build.mp4', a, b - a, z=2)
-    # ---- "weapons" on the strike: the flash lands on f1155, as the word is said (f1153-1165)
-    a = lw(1153)
-    sc.video('s14-strike', 'assets/clips/s14_strike_lens.mp4', a, sc.n - a, media_start=3 / FPS, z=2)
-    hero_word(sc, 's14-weapons', a, sc.n - a, 'weapons')
-    # ---- the next picture arrives through its own shapes (ref f1222-1230): a real fireball grows out of the
-    # strike's own and covers the frame in nine frames (f1170-1178); the word stays under it, as the reference's
-    # captions do
-    for k in range(9):
-        sc.img(f's14-burst{k}', f'assets/img/s14_burst_{k}.png', lw(1170) + k, 1, 0, 0, W, H, z=40)
+    return sc
+
+
+def s14x():
+    """the user's palmer-anduril-color from the fighter jet (6.067 s) to the 8 s mark (the PULSAR box), untouched,
+    before "weapons" (new f1125-1172: the voice waits 2 s for it, tools/timeline.py)"""
+    sc = Scene('s14x', timeline.X_START, timeline.X_START + 48)
+    sc.video('s14x-v', 'assets/clips/s14x_user.mp4', 0, sc.n)
+    return sc
+
+
+def s14w():
+    """"weapons" on the strike (f1153-1169, as in v12: the user called it perfect), then a plain cut to the last
+    2 s of the user's clip, until "Anduril" (f1170-1198). No fire."""
+    sc = Scene('s14w', 1153, 1199, ground=GROUND_E)
+    sc.video('s14-strike', 'assets/clips/s14_strike_lens.mp4', 0, 17, media_start=3 / FPS, z=2)
+    hero_word(sc, 's14-weapons', 0, 17, 'weapons')
+    sc.video('s14w-after', 'assets/clips/s14w_after.mp4', 17, sc.n - 17, z=2)
     return sc
 
 
@@ -362,13 +269,45 @@ NAVY = '#181e26'                 # the reference's ground in this device (24, 30
 
 
 def s15():
-    """L15 "He names the company Anduril, after the sword from Lord of the Rings that was broken and forged
-    again." (film f1179-1302) on the reference's badge, word ring and news card (ref f1231-1325). Both halves are
+    """L15 "Anduril, after the sword from Lord of the Rings that was broken and forged again." (film f1199-1302:
+    the mark comes on "Anduril", the user's note) on the reference's badge, word ring and news card (ref f1231-1325). Both halves are
     baked by prep4.py from measured values: the pictures here are the reference's lens work (zoom blur, glow, rack
     focus, a card in perspective), which is a clip's job, not CSS's."""
-    sc = Scene('s15', 1179, 1303, ground=NAVY)
-    sc.video('s15-ring', 'assets/clips/s15_ring.mp4', 0, 75, z=2)                 # f1179-1253
-    sc.video('s15-card', 'assets/clips/s15_card.mp4', 75, sc.n - 75, z=2)        # f1254-1302
+    sc = Scene('s15', 1199, 1217, ground=NAVY)
+    sc.video('s15-ring', 'assets/clips/s15_ring.mp4', 0, sc.n, z=2)               # f1199-1216: mark, badge, name
+    return sc
+
+
+# ===================================================================== the user's own footage (l11-l29-v3)
+# The user's note: for these lines only, the exact part of their clip (its sound is our voice, t = VO - 32.333 s;
+# tools/prep6.py cuts each part to our frames). Their captions are in their pictures.
+def u11():
+    """L11 "At 21, Zuckerberg buys the whole thing for 2 billion dollars." (old f777-880)"""
+    sc = Scene('u11', 777, 881)
+    sc.video('u11-v', 'assets/clips/u11.mp4', 0, sc.n)
+    return sc
+
+
+def u13():
+    """L13 "Twenty-four, rich, a couple of Lambos, never work again." (old f936-1033)"""
+    sc = Scene('u13', 936, 1034)
+    sc.video('u13-v', 'assets/clips/u13.mp4', 0, sc.n)
+    return sc
+
+
+def u15():
+    """"after the sword from Lord of the Rings that was broken and forged again." (old f1217-1302)"""
+    sc = Scene('u15', 1217, 1303)
+    sc.video('u15-v', 'assets/clips/u15.mp4', 0, sc.n)
+    return sc
+
+
+def utail():
+    """"Silicon Valley hated it, but Palmer didn't care. He goes toe to toe with ... Northrop Grumman, Lockheed
+    Martin and Boeing. We beat all of them. Peter Thiel's Founders Fund backed the company and military contracts
+    started rolling in. And Zuckerberg? He came back to build military headsets with him." (new f1517 to the end)"""
+    sc = Scene('utail', timeline.TAIL_START, timeline.TOTAL)
+    sc.video('utail-v', 'assets/clips/utail.mp4', 0, sc.n)
     return sc
 
 
@@ -566,4 +505,4 @@ def s17():
     return sc
 
 
-SCENES = [s11, s12, s13, s14, s15, s16, s17]
+SCENES = [u11, s12, u13, s14, s14x, s14w, s15, u15, s16, s17, utail]

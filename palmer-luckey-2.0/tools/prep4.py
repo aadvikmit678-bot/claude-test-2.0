@@ -293,11 +293,16 @@ def zoom_frames(tex):
     return [z0, z1, z2]
 
 
-def mark_frames(tex):
+def mark_frames(tex=None):
+    """the mark's ten frames. v13 (the user: no fire): with tex None the ground is the device's navy from the
+    first frame, and the mark's own glow is the only light"""
     src = mark_src()
     col = diag_colour()
-    back = cv2.GaussianBlur(zoom_blur(np.clip(tex[5] * 1.12, 0, 255), 1.3, scale=4.2), (0, 0), 34)
-    back = grad_map(np.clip(back * 1.2, 0, 255), HEAT)
+    if tex is None:
+        back = np.zeros((H, W, 3), np.float32) + NAVY
+    else:
+        back = cv2.GaussianBlur(zoom_blur(np.clip(tex[5] * 1.12, 0, 255), 1.3, scale=4.2), (0, 0), 34)
+        back = grad_map(np.clip(back * 1.2, 0, 255), HEAT)
     out = []
     for k, (size, cy, sig, rgb, (gs, gg)) in enumerate(MARK):
         m = mark_layer(src, size, 960, cy, sig)
@@ -513,7 +518,8 @@ def place(m, anchor, k, rot, px, py, sigma=0.0):
 # where each word rests when the ring has pulled back (px from the frame's centre, as measured on the reference's
 # "wanted / PC / players / to / wait", ref f1270-1276): its head points at the centre
 RING = {
-    'anduril': dict(lines=['Anduril'], pos=(56, 139), size=72, rot=-22),
+    # v13 (the user: "Anduril" written normally, not sideways): level, centred under the badge, outside the turn
+    'anduril': dict(lines=['Anduril'], pos=(-2, 108), size=72, rot=0, level=True),
     'after': dict(lines=['after'], pos=(-285, 79), size=120, rot=66),
     'sword': dict(lines=['the sword'], pos=(-67, -358), size=130, rot=165),
     'from': dict(lines=['from'], pos=(470, -300), size=165, rot=-112),
@@ -522,14 +528,14 @@ RING = {
 }
 # film frame -> (letters shown on each line, how many of the last are out of focus)
 TYPED = {
-    'anduril': {1200: [(3, 1)], 1201: [(5, 2)], 1202: [(7, 2)], 1203: [(7, 0)]},
+    'anduril': {1203: [(3, 1)], 1204: [(5, 2)], 1205: [(7, 2)], 1206: [(7, 0)]},       # as it is said (f1201-1211)
     'after': {1217: [(5, 0)]},
     'sword': {1222: [(3, 0)], 1226: [(7, 3)], 1227: [(9, 2)], 1228: [(9, 0)]},
     'from': {1234: [(4, 0)]},
     'lotr': {1238: [(4, 0), (0, 0)], 1242: [(7, 2), (0, 0)], 1243: [(7, 0), (0, 0)], 1244: [(11, 3), (0, 0)],
              1245: [(11, 0), (0, 0)], 1247: [(11, 0), (3, 1)], 1248: [(11, 0), (5, 2)], 1249: [(11, 0), (5, 0)]},
 }
-ENTER = {'anduril': 1200, 'after': 1217, 'sword': 1222, 'from': 1234, 'lotr': 1238}
+ENTER = {'anduril': 1203, 'after': 1217, 'sword': 1222, 'from': 1234, 'lotr': 1238}
 E_SCALE_1 = [1.26, 1.15, 1.07, 1.02, 1.0]         # the first word rises toward the badge while it is typed (ref f1250-1254)
 E_SCALE = [1.45, 1.22, 1.10, 1.04, 1.0]           # a word arrives from outside the frame, toward its place
 E_BLUR = [10, 6, 3, 1.5, 0]
@@ -539,7 +545,7 @@ E_BLUR_F = [16, 12, 8, 5, 2.5, 1.0, 0]
 # its words arrive (ref f1252-1267, the badge's width there: 235, 230, 225, 218, 212, 202, 192, 181, 169, 157, 143,
 # 129, 124, 120, 115, 113 px against 110 at rest), holds again, and pulls back once more as it racks out of focus
 # (ref f1277-1281). Ours holds on the badge and its name until the next word is due, then makes the same move.
-PULL0 = 1214
+PULL0 = 1217                                       # v13: once the badge has formed (f1209-1216)
 PULL = [2.136, 2.09, 2.045, 1.98, 1.93, 1.836, 1.745, 1.645, 1.536, 1.427, 1.30, 1.173, 1.127, 1.09, 1.045, 1.027,
         1.01]
 RACK_PULL = {1249: 0.93, 1250: 0.85, 1251: 0.77, 1252: 0.70, 1253: 0.65}
@@ -571,14 +577,19 @@ def _interp(keys, f):
     return float(PchipInterpolator([k[0] for k in keys], [k[1] for k in keys])(f))
 
 
-def ring_frames(f0=1200, f1=1254):
+def ring_frames(f0=1217, f1=1254, bases=None):
+    """the ring's frames f0..f1-1; a frame in `bases` (film frame -> picture) is drawn over that picture instead
+    of the badge (the mark and the badge forming, under the typed name)"""
     out = []
     cache = {}
+    bases = bases or {}
     L = P3.lens_L(W, H, 0, 0)[..., None]
     for f in range(f0, f1):
         sg, rr = ring_scale(f), ring_turn(f)
         fr = np.zeros((H, W, 3), np.float32) + NAVY
         ba = 1.0 if f < 1244 else BADGE_FADE.get(f, 0.0)
+        if f in bases:
+            fr, ba = bases[f].astype(np.float32).copy(), 0.0
         if ba:
             g = np.zeros((H, W, 3), np.float32) + NAVY
             g = put_badge(g, B_REST * sg, 958, 538)
@@ -603,8 +614,11 @@ def ring_frames(f0=1200, f1=1254):
                 blur, alpha = max(blur, rb[f - RACK0]), ra[f - RACK0]
             k = sg * e
             px, py = w['pos'][0] * k, w['pos'][1] * k
-            px, py = 960 + cr * px - sr * py, 540 + sr * px + cr * py
-            rot = w['rot'] + rr
+            if w.get('level'):
+                px, py, rot = 960 + px, 540 + py, 0.0
+            else:
+                px, py = 960 + cr * px - sr * py, 540 + sr * px + cr * py
+                rot = w['rot'] + rr
             size = w['size']
             lay = np.zeros((H, W), np.float32)
             nl = len(w['lines'])
@@ -641,12 +655,14 @@ def ring_frames(f0=1200, f1=1254):
     return out
 
 
+MARK0 = 1199                            # v13: the mark comes on "Anduril" (said f1201-1211), 2 frames early
+
+
 def ring_clip(name='s15_ring'):
-    """film f1179-1253: the zoom through the fire, the mark, the badge and the ring"""
-    tex = fire_tex()
-    L = P3.lens_L(W, H, 0, 0)[..., None]
-    pre = [P3.lens_apply(f, L) for f in zoom_frames(tex) + mark_frames(tex) + form_frames()]
-    fr = pre + ring_frames()
+    """film f1199-1253: the mark, the badge and the ring (v13: no zoom through fire; the user: "don't do this
+    fire effect"), the name typed level under the mark as it is said"""
+    pre = mark_frames() + form_frames()
+    fr = ring_frames(MARK0, 1254, bases={MARK0 + i: p for i, p in enumerate(pre)})
     P3.write_rgb([np.clip(f, 0, 255).astype(np.uint8) for f in fr], os.path.join(CLIPS, name + '.mp4'))
     print('ring clip', name, len(fr), 'frames')
     return fr

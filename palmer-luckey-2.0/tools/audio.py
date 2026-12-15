@@ -14,53 +14,53 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 AUD = os.path.join(ROOT, 'assets', 'audio')
 WORK = os.path.join(ROOT, '..', 'palmer-src', 'work2', 'sfx')
 MUSIC = os.path.join(ROOT, '..', 'palmer-src', 'music', 'succession.mp3')
-FPS, TOTAL = 24, 1497
+sys.path.insert(0, HERE)
+import timeline  # noqa: E402
+FPS, TOTAL = 24, timeline.TOTAL
 DUR = TOTAL / FPS
 SR = 48000
 MUSIC_IN = 1.42           # the track's first boom lands on frame 0
 
-# (film frame, earshot bank id, align on 'onset' or 'peak', gain dB)
+# (film frame, earshot bank id, align on 'onset' or 'peak', gain dB[, 'new']): frames are the original voice's,
+# placed by tools/timeline.py; 'new' marks a frame already on the new timeline
 CUES = [
     (1, 'glitch/mid', 'onset', -20),             # the mosaic hook
     (26, 'reverse_swell/short', 'peak', -15),    # DANGEROUS lands
     (71, 'whoosh_fast/whip', 'peak', -18),       # strobe into "and"
-    (157, 'shutter/snap', 'onset', -22),         # the high-key frame
+    (110, 'glitch/data', 'onset', -24),          # the photo grid fills ("dressed like")
+    (120, 'shutter/snap', 'onset', -22),         # the rectangle flash into the beach
     (161, 'whoosh_fast/crisp', 'peak', -24),     # card 1 rises (the fast middle of the reference's rise)
     (182, 'whoosh_fast/crisp', 'peak', -24),     # card 2 slides in
     (197, 'whoosh_fast/crisp', 'peak', -24),     # card 3 pushes in
-    (283, 'whoosh_fast/whip', 'peak', -18),      # strobe into the user's montage
+    (231, 'glitch/mid', 'onset', -22),           # "Facebook" lands, glitched (ref "sold")
+    (283, 'whoosh_fast/whip', 'peak', -18),      # the flash into the user's montage
     (288, 'glitch/data', 'onset', -22),          # the montage's pixel-block reveal
     (359, 'cut_hit/punch', 'onset', -15),        # "dollars" lands
-    (436, 'shutter/dslr', 'onset', -18),         # the first iPhone picture comes out of the box
+    (426, 'shutter/dslr', 'onset', -18),         # the first iPhone picture comes out of the box
+    (446, 'glitch/crush', 'onset', -22),         # the negative frames before "money"
     (473, 'whoosh_big/jet', 'peak', -15),        # FIGHTER
     (485, 'glitch/burst', 'onset', -22),         # the dithered negative
-    (570, 'whoosh_big/thump_deep', 'onset', -13),  # the name: the one boom
-    (590, 'glitch/crush', 'onset', -21),         # the exit triplet
+    # ---- the user's VR video (new f533-748): its own picture, our cues on its events
+    (570, 'whoosh_big/thump_deep', 'onset', -13),  # the name: the one boom (the VR video's "Palmer")
+    (577, 'glitch/crush', 'onset', -21, 'new'),  # its cut to the wall of photos (its frame 110 at 60 fps)
     (674, 'cut_hit/sub', 'onset', -15),          # "sucks"
-    (676, 'whoosh_fast/crisp', 'peak', -21),     # the clones knocked away
-    (746, 'riser/dark', 'peak', -19),            # the dot builds the logo
-    (774, 'shutter/film', 'onset', -15),         # the closing flash
-    (774, 'cut_hit/sub', 'onset', -16),          # and the low hit under it
+    (746, 'riser/dark', 'peak', -19),            # "Oculus"
+    (749, 'cut_hit/sub', 'onset', -16, 'new'),   # the cut to "At 21"
     # ---- the second 30 s
-    (800, 'whoosh_fast/crisp', 'peak', -24),     # the card scrolls up into place
-    (842, 'cut_hit/punch', 'onset', -17),        # the giant "2" drops
     (883, 'glitch/data', 'onset', -22),          # the bar wipes, the line decodes
-    (936, 'whoosh_fast/whip', 'peak', -20),      # the stage shot arrives
     (1044, 'glitch/burst', 'onset', -21),        # INSTEAD goes negative
     (1132, 'glitch/data', 'onset', -22),         # the one-frame montage
     (1156, 'impact/blast', 'onset', -14),        # the strike
-    (1182, 'whoosh_big/jet', 'peak', -16),       # through the fire to the mark
-    (1199, 'riser/dark', 'peak', -20),           # the badge traces itself
-    (1254, 'shutter/snap', 'onset', -20),        # the card pops in
-    (1272, 'whoosh_fast/whip', 'peak', -19),     # and rushes back at the camera
-    (1297, 'cut_hit/punch', 'onset', -18),       # the photo becomes the shot: sparks
+    (1199, 'whoosh_big/jet', 'peak', -16),       # the mark lands, on "Anduril" (no fire before it)
+    (1216, 'riser/dark', 'peak', -20),           # the badge traces itself
     (1307, 'whoosh_fast/crisp', 'peak', -24),    # card 1 rises
     (1355, 'whoosh_fast/crisp', 'peak', -24),    # card 2 slides in
     (1398, 'whoosh_fast/crisp', 'peak', -24),    # card 3 pushes in
     (1418, 'whoosh_big/jet', 'peak', -19),       # Fury
     (1484, 'cut_hit/sub', 'onset', -18),         # "it."
+    # the user's own pictures for "At 21 ...", "24, rich ...", "after the sword ..." and the end carry no cues
 ]
-MUSIC_OUT = (922.5, 936.0)     # the music stops on "end" and comes back with the next line (ref: 37.8-38.65 s)
+MUSIC_OUT = (timeline.newf(922.5), timeline.newf(936.0))   # the music stops on "end" (ref: 37.8-38.65 s)
 
 
 def run(cmd):
@@ -86,7 +86,9 @@ def write_wav(path, a):
 def sfx():
     os.makedirs(WORK, exist_ok=True)
     out = np.zeros((int(DUR * SR) + SR, 2), np.float32)
-    for f, sid, align, gain in CUES:
+    for cue in CUES:
+        f0, sid, align, gain = cue[:4]
+        f = f0 if cue[4:] == ('new',) else timeline.newf(f0)
         wav = os.path.join(WORK, sid.replace('/', '_') + '.wav')
         if not os.path.exists(wav):
             run(['earshot', 'sfx', 'render', sid, '-o', wav])
@@ -107,9 +109,46 @@ def sfx():
     print('sfx', len(CUES), 'cues, peak', round(20 * np.log10(np.abs(out).max() + 1e-9), 1), 'dBFS')
 
 
+SPLICE_GAIN = 10 ** (-2.95 / 20)  # the user's clip runs 2.95 dB hotter than vo.mp3 where both are our voice
+
+
+def vo_edit(a):
+    """the voiceover with the v13 edits (tools/timeline.py): cuts, an inserted beat and the user's splice (Palmer's
+    own words from their l11-l29-v3, brought to the voice's level), each joint faded over 8 ms"""
+    fade = int(0.008 * SR)
+    out, pos = [], 0
+    for op in sorted(timeline.OPS, key=lambda o: o[1]):
+        kind, t0, n = op[:3]
+        i0 = int(round(t0 * SR))
+        seg = a[pos:i0].copy()
+        seg[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        out.append(seg)
+        if kind == 'cut':
+            pos = int(round((t0 + n) * SR))
+        elif kind == 'insert':
+            out.append(np.zeros((int(round(n * SR)), 2), np.float32))
+            pos = i0
+        else:                                                    # splice
+            src, c0 = timeline.SPLICE_SRC
+            clip = read_wav(os.path.join(ROOT, '..', 'palmer-src', 'user_v13', src))
+            piece = clip[int(round(c0 * SR)):int(round((c0 + op[3]) * SR))].copy() * SPLICE_GAIN
+            piece[:fade] *= np.linspace(0, 1, fade)[:, None]
+            piece[-fade:] *= np.linspace(1, 0, fade)[:, None]
+            out.append(piece)
+            pos = int(round((t0 + n) * SR))
+        nxt = a[pos:pos + fade].copy()
+        a[pos:pos + fade] = nxt * np.linspace(0, 1, fade)[:, None]
+    out.append(a[pos:])
+    return np.concatenate(out)
+
+
 def vo_norm():
-    """the voiceover as delivered is quiet (-26.6 LUFS): bring it to -16 LUFS, peaks under -1.5 dBTP"""
-    run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(AUD, 'vo.mp3'), '-af',
+    """the voiceover as delivered is quiet (-26.6 LUFS): edited (vo_edit), then brought to -16 LUFS, peaks under
+    -1.5 dBTP"""
+    a = vo_edit(read_wav(os.path.join(AUD, 'vo.mp3')))
+    tmp = os.path.join(WORK, '_vo_edit.wav')
+    write_wav(tmp, a)
+    run(['ffmpeg', '-v', 'error', '-y', '-i', tmp, '-af',
          'loudnorm=I=-16:TP=-1.5:LRA=11', '-ar', str(SR), '-ac', '2', '-c:a', 'pcm_s16le', os.path.join(AUD, 'vo.wav')])
 
 

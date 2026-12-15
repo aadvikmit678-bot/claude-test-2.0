@@ -209,3 +209,47 @@ Open Font License).
 Lamborghini photographs and the sword photograph: Wikimedia Commons, see `sources.txt` in the user's image folders
 (the sword photo by Bea.miau, CC0; the Lamborghini photos' authors are listed there). Stock fire and sparks: Mixkit
 and Pixabay, from the user's stock folders.
+
+## v13: the user's notes on v12, their own footage, the whole voiceover (79.6 s, 1910 frames)
+
+The voice is still the clock, edited in one table (`tools/timeline.py`) that places every scene and every effect:
+the pauses after "24." (9 frames) and "on earth?" (8) cut; the two pauses the user's VR video cuts ("Luckey." 0.27 s,
+"sucks," 0.16 s); a 2 s beat before "weapons" for the user's clip; and Palmer's own words from the user's
+l11-l29-v3 ("Northrop Grumman, Lockheed Martin and Boeing. We beat all of them.") spliced over "Lockheed, Boeing and
+Northrop Grumman. And guess what? He beats all of them." so their pictures stay in sync. Each user clip was matched
+to the voice sample-exactly; each is cut to our 24 fps frames by taking the source frame on screen at that moment.
+
+- S2 "and he walks into the Pentagon" stays; "dressed like" is the opening of the user's reel DgGB0i9znBM: a 3x3 grid
+  pulling back about its middle cell at the reel's own rate (1 -> 0.861 in 10 frames), nine Palmer photos in
+  Hawaiian shirts (GDC 2016, Web Summit 2018 twice, CES 2026 twice, Collision 2019 twice, DIB 2026, the official
+  portrait), each cell white, then negative, then the photo; "dressed" and "like" land as a bloom then sharp in a halo
+  fitted to the reel's "In 2018". Then the user's l01 rectangle flash (two teal frames, light panels), then their l01
+  frame at 0:05 made big: Palmer full length on the left (Steve Jurvetson's photo, CC BY 2.0, cut out), their floating
+  beach on the right, a warm pale ground with a 5.5 % grain, the words dark.
+- S3: "Flip-flops", "shorts", "Hawaiian / shirt" stand on their cards and ride with them; each leaves letter by letter
+  as the next card comes, cut by its card's edge, then is typed small into its card's corner (S16's device).
+- S4: "Facebook" lands the way the reference's "sold" does (ref f31-39: the stretched box and its glitch, the box, the
+  grey card, the grey frame, white, black with the logo, the logo falling away), beside Facebook's "f" so the word is
+  never on screen twice; the pages and the highlight as before, the right box 50 px from the highlight; as "24" comes,
+  black, and the line pulls back at the reference's own per-frame values (ref f70-79), its flash and its last frame.
+- S6: "kid" lands like the reference's "Leaker" in our type; the iPhones are four tight crops of the phones alone,
+  upright, no hands; "for pocket money" is the reference's "DMCA TAKEDOWNS" (the word at the top, dropped to the row,
+  money icons printing in, two negative frames, each word re-centring the row, the slow push, the ghost); the card and
+  the icons wiggle very slightly (the user's wiggle preset at 2.5-3 px).
+- S7 ends on "on earth" (its silhouette frame gone); S8-S10 are the user's palmer_vr_60fps_v6.
+- The user's l11-l29-v3, exactly, for "At 21 ... 2 billion dollars", "Twenty-four, rich, a couple of Lambos, never
+  work again", "after the sword ... broken and forged again" and the end ("Silicon Valley hated it ... military
+  headsets with him"). Where their next line's shot would begin inside our frames, their last frame is held.
+- S14: "of retiring to a beach" evenly spaced (as "Palmer takes his flip-flops"); after the montage (which now
+  dissolves into it) the user's palmer-anduril-color 6.067-8 s, the strike on "weapons", then a plain cut to that
+  clip's last 2 s until "Anduril" (no fire); the Anduril mark lands on the word, "Anduril" typed level under it.
+
+### Rebuilding it
+
+```
+python3 -I tools/prep6.py && python3 -I tools/prep7.py     # the user's clips cut to our frames; S2 and S6 pictures
+python3 -I tools/prep3.py && python3 -I tools/prep4.py      # (as before: the montage, the mark and the badge)
+python3 -I tools/audio.py && python3 -I tools/build.py
+```
+
+The user's clips (not in git) go in `palmer-src/user_v13/`.

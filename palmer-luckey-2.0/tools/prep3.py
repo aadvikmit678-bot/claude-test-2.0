@@ -485,12 +485,15 @@ def build_clip(name='s14_build'):
     big = cv2.resize(np.clip((big - lo) / (hi - lo), 0, 1) * 255, FULL, interpolation=cv2.INTER_CUBIC)
     d1, d2 = noise_bits(big, rng, 26, gain=1.0), noise_bits(big, rng, 26, gain=1.0)
     frames += [d1, d2]
-    # ---- the dissolve into the strike (ref f1383-1385)
-    strike = read_rgb(os.path.join(CLIPS, 's14_strike.mp4'))
-    for k, al in enumerate((0.62, 0.38, 0.16)):
-        frames.append(strike[k].astype(np.float32) * (1 - al) + d2 * al)
+    # ---- the dissolve into the next shot (ref f1383-1385). v13: the next shot is the user's clip (its fighter jet,
+    # tools/prep6.py), shown as it is: the lens is on the montage's part only
     L = lens_L(FULL[0], FULL[1], 0, 0)[..., None]
-    write_rgb([np.clip(lens_apply(f, L) + 0.5, 0, 255).astype(np.uint8) for f in frames], out)
+    frames = [lens_apply(f, L) for f in frames]
+    nxt = read_rgb(os.path.join(CLIPS, 's14x_user.mp4'))
+    d2l = frames[-1]
+    for k, al in enumerate((0.62, 0.38, 0.16)):
+        frames.append(nxt[k].astype(np.float32) * (1 - al) + d2l * al)
+    write_rgb([np.clip(f + 0.5, 0, 255).astype(np.uint8) for f in frames], out)
     print('build', name, len(frames), 'frames')
     return out
 

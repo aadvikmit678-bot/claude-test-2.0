@@ -22,7 +22,9 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 FPS = 24                         # the design grid (the reference's frame rate)
 RFPS = 24                        # the render rate: the reference's own (the user: the 60 fps version felt too fast)
 W, H = 1920, 1080
-TOTAL = 1497                     # 62.375 s (the first 30 s end at f777)
+sys.path.insert(0, HERE)
+import timeline  # noqa: E402
+TOTAL = timeline.TOTAL            # 1517 frames after the v13 edits to the voice (tools/timeline.py)
 BLACK, PAPER, YELLOW, CYAN = '#08090B', '#F0EFEB', '#EDCA17', '#1794C6'
 INK = '#F7F8F3'
 DARK = '#0b0c0e'
@@ -117,12 +119,14 @@ FONTS = """
 class Scene:
     def __init__(self, sid, f0, f1, ground=BLACK):
         self.sid, self.f0, self.f1, self.n = sid, f0, f1, f1 - f0
+        self.shift = timeline.SHIFT.get(sid, 0)           # new start = f0 + shift (tools/timeline.py)
         self.els, self.css, self.js = [], [], []
         self.ground = ground
         self.cam_children = {}
 
     def dur(self, lf, n):
         """a clip's duration; one that runs to the scene's end reaches half a frame past it (the host cuts it)"""
+        n = min(n, self.n - lf)
         return D(n + 0.5) if lf + n >= self.n else D(n)
 
     def lw(self, i, lead=2):
@@ -603,10 +607,10 @@ def index(scenes, audio=''):
     hosts = []
     for i, sc in enumerate(scenes):
         hosts.append(f'<div id="{sc.sid}" data-composition-id="{sc.sid}" '
-                     f'data-composition-src="compositions/{sc.sid}.html" data-start="{S(sc.f0)}" '
+                     f'data-composition-src="compositions/{sc.sid}.html" data-start="{S(sc.f0 + sc.shift)}" '
                      f'data-duration="{D(sc.n)}" data-track-index="0" data-track-kind="graphics" '
                      f'data-width="{W}" data-height="{H}"></div>')
-    total = max(sc.f1 for sc in scenes)
+    total = TOTAL
     return f"""<!doctype html>
 <html lang="en">
 <head>

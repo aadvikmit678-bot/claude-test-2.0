@@ -1,0 +1,24 @@
+<template>
+<style>
+
+@font-face{font-family:'HN Medium';src:url('assets/fonts/HelveticaNeue-Medium.otf') format('opentype');font-display:block}
+@font-face{font-family:'HN Bold';src:url('assets/fonts/HelveticaNeue-Bold.otf') format('opentype');font-display:block}
+@font-face{font-family:'HN Heavy';src:url('assets/fonts/HelveticaNeue-Heavy.otf') format('opentype');font-display:block}
+@font-face{font-family:'HN Black';src:url('assets/fonts/HelveticaNeue-Black.otf') format('opentype');font-display:block}
+@font-face{font-family:'Coolvetica';src:url('assets/fonts/Coolvetica-HvComp.otf') format('opentype');font-display:block}
+@font-face{font-family:'Instrument Serif';src:url('assets/fonts/InstrumentSerif-Regular.ttf') format('truetype');font-display:block}
+
+#root{position:absolute;inset:0;overflow:hidden;background:#08090B}
+#root *{box-sizing:border-box}
+
+</style>
+<div id="root" data-composition-id="u15" data-width="1920" data-height="1080">
+<video id="u15-v" class="clip" src="assets/clips/u15.mp4" data-start="-0.01042" data-duration="3.60417" data-media-start="0.00000" data-hf-media-start-basis="local" muted playsinline style="position:absolute;left:0px;top:0px;width:1920px;height:1080px;object-fit:cover;z-index:1;"></video>
+</div>
+<script>
+const tl = gsap.timeline({paused: true});
+
+window.__timelines = window.__timelines || {};
+window.__timelines["u15"] = tl;
+</script>
+</template>
