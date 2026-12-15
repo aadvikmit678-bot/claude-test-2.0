@@ -33,10 +33,10 @@ WORDS = json.load(open(os.path.join(HERE, 'words.json')))
 CAP_SIZE, CAP_LS, CAP_BASE = 78, -0.06, 568
 HERO_LS = -0.068
 # baseline below the top of a line-height:1 box, in em (measured in Chromium)
-BASEL = {'HN Medium': 0.76, 'HN Bold': 0.75, 'HN Heavy': 0.76, 'HN Black': 0.77, 'Coolvetica': 1.10}
+BASEL = {'HN Medium': 0.76, 'HN Bold': 0.75, 'HN Heavy': 0.76, 'HN Black': 0.77, 'Coolvetica': 1.10, 'HN Roman': 0.76}
 FONT_FILES = {'HN Medium': 'HelveticaNeue-Medium.otf', 'HN Bold': 'HelveticaNeue-Bold.otf',
               'HN Heavy': 'HelveticaNeue-Heavy.otf', 'HN Black': 'HelveticaNeue-Black.otf',
-              'Coolvetica': 'Coolvetica-HvComp.otf'}
+              'Coolvetica': 'Coolvetica-HvComp.otf', 'HN Roman': 'HelveticaNeue-Roman.otf'}
 
 # hero words: name -> (text, x of the box, baseline, size, family, tracking em, pixel block of the first frame)
 HEROES = {
@@ -108,6 +108,7 @@ HEROES['seventeen'] = ('17', round(960 - tw('17', 470, 'HN Medium', HERO_LS) / 2
 
 FONTS = """
 @font-face{font-family:'HN Medium';src:url('assets/fonts/HelveticaNeue-Medium.otf') format('opentype');font-display:block}
+@font-face{font-family:'HN Roman';src:url('assets/fonts/HelveticaNeue-Roman.otf') format('opentype');font-display:block}
 @font-face{font-family:'HN Bold';src:url('assets/fonts/HelveticaNeue-Bold.otf') format('opentype');font-display:block}
 @font-face{font-family:'HN Heavy';src:url('assets/fonts/HelveticaNeue-Heavy.otf') format('opentype');font-display:block}
 @font-face{font-family:'HN Black';src:url('assets/fonts/HelveticaNeue-Black.otf') format('opentype');font-display:block}
@@ -630,8 +631,6 @@ html,body{{margin:0;width:{W}px;height:{H}px;overflow:hidden;background:{BLACK}}
 {chr(10).join(hosts)}
 <audio id="vo" src="assets/audio/vo.wav" data-start="0" data-duration="{D(total)}" data-volume="1"
        data-track-index="1"></audio>
-<audio id="music" src="assets/audio/music.wav" data-start="0" data-duration="{D(total)}" data-volume="1"
-       data-track-index="2"></audio>
 <audio id="sfx" src="assets/audio/sfx.wav" data-start="0" data-duration="{D(total)}" data-volume="1"
        data-track-index="3"></audio>
 {audio}

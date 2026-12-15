@@ -1,10 +1,11 @@
-"""The sound: the user's Succession main title as the only music, ducked under the voiceover, and a sparse set of
-effects on picture events (the reference uses about one every 2-4 s, always on something seen).
+"""The voiceover. v14, the user: no music ("remove the background music ... just give it to me with the SFX"); the
+effects are real recordings placed by tools/sfx.py (assets/audio/sfx.wav).
 
     python3 -I tools/audio.py
 
-Writes assets/audio/music.wav (the bed, already ducked and faded) and assets/audio/sfx.wav (every effect placed on
-its frame). index.html plays vo.wav (the voiceover brought to -16 LUFS), music.wav and sfx.wav.
+Writes assets/audio/vo.wav: the voiceover with the timeline's edits (tools/timeline.py), brought to -16 LUFS.
+index.html plays vo.wav and sfx.wav. (Before v14 this also laid the Succession bed and an earshot bank of code-made
+effects; both are gone.)
 """
 import json, os, subprocess, sys
 import numpy as np
@@ -109,12 +110,23 @@ def sfx():
     print('sfx', len(CUES), 'cues, peak', round(20 * np.log10(np.abs(out).max() + 1e-9), 1), 'dBFS')
 
 
-SPLICE_GAIN = 10 ** (-2.95 / 20)  # the user's clip runs 2.95 dB hotter than vo.mp3 where both are our voice
+BITE_VOX = os.path.join(ROOT, '..', 'palmer-src', 'work2', 'v14', 'sep', 'htdemucs', 'orgn_0_9', 'vocals.wav')
+
+
+def speech_rms(x):
+    """the RMS of the speech in x (10 ms frames above -40 dBFS): to set a spliced voice to the narrator's level"""
+    m = x.mean(1)
+    n = len(m) // 480
+    f = m[:n * 480].reshape(n, 480)
+    r = np.sqrt((f * f).mean(1))
+    r = r[r > 10 ** (-40 / 20)]
+    return float(np.sqrt((r * r).mean())) if len(r) else 1.0
 
 
 def vo_edit(a):
-    """the voiceover with the v13 edits (tools/timeline.py): cuts, an inserted beat and the user's splice (Palmer's
-    own words from their l11-l29-v3, brought to the voice's level), each joint faded over 8 ms"""
+    """the voiceover with the v13/v14 edits (tools/timeline.py): cuts, an inserted beat and the splice (Palmer's
+    own words from the user's Origin Media video, its music taken out with demucs, set to the narrator's level),
+    each joint faded over 8 ms"""
     fade = int(0.008 * SR)
     out, pos = [], 0
     for op in sorted(timeline.OPS, key=lambda o: o[1]):
@@ -129,12 +141,13 @@ def vo_edit(a):
             out.append(np.zeros((int(round(n * SR)), 2), np.float32))
             pos = i0
         else:                                                    # splice
-            src, c0 = timeline.SPLICE_SRC
-            clip = read_wav(os.path.join(ROOT, '..', 'palmer-src', 'user_v13', src))
-            piece = clip[int(round(c0 * SR)):int(round((c0 + op[3]) * SR))].copy() * SPLICE_GAIN
-            piece[:fade] *= np.linspace(0, 1, fade)[:, None]
-            piece[-fade:] *= np.linspace(1, 0, fade)[:, None]
-            out.append(piece)
+            vox = read_wav(BITE_VOX)
+            g = speech_rms(a[int(62.5 * SR):int(66.5 * SR)]) / speech_rms(vox[int(0.86 * SR):int(8.28 * SR)])
+            for _, b0, b1 in timeline.BITE:
+                piece = vox[int(round(b0 * SR)):int(round(b1 * SR))].copy() * g
+                piece[:fade] *= np.linspace(0, 1, fade)[:, None]
+                piece[-fade:] *= np.linspace(1, 0, fade)[:, None]
+                out.append(piece)
             pos = int(round((t0 + n) * SR))
         nxt = a[pos:pos + fade].copy()
         a[pos:pos + fade] = nxt * np.linspace(0, 1, fade)[:, None]
@@ -199,16 +212,13 @@ def levels():
                            capture_output=True, text=True).stderr
         i = r.rfind('I:')
         return r[i:i + 20].split('\n')[0].strip()
-    for n in ('vo.wav', 'music.wav', 'sfx.wav'):
+    for n in ('vo.wav', 'sfx.wav'):
         print(n, lufs(['-i', os.path.join(AUD, n)]))
 
 
 if __name__ == '__main__':
-    os.makedirs(os.path.dirname(MUSIC), exist_ok=True)
-    if not os.path.exists(MUSIC):
-        raise SystemExit(f'put the Succession main title at {MUSIC}')
     os.makedirs(WORK, exist_ok=True)
     vo_norm()
-    music()
-    sfx()
+    if not os.path.exists(os.path.join(AUD, 'sfx.wav')):
+        write_wav(os.path.join(AUD, 'sfx.wav'), np.zeros((int(DUR * SR), 2), np.float32))   # until tools/sfx.py runs
     levels()

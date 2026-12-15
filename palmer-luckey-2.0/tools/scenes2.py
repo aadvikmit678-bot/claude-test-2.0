@@ -46,7 +46,7 @@ GRID_START = [0, 1, 2, 2, 3, 4, 5, 6, 7]     # a cell's white frame (then its ne
 # the l01 flash (its f84-91 at 30 fps, here at 24): light grey panels over the new frame, the first two tinted teal
 FLASH_RECTS = [(0, (90, 355, 650, 250), 1.0), (1, (90, 355, 650, 250), 1.0), (2, (292, 118, 210, 176), 0.72),
                (3, (1260, 805, 660, 235), 1.0), (5, (1495, 0, 425, 255), 1.0), (6, (1495, 0, 425, 255), 1.0)]
-P_X, P_Y = 150, 105                          # Palmer's cut-out (405 x 930): head at y 105, soles at 1035
+P_X, P_Y = 150, 105                          # Palmer (v14: TED, moving, prep7.walk): head at y 105, soles at 1035
 BEACH_BOX = (690, 585, 1130, 267)            # the floating beach, right of him, low
 
 
@@ -64,7 +64,12 @@ def s2():
     for i, st in enumerate(GRID_START):
         x, y, cw, ch = prep7.cell_box(i)
         for tag, a_, n_ in (('_w', st, 1), ('_n', st + 1, 1), ('', st + 2, b0 - g0 - st - 2)):
-            if n_ > 0:
+            if n_ <= 0:
+                continue
+            if tag == '' and i in prep7.VIDEO_CELLS:     # v14: a moving cell, from its third frame on
+                sc.video(f's2-c{i}', f'assets/clips/s2_cell_{i}.mp4', g0 + a_, n_, media_start=2 / FPS, z=1,
+                         cam='s2-grid', box=(x, y, cw, ch))
+            else:
                 sc.img(f's2-c{i}{tag.replace("_", "")}', f'assets/img/s2_cell_{i}{tag}.jpg', g0 + a_, n_, x=x, y=y,
                        w=cw, h=ch, z=1, cam='s2-grid')
     lines = ''.join(f'<div style="position:absolute;left:{gx - 1.5}px;top:{prep7.GY[0]}px;width:3px;'
@@ -93,7 +98,7 @@ def s2():
     sc.clip('s2-shadow', b0, n, f'<div style="position:absolute;left:{P_X + 202 - 250}px;top:{P_Y + 930 - 30}px;'
                                 f'width:500px;height:60px;border-radius:50%;background:radial-gradient(closest-side,'
                                 f'rgba(40,34,28,0.34),rgba(40,34,28,0.14) 60%,rgba(40,34,28,0))"></div>', z=12)
-    sc.img('s2-palmer', 'assets/img/s2_palmer.png', b0, n, x=P_X, y=P_Y, w=405, h=930, z=13)
+    sc.video('s2-palmer', 'assets/clips/s2_palmer_walk.webm', b0, n, z=13, box=prep7.WALK_BOX)   # v14: he moves
     bx, by, bw, bh = BEACH_BOX
     sc.img('s2-beach', 'assets/img/s2_beach_float.png', b0, n, x=bx, y=by, w=bw, h=bh, z=13)
     bstarts = [max(b0, sc.lw(i)) for i in (17, 18, 19, 20, 21)]          # he's headed to the beach
@@ -126,7 +131,7 @@ CARD_SRC = [  # clip, its B&W twin (or None), focus point in the source (px), wh
 
 
 def s3():
-    sc = Scene('s3', 158, 228)
+    sc = Scene('s3', 158, 222)                      # v14: 6 frames of the pause after "shirt." cut
     a_rise, a_two, a_three = 0, 13, 34
     w2 = (CARD_R - CARD_L - 30) / 2
     w3 = (CARD_R - CARD_L - 2 * 26) / 3
@@ -145,7 +150,7 @@ def s3():
         rise = (1 - p1) * (1080 - CARD_TOP)
         return rise, [(CARD_L, r1), (l2, r2), (l3, r3)]
     starts = [a_rise, a_two, a_three]
-    lens = [70 - a for a in starts]
+    lens = [sc.n - a for a in starts]
     for k, (clip, bw, (fx, fy), grey) in enumerate(CARD_SRC):
         sw, sh = (960, 1200) if clip == 's3_shirt' else (1920, 1080)
         maxw = CARD_R - CARD_L if k == 0 else w2 if k == 1 else w3
@@ -175,7 +180,7 @@ def s3():
                 dx = r - (x_base + cw)
             dx = min(max(dx, r - x_base - cw), l - x_base)
             return {'clipPath': inset, 'y': round(rise, 1) if k == 0 else 0}, round(dx, 1)
-        for x, t in sc.ticks(starts[k], 70):
+        for x, t in sc.ticks(starts[k], sc.n):
             props, dx = frame(x)
             sc.set_at(f'#s3-c{k}', t, props)
             sc.set_at(f'#s3-m{k}', t, {'x': dx})
@@ -203,8 +208,8 @@ def s3():
         x0 = cxk - tw(txt, size, ls=-0.04) / 2
         html, _ = letters_html(f's3-f{j}-', txt, x0, base, size, -0.04)
         eid = f's3-fig{j}'
-        sc.clip(eid, lf0, 70 - lf0, html, z=40)
-        for lf in range(lf0, 70):
+        sc.clip(eid, lf0, sc.n - lf0, html, z=40)
+        for lf in range(lf0, sc.n):
             rise, cs = edges(lf)
             l, r = cs[k]
             dx = l - l_s
@@ -228,12 +233,12 @@ def s3():
         inner = ''.join(f'<div id="{eid}-s{i}" style="position:absolute;left:{x:.1f}px;top:{CARD_TOP + 76 - 0.76 * 32:.1f}px;'
                         f'font:32px/1 \'HN Medium\';letter-spacing:-0.03em;color:rgba(247,248,243,0.9);white-space:nowrap;'
                         f'opacity:0">{t}</div>' for i, t in enumerate(steps))
-        sc.clip(eid, a, 70 - a, inner, z=42)
+        sc.clip(eid, a, sc.n - a, inner, z=42)
         for i in range(len(steps)):
             sc.set(f'#{eid}-s{i}', a + i, {'opacity': 1})
             if i:
                 sc.set(f'#{eid}-s{i - 1}', a + i, {'opacity': 0})
-        for lf in range(a, 70):
+        for lf in range(a, sc.n):
             sc.set(f'#{eid}-in', lf, {'x': round(edges(lf)[1][k][1] - r_a, 1)})
     return sc
 
@@ -364,9 +369,8 @@ def s4():
     sc.steps('#s4-rb0-in', lh, [{'x': W - rx - 55}, {'x': 300}, {'x': 90}, {'x': 18}, {'x': 0}])
 
     # ---- f262-275 (ref f70-79): as "24" comes, black; the three words where they sat on the pages, white; the line
-    # pulls back about "fired" while the small words close in, one value a frame at the reference's own; it holds
-    # four frames on its last move (ours is a longer word), then the reference's flash (white, the type black) and
-    # its last frame
+    # pulls back about "fired" while the small words close in (v14: smoothly, from this first black frame), then the
+    # reference's flash (white, the type black) and its last frame
     d0 = p_end
     l_l, l_r = (int(v) for v in ink('Facebook', 90, 'HN Medium', -0.05)[:2])
     r_l, r_r = (int(v) for v in ink('him at 24', 90, 'HN Medium', -0.05)[:2])
@@ -383,11 +387,16 @@ def s4():
            + span('s4-dr', 'him at 24', tx_r, lab_base - 0.76 * 90, 90))
     sc.solid('s4-dblack', d0, 14, BLACK, z=50)
     sc.clip('s4-dev', d0, 14, dev, z=55, inner_style=f'transform-origin:{cx:.1f}px {cy:.1f}px')
-    keys = list(range(8)) + [7, 7, 7, 7, 8, 9]
-    for i, k in enumerate(keys):
-        s_ = DEV_SCALE[k]
-        gl, gr = gl0 * DEV_GAP_L[k], gr0 * DEV_GAP_R[k]
-        sc.set('#s4-dev-in', d0 + i, {'scale': s_})
+    # v14, the user: the pull-back starts on the first black frame, and the small words close in smoothly (the
+    # reference's jump at its f76 read as abrupt): one eased move over twelve frames from the reference's first
+    # values to its last, then its flash and its last frame
+    for i in range(14):
+        p_ = min((i + 1) / 12, 1.0)
+        e = 1 - (1 - p_) ** 2.2                      # quick at first, settling into place
+        s_ = 1 + (DEV_SCALE[-1] - 1) * e
+        gl = gl0 * (1 + (DEV_GAP_L[-1] - 1) * e)
+        gr = gr0 * (1 + (DEV_GAP_R[-1] - 1) * e)
+        sc.set('#s4-dev-in', d0 + i, {'scale': round(s_, 5)})
         sc.set('#s4-dev .s4-dl', d0 + i, {'x': round(gl0 - gl / s_, 2)})
         sc.set('#s4-dev .s4-dr', d0 + i, {'x': round(-(gr0 - gr / s_), 2)})
     sc.solid('s4-flash', d0 + 12, 1, '#f3f3ee', z=52)
@@ -484,11 +493,12 @@ def wiggle(sc, sel, lf0, lf1, seed, amp=3.0):
 
 KID_SZ = 104                      # "kid" at rest: the reference's "Leaker" stands 1.35x the row's words
 DM_SZ, DM_GAP = 96, 120           # "for pocket money": the reference's "DMCA TAKEDOWNS" (cap about 75 px)
-DM_TOP, DM_ROW = 309, 850         # its baselines: the first word at the top (ref "DMCA" f784), then the row (f786+)
-# the money icons print in one after another (grey blocks, then the 1-bit picture), at the reference's places
+DM_TOP, DM_ROW = 309, 628         # its baselines: the first word at the top (ref "DMCA" f784), then the row (f786+);
+                                  # v14: the row in the box the user drew, left of the iPhone card (x 100-1120)
+# the money icons print in one after another (grey blocks, then the 1-bit picture), around the row, clear of the card
 DM_ICONS = [  # (picture, x, y, scale, lf it starts printing)
-    ('bill', 840, 440, 1.0, 50), ('coin', 270, 170, 1.5, 52), ('bill', 1560, 360, 1.0, 54), ('coin', 330, 930, 1.5, 56),
-    ('coin', 1290, -40, 1.5, 62)]
+    ('bill', 640, 360, 1.0, 50), ('coin', 170, 150, 1.5, 52), ('bill', 800, 790, 1.0, 54), ('coin', 230, 820, 1.5, 56),
+    ('coin', 960, -40, 1.5, 62)]
 DM_PUSH = {**{63 + i: 1 + 0.0045 * i for i in range(9)}, 72: 1.10, 73: 1.10}    # ref f799-811: the slow push, a step
 
 
@@ -529,7 +539,8 @@ def s6():
 
     # "iPhones": the selection box snaps onto the word, then grows big on twos into the card, on black; inside it
     # the iPhones (the user: zoomed in on the phone, no hands, lined up, only iPhones), a new one every 2 frames;
-    # the card and its box wiggle very slightly
+    # v14, the user: the card carries on through "for pocket money" on the right (as it did before), a new iPhone
+    # every 4 frames there, its handles dark on the paper; the card and its box wiggle very slightly
     L2 = cap_line(sc, 's6-b', [46, 47, 48], sc.lw(49), z=45)
     xi, wi_, li = L2[48]
     selbox(sc, 's6-sel0', li, 2, xi - 18, 494, wi_ + 36, 98, z=40)
@@ -546,18 +557,26 @@ def s6():
     sc.camera('s6-cardw', z=20)
     for k, p in enumerate(grow):
         f = g0 + 2 * k
-        n = 2 if k < len(grow) - 1 else lp - f
-        selbox(sc, f's6-sg{k}', f, n, *gbox(p), z=2, cam='s6-cardw')
+        last = k == len(grow) - 1
+        if not last:
+            selbox(sc, f's6-sg{k}', f, 2, *gbox(p), z=2, cam='s6-cardw')
+        else:
+            selbox(sc, f's6-sg{k}', f, lp - f, *gbox(p), z=2, cam='s6-cardw')
+            selbox(sc, f's6-sgk', lp, sc.n - lp, *gbox(p), z=2, color=DARK, cam='s6-cardw')
+    flips = [(g0 + 2 * k, k) for k in range(4)] + [(lp + 4 * j, (4 + j) % 6) for j in range((sc.n - lp + 3) // 4)]
     cards = ''.join(f'<img class="s6-c" id="s6-c{k}" src="assets/img/s6_ip_{k}.jpg" style="position:absolute;'
-                    f'left:{fx:.0f}px;top:{fy}px;width:{fw}px;height:{fh}px;opacity:0">' for k in range(4))
-    sc.clip('s6-card', g0, lp - g0, cards, z=1, cam='s6-cardw')
+                    f'left:{fx:.0f}px;top:{fy}px;width:{fw}px;height:{fh}px;opacity:0">' for k in range(6))
+    sc.clip('s6-card', g0, sc.n - g0, cards, z=1, cam='s6-cardw')
     for k, p in enumerate(grow):                      # the window grows with the square, on twos
         bx, by, bw, bh = gbox(p)
         sc.set('#s6-card-in', g0 + 2 * k, {'clipPath': f'inset({by:.1f}px {W - bx - bw:.1f}px {H - by - bh:.1f}px '
                                                         f'{bx:.1f}px)'})
-        sc.set('#s6-card .s6-c', g0 + 2 * k, {'opacity': 0})
-        sc.set(f'#s6-c{k}', g0 + 2 * k, {'opacity': 1})
-    wiggle(sc, '#s6-cardw', g0, lp, seed=61)
+    for f, k in flips:
+        if f < sc.n:
+            sc.set('#s6-card .s6-c', f, {'opacity': 0})
+            sc.set(f'#s6-c{k}', f, {'opacity': 1})
+    wiggle(sc, '#s6-cardw', g0, sc.n, seed=61)
+    DM_LEFT = (fx - 40) / 2                            # the words' line, centred in the paper left of the card
 
     # "for pocket money": the reference's "DMCA TAKEDOWNS" (ref f784-811). Paper; the first word at the top, then
     # dropped to the row; money icons printing in one after another (grey blocks, then the picture); two frames of
@@ -565,7 +584,7 @@ def s6():
     # the words above them. The icons wiggle very slightly.
     sc.clip('s6-paper', lp, sc.n - lp, '', z=15, style='background:radial-gradient(ellipse 80% 85% at 50% 50%,'
                                                        '#f1efea 0%,#ebe8e2 60%,#dcd8d1 100%)')
-    sc.camera('s6-dm', z=16, origin='960px 540px')
+    sc.camera('s6-dm', z=16, origin=f'{DM_LEFT:.0f}px 560px')
     for k, (pic, x, y, s_, lf0) in enumerate(DM_ICONS):
         w0, h0 = (240, 132) if pic == 'bill' else (120, 108)
         w_, h_ = round(w0 * s_), round(h0 * s_)
@@ -582,7 +601,7 @@ def s6():
 
     def row(n_):                                      # the first n_ words centred as a row
         tot = sum(ws[:n_]) + DM_GAP * (n_ - 1)
-        xs, x = [], 960 - tot / 2
+        xs, x = [], DM_LEFT - tot / 2
         for w in ws[:n_]:
             xs.append(round(x, 1))
             x += w + DM_GAP
@@ -600,7 +619,8 @@ def s6():
     ghost = ''.join(f'<div style="position:absolute;left:{x:.1f}px;top:{DM_ROW - 58 - BASEL["HN Medium"] * DM_SZ:.1f}px;'
                     f'font:{DM_SZ}px/1 \'HN Medium\';letter-spacing:{CAP_LS}em;color:#a9a6a0;white-space:nowrap">{t}</div>'
                     for t, x in zip(words, row(3)))
-    sc.clip('s6-ghost', 72, 2, ghost, z=3, cam='s6-dm', inner_style='transform-origin:960px 790px;transform:scale(1.12)')
+    sc.clip('s6-ghost', 72, 2, ghost, z=3, cam='s6-dm',
+            inner_style=f'transform-origin:{DM_LEFT:.0f}px {DM_ROW - 60}px;transform:scale(1.12)')
     return sc
 
 

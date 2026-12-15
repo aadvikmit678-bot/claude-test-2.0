@@ -14,6 +14,7 @@ blur, as measured on the reference's scroll at 351 px a frame).
 import json, math, os
 
 import timeline
+import prep8                       # u13: the rebuilt car and boat, and the frames their words came in
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -128,7 +129,7 @@ def grad_css(grad, mult=(1, 1, 1)):
 
 
 def s12():
-    sc = Scene('s12', 881, 936, ground=GROUND_D)
+    sc = Scene('s12', 881, 928, ground=GROUND_D)     # v14: 8 frames of the pause after "end." cut
     n = sc.n
     meta = json.load(open(os.path.join(WORK, 's12_decode.json')))
     pad = meta['pad']
@@ -221,46 +222,60 @@ def j_run(sc, prefix, items, until, x0, x1, z=20):
     return gap
 
 
+def centre_line(sc, prefix, items, until, size=J_SZ, ls=J_LS, base=J_BASE, z=20, cam=None):
+    """v14, the user: a line "all of it together, written at the centre". The words sit at their places in the
+    finished line (one space apart, the line centred on the frame) and each comes in as it is said.
+    items = [(text, lf)]."""
+    sp = pil_font('HN Medium', size).getlength(' ')
+    ws = [tw(t, size, 'HN Medium', ls) for t, _ in items]
+    x = 960 - (sum(ws) + sp * (len(ws) - 1)) / 2
+    for k, ((t, lf), w) in enumerate(zip(items, ws)):
+        lens_text(sc, f'{prefix}{k}', lf, until - lf, t, round(x), base, size=size, ls=ls, z=z, cam=cam)
+        x += w + sp
+
+
 def s14():
-    sc = Scene('s14', 1034, 1153, ground=GROUND_E)
+    sc = Scene('s14', 1034, 1132, ground=GROUND_E)
     lw = lambda f: f - sc.f0
     # ---- INSTEAD (f1034-1046)
     sc.video('s14-word', 'assets/clips/s14_instead.mp4', 0, 13, z=2)
-    # ---- "of retiring to a beach" (f1047-1077): the user: the gaps were too wide and "to a" too tight; the words
-    # now sit evenly, as "Palmer takes his flip-flops" does (left at 248, about 140 px apart)
+    # ---- "of retiring to a beach" (f1047-1077): v14, the user: all of it together, written at the centre
     a, b = lw(1047), lw(1078)
     sc.video('s14-beach', 'assets/clips/s14_beach_lens.mp4', a, b - a, z=2)
-    j_run(sc, 's14-b', [('of', a), ('retiring', a), ('to', lw(1057)), ('a', lw(1061)), ('beach', lw(1063))], b,
-          J_X[0], P_RIGHT)
+    centre_line(sc, 's14-b', [('of', a), ('retiring', a), ('to', lw(1057)), ('a', lw(1061)), ('beach', lw(1063))], b)
     # ---- "Palmer takes his flip-flops" (f1078-1108)
     a, b = lw(1078), lw(1109)
     sc.video('s14-palmer', 'assets/clips/s14_palmer_lens.mp4', a, b - a, z=2)
     j_run(sc, 's14-p', [('Palmer', a), ('takes', lw(1086)), ('his', lw(1092)), ('flip-flops', lw(1095))], b, J_X[0], P_RIGHT)
-    # ---- "into the Pentagon" (f1109-1131)
-    a, b = lw(1109), lw(1132)
+    # ---- "into the Pentagon" (f1109-1131); "and starts building" is the user's clip now (s14x)
+    a, b = lw(1109), sc.n
     sc.video('s14-pent', 'assets/clips/s14_pent_lens.mp4', a, b - a, z=2)
     j_line(sc, 's14-i', [('into', a, J_X[0]), ('the', lw(1113), J_X[1]), ('Pentagon', lw(1117), None)], b)
-    # ---- "and starts building": the montage, the dither and the dissolve into the user's clip (f1132-1152)
-    a, b = lw(1132), lw(1153)
-    sc.video('s14-build', 'assets/clips/s14_build.mp4', a, b - a, z=2)
     return sc
 
 
 def s14x():
-    """the user's palmer-anduril-color from the fighter jet (6.067 s) to the 8 s mark (the PULSAR box), untouched,
-    before "weapons" (new f1125-1172: the voice waits 2 s for it, tools/timeline.py)"""
+    """"and starts building": the user's palmer-anduril-color from the fighter jet (6.067 s) to the 8 s mark (the
+    PULSAR box), untouched, in place of our montage (v14, the user: "replace this B-roll ... with the one you have
+    attached next"); the voice waits 27 frames for it before "weapons" (tools/timeline.py). Its words at the centre."""
     sc = Scene('s14x', timeline.X_START, timeline.X_START + 48)
     sc.video('s14x-v', 'assets/clips/s14x_user.mp4', 0, sc.n)
+    lw = lambda f: f - 1132                           # its first frame is old f1132 (no edit inside it)
+    centre_line(sc, 's14x-w', [('and', lw(1134) - 2), ('starts', lw(1137) - 2), ('building', lw(1145) - 2)], sc.n)
     return sc
 
 
 def s14w():
     """"weapons" on the strike (f1153-1169, as in v12: the user called it perfect), then a plain cut to the last
-    2 s of the user's clip, until "Anduril" (f1170-1198). No fire."""
+    2 s of the user's clip, until "Anduril" (f1170-1198), with its words, "He names the company" (v14, the user:
+    "Where are captions here?"). No fire."""
     sc = Scene('s14w', 1153, 1199, ground=GROUND_E)
     sc.video('s14-strike', 'assets/clips/s14_strike_lens.mp4', 0, 17, media_start=3 / FPS, z=2)
     hero_word(sc, 's14-weapons', 0, 17, 'weapons')
     sc.video('s14w-after', 'assets/clips/s14w_after.mp4', 17, sc.n - 17, z=2)
+    lw = lambda f: f - sc.f0
+    centre_line(sc, 's14w-w', [('He', lw(1177) - 2), ('names', lw(1180) - 2), ('the', lw(1185) - 2),
+                               ('company', lw(1188) - 2)], sc.n)
     return sc
 
 
@@ -288,16 +303,47 @@ def u11():
     return sc
 
 
+# Their caption style (measured on their frames 283-318): Helvetica Neue Roman 125 px, no tracking, light grey
+# (222, 222, 223) with a soft white glow; a word comes in with one frame of bloom (white, its glow blown out to
+# ~150 px), then holds its glow unchanged. The glows are sums of blurred copies fitted to their glow's falloff.
+U_FONT, U_SZ, U_BASE = 'HN Roman', 125, 586
+U_GLOW = ('0 0 3px rgba(255,255,255,.5),0 0 8px rgba(255,255,255,.23),0 0 72px rgba(255,255,255,.37),'
+          '0 0 140px rgba(255,255,255,.59),0 0 140px rgba(255,255,255,.59)')
+U_BLOOM = ('0 0 3px rgba(255,255,255,.4),0 0 12px rgba(255,255,255,.6),0 0 16px rgba(255,255,255,.5),'
+           '0 0 24px rgba(255,255,255,.5),'
+           '0 0 40px rgba(255,255,255,.6),0 0 72px rgba(255,255,255,.7),'
+           + ','.join(['0 0 140px rgba(255,255,255,.96)'] * 4))
+
+
+def their_line(sc, prefix, items, until):
+    """v14, the user: their words "written together at the center", in their own caption style. Each word at its
+    place in the finished line (one space apart, the line centred), coming in on the frame theirs did.
+    items = [(text, lf)]."""
+    sp = pil_font(U_FONT, U_SZ).getlength(' ')
+    ws = [tw(t, U_SZ, U_FONT, 0) for t, _ in items]
+    x = 960 - (sum(ws) + sp * (len(ws) - 1)) / 2
+    for k, ((t, lf), w) in enumerate(zip(items, ws)):
+        sc.text(f'{prefix}{k}b', lf, 1, t, round(x), base=U_BASE, size=U_SZ, font=U_FONT, ls=0, color='#ffffff',
+                z=31, style=f'text-shadow:{U_BLOOM}')
+        sc.text(f'{prefix}{k}', lf + 1, until - lf - 1, t, round(x), base=U_BASE, size=U_SZ, font=U_FONT, ls=0,
+                color='rgb(222,222,223)', z=30, style=f'text-shadow:{U_GLOW}')
+        x += w + sp
+
+
 def u13():
-    """L13 "Twenty-four, rich, a couple of Lambos, never work again." (old f936-1033)"""
+    """L13 "Twenty-four, rich, a couple of Lambos, never work again." (old f936-1033). v14: their frames to the
+    negative flash, then the car and the boat rebuilt clean from The Circuit in their look (tools/prep8.py), so
+    "never work again" is written together at the centre (the user's note), on the frames their words came in."""
     sc = Scene('u13', 936, 1034)
     sc.video('u13-v', 'assets/clips/u13.mp4', 0, sc.n)
+    e = prep8.entries()
+    their_line(sc, 'u13-w', [('never', e['never']), ('work', e['work']), ('again', e['again'])], sc.n)
     return sc
 
 
 def u15():
     """"after the sword from Lord of the Rings that was broken and forged again." (old f1217-1302)"""
-    sc = Scene('u15', 1217, 1303)
+    sc = Scene('u15', 1217, 1296)                    # v14: no held frame, the pause after "again." cut
     sc.video('u15-v', 'assets/clips/u15.mp4', 0, sc.n)
     return sc
 

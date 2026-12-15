@@ -253,3 +253,61 @@ python3 -I tools/audio.py && python3 -I tools/build.py
 ```
 
 The user's clips (not in git) go in `palmer-src/user_v13/`.
+
+## v14: the user's Frame.io notes on v13, no music, real cinematic effects (78.75 s, 1890 frames)
+
+Timing (`tools/timeline.py`, one table as before): 6 frames of the pause after "shirt." and 8 after "end." cut; 27
+frames before "weapons" for the user's anduril clip in place of our BUILD montage; 7 after "again." cut, with no held
+frame; and the bite after "toe to toe" is now Palmer's own words from their Origin Media video (orgn.media, 0-60 s):
+"Northrop Grumman, Lockheed Martin, and Boeing." + "And guess what? We beat all of them.", its music taken out with
+demucs (vocals stem), set to the narrator's speech level. The VR video is the user's v7 (the photo flips at 1.9-3.0 s
+held longer; same length and timing as v6).
+
+- S2 grid: the five cells the user marked (top left, top middle, middle right, bottom middle, bottom right) repeated
+  shirts; they are moving clips now, each a different shirt: The Circuit's white bird print (95.6 s), the blue and gold
+  tropical print at Anduril (jakepaul 120.5 s), the olive leaf print at the Moonshots mic (billionaires 201.0 s), the
+  lime shirt at a bar (zuck_fired 31.0 s), the pink 80s print with 60 Minutes (min60_auto 282.0 s); crops keep the
+  channels' marks out (`tools/prep7.py`, `VIDEO_CELLS`).
+- S2 beach: Palmer moves: TED's stage-left wide shot (637.33 s on, the figure in the user's own l01), cut out with
+  HyperFrames remove-background, in profile facing the floating beach, his weight shifting; the blue-lit audience his
+  matte took in behind his hip (first 8 frames) keyed out against the next clean frames (`prep7.walk`).
+- S4: from its first black frame the devices pull back smoothly (12 frames, ease-out) instead of the stepped loop.
+- S6: the broken-iPhones card stays on the right through "for pocket money"; the words sit in the left box.
+- u13 "never work again", together at the centre: their car and boat shots (The Circuit 218 s and 1445 s) rebuilt
+  clean from the source, frame for frame, in their look (`tools/prep8.py`): their zoom (1920/1760 about the top
+  left), their grade (a cubic per shot), their grain (mono, fixed per source frame) and their halftone screen (a square
+  lattice, period 2.509 px at 22.5 degrees, fixed to the frame, strongest in the mid-tones; phase coherence 0.999),
+  their negative flash; the words in their caption style (Helvetica Neue Roman 125 px, one bloom frame, then a soft
+  glow; both fitted to their glow's falloff), on the frames their words came in.
+- S14 "of retiring to a beach", s14x "and starts building", s14w "He names the company": centred lines.
+
+### Sound (no music)
+
+The user: "remove the background music ... just give it to me with the SFX", cinematic, "clicks, flashes, ticks,
+keyboard typing, risers", nothing sprayed on, levels set against the voice. Real recordings only, placed with Real SFX
+(`tools/sfx_events.py` the events, `tools/sfx.py` the pipeline): one quiet keystroke as each caption word appears (a
+single keyboard, the pack's v1 typing recordings sliced), soft ticks on the user's glowing words, logos and name tags
+(text flickers, scan flickers, earshot key ticks), camera flashes on flash and negative frames, short whooshes on scene
+changes, risers into the big turns (the VR reveal, "dollars", "Oculus", the strike, "We beat all of them"), deep hits
+on the hero words, drops in the pauses; none on the name in their VR video (their note on v13). Sources: the user's SFX
+pack (Drive), five CC0 recordings from Openverse (Freesound: AudioPapkin, Reg1n0ld, Rizzard, yottasounds; the list is
+`palmer-src/work2/v14/sfx/openverse/CREDITS.json`) and three earshot sounds made from its public-domain recordings
+(a key tick, a breath riser, a title thump). earshot also ranked the pack's folders by how they sound; each kind takes
+its top files in turn. Ducked under the voice (Real SFX voice-safe, normal); the hits and drops under speech start at
+180 Hz, the open, the VR reveal and the drops in pauses keep their sub. Effects -24 LUFS against the voice's -16.3;
+critique (round 8): hook 10, sync 10 (66/66 on their frames), coverage 9.7, pacing 9.3, hierarchy 10, balance 10,
+speech 8.5, audibility 7.7, mono 10; variety and low end score low by their own definitions (every "Impact (n)" of the
+pack is one family; the low-end check reads the un-ducked track and flags the hits kept full on purpose).
+
+A second render keeps v13's effects only (`tools/sfx.py --old`: the earshot bank cues on this cut, without the boom on
+the name), no music, no new effects: `assets/audio/sfx_v13.wav`.
+
+### Rebuilding it
+
+```
+python3 -I tools/prep6.py && python3 -I tools/prep7.py && python3 -I tools/prep8.py   # clips, S2 cells and walk, u13
+python3 -I tools/audio.py && python3 -I tools/build.py                                 # the voice, the page
+npx hyperframes render --quality draft -o renders/draft.mp4 && python3 -I tools/sfx.py renders/draft.mp4
+```
+
+New sources (not in git): `palmer-src/user_v14/` (orgn_media_0-60s.mp4, palmer_vr_60fps_v7.mp4, the SFX pack).

@@ -5,7 +5,7 @@
 Each output frame k is the source frame on screen at its moment (floor of the source time), taken straight from the
 source's own frames with ffmpeg's select filter: no resampling, no blend, the colours untouched (yuv in, yuv out).
 
-- svr_user.mp4      the user's palmer_vr_60fps_v6 ("His name is Palmer Luckey ... Oculus Rift"), new f533-748 (216
+- svr_user.mp4      the user's palmer_vr_60fps_v7 (v14; v6 before) ("His name is Palmer Luckey ... Oculus Rift"), new f533-748 (216
                     frames). Its sound is our voiceover with the pauses after "Luckey." and "sucks," cut; the timeline
                     makes the same cuts, so its t = 0 lands on new frame 533 exactly. Its last frame is held 2 frames.
 - s14x_user.mp4     the user's palmer-anduril-color from the fighter jet (6.067 s, its frame 182) to the 8 s mark
@@ -29,19 +29,24 @@ sys.path.insert(0, HERE)
 import prep as P  # noqa: E402
 
 USER = os.path.join(P.SRC, 'user_v13')
-VR = os.path.join(USER, 'palmer_vr_60fps_v6.mp4')            # 1920x1080, 60 fps, 534 frames, untagged (bt709)
+VR = os.path.join(P.SRC, 'user_v14', 'palmer_vr_60fps_v7.mp4')   # v14: the user's v7 (photo flips held longer at
+#                                                             1.9-3.0 s; else as v6): 1920x1080, 60 fps, 534 frames, bt709
 AC = os.path.join(USER, 'palmer-anduril-color.mp4')          # 1920x1080, 30 fps, 391 frames, bt709
 L11 = os.path.join(USER, 'l11-l29-v3.mp4')                   # 1920x1080, 30 fps, 1393 frames, bt709
+ORGN = os.path.join(P.SRC, 'user_v14', 'orgn_media_0-60s.mp4')   # 1916x1078, 30 fps: Palmer's own words (v14)
 CLIPS = P.CLIPS
 FPS = 24
 
 
-def pick(src, frames, out, hold=0):
+def pick(src, frames, out, hold=0, scale=None):
     """out = the source's frames `frames` (indices), one per 24 fps frame, then the last one held `hold` more"""
     if os.path.exists(out) and not P.FORCE:
         return out
     sel = '+'.join(f'eq(n\\,{n})' for n in sorted(set(frames)))
     vf = f"select='{sel}',setpts=N/({FPS}*TB)"
+    if scale:
+        vf += f',scale={scale[0]}:{scale[1]}:flags=lanczos'
+
     if hold:
         vf += f',tpad=stop_mode=clone:stop={hold}'
     vf += ',format=yuv420p'
@@ -80,14 +85,51 @@ def clips():
     def at(t, last=None):
         k = math.floor(t * 30 + 1e-6)
         return min(k, last) if last is not None else k
-    for name, f0, f1, last in (('u11', 777, 881, None), ('u13', 936, 1034, 318), ('u15', 1217, 1303, 648)):
+    # (u13 is prep8's since v14: their frames, then the car and boat rebuilt clean for the centred words)
+    for name, f0, f1, last in (('u11', 777, 881, None), ('u15', 1217, 1296, 648)):
         fr = [at(f / FPS - timeline.L11_OFF, last) for f in range(f0, f1)]
         held = len(fr) - len(set(fr))
         pick(L11, sorted(set(fr)), os.path.join(CLIPS, f'{name}.mp4'), hold=held)
+    tail()
+
+
+def tail(out=os.path.join(CLIPS, 'utail.mp4')):
+    """the end on new frames: the user's clip to "toe to toe with", Palmer's own words from their Origin Media video
+    (two pieces: "Northrop Grumman, Lockheed Martin, and Boeing." and "And guess what? We beat all of them."), then
+    their clip again from "Peter Thiel's". Each run of frames is cut from its source, then the runs are joined."""
+    if os.path.exists(out) and not P.FORCE:
+        return out
     n = timeline.TOTAL - timeline.TAIL_START
-    fr = [at(timeline.TAIL_FROM + k / FPS) for k in range(n)]
-    assert fr[-1] <= 1392 and len(set(fr)) == n
-    pick(L11, fr, os.path.join(CLIPS, 'utail.mp4'))
+    src = {'l11': (L11, None), 'orgn': (ORGN, (1920, 1080))}
+    runs, cum = [], 0.0
+    for name, a, b in timeline.TAIL_PARTS:
+        runs.append((name, a, cum, cum + (b - a)))
+        cum += b - a
+    groups = []
+    for k in range(n):
+        t = k / FPS
+        name, a, c0, c1 = next(r for r in runs if t < r[3] - 1e-9) if t < runs[-1][3] else runs[-1]
+        f = math.floor((a + t - c0) * 30 + 1e-6)
+        if groups and groups[-1][0] == (name, c0):
+            groups[-1][1].append(f)
+        else:
+            groups.append(((name, c0), [f]))
+    parts = []
+    for j, ((name, _), fr) in enumerate(groups):
+        path, scale = src[name]
+        p_ = os.path.join(CLIPS, f'_tail{j}.mp4')
+        held = len(fr) - len(set(fr))
+        assert fr == sorted(fr), name
+        pick(path, sorted(set(fr)), p_, hold=held, scale=scale)
+        parts.append(p_)
+    lst = os.path.join(CLIPS, '_tail.txt')
+    open(lst, 'w').write(''.join(f"file '{p_}'\n" for p_ in parts))
+    P.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', '-movflags',
+           '+faststart', out])
+    for p_ in parts + [lst]:
+        os.remove(p_)
+    print('clip utail.mp4', n, 'frames from', [(g[0][0], len(g[1])) for g in groups])
+    return out
 
 
 if __name__ == '__main__':

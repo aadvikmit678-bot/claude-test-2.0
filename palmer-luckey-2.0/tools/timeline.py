@@ -1,29 +1,41 @@
-"""The film's timeline after the v13 edits to the voice (all times in the ORIGINAL voiceover, seconds / frames).
+"""The film's timeline after the v13 and v14 edits to the voice (all times in the ORIGINAL voiceover, s / frames).
 
-The voiceover is the clock. v13 changes it in six places, all inside silence:
-  A  after "24."           cut 9 frames      the user: "That pause after 24 is very big. Reduce, cut the pause."
-  B  after "on earth?"     cut 8 frames      the user: "After 'on Earth,' the pause should be paced a bit."
+The voiceover is the clock; every edit sits inside silence (measured: under -66 dB) except the splice:
+  F  after "shirt."        cut 6 frames      v14, the user: "reduce the pause a bit after this" (old f222-227)
+  A  after "24."           cut 9 frames      v13, the user: "That pause after 24 is very big."
+  B  after "on earth?"     cut 8 frames      v13, the user: "After 'on Earth,' the pause should be paced a bit."
   C  after "Luckey."       cut 0.27 s        these two are the cuts inside the user's palmer_vr_60fps_v6 video,
   D  after "sucks,"        cut 0.16 s        measured sample-exactly: its sound is our voice with them removed
   E  before "At 21"        cut 0.02833 s     so that everything after the VR video moves a whole number of frames
-  P  "building | weapons"  insert 2.0 s      room for the user's palmer-anduril-color 6-8 s before the truck blast
+  G  after "end."          cut 8 frames      v14, the user: "why is there such a long pause after this?" (f928-935)
+  P  "building | weapons"  insert 27 frames  v14: the user's palmer-anduril-color 6-8 s now takes the montage's place
+                                             from "and starts building" (21 frames) and needs 27 more before "weapons"
+  H  after "again."        cut 7 frames      v14, the user: "Remove that pause ... bring the other clip earlier"
+  Q  "toe to toe with"     splice            Palmer's own words from the user's Origin Media video (music removed):
+                                             "Northrop Grumman, Lockheed Martin, and Boeing." + "And guess what? We
+                                             beat all of them." in place of the narrator's 4.833 s
 
-Scenes are still written on the original frames (their words come from words.json); each one is placed on the new
-timeline by SHIFT (new start - old start). Two scenes are new and written on new frames: the user's VR video
-('svr') and the user's 2 s montage before "weapons" ('s14x').
+Scenes are still written on the original frames (their words come from words.json); each is placed on the new
+timeline by SHIFT (new start - old start). Some are written on new frames: the user's VR video ('svr'), the user's
+2 s clip ('s14x') and the user's ending ('utail').
 """
 FPS = 24
-OPS = [  # (kind, original time s, length s)
+OPS = [  # (kind, original time s, length s[, new length s])
+    ('cut', 222 / 24, 6 / 24),        # F
     ('cut', 11.465, 0.375),           # A: 9 frames, silence between "24." (ends 11.443) and the montage (11.84)
     ('cut', 22.58333, 0.33333),       # B: 8 frames, silence after "earth?" (ends 22.367)
     ('cut', 24.57667, 0.27),          # C
     ('cut', 28.58667, 0.16),          # D
     ('cut', 32.25, 0.02833),          # E
-    ('insert', 1153 / 24, 2.0),       # P: 48 frames at old f1153, between "building" (ends 48.014) and "weapons"
-    ('splice', 66.563, 4.833, 3.80),  # Q: VO 66.563-71.396 -> the user's clip 34.23-38.03 s (Palmer's own words)
+    ('cut', 928 / 24, 8 / 24),        # G: "end." ends at old f926.2
+    ('insert', 1153 / 24, 27 / 24),   # P: between "building" (ends 48.014) and "weapons"
+    ('cut', 1296 / 24, 7 / 24),       # H: "again." ends at old f1293.0, "Built" starts at f1305.0
+    ('splice', 66.563, 4.833, 4.69),  # Q
 ]
-SPLICE_SRC = ('l11-l29-v3.mp4', 34.23)          # the clip (palmer-src/user_v13) and where its piece starts
-L11_OFF = 32.333                                # the user's l11-l29-v3: its t = VO - 32.333 up to the splice
+L11_OFF = 32.333                                # the user's l11-l29-v3: its t = VO - 32.333 up to the bite
+# the bite: (source, from s, to s) in the user's Origin Media video (palmer-src/user_v14/orgn_media_0-60s.mp4)
+BITE = [('orgn', 0.86, 3.72), ('orgn', 6.45, 8.28)]
+BITE_AFTER = 38.03                              # the user's clip resumes here ("Peter Thiel's ..."), our voice at 71.396
 
 
 def new_t(t):
@@ -53,20 +65,29 @@ def newf(f):
     return new_t(f / FPS) * FPS
 
 
+def _shift(f):
+    return round(newf(f) - f)
+
+
 # where each scene goes: new start = old start + SHIFT[sid]
-SHIFT = {'s1': 0, 's2': 0, 's3': 0, 's4': 0,
-         's5': -9, 's6': -9, 's7': -9,
-         'svr': 0, 's14x': 0,                   # written on new frames
-         's11': -28, 's12': -28, 's13': -28, 's14': -28,
-         's14w': 20, 's15': 20, 's16': 20, 's17': 20,
-         'u11': -28, 'u13': -28, 'u15': 20, 'utail': 0}    # the user's l11-l29-v3 for L11, L13, "after the sword...", the end
-VR_START = 533                    # new frame: the user's VR video starts here (old f550 = VO 22.91667 s)
-S11_NEW = 777 - 28                # 749
-X_START = 1153 - 28               # 1125: the user's 6-8 s, 48 frames
-TAIL_START = 1497 + 20            # new f1517: the user's ending ("Silicon Valley hated it ...") from its 30.042 s
+SHIFT = {'s1': 0, 's2': 0, 's3': 0,
+         's4': _shift(228), 's5': _shift(285), 's6': _shift(384), 's7': _shift(458),
+         'u11': _shift(777), 's12': _shift(881), 'u13': _shift(936), 's14': _shift(1034),
+         's14w': _shift(1153), 's15': _shift(1199), 'u15': _shift(1217),
+         's16': _shift(1303), 's17': _shift(1442),
+         'svr': 0, 's14x': 0, 'utail': 0}           # these three are written on new frames
+VR_START = round(newf(550))       # the user's VR video starts here (old f550 = VO 22.91667 s)
+S11_NEW = round(newf(777))
+X_START = round(newf(1132))       # the user's 6-8 s, 48 frames, from "and starts building"
+TAIL_START = round(newf(1497))    # the user's ending ("Silicon Valley hated it ...") from its 30.042 s
 TAIL_FROM = 1497 / 24 - L11_OFF   # 30.0417 s into their clip
-TOTAL = TAIL_START + 393          # 1910 frames, 79.583 s: their clip's last frame (46.40 s) is the film's last
+TAIL_PARTS = [  # (source, from s, to s): their clip up to "toe to toe with", the bite, their clip from "Peter"
+    ('l11', TAIL_FROM, 66.563 - L11_OFF)] + BITE + [('l11', BITE_AFTER, 46.4333)]
+TAIL_LEN = sum(b - a for _, a, b in TAIL_PARTS)
+TOTAL = TAIL_START + round(TAIL_LEN * FPS)
 
 if __name__ == '__main__':
-    for f in (228, 276, 285, 458, 542, 550, 777, 1034, 1153, 1199, 1497):
-        print(f, round(newf(f), 3))
+    for k in sorted(SHIFT, key=lambda k: SHIFT[k]):
+        print(k, SHIFT[k])
+    print('VR', VR_START, 'S11', S11_NEW, 'X', X_START, 'tail', TAIL_START, 'len', round(TAIL_LEN, 3), 'TOTAL', TOTAL)
+    print('end of VO ->', round(newf(79.80 * 24), 1))

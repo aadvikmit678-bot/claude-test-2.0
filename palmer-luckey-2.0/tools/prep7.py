@@ -45,6 +45,54 @@ CELLS = [
 ]
 
 
+# v14, the user's note on v13 (Frame.io, f119): "Why are you using the same clips of Palmer Luckey in the same outfit?
+# ... Change the ones that I have marked ... Go through the drive again." The five marked cells (top left, top
+# middle, middle right, bottom middle, bottom right) repeated the shirts of others; they are moving clips now, each a
+# different shirt: cell -> (source in palmer-src/k, start s, his face as a share of the frame, zoom). The crops keep
+# the channels' marks (The Circuit's, MOONSHOTS, 60 MINUTES) out of the cell.
+VIDEO_CELLS = {
+    0: ('circuit.mp4', 95.6, (0.53, 0.39), 1.6),          # white bird-print shirt, in a garden (The Circuit)
+    1: ('jakepaul.mp4', 120.5, (0.385, 0.35), 1.2),       # blue and gold tropical print, at Anduril
+    5: ('billionaires.mp4', 201.0, (0.40, 0.28), 1.4),    # olive leaf-print shirt, at the Moonshots mic
+    7: ('zuck_fired.mp4', 31.0, (0.29, 0.33), 1.3),       # lime shirt, at a bar
+    8: ('min60_auto.mp4', 282.0, (0.37, 0.22), 1.8),      # pink 80s print, with 60 Minutes
+}
+CELL_FRAMES = 12
+
+
+def cell_clip(i):
+    """a moving cell: the source scaled to cover the cell at its zoom, his face at the cell's target, 24 fps; its
+    first frame washed out (the cell's white frame) and its second negative, as the photo cells"""
+    import subprocess
+    src, t0, focus, zoom = VIDEO_CELLS[i]
+    _, _, cw, ch = cell_box(i)
+    target = CELLS[i][2]
+    path = os.path.join(P.K, src)
+    W, H = map(int, subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries',
+                                    'stream=width,height', '-of', 'csv=p=0', path], capture_output=True, text=True,
+                                   check=True).stdout.strip().split(','))
+    s = max(cw / W, ch / H) * zoom
+    sw, sh = round(W * s / 2) * 2, round(H * s / 2) * 2
+    ew, eh = cw + cw % 2, ch + ch % 2                     # even, for yuv420p; the page crops the odd pixel
+    ox = int(min(max(focus[0] * sw - target[0] * cw, 0), sw - ew))
+    oy = int(min(max(focus[1] * sh - target[1] * ch, 0), sh - eh))
+    out = os.path.join(P.CLIPS, f's2_cell_{i}.mp4')
+    P.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{t0:.3f}', '-i', path, '-vf',
+           f'scale={sw}:{sh}:flags=lanczos,crop={ew}:{eh}:{ox}:{oy},fps={P.FPS},format=yuv420p',
+           '-frames:v', str(CELL_FRAMES), '-an', '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', '-g', '12',
+           '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
+           '-movflags', '+faststart', out])
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', out, '-vf',
+                          'select=lt(n\\,2),scale=in_color_matrix=bt709:in_range=tv,format=rgb24', '-fps_mode',
+                          'passthrough', '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout
+    f0, f1 = np.frombuffer(raw, np.uint8).reshape(2, eh, ew, 3).astype(np.float32)[:, :ch, :cw]
+    Image.fromarray(np.clip(0.14 * f0 + 0.86 * 244, 0, 255).astype(np.uint8)).save(
+        os.path.join(IMG, f's2_cell_{i}_w.jpg'), quality=92)
+    Image.fromarray(np.clip(255 - f1, 0, 255).astype(np.uint8)).save(
+        os.path.join(IMG, f's2_cell_{i}_n.jpg'), quality=92)
+    print('cell', i, 'clip', src, t0, (cw, ch), 'scale', round(s, 3), 'crop at', (ox, oy))
+
+
 def cell_box(i):
     c, r = i % 3, i // 3
     return GX[c], GY[r], GX[c + 1] - GX[c], GY[r + 1] - GY[r]
@@ -64,6 +112,9 @@ def cut(photo, focus, target, zoom, cw, ch):
 
 def grid():
     for i, (photo, focus, target, zoom) in enumerate(CELLS):
+        if i in VIDEO_CELLS:
+            cell_clip(i)
+            continue
         x, y, cw, ch = cell_box(i)
         f = cut(photo, focus, target, zoom, cw, ch)
         Image.fromarray(np.clip(f, 0, 255).astype(np.uint8)).save(os.path.join(IMG, f's2_cell_{i}.jpg'), quality=92)
@@ -145,13 +196,70 @@ def glows():
 PALMER_H = 930                           # his height on the frame (head to sole)
 
 
-def palmer():
-    im = Image.open(os.path.join(V13, 'palmer32_clean.png')).convert('RGBA')
-    s = PALMER_H / im.height
-    im = im.resize((round(im.width * s), PALMER_H), Image.LANCZOS)
-    im.save(os.path.join(IMG, 's2_palmer.png'), optimize=True)
-    print('palmer', im.size)
-    return im.size
+# v14, the user's note on v13 (Frame.io, f139): "I want it's headed to the beach, like the reference that I gave him of
+# him walking: how he walks and how he walks towards the beach." Their l01's figure is TED's stage-left wide shot
+# (637.33 s on): Palmer in profile facing right, the Hawaiian shirt, shorts and flip-flops, his hands coming down, his
+# weight shifting. The same shot, cut out (HyperFrames remove-background) and moving, faces the floating beach.
+TED_WALK = (637.40, 40)                  # start (s) and frames at 24 fps
+WALK_CROP = (40, 120, 520, 780)          # x, y, w, h: him, clear of the "Coming up" line at the bottom
+WALK_HEIGHT = 677                        # his height in the crop, head to sole (measured on the matte)
+WALK_SCALE = PALMER_H / WALK_HEIGHT
+WALK_BOX = (50, -6, 714, 1072)           # where the scaled crop sits: his head at y 105, soles at 1035, centred as before
+
+
+def walk():
+    """assets/clips/s2_palmer_walk.webm: the TED figure, its matte cleaned (a patch of the stage's blue light behind
+    his shorts in the first frames keyed out, specks dropped), scaled to the beach frame's height, VP9 with alpha"""
+    import subprocess
+    work = os.path.join(P.WORK, 'v14', 'walk')
+    os.makedirs(work, exist_ok=True)
+    src, cut = os.path.join(work, 'ted_walk_src.mp4'), os.path.join(work, 'ted_walk_cut.mov')
+    x, y, w, h = WALK_CROP
+    if not os.path.exists(src):
+        P.run(['ffmpeg', '-v', 'error', '-y', '-ss', f'{TED_WALK[0]:.3f}', '-i', os.path.join(P.K, 'ted.mp4'), '-vf',
+               f'crop={w}:{h}:{x}:{y},fps={P.FPS},format=yuv420p', '-frames:v', str(TED_WALK[1]), '-an',
+               '-c:v', 'libx264', '-crf', '10', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries',
+               'bt709', '-color_trc', 'bt709', src])
+    if not os.path.exists(cut):
+        hf = ['node', os.path.join(P.ROOT, '..', '.claude', 'skills', 'hyperframes', 'scripts', 'plugin-cli.mjs')]
+        P.run(hf + ['remove-background', src, '-o', cut, '--quality', 'best'])
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', cut, '-pix_fmt', 'rgba', '-f', 'rawvideo', '-'],
+                         capture_output=True, check=True).stdout
+    frames = np.frombuffer(raw, np.uint8).reshape(-1, h, w, 4)
+    bw, bh = WALK_BOX[2], WALK_BOX[3]
+    seq = os.path.join(work, 'seq')
+    os.makedirs(seq, exist_ok=True)
+    # in its first 8 frames the matte takes in the blue-lit audience behind his hip (rows 400-560, left of his back);
+    # there, nothing may sit left of his back as the next clean frames (8-12) have it, row by row
+    back = {}
+    for r in range(400, 560):
+        xs = [np.where(fr[r, :, 3] > 128)[0] for fr in frames[8:13]]
+        back[r] = min(int(x.min()) for x in xs if len(x)) - 4
+    tops, bots = [], []
+    for k, fr in enumerate(frames):
+        rgb = fr[..., :3].astype(np.int16)
+        a = fr[..., 3].copy()
+        blue = (rgb[..., 2] > rgb[..., 0] + 35) & (rgb[..., 2] > rgb[..., 1] + 15)
+        a[blue] = 0
+        if k < 8:
+            for r, x0 in back.items():
+                a[r, :x0] = 0
+        n, lab, st, _ = cv2.connectedComponentsWithStats((a > 128).astype(np.uint8), 8)
+        body = cv2.dilate((lab == 1 + np.argmax(st[1:, cv2.CC_STAT_AREA])).astype(np.uint8), np.ones((7, 7), np.uint8))
+        a = np.where(body > 0, a, 0).astype(np.uint8)
+        ys = np.where((a > 128).any(1))[0]
+        tops.append(ys[0]); bots.append(ys[-1])
+        im = np.dstack([fr[..., :3], a]).astype(np.float32)
+        im = cv2.resize(im, (bw, bh), interpolation=cv2.INTER_LANCZOS4)
+        sharp = im[..., :3] + 0.35 * (im[..., :3] - cv2.GaussianBlur(im[..., :3], (0, 0), 1.2))
+        out = np.dstack([np.clip(sharp, 0, 255), np.clip(im[..., 3], 0, 255)]).astype(np.uint8)
+        cv2.imwrite(os.path.join(seq, f'{k:03d}.png'), cv2.cvtColor(out, cv2.COLOR_RGBA2BGRA))
+    print('walk: his head at', min(tops), '-', max(tops), 'soles at', min(bots), '-', max(bots), '(crop px)')
+    out = os.path.join(P.CLIPS, 's2_palmer_walk.webm')
+    P.run(['ffmpeg', '-v', 'error', '-y', '-framerate', str(P.FPS), '-i', os.path.join(seq, '%03d.png'),
+           '-c:v', 'libvpx-vp9', '-pix_fmt', 'yuva420p', '-b:v', '0', '-crf', '16', '-auto-alt-ref', '0',
+           '-row-mt', '1', '-an', out])
+    print('walk', out, len(frames), 'frames', (bw, bh))
 
 
 def beach():
@@ -188,6 +296,8 @@ IP_CROPS = [  # (photo, turn (degrees, + anticlockwise), the crop's centre (shar
     ('repair_hands_iPhone6s_open_vertical.jpg', -3.0, (0.385, 0.505), 0.40),           # opened: the battery
     ('repair_hands_iPhone6s_cracked_screen_vertical.jpg', 0.0, (0.490, 0.640), 0.40),    # cracked glass, home button
     ('repair_hands_iPhone6s_open_vertical.jpg', -3.0, (0.660, 0.520), 0.33),           # opened: the logic board
+    ('repair_hands_iPhone6s_battery_vertical.jpg', -9.8, (0.480, 0.565), 0.37),         # the battery, Apple's text
+    ('repair_hands_iPhone6s_cracked_screen_vertical.jpg', 0.0, (0.470, 0.490), 0.33),    # cracked glass, close
 ]
 
 
@@ -210,7 +320,7 @@ def iphones(w=600, h=760):
 if __name__ == '__main__':
     grid()
     print(glows())
-    palmer()
+    walk()
     beach()
     grain()
     iphones()
