@@ -14,79 +14,112 @@ Typography only from the MuhammadAli reel (notes/REFERENCE-ANALYSIS.md):
 The name labels are the XLIDES reel's (B-roll side): black tight grotesk on pale boxes, typing in at its 18 fps.
 
 Usage (from palmer-luckey/edit): python3 scripts/l11_captions.py
+
+v3 (the user's notes): no punctuation in the words; every word on its spoken onset (checked against the VO's waveform,
+not only the transcript); "At 21" sits on the right, on the "Mark Zuckerberg" label's line; "but Palmer didn't
+care" is one line; from 66.60 s Palmer says "Northrop Grumman, Lockheed Martin, and Boeing ... We beat all of them" in
+his own clip (its own logos and words on screen, so no captions there) and the VO resumes 31 frames earlier.
 """
 import html
+import math
+
+from PIL import Image, ImageFont
 
 FPS = 30
-F0 = 970  # the section starts at VO frame 970 (32.3333 s)
-DUR_F = 1424
+F0 = 970  # the section starts at program frame 970 (32.3333 s)
+INSERT_AT, INSERT_F, RESUME_VO = 66.60, 113, 71.40  # Palmer's own words (see scripts/build_l11_l29.py)
+SHIFT_F = round(RESUME_VO * FPS) - (round(INSERT_AT * FPS) + INSERT_F)  # 31
+DUR_F = round(79.8 * FPS) - SHIFT_F - F0  # 1393
 
-# Caption groups: (VO start, VO end, style, [(slot, [(word, VO time, join), ...]), ...])
-# style: "glow" (centre band), "low" (lower band, in the opening, clear of the name label), "mb" (big slide-in)
+# Caption groups: (VO start, VO end, style, [(slot, [(word, VO time, join), ...]), ...]); VO times from 71.40 on are
+# played SHIFT_F frames earlier (fr() maps them)
+# style: "glow" (centre band), "low" (lower band, in the opening), "mb" (big slide-in), "beside" (on the label's line)
 # join: " " a space, "" no space (run-on name)
 G = [
-    # the opening (the Zuckerberg cut-out, its label on the left): the words sit low on the right
-    (32.40, 33.40, "low", [("R", [("At", 32.40, ""), ("21,", 32.48, " ")])]),
-    (33.40, 34.00, "low", [("R", [("Zuckerberg", 33.44, ""), ("buys", 33.64, " ")])]),
-    (34.00, 34.6667, "low", [("R", [("the", 34.02, ""), ("whole", 34.24, " "), ("thing", 34.50, " ")])]),
-    (34.7333, 35.00, "glow", [("C", [("for", 34.78, "")])]),
-    (35.00, 36.60, "mb", [("C", [("$2", 35.00, ""), ("billion", 35.42, " ")])]),
-    (36.60, 37.4333, "glow", [("L", [("That's", 36.68, ""), ("where", 37.04, " ")]), ("R", [("the", 37.16, ""), ("story", 37.30, " ")])]),
-    (37.4333, 38.30, "glow", [("L", [("was", 37.50, "")]), ("C", [("supposed", 37.70, "")]), ("R", [("to", 38.08, "")])]),
-    (38.30, 38.9667, "glow", [("C", [("end.", 38.32, "")])]),
-    (38.9667, 39.8333, "glow", [("C", [("24,", 39.44, "")])]),
-    (39.8333, 40.5667, "glow", [("C", [("rich,", 39.88, "")])]),
-    (40.5667, 41.7667, "glow", [("L", [("a", 40.58, ""), ("couple", 40.64, " ")]), ("R", [("of", 40.82, ""), ("Lambos,", 40.98, " ")])]),
-    (41.7667, 42.9667, "glow", [("L", [("never", 41.78, "")]), ("R", [("work", 42.02, ""), ("again.", 42.26, " ")])]),
-    (42.9667, 43.5333, "glow", [("C", [("But", 43.08, ""), ("instead", 43.16, " "), ("of", 43.42, " ")])]),
-    (43.5333, 44.8667, "glow", [("L", [("retiring", 43.56, "")]), ("R", [("to", 43.96, ""), ("a", 44.18, " "), ("beach,", 44.32, " ")])]),
-    (44.8667, 46.10, "glow", [("L", [("Palmer", 45.10, ""), ("takes", 45.30, " "), ("his", 45.44, " ")]), ("R", [("flip-flops", 45.68, "")])]),
-    (46.10, 46.9667, "glow", [("L", [("into", 46.12, "")]), ("R", [("the", 46.36, ""), ("Pentagon", 46.56, "")])]),
-    (46.9667, 47.9333, "glow", [("L", [("and", 46.98, ""), ("starts", 47.30, " ")]), ("R", [("building", 47.58, "")])]),
-    (47.9333, 48.8667, "mb", [("C", [("weapons.", 47.92, "")])]),
-    (48.8667, 49.7333, "glow", [("L", [("He", 48.98, ""), ("names", 49.08, " ")]), ("R", [("the", 49.26, ""), ("company", 49.44, " ")])]),
-    # 49.73-50.60: the ANDURIL end card carries the name itself, no caption (the reference's brand card)
-    (50.60, 51.30, "glow", [("L", [("after", 50.66, ""), ("the", 50.88, " ")]), ("R", [("sword", 51.06, "")])]),
-    (51.30, 52.1333, "glow", [("C", [("from", 51.32, ""), ("Lord", 51.56, " "), ("of", 51.72, " "), ("the", 51.82, " "), ("Rings", 51.92, " ")])]),
-    (52.1333, 52.90, "glow", [("L", [("that", 52.14, ""), ("was", 52.38, " ")]), ("R", [("broken", 52.52, "")])]),
-    (52.90, 53.9667, "glow", [("L", [("and", 52.90, ""), ("forged", 53.20, " ")]), ("R", [("again.", 53.50, "")])]),
-    (53.9667, 54.6333, "glow", [("L", [("built", 54.34, "")]), ("R", [("drones", 54.52, "")])]),
-    (54.6333, 56.30, "glow", [("L", [("that", 54.94, ""), ("hunt", 55.16, " ")]), ("R", [("on", 55.38, ""), ("their", 55.56, " "), ("own,", 55.70, " ")])]),
-    (56.30, 57.9333, "glow", [("L", [("towers", 56.44, "")]), ("R", [("that", 56.78, ""), ("never", 57.02, " "), ("sleep,", 57.34, " ")])]),
-    (57.9333, 58.9333, "glow", [("L", [("fighter", 58.08, ""), ("jets", 58.42, " ")]), ("R", [("with", 58.72, ""), ("no", 58.96, " ")])]),
-    (58.9333, 60.0667, "glow", [("C", [("pilots,", 59.24, "")])]),
-    (60.0667, 60.5667, "glow", [("C", [("And", 60.20, ""), ("one", 60.34, " ")])]),
-    (60.5667, 62.3333, "glow", [("L", [("brain", 60.58, "")]), ("C", [("running", 60.90, "")]), ("R", [("all", 61.28, ""), ("of", 61.64, " "), ("it.", 61.78, " ")])]),
-    (62.3333, 63.0333, "glow", [("C", [("Silicon", 62.58, ""), ("Valley", 62.74, "")])]),
-    (63.0333, 63.9333, "glow", [("L", [("hated", 63.08, ""), ("it,", 63.50, " ")])]),
-    (63.9333, 65.40, "glow", [("L", [("but", 64.06, ""), ("Palmer", 64.24, " ")]), ("R", [("didn't", 64.44, ""), ("care.", 64.78, " ")])]),
-    (65.40, 66.5333, "glow", [("L", [("He", 65.48, ""), ("goes", 65.58, " ")]), ("C", [("toe", 65.76, ""), ("to", 66.06, " "), ("toe", 66.18, " ")]), ("R", [("with", 66.42, "")])]),
-    (66.5333, 67.4667, "glow", [("C", [("Lockheed,", 66.64, "")])]),
-    (67.4667, 67.8667, "glow", [("C", [("Boeing", 67.50, "")])]),
-    (67.8667, 68.9667, "glow", [("L", [("and", 67.84, "")]), ("R", [("Northrop", 67.94, ""), ("Grumman.", 68.32, "")])]),
-    (68.9667, 69.9333, "glow", [("L", [("And", 69.12, ""), ("guess", 69.20, " ")]), ("R", [("what?", 69.32, "")])]),
-    (69.9333, 71.4333, "glow", [("L", [("He", 69.98, ""), ("beats", 70.16, " ")]), ("R", [("all", 70.38, ""), ("of", 70.76, " "), ("them.", 70.92, " ")])]),
-    (71.4333, 72.20, "glow", [("C", [("Peter", 71.68, ""), ("Thiel's", 71.84, "")])]),
-    (72.20, 72.90, "glow", [("C", [("Founders", 72.22, ""), ("Fund", 72.50, "")])]),
-    (72.90, 73.5667, "glow", [("L", [("backed", 72.90, "")]), ("R", [("the", 73.08, ""), ("company", 73.24, " ")])]),
-    (73.5667, 74.8667, "glow", [("L", [("and", 73.58, ""), ("military", 73.84, " ")]), ("R", [("contracts", 74.28, "")])]),
-    (74.8667, 76.3333, "glow", [("L", [("started", 74.86, "")]), ("R", [("rolling", 75.20, ""), ("in.", 75.58, " ")])]),
-    (76.3333, 77.3333, "mb", [("C", [("Zuckerberg?", 76.52, "")])]),
-    (77.3333, 78.30, "glow", [("L", [("He", 77.38, ""), ("came", 77.58, " "), ("back", 77.76, " ")]), ("R", [("to", 78.00, ""), ("build", 78.16, " ")])]),
+    # the opening: "At 21" on the right of the frame, on the "Mark Zuckerberg" label's line (the user's note)
+    (32.3333, 33.30, "beside", [("B", [("At", 32.40, ""), ("21", 32.50, " ")])]),
+    (33.30, 34.0667, "low", [("R", [("Zuckerberg", 33.32, ""), ("buys", 33.86, " ")])]),
+    (34.0667, 34.6667, "low", [("R", [("the", 34.09, ""), ("whole", 34.23, " "), ("thing", 34.53, " ")])]),
+    (34.7333, 35.00, "glow", [("C", [("for", 34.88, "")])]),
+    (35.00, 36.8333, "mb", [("C", [("$2", 35.07, ""), ("billion", 35.46, " ")])]),
+    (36.8333, 37.4333, "glow", [("L", [("That's", 36.86, ""), ("where", 37.05, " ")]), ("R", [("the", 37.16, ""), ("story", 37.24, " ")])]),
+    (37.4333, 38.2667, "glow", [("L", [("was", 37.50, "")]), ("C", [("supposed", 37.67, "")]), ("R", [("to", 38.18, "")])]),
+    (38.2667, 39.00, "glow", [("C", [("end", 38.29, "")])]),
+    (39.00, 39.90, "glow", [("C", [("24", 39.04, "")])]),
+    (39.90, 40.50, "glow", [("C", [("rich", 39.93, "")])]),
+    (40.50, 41.7667, "glow", [("L", [("a", 40.53, ""), ("couple", 40.64, " ")]), ("R", [("of", 40.82, ""), ("Lambos", 41.00, " ")])]),
+    (41.7667, 42.9667, "glow", [("L", [("never", 41.80, "")]), ("R", [("work", 42.02, ""), ("again", 42.27, " ")])]),
+    (42.9667, 43.5333, "glow", [("C", [("But", 43.09, ""), ("instead", 43.16, " "), ("of", 43.42, " ")])]),
+    (43.5333, 44.8667, "glow", [("L", [("retiring", 43.56, "")]), ("R", [("to", 43.96, ""), ("a", 44.18, " "), ("beach", 44.32, " ")])]),
+    (44.8667, 46.10, "glow", [("L", [("Palmer", 44.97, ""), ("takes", 45.27, " "), ("his", 45.49, " ")]), ("R", [("flip-flops", 45.64, "")])]),
+    (46.10, 46.9667, "glow", [("L", [("into", 46.20, "")]), ("R", [("the", 46.36, ""), ("Pentagon", 46.56, "")])]),
+    (46.9667, 47.9333, "glow", [("L", [("and", 46.98, ""), ("starts", 47.29, " ")]), ("R", [("building", 47.66, "")])]),
+    (47.9333, 48.8667, "mb", [("C", [("weapons", 47.92, "")])]),
+    (48.8667, 49.8667, "glow", [("L", [("He", 48.99, ""), ("names", 49.08, " ")]), ("R", [("the", 49.30, ""), ("company", 49.44, " ")])]),
+    (49.8667, 50.60, "glow", [("C", [("Anduril", 49.91, "")])]),
+    (50.60, 51.3667, "glow", [("L", [("after", 50.65, ""), ("the", 50.86, " ")]), ("R", [("sword", 51.01, "")])]),
+    (51.3667, 52.2667, "glow", [("C", [("from", 51.40, ""), ("Lord", 51.56, " "), ("of", 51.72, " "), ("the", 51.82, " "), ("Rings", 51.93, " ")])]),
+    (52.2667, 52.90, "glow", [("L", [("that", 52.30, ""), ("was", 52.42, " ")]), ("R", [("broken", 52.59, "")])]),
+    (52.90, 53.9667, "glow", [("L", [("and", 52.90, ""), ("forged", 53.18, " ")]), ("R", [("again", 53.56, "")])]),
+    (53.9667, 54.6333, "glow", [("L", [("built", 54.35, "")]), ("R", [("drones", 54.57, "")])]),
+    (54.6333, 56.30, "glow", [("L", [("that", 55.00, ""), ("hunt", 55.16, " ")]), ("R", [("on", 55.38, ""), ("their", 55.56, " "), ("own", 55.70, " ")])]),
+    (56.30, 57.9333, "glow", [("L", [("towers", 56.42, "")]), ("R", [("that", 56.86, ""), ("never", 57.02, " "), ("sleep", 57.37, " ")])]),
+    (57.9333, 58.9333, "glow", [("L", [("fighter", 58.26, ""), ("jets", 58.43, " ")]), ("R", [("with", 58.58, ""), ("no", 58.86, " ")])]),
+    (58.9333, 60.0667, "glow", [("C", [("pilots", 59.27, "")])]),
+    (60.0667, 60.5667, "glow", [("C", [("And", 60.19, ""), ("one", 60.34, " ")])]),
+    (60.5667, 62.3333, "glow", [("L", [("brain", 60.58, "")]), ("C", [("running", 60.90, "")]), ("R", [("all", 61.48, ""), ("of", 61.63, " "), ("it", 61.77, " ")])]),
+    (62.3333, 63.0333, "glow", [("C", [("Silicon", 62.46, ""), ("Valley", 62.74, "")])]),
+    (63.0333, 63.9333, "glow", [("L", [("hated", 63.08, ""), ("it", 63.50, " ")])]),
+    (63.9333, 65.40, "glow", [("C", [("but", 64.10, ""), ("Palmer", 64.24, " "), ("didn't", 64.44, " "), ("care", 64.78, " ")])]),
+    (65.40, 66.60, "glow", [("L", [("He", 65.50, ""), ("goes", 65.60, " ")]), ("C", [("toe", 65.85, ""), ("to", 66.06, " "), ("toe", 66.20, " ")]), ("R", [("with", 66.44, "")])]),
+    # 66.60-70.3667 (program): Palmer's own clip carries its own logos and words; no captions
+    (71.40, 72.20, "glow", [("C", [("Peter", 71.63, ""), ("Thiel's", 71.88, "")])]),
+    (72.20, 72.90, "glow", [("C", [("Founders", 72.22, ""), ("Fund", 72.58, "")])]),
+    (72.90, 73.5667, "glow", [("L", [("backed", 72.91, "")]), ("R", [("the", 73.12, ""), ("company", 73.24, " ")])]),
+    (73.5667, 74.8667, "glow", [("L", [("and", 73.58, ""), ("military", 73.76, " ")]), ("R", [("contracts", 74.24, "")])]),
+    (74.8667, 76.3333, "glow", [("L", [("started", 74.86, "")]), ("R", [("rolling", 75.20, ""), ("in", 75.58, " ")])]),
+    (76.3333, 77.4667, "mb", [("C", [("Zuckerberg", 76.51, "")])]),
+    (77.4667, 78.30, "glow", [("L", [("He", 77.49, ""), ("came", 77.60, " "), ("back", 77.78, " ")]), ("R", [("to", 78.05, ""), ("build", 78.17, " ")])]),
     (78.30, 79.40, "glow", [("L", [("military", 78.34, "")]), ("C", [("headsets", 78.78, "")]), ("R", [("with", 79.14, "")])]),
-    (79.40, 79.80, "glow", [("C", [("him.", 79.42, "")])]),
+    (79.40, 79.80, "glow", [("C", [("him", 79.42, "")])]),
 ]
 
 # The XLIDES name labels (the B-roll side): (VO start, VO end, name, role). They type in from the shot's second frame
 # (its first two frames are the white-silhouette flash, baked into the footage).
 LABELS = [
-    (44.8667, 45.6333, "Palmer Luckey", "Founder, Anduril"),
-    (71.4333, 72.20, "Peter Thiel", "Founders Fund"),
+    (44.8667, 45.6333, "Palmer Luckey", "Founder of Anduril"),
+    (71.40, 72.20, "Peter Thiel", "Founders Fund"),
 ]
+
+# The opening's "Mark Zuckerberg" label, baked into the footage by scripts/build_l11_l29.py (Intro.label): its name
+# box rides with the picture's pull-back, at the reference's 18 fps. "At 21" is laid on the same line, right of it.
+W, H = 1920, 1080
+LABEL_FONT = "assets/fonts/Inter-Variable.ttf"
+ZUCK_IMG = "assets/img/l11-zuck-source.png"
+
+
+def name_box(j):
+    """(k, right edge, vertical centre) of the label's name box at the opening's 18 fps step j (j <= 24)."""
+    iw, ih = Image.open(ZUCK_IMG).size
+    base = max(W / iw, H / ih)
+    s = base * (1 + 0.709 * math.exp(-(j / 18.0) / 0.28))
+    tx, ty = W / 2 - s * iw / 2, H / 2 - s * ih / 2
+    k = s / 1.407
+    x0, y0 = s * 260 + tx, s * 470 + ty
+    f = ImageFont.truetype(LABEL_FONT, max(8, int(70 * k)))
+    try:
+        f.set_variation_by_axes([32, 500])
+    except Exception:
+        pass
+    name = "Mark Zuckerberg"
+    tw = sum(f.getlength(c) for c in name) - 0.045 * f.size * (len(name) - 1)
+    return k, x0 + tw + 2 * 10 * k, y0 + 88 * k / 2
 
 
 def fr(t):
-    return int(round(t * FPS)) - F0
+    """VO seconds -> section frame (VO times from RESUME_VO on play SHIFT_F frames earlier)."""
+    k = int(round(t * FPS)) - F0
+    return k - SHIFT_F if t >= RESUME_VO - 1e-6 else k
 
 
 def esc(s):
@@ -144,6 +177,14 @@ def build():
                 else:
                     js.append(f'  bloom("#{wid}", {f});')
             parts.append(f'<div class="slot {slot}">{"".join(ws)}</div>')
+        if style == "beside":  # on the label's line: its height follows the name box, at the footage's 18 fps steps
+            last = None
+            for k in range(a, b):
+                kl, right, yc = name_box(int(math.floor(k * 18 / 30 + 1e-6)))
+                y = round(yc - 59, 1)  # 118 px type, line-height 1: the capitals' middle is 59 px down
+                if y != last:
+                    js.append(f'  tl.set("#{gid} .slot", {{ y: {y} }}, {max(0.0, k / FPS - 0.001):.4f});')
+                    last = y
         groups_html.append(
             f'    <div id="{gid}" class="cap {style} clip" data-start="{a / FPS:.4f}" data-duration="{(b - a) / FPS:.4f}" '
             f'data-track-index="{2 + gi % 2}" data-layout-allow-overlap=""'
@@ -170,8 +211,8 @@ def build():
 
 TEMPLATE = """<template>
   <style>
-    /* L11-L29 ("At 21, Zuckerberg buys the whole thing..." to "...military headsets with him.").
-       Mounted at VO 32.3333 s; here 0 s = VO frame 970. Footage: scripts/build_l11_l29.py. Words generated by
+    /* L11-L29 ("At 21 Zuckerberg buys the whole thing..." to "...military headsets with him").
+       Mounted at 32.3333 s; here 0 s = program frame 970 (VO times from 71.40 s play 31 frames earlier). Footage: scripts/build_l11_l29.py. Words generated by
        scripts/l11_captions.py from its tables (edit the tables and re-run, or edit here). */
     #root {{
       position: absolute;
@@ -210,6 +251,8 @@ TEMPLATE = """<template>
     .slot.C {{ left: 960px; transform: translateX(-50%); }}
     .slot.R {{ right: 190px; }}
     .low .slot {{ top: 760px; }}
+    /* "At 21": on the right, on the opening label's line ("Mark Zuckerberg"); its height follows the label */
+    .beside .slot {{ right: 190px; top: 0; }}
     .w {{
       position: relative;
       display: inline-block;

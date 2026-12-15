@@ -48,8 +48,11 @@
          L05 (from frame 355 = 11.8333 s, "Now" at VO 11.84; to 15.3333 s): compositions/l05-worth-montage.html (version 7: a 6-clip montage in the card, then the
          money clip full screen on "dollars"). Version 2 (the still photo) is compositions/l05-worth.html: to use it,
          set the L05 host's id, data-composition-id and data-composition-src to l05-worth.
-         L11-L29 (from frame 970 = 32.3333 s to 79.8 s): compositions/l11-l29.html, in the style of the reel
+         L11-L29 (from frame 970 = 32.3333 s to 78.7667 s): compositions/l11-l29.html, in the style of the reel
          https://www.instagram.com/reel/DgGB0i9znBM/ (glow captions, one-frame bloom entrances, fast cuts).
+         From 66.60 s Palmer says it himself, from his interview clip (#palmer-primes, #palmer-beat): "Northrop
+         Grumman, Lockheed Martin, and Boeing", then "We beat all of them". The VO resumes at its 71.40 s
+         (#vo-2, at 70.3667 s), so from there the scene clock runs 1.0333 s ahead of the VO's own clock.
          Hosts start on a frame (n/30 s), so each scene's frames match its standalone render exactly.
          Render one scene with: render --start <host start> --end <host end>, e.g. --start 3 --end 6.64 for L02
          and --start 11.8333 --end 15.3333 for L05. -->
@@ -57,7 +60,7 @@
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="79.8"
+      data-duration="78.7667"
       data-width="1920"
       data-height="1080"
       data-fps="30"
@@ -90,21 +93,61 @@
         data-composition-id="l11-l29"
         data-composition-src="compositions/l11-l29.html"
         data-start="32.3333"
-        data-duration="47.4667"
+        data-duration="46.4333"
         data-track-index="0"
         data-track-kind="graphics"
         data-width="1920"
         data-height="1080"
       ></div>
-      <!-- The voiceover, from its start -->
+      <!-- The voiceover, from its start to "He goes toe to toe with" -->
       <audio
         id="vo"
         class="clip"
         src="assets/audio/palmer-vo.mp3"
         data-start="0"
-        data-duration="79.8"
+        data-duration="66.6"
         data-media-start="0"
         data-volume="1"
+        data-fade-out="0.012"
+        data-track-index="1"
+      ></audio>
+      <!-- Palmer himself (his interview clip's sound, already trimmed 11.5 dB to sit at the VO's level):
+           "Northrop Grumman, Lockheed Martin, and Boeing" ... -->
+      <audio
+        id="palmer-primes"
+        class="clip"
+        src="assets/audio/l24-palmer-interview.wav"
+        data-start="66.6"
+        data-duration="2.7"
+        data-media-start="1.1333"
+        data-volume="1"
+        data-fade-in="0.015"
+        data-fade-out="0.02"
+        data-track-index="2"
+      ></audio>
+      <!-- ... a jump cut to "We beat all of them" -->
+      <audio
+        id="palmer-beat"
+        class="clip"
+        src="assets/audio/l24-palmer-interview.wav"
+        data-start="69.3"
+        data-duration="1.0667"
+        data-media-start="7.2667"
+        data-volume="1"
+        data-fade-in="0.02"
+        data-fade-out="0.04"
+        data-track-index="3"
+      ></audio>
+      <!-- The voiceover again, from "Peter Thiel's Founders Fund..." (its 71.40 s) to the end -->
+      <audio
+        id="vo-2"
+        class="clip"
+        src="assets/audio/palmer-vo.mp3"
+        data-start="70.3667"
+        data-duration="8.4"
+        data-media-start="71.4"
+        data-volume="1"
+        data-fade-in="0.015"
         data-track-index="1"
       ></audio>
     </div>
