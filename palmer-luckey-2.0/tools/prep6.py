@@ -8,8 +8,8 @@ source's own frames with ffmpeg's select filter: no resampling, no blend, the co
 - svr_user.mp4      the user's palmer_vr_60fps_v7 (v14; v6 before) ("His name is Palmer Luckey ... Oculus Rift"), new f533-748 (216
                     frames). Its sound is our voiceover with the pauses after "Luckey." and "sucks," cut; the timeline
                     makes the same cuts, so its t = 0 lands on new frame 533 exactly. Its last frame is held 2 frames.
-- s14x_user.mp4     the user's palmer-anduril-color from the fighter jet (6.067 s, its frame 182) to the 8 s mark
-                    (the PULSAR box), before "weapons": new f1125-1172 (48 frames)
+- s14x_user.mp4     the user's palmer-anduril-color from the fighter jet (6.067 s, its frame 182), before
+                    "weapons": timeline.X_LEN frames (v15: 29, to 7.23 s)
 - s14w_after.mp4    the same clip's last 2 s (from 11.033 s), after the strike, until "Anduril": new f1190-1219
                     (30 frames: as much of it as there is room for before the name)
 - u11/u13/u15/utail the user's l11-l29-v3 (its t = VO - 32.333 s) for the lines they named: "At 21, Zuckerberg
@@ -74,9 +74,9 @@ def clips():
     vr = [on_screen(60, 0, k) for k in range(214)]
     assert vr[-1] == 532 and len(set(vr)) == 214
     pick(VR, vr + [533], os.path.join(CLIPS, 'svr_user.mp4'), hold=1)
-    # 6.067 s (the fighter jet, frame 182) to the 8 s mark: 48 frames, the last is frame 240 (the PULSAR box)
-    x = [on_screen(30, 182, k) for k in range(48)]
-    assert x[-1] == 240
+    # from 6.067 s (the fighter jet, frame 182), X_LEN frames (v15: 29, to the instrument panel at 7.23 s; v14 ran
+    # 48 frames to the PULSAR box at 8 s, and the pause before "weapons" was too long)
+    x = [on_screen(30, 182, k) for k in range(timeline.X_LEN)]
     pick(AC, x, os.path.join(CLIPS, 's14x_user.mp4'))
     # its last 2 s from 11.033 s (frame 331): 30 frames, to frame 367 (the cyan point-of-view shot)
     a = [on_screen(30, 331, k) for k in range(30)]

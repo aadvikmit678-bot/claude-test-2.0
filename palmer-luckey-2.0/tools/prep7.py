@@ -288,16 +288,18 @@ def grain(n=3):
         Image.fromarray(v, 'L').save(os.path.join(IMG, f's2_grain_{k}.png'), optimize=True)
 
 
-# ---------------------------------------------------------------- S6: the iPhones (the user: zoomed in on the phone,
-# no hands, lined up, only iPhones): every picture upright, the phone's face or insides filling the card
+# ---------------------------------------------------------------- S6: the iPhones. v13 (the user: zoomed in on the
+# phone, no hands, only iPhones) went too far; v14's note: "not this much zoomed in ... only that screen is visible: a
+# dark black screen with cracks ... The iPhone should be visible". So each card shows the phone itself, its outline and
+# body (the cracked one in the hand that holds it: its outline only shows with the hand)
 IPH = os.path.join(P.ZIPS, 'images_cars_repair', 'images_cars_repair', '03_iphone_repair_hands')
 IP_CROPS = [  # (photo, turn (degrees, + anticlockwise), the crop's centre (share of the picture), its width (share))
-    ('repair_hands_iPhone6s_cracked_screen_vertical.jpg', 0.0, (0.470, 0.300), 0.455),   # cracked glass, earpiece
-    ('repair_hands_iPhone6s_open_vertical.jpg', -3.0, (0.385, 0.505), 0.40),           # opened: the battery
-    ('repair_hands_iPhone6s_cracked_screen_vertical.jpg', 0.0, (0.490, 0.640), 0.40),    # cracked glass, home button
-    ('repair_hands_iPhone6s_open_vertical.jpg', -3.0, (0.660, 0.520), 0.33),           # opened: the logic board
-    ('repair_hands_iPhone6s_battery_vertical.jpg', -9.8, (0.480, 0.565), 0.37),         # the battery, Apple's text
-    ('repair_hands_iPhone6s_cracked_screen_vertical.jpg', 0.0, (0.470, 0.490), 0.33),    # cracked glass, close
+    ('repair_hands_iPhone6s_cracked_screen_vertical.jpg', 0.0, (0.470, 0.520), 0.86),    # the whole cracked iPhone
+    ('repair_hands_iPhone6s_open_vertical.jpg', -3.0, (0.490, 0.610), 0.84),           # opened: the whole body
+    ('repair_hands_iPhone6s_battery_vertical.jpg', -9.8, (0.560, 0.630), 0.82),         # the battery, Apple's mark
+    ('repair_hands_iPhone6s_internals_vertical.jpg', 0.0, (0.580, 0.520), 0.80),        # the front panel's parts
+    ('repair_hands_iPhone6s_battery_vertical.jpg', -9.8, (0.600, 0.720), 0.64),         # its lower corner, the port
+    ('repair_hands_iPhone6s_open_vertical.jpg', -3.0, (0.520, 0.600), 0.68),           # the board in its frame
 ]
 
 
@@ -312,7 +314,7 @@ def iphones(w=600, h=760):
         s = w / pw
         x0, y0 = cx * W - pw / 2, cy * H - pw * h / w / 2
         M = np.float32([[s, 0, -x0 * s], [0, s, -y0 * s]])
-        out = cv2.warpAffine(im, M, (w, h), flags=cv2.INTER_AREA)
+        out = cv2.warpAffine(im, M, (w, h), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REFLECT)
         Image.fromarray(out).save(os.path.join(IMG, f's6_ip_{k}.jpg'), quality=92)
     print('iphones', len(IP_CROPS))
 

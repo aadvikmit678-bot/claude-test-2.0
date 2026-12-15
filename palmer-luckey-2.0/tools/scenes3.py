@@ -129,46 +129,37 @@ def grad_css(grad, mult=(1, 1, 1)):
 
 
 def s12():
-    sc = Scene('s12', 881, 928, ground=GROUND_D)     # v14: 8 frames of the pause after "end." cut
-    n = sc.n
-    meta = json.load(open(os.path.join(WORK, 's12_decode.json')))
-    pad = meta['pad']
-    starts = [1, 20]                                              # the square: 3 frames before "That's" / "was"
-    tops = [470, 566]                                             # the rows' cap lines (pitch 96, centred on 540)
-    grad = [(f, tuple(c)) for f, c in meta['grad']]
-    for li, ln in enumerate(meta['lines']):
-        a, end = starts[li], ln['end']
-        x0 = round(960 - ln['w'] / 2)
-        bx, bw = x0 - meta['bar_pad'][0], ln['w'] + sum(meta['bar_pad'])
-        by, bh = tops[li] + meta['bar_y'][0], meta['bar_y'][1] - meta['bar_y'][0]
-        # ---- the line: one strip a step (the scramble re-rolls with every step), then the resolved line
-        st = [s for s in ln['steps'] if s['img']]
-        for k, s in enumerate(st):
-            nxt = st[k + 1]['off'] if k + 1 < len(st) else end
-            sc.img(f's12-t{li}-{k}', f'assets/img/{s["img"]}', a + s['off'], nxt - s['off'], x=x0 - pad,
-                   y=tops[li] - pad, z=5)
-        sc.img(f's12-f{li}', f'assets/img/{ln["final"]}', a + end, n - (a + end), x=x0 - pad, y=tops[li] - pad, z=5)
-        # ---- the bar: a window onto a gradient fixed across the line, over the type; its bloom under the type
-        box = f'position:absolute;left:{bx}px;top:{by}px;width:{bw}px;height:{bh}px'
-        fill = 'position:absolute;left:0;top:0;width:100%;height:100%'
-        g_core, g_glow = grad_css(grad), grad_css(grad, (1, 0.74, 0.60))
-        glow = ''.join(
-            f'<div style="{box};filter:blur({sig}px);opacity:{op};mix-blend-mode:plus-lighter">'
-            f'<div class="s12-w{li}" style="{fill};background:{g_glow}"></div></div>'
-            for sig, op in ((5, 0.25), (60, 0.6), (200, 1.0), (200, 0.2)))
-        sc.clip(f's12-glow{li}', a, end, glow, z=3)
-        sc.clip(f's12-bar{li}', a, end, f'<div class="s12-w{li}" style="{box};background:{g_core}"></div>', z=8)
-        for s in ln['steps']:
-            l, r = s['left'] * bw, (1 - s['right']) * bw
-            sc.set(f'.s12-w{li}', a + s['off'], {'clipPath': f'inset(0px {r:.1f}px 0px {l:.1f}px)'})
-        # ---- the lens's ghosts of the bright bar: a small dot and a soft ring under it, right of the middle
-        gx, gy = 960 + 160, by + bh + 13
-        ghosts = (f'<div style="position:absolute;left:{gx - 4}px;top:{gy - 4}px;width:8px;height:8px;border-radius:50%;'
-                  f'background:rgba(255,255,255,.20);filter:blur(1px)"></div>'
-                  f'<div style="position:absolute;left:{gx + 42 - 13}px;top:{gy + 10 - 13}px;width:26px;height:26px;'
-                  f'border-radius:50%;background:rgba(255,255,255,.07);filter:blur(2px)"></div>')
-        offs = [s['off'] for s in ln['steps']]
-        sc.clip(f's12-gh{li}', a + offs[2], offs[7] - offs[2], ghosts, z=4)       # while the bar is long (ref f892-901)
+    """v15, the reviewer on v14: "this scene looks complete different and the text animation and font makes it hard to
+    read". So the line is set in the film's own caption type (their Helvetica Neue Roman, light grey with their soft
+    white glow, as in "never work again"), two centred lines, and typed: each letter appears in turn while its word is
+    said (from 2 frames before the word to its end), so the user's quiet typewriter has letters to follow. "END."
+    lands on the voice's "end." (the old decode, tools/fx4.py, lost its last 8 frames to the pause cut in v14)."""
+    sc = Scene('s12', 881, 928, ground=GROUND_D)
+    lines = ["That's where the story", 'was supposed to end.']
+    size, bases = 100, (516, 636)                 # cap height 71 px: the two lines' block centred on 540
+    idx = [i for i, x in enumerate(WORDS) if sc.f0 <= x['start'] * FPS < sc.f1]
+    assert len(idx) == 8, [WORDS[i]['w'] for i in idx]
+    # each word's letters: from 2 frames before it is said to its end, evenly, never two letters on one frame late
+    sched, last = [], 0
+    for i, wtxt in zip(idx, ' '.join(lines).split(' ')):
+        a = round(WORDS[i]['start'] * FPS) - sc.f0 - 2
+        b = max(a + 1, round(WORDS[i]['end'] * FPS) - sc.f0)
+        for j in range(len(wtxt)):
+            lf = max(last, a + (j * (b - a)) // len(wtxt))
+            sched.append(min(lf, sc.n - 3))
+            last = lf
+    k = 0
+    for li, (ln, base) in enumerate(zip(lines, bases)):
+        spans = []
+        for ch in ln:
+            if ch == ' ':
+                spans.append(' ')
+                continue
+            spans.append(f'<span id="s12-c{li}-{k}" style="opacity:0">{ch}</span>')
+            sc.set(f'#s12-c{li}-{k}', sched[k], {'opacity': 1})
+            k += 1
+        sc.text(f's12-l{li}', 0, sc.n, ''.join(spans), 960, base=base, size=size, font=U_FONT, ls=0,
+                color='rgb(222,222,223)', z=30, anchor='center', style=f'text-shadow:{U_GLOW}')
     return sc
 
 
@@ -258,7 +249,7 @@ def s14x():
     """"and starts building": the user's palmer-anduril-color from the fighter jet (6.067 s) to the 8 s mark (the
     PULSAR box), untouched, in place of our montage (v14, the user: "replace this B-roll ... with the one you have
     attached next"); the voice waits 27 frames for it before "weapons" (tools/timeline.py). Its words at the centre."""
-    sc = Scene('s14x', timeline.X_START, timeline.X_START + 48)
+    sc = Scene('s14x', timeline.X_START, timeline.X_START + timeline.X_LEN)
     sc.video('s14x-v', 'assets/clips/s14x_user.mp4', 0, sc.n)
     lw = lambda f: f - 1132                           # its first frame is old f1132 (no edit inside it)
     centre_line(sc, 's14x-w', [('and', lw(1134) - 2), ('starts', lw(1137) - 2), ('building', lw(1145) - 2)], sc.n)
@@ -269,11 +260,12 @@ def s14w():
     """"weapons" on the strike (f1153-1169, as in v12: the user called it perfect), then a plain cut to the last
     2 s of the user's clip, until "Anduril" (f1170-1198), with its words, "He names the company" (v14, the user:
     "Where are captions here?"). No fire."""
-    sc = Scene('s14w', 1153, 1199, ground=GROUND_E)
-    sc.video('s14-strike', 'assets/clips/s14_strike_lens.mp4', 0, 17, media_start=3 / FPS, z=2)
-    hero_word(sc, 's14-weapons', 0, 17, 'weapons')
-    sc.video('s14w-after', 'assets/clips/s14w_after.mp4', 17, sc.n - 17, z=2)
-    lw = lambda f: f - sc.f0
+    w = timeline.W_LEN                   # v15: the blast holds w frames more (the reviewer), the voice pauses with it
+    sc = Scene('s14w', 1153, 1199 + w, ground=GROUND_E)
+    sc.video('s14-strike', 'assets/clips/s14_strike_lens.mp4', 0, 17 + w, media_start=3 / FPS, z=2)
+    hero_word(sc, 's14-weapons', 0, 17 + w, 'weapons')
+    sc.video('s14w-after', 'assets/clips/s14w_after.mp4', 17 + w, sc.n - 17 - w, z=2)
+    lw = lambda f: f - sc.f0 + w                 # the words after the hold: their old frames, moved by it
     centre_line(sc, 's14w-w', [('He', lw(1177) - 2), ('names', lw(1180) - 2), ('the', lw(1185) - 2),
                                ('company', lw(1188) - 2)], sc.n)
     return sc
@@ -284,12 +276,12 @@ NAVY = '#181e26'                 # the reference's ground in this device (24, 30
 
 
 def s15():
-    """L15 "Anduril, after the sword from Lord of the Rings that was broken and forged again." (film f1199-1302:
-    the mark comes on "Anduril", the user's note) on the reference's badge, word ring and news card (ref f1231-1325). Both halves are
-    baked by prep4.py from measured values: the pictures here are the reference's lens work (zoom blur, glow, rack
-    focus, a card in perspective), which is a clip's job, not CSS's."""
-    sc = Scene('s15', 1199, 1217, ground=NAVY)
-    sc.video('s15-ring', 'assets/clips/s15_ring.mp4', 0, sc.n, z=2)               # f1199-1216: mark, badge, name
+    """"Anduril," (film f1199-1216): the mark comes on "Anduril" (the user's note on v13). v15, the reviewer on v14:
+    "anduril animation looks simple and ai maybe it can be better": Anduril's own end card from their film "Anduril
+    Fight Unfair", its wordmark centred and its tagline decoding (tools/prep9.py), in place of the badge and word ring
+    rebuilt from the reference (prep4.py's s15_ring.mp4)."""
+    sc = Scene('s15', 1199, 1217, ground=BLACK)
+    sc.video('s15-card', 'assets/clips/s15_card.mp4', 0, sc.n, z=2)
     return sc
 
 
