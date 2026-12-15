@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Writes compositions/l11-l29.html: the L11-L29 captions over the baked footage (assets/video/l11-l29.mp4).
+"""Writes compositions/l11-l29.html: the L11-L29 words over the baked footage (assets/video/l11-l29.mp4).
 
-The caption system, measured on the reference reel (notes/L11-L29.md):
-- Inter Regular 118 px, #DFDFDF, a soft white halo (a blurred thick-stroke copy plus a tight text-shadow).
-- Each word enters on its spoken word with ONE frame of an overexposed bloom (the word blurred ~12 px inside a very
-  bright halo), then sits sharp. Words build a phrase in up to three slots (left / centre / right) or run on in a
-  line; names run on with no space ("MuhammadAli" in the reference: here "SiliconValley", "NorthropGrumman"...).
-  A phrase holds across cuts and clears with a hard cut.
-- Light cards (cream) carry small black words and one big black word, cut on with no bloom.
-- Three key words slide in from the right with a horizontal motion blur, heavier and bigger (the second reference).
+Typography only from the MuhammadAli reel (notes/REFERENCE-ANALYSIS.md):
+- Inter Regular 118 px, #DFDFDF, a soft white halo (two blurred thick-stroke copies plus a tight text-shadow).
+- Each word enters one frame ahead of its spoken word on ONE bloom frame: a solid, overexposed white bar the size of
+  the word with a wide glow (the letters are not readable in it). Then it sits sharp. That pop is the reference's
+  "low-frame-rate" entrance.
+- Words build a phrase in up to three slots (left / centre / right) or run on in a line; names run on with no space
+  ("MuhammadAli" there; "SiliconValley", "NorthropGrumman", "PeterThiel's", "FoundersFund" here). A phrase holds
+  across cuts and clears with a hard cut; connecting words sit alone on black.
+- Three key words slide in as the second reference's big words: a bright horizontal streak with a red fringe that
+  slides ~400 px left, sharpening, then drifts.
+The name labels are the XLIDES reel's (B-roll side): black tight grotesk on pale boxes, typing in at its 18 fps.
 
 Usage (from palmer-luckey/edit): python3 scripts/l11_captions.py
 """
@@ -19,57 +22,66 @@ F0 = 970  # the section starts at VO frame 970 (32.3333 s)
 DUR_F = 1424
 
 # Caption groups: (VO start, VO end, style, [(slot, [(word, VO time, join), ...]), ...])
-# style: "glow" (default), "card" (black on the cream card), "cardbig", "mb" (motion-blur slide, big)
-# join: " " normal space, "" no space (run-on name), "\n" not used
+# style: "glow" (centre band), "low" (lower band, in the opening, clear of the name label), "mb" (big slide-in)
+# join: " " a space, "" no space (run-on name)
 G = [
-    (32.40, 33.40, "glow", [("L", [("At", 32.40, ""), ("21,", 32.48, " ")])]),  # on the black stage, clear of Palmer
-    (33.40, 34.00, "glow", [("L", [("Zuckerberg", 33.44, "")]), ("R", [("buys", 33.64, "")])]),
-    (34.00, 34.733, "glow", [("C", [("the", 34.02, ""), ("whole", 34.24, " "), ("thing", 34.50, " ")])]),
-    (34.733, 35.00, "glow", [("C", [("for", 34.78, "")])]),
+    # the opening (the Zuckerberg cut-out, its label on the left): the words sit low on the right
+    (32.40, 33.40, "low", [("R", [("At", 32.40, ""), ("21,", 32.48, " ")])]),
+    (33.40, 34.00, "low", [("R", [("Zuckerberg", 33.44, ""), ("buys", 33.64, " ")])]),
+    (34.00, 34.6667, "low", [("R", [("the", 34.02, ""), ("whole", 34.24, " "), ("thing", 34.50, " ")])]),
+    (34.7333, 35.00, "glow", [("C", [("for", 34.78, "")])]),
     (35.00, 36.60, "mb", [("C", [("$2", 35.00, ""), ("billion", 35.42, " ")])]),
-    (36.60, 37.433, "gal", [("C", [("That's", 36.68, ""), ("where", 37.04, " "), ("the", 37.16, " "), ("story", 37.30, " ")])]),
-    (37.433, 38.30, "card", [("L", [("was", 37.50, "")]), ("C", [("supposed", 37.70, "")]), ("R", [("to", 38.08, "")])]),
-    (38.30, 38.967, "cardbig", [("C", [("end.", 38.32, "")])]),
-    (38.967, 39.867, "glow", [("C", [("24,", 39.44, "")])]),
-    (39.867, 40.567, "glow", [("C", [("rich,", 39.88, "")])]),
-    (40.567, 41.767, "glow", [("L", [("a", 40.58, ""), ("couple", 40.64, " ")]), ("R", [("of", 40.82, ""), ("Lambos,", 40.98, " ")])]),
-    (41.767, 42.967, "glow", [("L", [("never", 41.78, "")]), ("R", [("work", 42.02, ""), ("again.", 42.26, " ")])]),
-    (42.967, 43.533, "glow", [("C", [("But", 43.08, ""), ("instead", 43.16, " "), ("of", 43.42, " ")])]),
-    (43.533, 44.867, "glow", [("L", [("retiring", 43.56, "")]), ("R", [("to", 43.96, ""), ("a", 44.18, " "), ("beach,", 44.32, " ")])]),
-    (44.867, 46.10, "glow", [("L", [("Palmer", 45.10, ""), ("takes", 45.30, " "), ("his", 45.44, " ")]), ("R", [("flip-flops", 45.68, "")])]),
-    (46.10, 46.967, "glow", [("L", [("into", 46.12, "")]), ("R", [("the", 46.36, ""), ("Pentagon", 46.56, "")])]),
-    (46.967, 47.933, "glow", [("C", [("and", 46.98, ""), ("starts", 47.30, " "), ("building", 47.58, " ")])]),
-    (47.933, 48.867, "mb", [("C", [("weapons.", 47.92, "")])]),
-    (48.867, 49.733, "glow", [("L", [("He", 48.98, ""), ("names", 49.08, " ")]), ("R", [("the", 49.26, ""), ("company,", 49.44, " ")])]),
-    (50.60, 51.30, "glow", [("L", [("after", 50.66, "")]), ("R", [("the", 50.88, ""), ("sword", 51.06, " ")])]),
-    (51.30, 52.133, "glow", [("L", [("from", 51.32, "")]), ("R", [("Lord", 51.56, ""), ("of", 51.72, " "), ("the", 51.82, " "), ("Rings", 51.92, " ")])]),
-    (52.133, 52.90, "glow", [("C", [("that", 52.14, ""), ("was", 52.38, " "), ("broken", 52.52, " ")])]),
-    (52.90, 54.267, "glow", [("C", [("and", 52.90, ""), ("forged", 53.20, " "), ("again,", 53.50, " ")])]),
-    (54.267, 54.933, "glow", [("L", [("built", 54.34, "")]), ("R", [("drones", 54.52, "")])]),
-    (54.933, 56.30, "glow", [("L", [("that", 54.94, ""), ("hunt", 55.16, " ")]), ("R", [("on", 55.38, ""), ("their", 55.56, " "), ("own,", 55.70, " ")])]),
-    (56.30, 57.933, "glow", [("L", [("towers", 56.44, "")]), ("R", [("that", 56.78, ""), ("never", 57.02, " "), ("sleep,", 57.34, " ")])]),
-    (57.933, 59.233, "glow", [("L", [("fighter", 58.08, ""), ("jets", 58.42, " ")]), ("R", [("with", 58.72, ""), ("no", 58.96, " ")])]),
-    (59.233, 60.067, "glow", [("C", [("pilots,", 59.24, "")])]),
-    (60.067, 60.567, "glow", [("C", [("And", 60.20, ""), ("one", 60.34, " ")])]),
-    (60.567, 62.333, "glow", [("L", [("brain", 60.58, "")]), ("C", [("running", 60.90, "")]), ("R", [("all", 61.28, ""), ("of", 61.64, " "), ("it.", 61.78, " ")])]),
-    (62.333, 63.033, "glow", [("C", [("Silicon", 62.58, ""), ("Valley", 62.74, "")])]),
-    (63.033, 63.633, "glow", [("L", [("hated", 63.08, ""), ("it,", 63.50, " ")])]),  # then the protest sign alone
-    (63.933, 65.40, "glow", [("L", [("but", 64.06, ""), ("Palmer", 64.24, " ")]), ("R", [("didn't", 64.44, ""), ("care.", 64.78, " ")])]),
-    (65.40, 66.533, "glow", [("L", [("He", 65.48, ""), ("goes", 65.58, " ")]), ("C", [("toe", 65.76, ""), ("to", 66.06, " "), ("toe", 66.18, " ")]), ("R", [("with", 66.42, "")])]),
-    # Lockheed, Boeing, Northrop Grumman: their own logos fill the frame (as the reference's brand card), no caption
-    (68.30, 68.967, "glow", [("C", [("Northrop", 68.30, ""), ("Grumman.", 68.33, "")])]),
-    (68.967, 69.933, "glow", [("L", [("And", 69.12, ""), ("guess", 69.20, " ")]), ("R", [("what?", 69.32, "")])]),
-    (69.933, 71.433, "glow", [("L", [("He", 69.98, ""), ("beats", 70.16, " ")]), ("R", [("all", 70.38, ""), ("of", 70.76, " "), ("them.", 70.92, " ")])]),
-    (71.433, 72.20, "glow", [("C", [("Peter", 71.68, ""), ("Thiel's", 71.84, "")])]),
+    (36.60, 37.4333, "glow", [("L", [("That's", 36.68, ""), ("where", 37.04, " ")]), ("R", [("the", 37.16, ""), ("story", 37.30, " ")])]),
+    (37.4333, 38.30, "glow", [("L", [("was", 37.50, "")]), ("C", [("supposed", 37.70, "")]), ("R", [("to", 38.08, "")])]),
+    (38.30, 38.9667, "glow", [("C", [("end.", 38.32, "")])]),
+    (38.9667, 39.8333, "glow", [("C", [("24,", 39.44, "")])]),
+    (39.8333, 40.5667, "glow", [("C", [("rich,", 39.88, "")])]),
+    (40.5667, 41.7667, "glow", [("L", [("a", 40.58, ""), ("couple", 40.64, " ")]), ("R", [("of", 40.82, ""), ("Lambos,", 40.98, " ")])]),
+    (41.7667, 42.9667, "glow", [("L", [("never", 41.78, "")]), ("R", [("work", 42.02, ""), ("again.", 42.26, " ")])]),
+    (42.9667, 43.5333, "glow", [("C", [("But", 43.08, ""), ("instead", 43.16, " "), ("of", 43.42, " ")])]),
+    (43.5333, 44.8667, "glow", [("L", [("retiring", 43.56, "")]), ("R", [("to", 43.96, ""), ("a", 44.18, " "), ("beach,", 44.32, " ")])]),
+    (44.8667, 46.10, "glow", [("L", [("Palmer", 45.10, ""), ("takes", 45.30, " "), ("his", 45.44, " ")]), ("R", [("flip-flops", 45.68, "")])]),
+    (46.10, 46.9667, "glow", [("L", [("into", 46.12, "")]), ("R", [("the", 46.36, ""), ("Pentagon", 46.56, "")])]),
+    (46.9667, 47.9333, "glow", [("L", [("and", 46.98, ""), ("starts", 47.30, " ")]), ("R", [("building", 47.58, "")])]),
+    (47.9333, 48.8667, "mb", [("C", [("weapons.", 47.92, "")])]),
+    (48.8667, 49.7333, "glow", [("L", [("He", 48.98, ""), ("names", 49.08, " ")]), ("R", [("the", 49.26, ""), ("company", 49.44, " ")])]),
+    # 49.73-50.60: the ANDURIL end card carries the name itself, no caption (the reference's brand card)
+    (50.60, 51.30, "glow", [("L", [("after", 50.66, ""), ("the", 50.88, " ")]), ("R", [("sword", 51.06, "")])]),
+    (51.30, 52.1333, "glow", [("C", [("from", 51.32, ""), ("Lord", 51.56, " "), ("of", 51.72, " "), ("the", 51.82, " "), ("Rings", 51.92, " ")])]),
+    (52.1333, 52.90, "glow", [("L", [("that", 52.14, ""), ("was", 52.38, " ")]), ("R", [("broken", 52.52, "")])]),
+    (52.90, 53.9667, "glow", [("L", [("and", 52.90, ""), ("forged", 53.20, " ")]), ("R", [("again.", 53.50, "")])]),
+    (53.9667, 54.6333, "glow", [("L", [("built", 54.34, "")]), ("R", [("drones", 54.52, "")])]),
+    (54.6333, 56.30, "glow", [("L", [("that", 54.94, ""), ("hunt", 55.16, " ")]), ("R", [("on", 55.38, ""), ("their", 55.56, " "), ("own,", 55.70, " ")])]),
+    (56.30, 57.9333, "glow", [("L", [("towers", 56.44, "")]), ("R", [("that", 56.78, ""), ("never", 57.02, " "), ("sleep,", 57.34, " ")])]),
+    (57.9333, 58.9333, "glow", [("L", [("fighter", 58.08, ""), ("jets", 58.42, " ")]), ("R", [("with", 58.72, ""), ("no", 58.96, " ")])]),
+    (58.9333, 60.0667, "glow", [("C", [("pilots,", 59.24, "")])]),
+    (60.0667, 60.5667, "glow", [("C", [("And", 60.20, ""), ("one", 60.34, " ")])]),
+    (60.5667, 62.3333, "glow", [("L", [("brain", 60.58, "")]), ("C", [("running", 60.90, "")]), ("R", [("all", 61.28, ""), ("of", 61.64, " "), ("it.", 61.78, " ")])]),
+    (62.3333, 63.0333, "glow", [("C", [("Silicon", 62.58, ""), ("Valley", 62.74, "")])]),
+    (63.0333, 63.9333, "glow", [("L", [("hated", 63.08, ""), ("it,", 63.50, " ")])]),
+    (63.9333, 65.40, "glow", [("L", [("but", 64.06, ""), ("Palmer", 64.24, " ")]), ("R", [("didn't", 64.44, ""), ("care.", 64.78, " ")])]),
+    (65.40, 66.5333, "glow", [("L", [("He", 65.48, ""), ("goes", 65.58, " ")]), ("C", [("toe", 65.76, ""), ("to", 66.06, " "), ("toe", 66.18, " ")]), ("R", [("with", 66.42, "")])]),
+    (66.5333, 67.4667, "glow", [("C", [("Lockheed,", 66.64, "")])]),
+    (67.4667, 67.8667, "glow", [("C", [("Boeing", 67.50, "")])]),
+    (67.8667, 68.9667, "glow", [("L", [("and", 67.84, "")]), ("R", [("Northrop", 67.94, ""), ("Grumman.", 68.32, "")])]),
+    (68.9667, 69.9333, "glow", [("L", [("And", 69.12, ""), ("guess", 69.20, " ")]), ("R", [("what?", 69.32, "")])]),
+    (69.9333, 71.4333, "glow", [("L", [("He", 69.98, ""), ("beats", 70.16, " ")]), ("R", [("all", 70.38, ""), ("of", 70.76, " "), ("them.", 70.92, " ")])]),
+    (71.4333, 72.20, "glow", [("C", [("Peter", 71.68, ""), ("Thiel's", 71.84, "")])]),
     (72.20, 72.90, "glow", [("C", [("Founders", 72.22, ""), ("Fund", 72.50, "")])]),
-    (72.90, 73.567, "glow", [("L", [("backed", 72.90, "")]), ("R", [("the", 73.08, ""), ("company", 73.24, " ")])]),
-    (73.567, 74.733, "glow", [("L", [("and", 73.58, ""), ("military", 73.84, " ")]), ("R", [("contracts", 74.28, "")])]),
-    (74.733, 75.167, "glow", [("C", [("started", 74.86, "")])]),
-    (75.167, 76.333, "glow", [("C", [("rolling", 75.20, ""), ("in.", 75.58, " ")])]),
-    (76.333, 77.333, "mb", [("C", [("Zuckerberg?", 76.52, "")])]),
-    (77.333, 78.30, "glow", [("L", [("He", 77.38, ""), ("came", 77.58, " "), ("back", 77.76, " ")]), ("R", [("to", 78.00, ""), ("build", 78.16, " ")])]),
+    (72.90, 73.5667, "glow", [("L", [("backed", 72.90, "")]), ("R", [("the", 73.08, ""), ("company", 73.24, " ")])]),
+    (73.5667, 74.8667, "glow", [("L", [("and", 73.58, ""), ("military", 73.84, " ")]), ("R", [("contracts", 74.28, "")])]),
+    (74.8667, 76.3333, "glow", [("L", [("started", 74.86, "")]), ("R", [("rolling", 75.20, ""), ("in.", 75.58, " ")])]),
+    (76.3333, 77.3333, "mb", [("C", [("Zuckerberg?", 76.52, "")])]),
+    (77.3333, 78.30, "glow", [("L", [("He", 77.38, ""), ("came", 77.58, " "), ("back", 77.76, " ")]), ("R", [("to", 78.00, ""), ("build", 78.16, " ")])]),
     (78.30, 79.40, "glow", [("L", [("military", 78.34, "")]), ("C", [("headsets", 78.78, "")]), ("R", [("with", 79.14, "")])]),
     (79.40, 79.80, "glow", [("C", [("him.", 79.42, "")])]),
+]
+
+# The XLIDES name labels (the B-roll side): (VO start, VO end, name, role). They type in from the shot's second frame
+# (its first two frames are the white-silhouette flash, baked into the footage).
+LABELS = [
+    (44.8667, 45.6333, "Palmer Luckey", "Founder, Anduril"),
+    (71.4333, 72.20, "Peter Thiel", "Founders Fund"),
 ]
 
 
@@ -84,12 +96,33 @@ def esc(s):
 def word_html(wid, text, style, join):
     tight = ' style="margin-left:0.03em"' if join == "" else ""
     t = esc(text)
-    if style in ("card", "cardbig"):
-        return f'<span class="w" id="{wid}"{tight}><span class="t">{t}</span></span>'
     return (f'<span class="w" id="{wid}"{tight}><span class="g2" aria-hidden="true">{t}</span>'
             f'<span class="g" aria-hidden="true">{t}</span><span class="t">{t}</span>'
             f'<span class="f" aria-hidden="true"><span class="fg2">{t}</span><span class="fg">{t}</span>'
-            f'<span class="ft">{t}</span></span></span>')
+            f'<span class="ft">{t}</span><span class="ft">{t}</span></span></span>')
+
+
+def typed_counts(n):
+    """letters visible at each 18 fps step, as the reference's label (about two a frame, then one)"""
+    base = [4, 7, 10, 12, 14]
+    return [min(n, c) for c in base] + [n]
+
+
+def label_html(li, a, name, role):
+    def letters(txt, cls):
+        out = []
+        for c in txt:
+            out.append(f'<i class="{cls}">{"&nbsp;" if c == " " else esc(c)}</i>')
+        return "".join(out)
+    js = []
+    for cls, txt in (("n", name), ("r", role)):
+        counts = typed_counts(len(txt))
+        for ci in range(len(txt)):
+            step = next(j for j, c in enumerate(counts, start=1) if c > ci)
+            f = a + 1 + round((step - 1) * 30 / 18)
+            js.append(f'  tl.set("#lb{li} .{cls}:nth-child({ci + 1})", {{ opacity: 1 }}, F({f}));')
+    body = (f'<div class="ln">{letters(name, "n")}</div><div class="lr">{letters(role, "r")}</div>')
+    return body, js
 
 
 def build():
@@ -105,9 +138,7 @@ def build():
                 sep = "" if wi == 0 or join == "" else " "
                 ws.append(sep + word_html(wid, text, style, join if wi > 0 else " "))
                 f = max(a, fr(t) - 1)  # the bloom frame: one frame ahead of the word, as in the reference
-                if style in ("card", "cardbig"):
-                    js.append(f'  cut("#{wid} .t", {f});')
-                elif style == "mb":
+                if style == "mb":
                     js.append(f'  slide("#{wid}", {f}, {b}, "mb{wid}");')
                     mbs.append(f"mb{wid}")
                 else:
@@ -118,6 +149,13 @@ def build():
             f'data-track-index="{2 + gi % 2}" data-layout-allow-overlap=""'
             + (' data-motion-blur="off"' if style == "mb" else "") + '>'
             f'{"".join(parts)}</div>')
+    for li, (t0, t1, name, role) in enumerate(LABELS):
+        a, b = fr(t0), fr(t1)
+        body, ljs = label_html(li, a, name, role)
+        groups_html.append(
+            f'    <div id="lb{li}" class="lab clip" data-start="{a / FPS:.4f}" data-duration="{(b - a) / FPS:.4f}" '
+            f'data-track-index="4" data-layout-allow-overlap="">{body}</div>')
+        js.extend(ljs)
     filters = "".join(
         f'<filter id="{m}" x="-300%" y="-60%" width="700%" height="220%" color-interpolation-filters="sRGB">'
         f'<feGaussianBlur in="SourceGraphic" stdDeviation="0 0" result="b"/>'
@@ -133,8 +171,8 @@ def build():
 TEMPLATE = """<template>
   <style>
     /* L11-L29 ("At 21, Zuckerberg buys the whole thing..." to "...military headsets with him.").
-       Mounted at VO 32.3333 s; here 0 s = VO frame 970. Footage: scripts/build_l11_l29.py. Captions generated by
-       scripts/l11_captions.py from its table (edit the table and re-run, or edit here). */
+       Mounted at VO 32.3333 s; here 0 s = VO frame 970. Footage: scripts/build_l11_l29.py. Words generated by
+       scripts/l11_captions.py from its tables (edit the tables and re-run, or edit here). */
     #root {{
       position: absolute;
       inset: 0;
@@ -151,7 +189,7 @@ TEMPLATE = """<template>
       object-fit: cover;
       display: block;
     }}
-    .cap {{
+    .cap, .lab {{
       position: absolute;
       left: 0;
       top: 0;
@@ -171,11 +209,12 @@ TEMPLATE = """<template>
     .slot.L {{ left: 190px; }}
     .slot.C {{ left: 960px; transform: translateX(-50%); }}
     .slot.R {{ right: 190px; }}
+    .low .slot {{ top: 760px; }}
     .w {{
       position: relative;
       display: inline-block;
     }}
-    /* the settled word: #DFDFDF with a soft white halo (measured: a wide glow of ~40 px plus a tight one) */
+    /* the settled word: #DFDFDF with a soft white halo (measured falloff 59, 40, 27, 15, 6 at 4-124 px) */
     .w .t {{
       position: relative;
       color: #dfdfdf;
@@ -191,7 +230,7 @@ TEMPLATE = """<template>
     }}
     .w .g {{ -webkit-text-stroke: 26px #ffffff; filter: blur(48px); }}
     .w .g2 {{ -webkit-text-stroke: 36px #ffffff; filter: blur(90px); }}
-    /* the one-frame bloom: the word blurred ~12 px inside a very bright halo */
+    /* the one bloom frame: a solid overexposed white bar the size of the word, inside a wide glow */
     .w .f {{
       position: absolute;
       left: 0;
@@ -204,20 +243,35 @@ TEMPLATE = """<template>
       top: 0;
       color: #ffffff;
     }}
-    .w .ft {{ -webkit-text-stroke: 6px #ffffff; filter: blur(12px); }}
-    .w .fg {{ -webkit-text-stroke: 34px #ffffff; filter: blur(50px); }}
-    .w .fg2 {{ -webkit-text-stroke: 50px #ffffff; filter: blur(110px); opacity: 0.9; }}
-    /* light card: small black words, then one big black word; cut on, no glow */
-    .card .slot {{ font-size: 72px; top: 516px; }}
-    .card .slot.L {{ left: 300px; }}
-    .card .slot.R {{ right: 300px; }}
-    .card .w .t, .cardbig .w .t {{ color: #141414; text-shadow: none; }}
-    .cardbig .slot {{ font-size: 240px; font-weight: 500; top: 400px; letter-spacing: -0.01em; }}
-    /* the gallery: the reference's 'it was the' measures Inter 100 px, over the framed shot */
-    .gal .slot {{ font-size: 100px; top: 496px; }}
-    /* motion-blur slide-ins (the second reference's big words: cap height ~200 px, so ~250 px type), a stronger glow */
+    .w .ft {{ -webkit-text-stroke: 18px #ffffff; filter: blur(7px); }}
+    .w .fg {{ -webkit-text-stroke: 42px #ffffff; filter: blur(36px); }}
+    .w .fg2 {{ -webkit-text-stroke: 64px #ffffff; filter: blur(100px); opacity: 0.95; }}
+    /* the big slide-in words (the second reference: cap height ~200 px, so ~250 px type), a stronger glow */
     .mb .slot {{ font-size: 250px; font-weight: 600; top: 395px; letter-spacing: -0.01em; }}
     .mb .w .t {{ color: #f2f2f2; text-shadow: 0 0 6px rgba(255, 255, 255, 0.55), 0 0 20px rgba(255, 255, 255, 0.3); }}
+    /* the XLIDES name label: black tight grotesk on pale boxes, typing in */
+    .lab .ln, .lab .lr {{
+      position: absolute;
+      left: 150px;
+      white-space: nowrap;
+      line-height: 1;
+      font-variation-settings: "opsz" 32;
+    }}
+    .lab .ln {{ top: 770px; font-size: 64px; font-weight: 500; letter-spacing: -0.045em; }}
+    .lab .lr {{ top: 852px; font-size: 32px; font-weight: 450; letter-spacing: -0.03em; }}
+    .lab i {{
+      font-style: normal;
+      display: inline-block;
+      background: #e2e2e0;
+      color: #121212;
+      opacity: 0;
+    }}
+    .lab .ln i {{ padding: 9px 0 9px; }}
+    .lab .lr i {{ padding: 5px 0 5px; }}
+    .lab .ln i:first-child {{ padding-left: 12px; }}
+    .lab .ln i:last-child {{ padding-right: 12px; }}
+    .lab .lr i:first-child {{ padding-left: 8px; }}
+    .lab .lr i:last-child {{ padding-right: 8px; }}
   </style>
 
   <div id="root" data-composition-id="l11-l29" data-width="1920" data-height="1080">
@@ -238,7 +292,6 @@ TEMPLATE = """<template>
         tl.set(w + " .g", {{ opacity: 0.26 }}, F(f + 1));
         tl.set(w + " .g2", {{ opacity: 0.17 }}, F(f + 1));
       }};
-      const cut = (sel, f) => tl.set(sel, {{ opacity: 1 }}, F(f));
       // the second reference's entrance (measured frame by frame on "September"): the first frame is a bright
       // horizontal streak with a red fringe under it; the word slides ~400 px left, decelerating, sharpening over
       // ~7 frames, then keeps drifting slowly
@@ -269,7 +322,7 @@ def main():
     groups_html, js, filters = build()
     out = TEMPLATE.format(dur=DUR_F / FPS, filters=filters, groups="\n".join(groups_html), js="\n".join(js))
     open("compositions/l11-l29.html", "w").write(out)
-    print("wrote compositions/l11-l29.html:", len(G), "groups,", len(js), "words")
+    print("wrote compositions/l11-l29.html:", len(G), "groups,", len(LABELS), "labels")
 
 
 if __name__ == "__main__":

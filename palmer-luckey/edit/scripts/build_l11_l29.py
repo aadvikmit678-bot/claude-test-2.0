@@ -1,139 +1,175 @@
 #!/usr/bin/env python3
-"""L11-L29 of the Palmer Luckey edit ("At 21, Zuckerberg buys the whole thing..." to "...military headsets with
-him."), VO 32.3333-79.8 s, in the style of the reel https://www.instagram.com/reel/DgGB0i9znBM/ (measured frame by
-frame; notes/L11-L29.md).
+"""L11-L29 footage (v2): "At 21, Zuckerberg buys the whole thing..." to "...military headsets with him."
 
-Bakes the footage track assets/video/l11-l29.mp4: 1424 frames at 30 fps, frame i = VO frame 970 + i. Shots cut on the
-words (Palmer on camera wherever the line allows), black and cream cards for the caption-only beats, a light-grey
-"gallery" with framed shots cycling every 4 frames, and the reference's cut effects: 2-frame negative flashes,
-1-frame glitch rectangles, zoom-blur whips and light leaks. The captions are HTML: compositions/l11-l29.html.
+Section frame k (0..1423) = VO frame 970 + k (30 fps), VO 32.3333-79.8 s. Writes assets/video/l11-l29.mp4.
+
+The user's rules for this pass (notes/REFERENCE-ANALYSIS.md):
+  - the B-roll and everything behind the words follow the XLIDES reel (https://www.instagram.com/reel/DgaMJS5TfRB/);
+    the MuhammadAli reel is only the typography (compositions/l11-l29.html, scripts/l11_captions.py);
+  - videos only; the one picture is the user's own Zuckerberg image, in the XLIDES opening animation;
+  - no money B-roll; no zoom/pan pushes and no zoom-blur whips on footage; no equal-length montages;
+  - no vignette or dark oval anywhere;
+  - textures and overlays from the user's drives: the halftone screen ("halftone textures"), light leaks and the
+    line-art overlay ("Overlays repo"), grain.
 
 Usage (from palmer-luckey/edit):
-  python3 scripts/build_l11_l29.py --raw <Palmer footage folder> --cine <cinematic clips folder> [--work <dir>]
+  python3 scripts/build_l11_l29.py --raw <Palmer footage dir> --cine <cinematic clips dir> --halftone <halftone dir>
+      --work <scratch dir>
 """
 import argparse
+import math
 import os
 import subprocess
 
 import cv2
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
-FPS = 30
-W, H = 1920, 1080
-F0 = 970  # VO frame of the section's first frame (32.3333 s)
-WORK = "/tmp/l11-work"
-N = 1424  # to 79.8 s
-
-CINE = {  # short names for the clips from the Jamie Dimon / Larry Fink drives
-    "mpile25": "b_MPILE_25_180.mp4",
-    "mpile200": "b_MPILE_200_120.mp4",
-    "money95": "b_MONEY_95_134.mp4",
-    "fallcash": "b_money_can_be_used_in_difference_effect_in_bg_less_opacity._bklend.mp4",
-    "supercar": "c____Create_Opportunities__Not_Excuses__Online_Income___Success_Mindset__0-13.7s_..mp4",
-    "leak": "b_Pinterest_video__890094313847377302__0-1.267s_.mp4",
-}
+FPS, W, H = 30, 1920, 1080
+VO0, N = 970, 1424
+CLI = ["node", "/root/.claude/skills/hyperframes/scripts/plugin-cli.mjs"]
+FONT = "assets/fonts/Inter-Variable.ttf"
 
 
 def fr(t):
-    """VO seconds -> section frame index."""
-    return int(round(t * FPS)) - F0
+    """VO seconds -> section frame."""
+    return int(round(t * FPS)) - VO0
 
 
-# (VO start, VO end, kind, source, source in-point, options)
-# kinds: clip | black | cream | gallery | montage. Options: crop=(x, y, w, h) in source px, z=(z0, z1) push,
-# focus=(fx, fy) push centre in output px, unfade=True (TED walk-off fades to black: undo it)
+CINE = {  # the cinematic clips from the user's Jamie Dimon / Larry Fink drives
+    "blackhole": "c_618__0-8s_.mp4",
+    "eye": "b_eye.mp4",
+    "inkcity": "c_Pinterest_video__1000291767256049165__0-13.7s_.mp4",
+    "luxe": "c_Pinterest_video__886012926708127009__0-10s_.mp4",
+    "leak": "b_Pinterest_video__890094313847377302__0-1.267s_.mp4",
+    "lineart": "b_Pinterest_video__1063764374498517465__0-4s_.mp4",
+}
+
+# crops (x, y, w, h) in source pixels, all 16:9
+CIRC = (0, 0, 1760, 990)              # The Circuit: the Bloomberg bug sits at x 1780-1812
+WSJ = (40, 160, 1600, 900)            # WSJ: bug top right, "ANDURIL" credit top left
+KICK = (280, 165, 1100, 619)          # WSJ's 2012 Kickstarter interview: no title, no lower third
+M60_LOW = (0, 200, 1560, 878)         # 60 Minutes wide shot: keep the left edge, lose the bug by height
+SOCIAL = (242, 136, 1436, 808)        # The Social Network clip: inside the letterbox, clear of its logo
+CAVE = (493, 277, 2855, 1606)         # Iron Man cave (4K, 2.39:1): inside the letterbox
+LAB = (100, 40, 1600, 900)            # Jake Paul vlog: clear of its burned subtitles and corner mark
+THIEL = (760, 290, 980, 551)          # Thiel on stage: his face only (the raised hand is out of frame)
+SQ_LOW = (0, 100, 1080, 608)          # the square phone video, framed on Palmer
+SQ_SKY = (0, 280, 1080, 608)          # ... on the eVTOL in the sky
+
+# (VO start, VO end, kind, source, in-point, options). Kinds: intro | intro_neg | black | clip | burst | card_exit.
+# Options: crop, transpose, bw (black-and-white), dim, sil (white-silhouette flash on the first two frames),
+# grow (opens as a small card on black and grows to full frame).
 SHOTS = [
-    (32.3333, 33.400, "clip", "min60_auto", 477.6, dict(crop=(300, 60, 1600, 900), z=(1.0, 1.06))),  # At 21: Palmer on stage at the Oculus launch (60 Minutes bug cropped)
-    (33.400, 34.000, "clip", "circuit", 333.0, dict(crop=(0, 0, 1760, 990), z=(1.05, 1.0))),  # Zuckerberg in the Rift
-    (34.000, 34.733, "clip", "wsj", 95.6, dict(crop=(480, 90, 1230, 692), z=(1.0, 1.05), dim=0.85)),  # Palmer, press flashes
-    (34.733, 35.000, "black", None, 0, {}),  # "for"
-    (35.000, 35.633, "clip", "cine:mpile25", 0.0, dict(z=(1.0, 1.08), dim=0.62)),  # $2 billion
-    (35.633, 36.600, "clip", "cine:mpile200", 0.0, dict(z=(1.04, 1.12), dim=0.62)),
-    (36.600, 37.433, "gallery", None, 0, {}),  # That's where the story
-    (37.433, 38.967, "cream", None, 0, {}),  # was supposed to end.
-    (38.967, 39.867, "clip", "wsj", 102.5, dict(crop=(320, 0, 1380, 776), z=(1.0, 1.06))),  # 24: Palmer, 2017
-    (39.867, 40.567, "clip", "cine:fallcash", 3.0, dict(z=(1.0, 1.06), dim=0.8)),  # rich
-    (40.567, 41.167, "clip", "cine:supercar", 8.6, dict(z=(1.0, 1.04))),  # a couple of Lambos
-    (41.167, 41.767, "clip", "cine:supercar", 9.6, dict(z=(1.04, 1.0))),
-    (41.767, 42.967, "clip", "circuit", 195.0, dict(crop=(0, 0, 1760, 990), z=(1.0, 1.05))),  # never work again: his Autopia car
-    (42.967, 43.533, "black", None, 0, {}),  # But instead of
-    (43.533, 44.200, "clip", "circuit", 303.0, dict(crop=(0, 0, 1760, 990), z=(1.0, 1.05))),  # retiring: palms, Newport
-    (44.200, 44.867, "clip", "circuit", 368.6, dict(crop=(0, 0, 1760, 990), z=(1.0, 1.05))),  # to a beach: his beach house
-    (44.867, 45.633, "clip", "jakepaul", 50.8, dict(z=(1.0, 1.05))),  # Palmer takes his
-    (45.633, 46.100, "clip", "ted", 914.9, dict(crop=(900, 300, 960, 540), unfade=True)),  # flip-flops
-    (46.100, 46.967, "clip", "circuit", 489.0, dict(crop=(300, 140, 1280, 720), z=(1.0, 1.06))),  # the Pentagon
-    (46.967, 47.433, "clip", "edit1", 29.1, dict(z=(1.0, 1.05))),  # and starts: robot arms
-    (47.433, 47.933, "clip", "bluechip", 58.0, dict(z=(1.0, 1.04))),  # building
-    (47.933, 48.867, "montage", None, 0, dict(items=[  # weapons: 4-frame cuts
-        ("wsj", 5.0, (200, 160, 1440, 810)), ("bolt", 122.0), ("jakepaul", 26.2), ("edit_montage", 7.0), ("shock_vfx", 16.5),
-        ("montage2", 7.5), ("bolt", 124.5)])),
-    (48.867, 49.733, "clip", "jakepaul", 237.9, dict(z=(1.0, 1.05))),  # He names the company
-    (49.733, 50.033, "clip", "min60_auto", 367.4, dict(crop=(130, 190, 1580, 889), z=(1.0, 1.03))),  # ANDURIL sign
-    (50.033, 50.600, "clip", "edit_montage", 1.0, dict(z=(1.0, 1.04))),  # Anduril logo
-    (50.600, 51.300, "clip", "ironman_cave", 2.0, dict(z=(1.0, 1.05))),  # after the sword
-    (51.300, 52.133, "clip", "ironman_cave", 21.0, dict(z=(1.0, 1.06))),  # Lord of the Rings: the forge
-    (52.133, 52.900, "clip", "ironman_cave", 29.0, dict(z=(1.0, 1.05))),  # broken
-    (52.900, 54.267, "clip", "ironman_cave", 36.0, dict(z=(1.0, 1.12))),  # forged again
-    (54.267, 54.933, "clip", "bolt", 45.0, dict(crop=(360, 0, 1560, 878), z=(1.0, 1.04))),  # built drones (its own corner text cropped)
-    (54.933, 55.633, "clip", "bolt", 111.7, dict(z=(1.0, 1.04))),  # that hunt
-    (55.633, 56.300, "clip", "bolt", 121.8, dict(z=(1.0, 1.05))),  # on their own
-    (56.300, 56.967, "clip", "montage2", 1.3, dict(z=(1.0, 1.04), dim=0.85)),  # towers
-    (56.967, 57.933, "clip", "wsj", 127.9, dict(crop=(20, 75, 1690, 951), z=(1.0, 1.06), dim=0.6)),  # that never sleep
-    (57.933, 58.700, "clip", "jakepaul", 24.8, dict(z=(1.0, 1.03))),  # fighter jets
-    (58.700, 59.233, "clip", "jakepaul", 25.4, dict(z=(1.0, 1.04))),  # with no
-    (59.233, 60.067, "clip", "jakepaul", 26.0, dict(z=(1.0, 1.05))),  # pilots
-    (60.067, 60.567, "black", None, 0, {}),  # And one
-    (60.567, 61.300, "clip", "min60_auto", 222.6, dict(crop=(290, 160, 1600, 900), z=(1.0, 1.05))),  # brain: Lattice, Palmer at the wall
-    (61.300, 62.333, "clip", "edit_montage", 13.0, dict(z=(1.0, 1.05), dim=0.85)),  # running all of it
-    (62.333, 63.033, "clip", "circuit", 495.0, dict(crop=(300, 140, 1280, 720), z=(1.0, 1.05))),  # Silicon Valley
-    (63.033, 63.633, "clip", "circuit", 339.45, dict(crop=(0, 90, 1760, 990), z=(1.0, 1.04))),  # hated it: Palmer (Circuit 5:40)
-    (63.633, 63.933, "clip", "circuit", 891.0, dict(crop=(0, 0, 1760, 990), z=(1.04, 1.08), dim=0.85)),  # the Google protest sign, no caption
-    (63.933, 64.467, "clip", "jakepaul", 466.0, dict(z=(1.0, 1.04))),  # but Palmer
-    (64.467, 65.400, "clip", "min60_putin", 639.0, dict(crop=(130, 0, 1580, 889), z=(1.0, 1.04))),  # didn't care
-    (65.400, 66.533, "clip", "circuit", 1369.0, dict(crop=(0, 0, 1760, 990), z=(1.0, 1.05))),  # He goes toe to toe
-    (66.533, 67.467, "clip", "min60_auto", 399.8, dict(crop=(500, 379, 1000, 562), z=(1.0, 1.06))),  # Lockheed
-    (67.467, 67.867, "clip", "min60_auto", 400.6, dict(crop=(550, 234, 900, 506), z=(1.0, 1.04))),  # Boeing
-    (67.867, 68.300, "clip", "min60_auto", 401.0, dict(crop=(640, 0, 720, 405), z=(1.0, 1.04))),  # Northrop
-    (68.300, 68.967, "clip", "shock_vfx", 16.3, dict(z=(1.0, 1.05))),  # Grumman: B-2
-    (68.967, 69.933, "clip", "edit2", 79.6, dict(crop=(0, 0, 1640, 922), z=(1.0, 1.05))),  # And guess what?
-    (69.933, 70.567, "clip", "min60_auto", 701.0, dict(crop=(280, 150, 1600, 900), z=(1.0, 1.04))),  # He beats: the Fury in the hangar, under the flag
-    (70.567, 71.433, "clip", "jakepaul", 322.3, dict(z=(1.0, 1.05))),  # all of them: Palmer by the Fury
-    (71.433, 72.200, "clip", "circuit", 555.0, dict(crop=(0, 0, 1760, 990), z=(1.0, 1.05))),  # Peter Thiel's
-    (72.200, 72.900, "clip", "circuit", 543.0, dict(crop=(880, 60, 880, 495), z=(1.0, 1.05))),  # Founders Fund
-    (72.900, 73.567, "clip", "cine:money95", 0.0, dict(z=(1.0, 1.05), dim=0.7)),  # backed the company
-    (73.567, 74.733, "clip", "circuit", 645.0, dict(crop=(0, 0, 1760, 990), z=(1.0, 1.05))),  # and military contracts
-    (74.733, 75.167, "clip", "fact", 0.5, dict(z=(1.0, 1.04))),  # started: Arsenal-1
-    (75.167, 76.333, "clip", "cine:fallcash", 6.0, dict(z=(1.0, 1.08), dim=0.7)),  # rolling in
-    (76.333, 77.333, "clip", "min60_auto", 518.0, dict(crop=(290, 190, 1520, 855), z=(1.0, 1.05))),  # And Zuckerberg?
-    (77.333, 78.300, "clip", "jakepaul", 498.6, dict(z=(1.0, 1.04))),  # He came back to build
-    (78.300, 78.767, "clip", "ted", 328.4, dict(z=(1.0, 1.05))),  # military headsets
-    (78.767, 79.333, "clip", "ted", 329.0, dict(z=(1.0, 1.04))),
-    (79.333, 79.800, "clip", "nightvision", 27.0, dict(z=(1.0, 1.04))),  # with him
+    # L11 "At 21, Zuckerberg buys the whole thing for $2 billion"
+    (32.3333, 34.6667, "intro", None, 0, {}),            # the XLIDES opening with the user's Zuckerberg image
+    (34.6667, 34.7333, "intro_neg", None, 0, {}),        # its negative, then the negative zoom into the head
+    (34.7333, 35.0000, "black", None, 0, {}),            # "for"
+    (35.0000, 35.8000, "clip", "socialnet", 45.25, dict(crop=SOCIAL)),   # The Social Network: Zuckerberg
+    (35.8000, 36.6000, "clip", "cine:blackhole", 1.0, {}),               # "billion"
+    # L12 "That's where the story was supposed to end."
+    (36.6000, 37.3000, "clip", "wsj", 91.50, dict(crop=KICK)),           # young Palmer, Oculus founder, 2012
+    (37.3000, 37.4333, "card_exit", "wsj", 92.20, dict(crop=KICK)),      # shrinks into a card, leaves upward
+    (37.4333, 38.9667, "black", None, 0, {}),            # "was supposed to" ... "end."
+    # L13 "Twenty-four, rich, a couple of Lambos, never work again."
+    (38.9667, 39.8333, "clip", "driving", 1.0, dict(crop=SQ_LOW, dim=0.8)),       # Palmer and his eVTOL
+    (39.8333, 40.5667, "clip", "circuit", 390.0, dict(crop=CIRC, dim=0.65)),       # his house: the spiral stair
+    (40.5667, 40.9000, "clip", "min60_auto", 621.2, dict(crop=M60_LOW, dim=0.75)), # into his Humvee
+    (40.9000, 41.0333, "clip", "cine:luxe", 0.27, {}),                   # palms and vintage cars (4 frames)
+    (41.0333, 41.7667, "clip", "driving", 40.0, dict(crop=SQ_SKY, dim=0.7)),      # the eVTOL flying
+    (41.7667, 42.9667, "clip", "circuit", 25.0, dict(crop=CIRC)),        # his patrol boat at sea
+    # L14 "But instead of retiring to a beach,"
+    (42.9667, 43.5333, "black", None, 0, {}),            # "But instead of"
+    (43.5333, 43.9333, "clip", "circuit", 303.0, dict(crop=CIRC)),       # palms at sunset
+    (43.9333, 44.8667, "clip", "circuit", 371.0, dict(crop=CIRC, dim=0.7)),       # his beach house
+    # L15 "Palmer takes his flip-flops into the Pentagon and starts building weapons."
+    (44.8667, 45.6333, "clip", "bluechip", 5.0, dict(sil=True)),         # Palmer (label: Palmer Luckey)
+    (45.6333, 46.1000, "clip", "bluechip", 25.0, {}),                    # Palmer on the factory floor
+    (46.1000, 46.9667, "clip", "anduril_16", 8.6, {}),                   # hangar doors open: Fury under the flag
+    (46.9667, 47.4333, "clip", "bluechip", 60.0, {}),                    # building
+    (47.4333, 47.9333, "clip", "fight_unfair", 16.70, {}),               # rocket motor static fire
+    (47.9333, 48.8667, "burst", None, 0, dict(items=[                   # "weapons." (varied lengths)
+        ("fight_unfair", 2.40, 5, None), ("secretlab", 101.6, 4, (200, 40, 1440, 810)), ("montage2", 28.6, 6, None),
+        ("montage2", 29.95, 3, None), ("fight_unfair", 20.8, 7, None), ("montage2", 30.25, 3, None)])),
+    # L16 "He names the company Anduril,"
+    (48.8667, 49.7333, "clip", "jakepaul", 374.5, dict(grow=True)),      # Palmer tells Jake Paul the name
+    (49.7333, 50.6000, "clip", "fight_unfair", 28.75, {}),               # the ANDURIL end card
+    # L17 "after the sword from Lord of the Rings that was broken and forged again."
+    (50.6000, 51.3000, "clip", "ironman_cave", 2.0, dict(crop=CAVE)),
+    (51.3000, 52.1333, "clip", "ironman_cave", 6.5, dict(crop=CAVE)),    # hammering
+    (52.1333, 52.9000, "clip", "ironman_cave", 21.85, dict(crop=CAVE)),  # molten metal into the mould
+    (52.9000, 53.4667, "clip", "ironman_cave", 14.4, dict(crop=CAVE)),   # Tony, forge-lit
+    (53.4667, 53.9667, "clip", "ironman_cave", 22.55, dict(crop=CAVE)),  # steam, the reactor glow
+    # L18 "Built drones that hunt on their own."
+    (53.9667, 54.6333, "clip", "bolt", 50.4, {}),                        # Bolt hovering
+    (54.6333, 55.3000, "clip", "bolt", 54.8, {}),                        # low over the hills
+    (55.3000, 55.8667, "clip", "bolt", 112.1, dict(dim=0.75)),                       # autonomous strike, close
+    (55.8667, 56.3000, "clip", "montage2", 8.0, {}),                     # the swarm over the valley
+    # L19 "Towers that never sleep."
+    (56.3000, 56.9667, "clip", "montage2", 1.3, {}),                     # Sentry on its peak at sunset
+    (56.9667, 57.4000, "clip", "cine:eye", 17.6, {}),                    # an eye, wide open
+    (57.4000, 57.9333, "clip", "wsj", 128.55, dict(crop=WSJ, dim=0.55)),           # Sentry against the sun
+    # L20 "Fighter jets with no pilots."
+    (57.9333, 58.4667, "clip", "ooffaxis", 20.0, dict(transpose=2)),     # vapour cone
+    (58.4667, 58.9333, "clip", "ooffaxis", 11.0, dict(transpose=2)),     # a silhouette on red
+    (58.9333, 60.0667, "clip", "jakepaul", 25.6, {}),                    # Fury, no pilot, in flight
+    # L21 "And one brain running all of it."
+    (60.0667, 60.5667, "black", None, 0, {}),            # "And one"
+    (60.5667, 61.3000, "clip", "furyssv", 4.0, {}),                      # a network of points
+    (61.3000, 62.3333, "clip", "jakepaul", 66.0, {}),                    # Palmer explains Lattice ("one brain")
+    # L22 "Silicon Valley hated it,"
+    (62.3333, 63.0333, "clip", "cine:inkcity", 4.6, {}),                 # the city in ink
+    (63.0333, 63.9333, "clip", "circuit", 339.45, dict(crop=(0, 90, 1760, 990))),  # Palmer
+    # L23 "but Palmer didn't care."
+    (63.9333, 64.4667, "clip", "zuck_fired", 215.0, {}),
+    (64.4667, 65.4000, "clip", "min60_putin", 639.0, dict(crop=(130, 0, 1580, 889))),  # the shrug
+    # L24 "He goes toe to toe with Lockheed, Boeing and Northrop Grumman."
+    (65.4000, 66.5333, "clip", "circuit", 1369.0, dict(crop=CIRC)),
+    (66.5333, 67.4667, "clip", "wsj", 388.6, dict(crop=WSJ)),            # F-35 (Lockheed)
+    (67.4667, 67.8667, "clip", "fight_unfair", 19.30, {}),               # Apache (Boeing)
+    (67.8667, 68.9667, "clip", "shock_vfx", 16.0, {}),                   # B-2 (Northrop Grumman)
+    # L25 "And guess what? He beats all of them."
+    (68.9667, 69.9333, "clip", "edit2", 79.6, dict(crop=(0, 0, 1640, 922))),
+    (69.9333, 70.5667, "clip", "anduril_16", 9.3, {}),                   # the Fury, doors open
+    (70.5667, 71.4333, "clip", "jakepaul", 322.3, {}),
+    # L26 "Peter Thiel's Founders Fund backed the company"
+    (71.4333, 72.2000, "clip", "circuit", 555.0, dict(crop=THIEL, sil=True)),  # label: Peter Thiel
+    (72.2000, 72.9000, "clip", "edit2", 17.62, {}),                       # the campus from the air
+    (72.9000, 73.5667, "clip", "wsj", 22.3, dict(crop=WSJ)),             # Anduril HQ
+    # L27 "and military contracts started rolling in."
+    (73.5667, 74.2333, "clip", "fight_unfair", 17.90, {}),               # a marine on the rope
+    (74.2333, 74.8667, "clip", "fight_unfair", 18.50, dict(dim=0.75)),               # CH-53K sling load
+    (74.8667, 75.5333, "clip", "fact", 0.5, {}),                         # Arsenal-1
+    (75.5333, 76.3333, "clip", "fight_unfair", 19.85, dict(dim=0.75)),               # an armoured vehicle rolling
+    # L28 "And Zuckerberg?"
+    (76.3333, 77.3333, "clip", "socialnet", 113.6, dict(crop=SOCIAL)),
+    # L29 "He came back to build military headsets with him."
+    (77.3333, 78.3000, "clip", "jakepaul", 498.6, dict(dim=0.85)),
+    (78.3000, 78.7667, "clip", "ted", 328.4, {}),                        # EagleEye on a helmet
+    (78.7667, 79.3333, "clip", "ted", 329.1, {}),                        # the soldier wearing it
+    (79.3333, 79.8000, "clip", "nightvision", 27.3, {}),                 # its thermal view
 ]
-# gallery items: (source, in-point, crop x, y, w, h): crops of Oculus-era footage, no channel logos, shown 1120x920.
-# The phrase, at the reference's 100 px, grows to 1063 px wide; the later items, which carry all of it, are the darker ones.
-GALLERY = [("wsj", 91.8, (300, 170, 1047, 860)),  # young Palmer, Oculus founder (Kickstarter interview), titles cropped
-           ("min60_auto", 487.0, (440, 80, 1217, 1000)),  # Forbes 30 under 30
-           ("circuit", 316.5, (380, 80, 1217, 1000)),  # the DK1 on his head
-           ("min60_auto", 476.2, (480, 80, 1217, 1000)),  # Palmer in the Rift
-           ("circuit", 327.5, (380, 80, 1217, 1000)),  # the press pack
-           ("circuit", 315.0, (0, 80, 1217, 1000))]  # young Palmer holding the DK1, held to the cut
 
-# cut effects, at VO seconds
-NEGATIVE = [(34.667, 2), (46.100, 2), (52.500, 2), (69.933, 2), (76.333, 2)]  # (start, frames)
-GLITCH = [40.567, 52.567, 62.333, 66.533, 73.000]  # one frame each
-WHIP = [47.433, 57.933, 73.567]  # zoom-blur across the cut
-LEAK = [35.000, 50.033, 70.567, 76.333]  # light leak (screen)
+# XLIDES devices, at VO seconds
+NEGATIVE = [(41.7667, 1), (52.1333, 2), (57.9333, 1), (63.0333, 1), (69.9333, 2), (76.3333, 1)]
+GLITCH = [40.5667, 50.6000, 66.5333, 73.5667]       # one frame: an inverted cyan box over a patch (MuhammadAli f29)
+RACK_IN = [36.6000, 62.3333, 77.3333]               # rack focus: the shot opens defocused and pulls in over 3 frames
+RACK_OUT = [62.3333]                                # ... and the shot before it defocuses over its last 3 frames
+LEAK = [35.8000, 50.6000, 73.5667]                  # light leak (screen)
+LINEART = (60.5667, 62.3333)                        # line-art overlay (screen) over "one brain running all of it"
 
 
+# ---------------------------------------------------------------- reading
 def src_path(raw, cine, key):
     if key.startswith("cine:"):
         return os.path.join(cine, CINE[key[5:]])
-    return os.path.join(raw, f"{key}.mp4")
+    return os.path.join(raw, key + ".mp4")
 
 
-def read_frames(path, t0, n, crop=None, size=(W, H)):
+def read_frames(path, t0, n, crop=None, size=(W, H), transpose=None):
     vf = ["fps=30"]
+    if transpose is not None:
+        vf.append(f"transpose={transpose}")
     if crop:
         x, y, w, h = crop
         vf.append(f"crop={w}:{h}:{x}:{y}")
@@ -142,171 +178,373 @@ def read_frames(path, t0, n, crop=None, size=(W, H)):
                           "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                          capture_output=True, check=True).stdout
     fs = np.frombuffer(raw, np.uint8).reshape(-1, size[1], size[0], 3)
-    if len(fs) < n:  # source ran out: hold the last frame
+    if len(fs) < n:  # the source ran out: hold its last frame
         fs = np.concatenate([fs, np.repeat(fs[-1:], n - len(fs), axis=0)]) if len(fs) else np.zeros((n, size[1], size[0], 3), np.uint8)
     return fs[:n]
 
 
-YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
-
-
-def grade(f, i):
-    """The footage look: a touch desaturated, a soft S-curve, fine grain. No vignette: no dark oval anywhere."""
+# ---------------------------------------------------------------- the look
+def grade(f, bw=False, dim=1.0):
+    """A touch desaturated (black-and-white when asked), a gentle S-curve. No vignette."""
     x = f.astype(np.float32) / 255.0
     lum = (0.2126 * x[..., 0] + 0.7152 * x[..., 1] + 0.0722 * x[..., 2])[..., None]
-    x = lum + 0.86 * (x - lum)
-    x = x + 0.10 * (x - 0.5) * (1 - np.abs(2 * x - 1))  # gentle contrast, keeps the ends
-    g = np.random.default_rng(10000 + i).normal(0, 0.016, (H // 2, W // 2, 1)).astype(np.float32)
-    x = x + cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
-    return np.clip(x * 255, 0, 255).astype(np.uint8)
+    x = np.repeat(lum, 3, axis=2) if bw else lum + 0.88 * (x - lum)
+    x = x + 0.10 * (x - 0.5) * (1 - np.abs(2 * x - 1))
+    return np.clip(x * dim * 255, 0, 255).astype(np.uint8)
 
 
-def push(f, z, focus=None):
-    if abs(z - 1) < 1e-4:
-        return f
-    fx, fy = focus or (W / 2, H / 2)
-    M = np.float32([[z, 0, fx * (1 - z)], [0, z, fy * (1 - z)]])
-    return cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+def black_frame():
+    return np.full((H, W, 3), 4, np.uint8)
 
 
-def ease(u):
-    return 1 - (1 - u) ** 2
+def negative(f):
+    x = 255 - f.astype(np.float32)
+    return np.clip(x * np.array([0.86, 1.0, 1.06]) + np.array([0, 6, 10]), 0, 255).astype(np.uint8)
 
 
-def black_frame(i):
-    x = np.full((H, W, 3), 4, np.float32)
-    x += np.random.default_rng(20000 + i).normal(0, 1.6, (H, W, 1))
-    return np.clip(x, 0, 255).astype(np.uint8)
+def blur(f, s):
+    return cv2.GaussianBlur(f, (0, 0), s) if s > 0.3 else f
 
 
-def cream_frame(i):
-    """The reference's light card: flat warm off-white with paper grain, no darkening at the edges."""
-    base = np.full((H, W, 3), [239, 236, 231], np.float32)
-    base += np.random.default_rng(30000 + i).normal(0, 2.2, (H, W, 1))
-    return np.clip(base, 0, 255).astype(np.uint8)
+class Finish:
+    """The halftone screen from the user's "halftone textures" folder, in overlay, and fine grain, on every frame."""
+
+    def __init__(self, halftone_dir, strength=0.16):
+        im = Image.open(os.path.join(halftone_dir, "Copy of Halftone 6.jpg")).convert("L")
+        im = im.crop((0, 0, int(W * 3.1), int(H * 3.1))).resize((W, H), Image.LANCZOS)  # ~3.4 px dot pitch
+        t = np.asarray(im).astype(np.float32) / 255.0
+        self.tex = (0.5 + (t - t.mean()) * strength * 2)[..., None]
+
+    def __call__(self, f, i):
+        x = f.astype(np.float32) / 255.0
+        t = self.tex
+        x = np.where(x < 0.5, 2 * x * t, 1 - 2 * (1 - x) * (1 - t))
+        g = np.random.default_rng(10000 + i).normal(0, 0.014, (H // 2, W // 2)).astype(np.float32)
+        x = x + cv2.resize(g, (W, H), interpolation=cv2.INTER_LINEAR)[..., None]
+        return np.clip(x * 255, 0, 255).astype(np.uint8)
 
 
-def gallery_bg():
-    """A flat light-grey wall, no darkening at the edges."""
-    return np.full((H, W, 3), [226, 226, 225], np.float32)
+# ---------------------------------------------------------------- the opening
+class Intro:
+    """The XLIDES opening (its 0-2.33 s, measured frame by frame) with the user's Zuckerberg image.
+
+    At the reference's 18 fps cadence: j = floor(t * 18).
+      j0        the picture, framed tight
+      j1-5      it pulls back; the man and his chair flash solid white on j1, j2, j4, j5; the name label types in
+      j0-24     the pull-back: scale(t) = base * (1 + 0.709 exp(-t / 0.28 s)) about the frame centre
+      j17-23    the rough white paper border draws on, from the chair's lower right, over the head, to the left
+      j25       hard punch-in (x1.645): the man large and right of centre, the room blurred, the cut-out sharp
+      j25-40    the picture slides 470 px left, easing out (tau 0.3 s), the label with it
+      j41       the negative of the pulled-back picture; j42 a negative zoom-blur into the head
+    """
+
+    def __init__(self, src_png, matte_png):
+        self.img = np.asarray(Image.open(src_png).convert("RGB")).astype(np.float32)
+        self.ih, self.iw = self.img.shape[:2]
+        a = np.asarray(Image.open(matte_png).convert("RGBA"))[..., 3].astype(np.float32) / 255.0
+        # the chair back joins the man in the cut-out, as the reference's throne shape
+        chair = np.zeros_like(a)
+        cv2.rectangle(chair, (362, 440), (1112, self.ih), 1.0, -1)
+        cv2.rectangle(chair, (382, 420), (1092, 460), 1.0, -1)
+        cv2.circle(chair, (382, 440), 20, 1.0, -1)
+        cv2.circle(chair, (1092, 440), 20, 1.0, -1)
+        self.matte = np.clip(np.maximum(a, cv2.GaussianBlur(chair, (0, 0), 2)), 0, 1)
+        # the paper border: the outline, simplified into a hand-cut polygon, grown ~18 px, its vertices jittered
+        bin_ = (self.matte > 0.5).astype(np.uint8)
+        grown = cv2.dilate(bin_, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (37, 37)))
+        cs, _ = cv2.findContours(grown, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        c = max(cs, key=cv2.contourArea)
+        poly = cv2.approxPolyDP(c, 11.0, True)[:, 0, :].astype(np.float32)  # scissor-cut straight runs
+        rng = np.random.default_rng(7)
+        poly += rng.uniform(-5.0, 5.0, poly.shape).astype(np.float32)
+        outer = np.zeros_like(bin_)
+        cv2.fillPoly(outer, [poly.astype(np.int32)], 1)
+        self.outer = cv2.GaussianBlur(outer.astype(np.float32), (0, 0), 0.8)
+        self.ring = np.clip(self.outer - self.matte, 0, 1)
+        ys, xs = np.nonzero(bin_)
+        self.cx, self.cy = xs.mean(), ys.mean()
+        yy, xx = np.mgrid[0:self.ih, 0:self.iw].astype(np.float32)
+        ang = np.degrees(np.arctan2(-(yy - self.cy), xx - self.cx))  # 0 = east, counter-clockwise
+        self.sweep = (ang - (-60.0)) % 360.0                        # starts at the lower right
+        self.bg_blur = cv2.GaussianBlur(self.img, (0, 0), 6.0)
+        self.base = max(W / self.iw, H / self.ih)                   # cover the frame
+        self.paper = np.array([238, 234, 226], np.float32)
+        n = np.random.default_rng(3).random((H // 8, W // 4)).astype(np.float32)
+        n = cv2.resize(cv2.GaussianBlur(n, (0, 0), 9), (W * 2, H), interpolation=cv2.INTER_CUBIC)
+        self.fog = (n - n.min()) / (n.max() - n.min())
+
+    def xf(self, j):
+        """image -> frame (out = s * p + T)"""
+        t = j / 18.0
+        if j <= 24:
+            s = self.base * (1 + 0.709 * math.exp(-t / 0.28))
+            return s, (W / 2 - s * self.iw / 2, H / 2 - s * self.ih / 2), False
+        s = self.base * 1.655
+        tx = 1265 - s * 690.0 - 470 * (1 - math.exp(-(t - 25 / 18) / 0.3))
+        return s, (tx, 332 - s * 300.0), True
+
+    def warp(self, arr, s, T, border=cv2.BORDER_REFLECT):
+        M = np.float32([[s, 0, T[0]], [0, s, T[1]]])
+        return cv2.warpAffine(arr, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=border)
+
+    def frame(self, j):
+        if j >= 41:  # the negative of the pulled-back picture (j41) and the negative zoom into the head (j42)
+            s0, T0, _ = self.xf(24)
+            base = self.compose(24, s0, T0, False, border_p=1.0)
+            if j == 41:
+                return negative(base)
+            acc = np.zeros((H, W, 3), np.float32)
+            hx, hy = s0 * 690 + T0[0], s0 * 280 + T0[1]
+            for q in range(8):
+                z = 2.0 + 0.16 * q
+                M = np.float32([[z, 0, hx * (1 - z)], [0, z, hy * (1 - z)]])
+                acc += cv2.warpAffine(base, M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+            return negative(np.clip(acc / 8, 0, 255).astype(np.uint8))
+        s, T, punched = self.xf(j)
+        p = 0.0 if j < 17 else min(1.0, (j - 16) / 7.0)
+        return self.compose(j, s, T, punched, border_p=p, white=j in (1, 2, 4, 5))
+
+    def compose(self, j, s, T, punched, border_p=0.0, white=False):
+        img = self.warp(self.img, s, T)
+        mat = self.warp(self.matte, s, T, cv2.BORDER_CONSTANT)[..., None]
+        if punched:  # the room goes soft; the cut-out stays sharp
+            img = self.warp(self.bg_blur, s, T) * (1 - mat) + img * mat
+        out = self.smoke(img, j, mat)
+        if border_p > 0:
+            reveal = (self.sweep <= border_p * 360.0).astype(np.float32)
+            ring = self.warp(self.ring * reveal, s, T, cv2.BORDER_CONSTANT)[..., None]
+            out = out * (1 - ring) + self.paper * ring
+        if white:  # the white-silhouette flash, glowing into the room
+            glow = cv2.GaussianBlur(mat[..., 0], (0, 0), 28)[..., None]
+            out = out + (255 - out) * np.clip(glow * 0.75, 0, 1)
+            out = out * (1 - mat) + np.array([246, 246, 244], np.float32) * mat
+        out = self.label(out, j, s, T, punched)
+        return np.clip(out, 0, 255).astype(np.uint8)
+
+    def smoke(self, out, j, mat):
+        """Low smoke drifting along the floor of the room, as in the reference's portrait (behind the cut-out)."""
+        x0 = int(j * 6) % W
+        fog = self.fog[:, x0:x0 + W]
+        yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+        xx = np.abs(np.linspace(-1, 1, W, dtype=np.float32))[None, :]
+        band = np.clip((yy - 0.55) / 0.45, 0, 1) * np.clip((xx - 0.15) / 0.6, 0, 1)
+        a = (np.clip((fog - 0.45) * 2.2, 0, 1) * band * 0.55)[..., None] * (1 - mat)
+        return out * (1 - a) + 205 * a
+
+    def label(self, out, j, s, T, punched):
+        """'Mark Zuckerberg' on a pale box, 'CEO, Facebook' on a second box under it, typing in from j1."""
+        if j < 1:
+            return out
+        name, role = "Mark Zuckerberg", "CEO, Facebook"
+        typed = {1: 4, 2: 7, 3: 10, 4: 12, 5: 14}.get(j, len(name))
+        typed2 = {1: 4, 2: 6, 3: 8, 4: 10, 5: 12}.get(j, len(role))
+        if not punched:  # rides with the picture
+            k = s / 1.407
+            x0, y0 = s * 260 + T[0], s * 470 + T[1]
+        else:            # re-laid at the lower left after the punch-in, sliding with the pan (kept at its
+            k = 1.0      # pulled-back size so it clears the words on the right)
+            x0, y0 = 260 - 470 * (1 - math.exp(-(j / 18.0 - 25 / 18) / 0.3)), 705
+        return draw_label(out, x0, y0, k, name[:typed], role[:typed2])
 
 
-def build(raw, cine, out):
+def draw_label(out, x0, y0, k, name, role):
+    """The XLIDES label: black tight grotesk on pale boxes, a name box over a smaller role box."""
+    f1 = ImageFont.truetype(FONT, max(8, int(70 * k)))
+    f2 = ImageFont.truetype(FONT, max(6, int(36 * k)))
+    for f, w in ((f1, 500), (f2, 450)):
+        try:
+            f.set_variation_by_axes([32, w])
+        except Exception:
+            pass
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    track = -0.045
+
+    def text_w(f, txt):
+        return sum(f.getlength(c) for c in txt) + track * f.size * max(0, len(txt) - 1)
+
+    def draw(f, txt, x, y):
+        for c in txt:
+            d.text((x, y), c, font=f, fill=(18, 18, 18, 255))
+            x += f.getlength(c) + track * f.size
+
+    pad = 10 * k
+    h1, h2 = 88 * k, 42 * k
+    if name:
+        d.rectangle([x0, y0, x0 + text_w(f1, name) + 2 * pad, y0 + h1], fill=(226, 226, 224, 255))
+        draw(f1, name, x0 + pad, y0 + h1 * 0.5 - f1.size * 0.62)
+    if role:
+        d.rectangle([x0, y0 + h1, x0 + text_w(f2, role) + 1.2 * pad, y0 + h1 + h2], fill=(226, 226, 224, 255))
+        draw(f2, role, x0 + pad * 0.6, y0 + h1 + h2 * 0.5 - f2.size * 0.62)
+    a = np.asarray(lay).astype(np.float32)
+    al = a[..., 3:4] / 255.0
+    return out * (1 - al) + a[..., :3] * al
+
+
+# ---------------------------------------------------------------- white-silhouette flash on a video shot
+def silhouette_frames(frames, key, work):
+    """The XLIDES flash: the person solid white, glowing into the room, on the shot's first two frames."""
+    out = []
+    for i, f in enumerate(frames[:2]):
+        p = os.path.join(work, f"sil_{key}_{i}.png")
+        q = os.path.join(work, f"sil_{key}_{i}_cut.png")
+        Image.fromarray(f).save(p)
+        if not os.path.exists(q):
+            subprocess.run(CLI + ["remove-background", p, "-o", q, "--quality", "best"], check=True,
+                           capture_output=True)
+        m = np.asarray(Image.open(q).convert("RGBA"))[..., 3].astype(np.float32)[..., None] / 255.0
+        x = f.astype(np.float32)
+        glow = cv2.GaussianBlur(m[..., 0], (0, 0), 28)[..., None]
+        x = x + (255 - x) * np.clip(glow * 0.75, 0, 1)
+        x = x * (1 - m) + np.array([246, 246, 244], np.float32) * m
+        out.append(np.clip(x, 0, 255).astype(np.uint8))
+    return out
+
+
+def zuck_cutout(work):
+    zcut = os.path.join(work, "zuck_cut.png")
+    if not os.path.exists(zcut):
+        subprocess.run(CLI + ["remove-background", "assets/img/l11-zuck-source.png", "-o", zcut, "--quality", "best"],
+                       check=True, capture_output=True)
+    return zcut
+
+
+# ---------------------------------------------------------------- build
+def build(raw, cine, halftone, work, out):
+    os.makedirs(work, exist_ok=True)
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    # 1424 full-HD frames (~9 GB): kept on disk while the cut effects are applied
-    frames = np.lib.format.open_memmap(os.path.join(WORK, "l11_frames.npy"), mode="w+", dtype=np.uint8, shape=(N, H, W, 3))
+    frames = np.lib.format.open_memmap(os.path.join(work, "l11_frames.npy"), mode="w+", dtype=np.uint8,
+                                       shape=(N, H, W, 3))
     filled = np.zeros(N, bool)
+    intro = Intro("assets/img/l11-zuck-source.png", zuck_cutout(work))
     for (t0, t1, kind, key, sin, opt) in SHOTS:
         a, b = fr(t0), fr(t1)
         n = b - a
-        if kind == "black":
-            for j in range(n):
-                frames[a + j] = black_frame(a + j)
-        elif kind == "cream":
-            for j in range(n):
-                frames[a + j] = cream_frame(a + j)
-        elif kind == "gallery":
-            # the reference's gallery: framed shots 85% of the frame high, centred on a flat light-grey wall, 4 frames each
-            bg = gallery_bg()
-            PH = 920
-            pics = []
-            for gk, gt, gc in GALLERY:
-                pw = int(round(PH * gc[2] / gc[3]))
-                f = read_frames(src_path(raw, cine, gk), gt, 8, crop=gc, size=(pw, PH))  # the last item plays on
-                pics.append([q.astype(np.float32) * 0.8 for q in f])  # a touch darker, so the white words read
-            for j in range(n):
-                k = min(j // 4, len(pics) - 1)
-                pic = pics[k][min(j - 4 * k, 7)]
-                ph, pw = pic.shape[:2]
-                x = bg.copy()
-                y0, x0 = (H - ph) // 2, (W - pw) // 2
-                x[y0:y0 + ph, x0:x0 + pw] = pic
-                frames[a + j] = grade(np.clip(x, 0, 255).astype(np.uint8), a + j)
-        elif kind == "montage":
-            items = opt["items"]
-            for j in range(n):
-                k = min(j // 4, len(items) - 1)
-                if j % 4 == 0 or j == 0:
-                    ik, it = items[k][:2]
-                    seg = read_frames(src_path(raw, cine, ik), it, 4, crop=items[k][2] if len(items[k]) > 2 else None)
-                frames[a + j] = grade(push(seg[j % 4], 1.0 + 0.012 * (j % 4)), a + j)
+        if kind == "intro":
+            cache = {}
+            for k in range(a, b):
+                j = int(math.floor((k - a) * 18 / 30 + 1e-6))
+                if j not in cache:
+                    cache[j] = intro.frame(j)
+                frames[k] = cache[j]
+        elif kind == "intro_neg":
+            for k, j in zip(range(a, b), (41, 42)):
+                frames[k] = intro.frame(j)
+        elif kind == "black":
+            for k in range(a, b):
+                frames[k] = black_frame()
+        elif kind == "burst":
+            k = a
+            for (bk, bt, bn, bc) in opt["items"]:
+                seg = read_frames(src_path(raw, cine, bk), bt, bn, crop=bc)
+                for q in range(bn):
+                    if k < b:
+                        frames[k] = grade(seg[q])
+                        k += 1
+            while k < b:  # pad with the last item
+                frames[k] = frames[k - 1]
+                k += 1
         else:
-            seg = read_frames(src_path(raw, cine, key), sin, n, crop=opt.get("crop"))
-            if opt.get("unfade"):  # the TED talk fades out here: hold its brightness
-                m0 = seg[0].astype(np.float32).mean()
-                seg = np.stack([np.clip(q.astype(np.float32) * (m0 / max(q.astype(np.float32).mean(), 1)), 0, 255).astype(np.uint8) for q in seg])
-            if opt.get("dim"):  # bright skies: bring them down so the white captions read
-                seg = (seg.astype(np.float32) * opt["dim"]).astype(np.uint8)
-            z0, z1 = opt.get("z", (1.0, 1.0))
-            for j in range(n):
-                z = z0 + (z1 - z0) * ease(j / max(n - 1, 1))
-                frames[a + j] = grade(push(seg[j], z, opt.get("focus")), a + j)
+            seg = read_frames(src_path(raw, cine, key), sin, n, crop=opt.get("crop"), transpose=opt.get("transpose"))
+            seg = np.stack([grade(q, bw=opt.get("bw", False), dim=opt.get("dim", 1.0)) for q in seg])
+            if opt.get("sil"):
+                seg[:2] = np.stack(silhouette_frames(seg, key, work))
+            if kind == "card_exit":  # XLIDES: the shot shrinks into a card on black and leaves upward
+                for q in range(n):
+                    u = (q + 1) / n
+                    s = 1 - 0.62 * min(1.0, u * 1.6)
+                    dy = -1300 * max(0.0, u - 0.55) ** 1.6
+                    M = np.float32([[s, 0, W / 2 * (1 - s)], [0, s, H / 2 * (1 - s) + dy]])
+                    frames[a + q] = cv2.warpAffine(seg[q], M, (W, H), flags=cv2.INTER_LINEAR, borderValue=(4, 4, 4))
+            else:
+                for q in range(n):
+                    frames[a + q] = seg[q]
+                if opt.get("grow"):  # XLIDES: a small card on black grows to full frame over 5 frames
+                    for q in range(5):
+                        s = 0.42 + 0.58 * (1 - (1 - (q + 1) / 5) ** 2.2)
+                        M = np.float32([[s, 0, W / 2 * (1 - s)], [0, s, H / 2 * (1 - s)]])
+                        frames[a + q] = cv2.warpAffine(seg[q], M, (W, H), flags=cv2.INTER_LINEAR,
+                                                       borderValue=(4, 4, 4))
         filled[a:b] = True
-        print(f"{t0:7.3f}-{t1:7.3f} {kind:8s} {key or '':16s} frames {a}-{b - 1}")
+        print(f"{t0:7.3f}-{t1:7.3f} {kind:9s} {key or '':16s} frames {a}-{b - 1}", flush=True)
     assert filled.all(), np.nonzero(~filled)[0][:10]
 
-    # --- cut effects ---
-    for t, k in NEGATIVE:  # inverted, a cool cast (the reference's 2-3 frame negatives)
+    # --- XLIDES devices
+    for t, k in NEGATIVE:
         a = fr(t)
         for j in range(a, min(a + k, N)):
-            x = 255 - frames[j].astype(np.float32)
-            frames[j] = np.clip(x * np.array([0.86, 1.0, 1.06]) + np.array([0, 6, 10]), 0, 255).astype(np.uint8)
+            frames[j] = negative(frames[j])
     rng = np.random.default_rng(77)
-    for t in GLITCH:  # one frame: a displaced, brighter rectangle of the frame 3 later
+    for t in GLITCH:  # MuhammadAli's one-frame box: a displaced patch of a later frame, inverted cyan
         j = fr(t)
-        src = frames[min(j + 3, N - 1)].astype(np.float32)
-        w, h = int(rng.uniform(0.32, 0.5) * W), int(rng.uniform(0.3, 0.45) * H)
-        x0, y0 = int(rng.uniform(0.15, 0.85) * W - w / 2), int(rng.uniform(0.25, 0.75) * H - h / 2)
+        src = frames[min(j + 3, N - 1)]
+        w, h = int(rng.uniform(0.30, 0.46) * W), int(rng.uniform(0.22, 0.36) * H)
+        x0, y0 = int(rng.uniform(0.2, 0.8) * W - w / 2), int(rng.uniform(0.3, 0.7) * H - h / 2)
         x0, y0 = max(0, min(W - w, x0)), max(0, min(H - h, y0))
         dx, dy = int(rng.uniform(-60, 60)), int(rng.uniform(-30, 30))
         sx0, sy0 = max(0, min(W - w, x0 + dx)), max(0, min(H - h, y0 + dy))
-        patch = src[sy0:sy0 + h, sx0:sx0 + w]
-        lum = patch.mean(axis=2, keepdims=True)
-        patch = np.clip((lum + 0.5 * (patch - lum)) * 1.35 + 18, 0, 255)
-        frames[j][y0:y0 + h, x0:x0 + w] = patch.astype(np.uint8)
-    for t in WHIP:  # zoom blur across the cut: 2 frames either side
-        c = fr(t)
-        for j, s in ((c - 2, 0.45), (c - 1, 1.0), (c, 1.0), (c + 1, 0.45)):
-            if 0 <= j < N:
-                f = frames[j].astype(np.float32)
-                acc = f.copy()
-                for q in range(1, 7):
-                    acc += push(frames[j], 1 + 0.035 * q * s).astype(np.float32)
-                frames[j] = np.clip(acc / 7, 0, 255).astype(np.uint8)
-    leak = read_frames(os.path.join(cine, CINE["leak"]), 0.0, 38)
-    for t in LEAK:  # screen blend, fading out
+        frames[j][y0:y0 + h, x0:x0 + w] = negative(np.ascontiguousarray(src[sy0:sy0 + h, sx0:sx0 + w]))
+    for t in RACK_IN:
         a = fr(t)
-        for j in range(38):
-            if a + j >= N:
+        for q, s in enumerate((22, 10, 4)):
+            frames[a + q] = blur(frames[a + q], s)
+    for t in RACK_OUT:
+        a = fr(t)
+        for q, s in enumerate((4, 10, 22)):
+            frames[a - 3 + q] = blur(frames[a - 3 + q], s)
+    leak = read_frames(os.path.join(cine, CINE["leak"]), 0.0, 30)
+    for t in LEAK:  # light leak, screen, fading out over a second
+        a = fr(t)
+        for q in range(30):
+            if a + q >= N:
                 break
-            k = 0.85 * (1 - j / 38) ** 1.5
-            L = leak[j].astype(np.float32) / 255 * k
-            x = frames[a + j].astype(np.float32) / 255
-            frames[a + j] = np.clip((1 - (1 - x) * (1 - L)) * 255, 0, 255).astype(np.uint8)
+            kk = 0.8 * (1 - q / 30) ** 1.6
+            L = leak[q].astype(np.float32) / 255 * kk
+            x = frames[a + q].astype(np.float32) / 255
+            frames[a + q] = np.clip((1 - (1 - x) * (1 - L)) * 255, 0, 255).astype(np.uint8)
+    a, b = fr(LINEART[0]), fr(LINEART[1])
+    art = read_frames(os.path.join(cine, CINE["lineart"]), 0.0, b - a)
+    for q in range(b - a):
+        L = art[q].astype(np.float32) / 255 * 0.7
+        x = frames[a + q].astype(np.float32) / 255
+        frames[a + q] = np.clip((1 - (1 - x) * (1 - L)) * 255, 0, 255).astype(np.uint8)
 
+    encode(frames, halftone, out)
+
+
+def encode(frames, halftone, out, crf=24):
+    """The finish (halftone screen and grain over everything), then H.264. CRF 24 keeps the file under 100 MB."""
+    finish = Finish(halftone)
     enc = subprocess.Popen(
         ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-framerate", "30",
          "-i", "-", "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264",
-         "-preset", "slow", "-crf", "22", "-tune", "film", "-g", "30", "-colorspace", "bt709",
+         "-preset", "slow", "-crf", str(crf), "-tune", "film", "-g", "30", "-colorspace", "bt709",
          "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
-    for f in frames:
-        enc.stdin.write(f.tobytes())
+    for i in range(N):
+        enc.stdin.write(finish(frames[i], i).tobytes())
     enc.stdin.close()
     enc.wait()
-    print("wrote", out, N, "frames")
-
-
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--raw", required=True)
-    ap.add_argument("--cine", required=True)
-    ap.add_argument("--work", default="/tmp/l11-work")
-    a = ap.parse_args()
-    global WORK
-    WORK = a.work
-    os.makedirs(WORK, exist_ok=True)
-    build(a.raw, a.cine, "assets/video/l11-l29.mp4")
+    print(f"wrote {out} {N} frames")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--raw", required=True)
+    ap.add_argument("--cine", required=True)
+    ap.add_argument("--halftone", required=True)
+    ap.add_argument("--work", required=True)
+    ap.add_argument("--out", default="assets/video/l11-l29.mp4")
+    ap.add_argument("--intro-only", action="store_true", help="write the opening's frames as PNGs, for a look")
+    ap.add_argument("--encode-only", action="store_true", help="re-encode from the cached frames in --work")
+    args = ap.parse_args()
+    if args.encode_only:
+        encode(np.load(os.path.join(args.work, "l11_frames.npy"), mmap_mode="r"), args.halftone, args.out)
+    elif args.intro_only:
+        os.makedirs(args.work, exist_ok=True)
+        it = Intro("assets/img/l11-zuck-source.png", zuck_cutout(args.work))
+        fin = Finish(args.halftone)
+        for j in range(43):
+            Image.fromarray(fin(it.frame(j), j)).save(os.path.join(args.work, f"intro_{j:02d}.png"))
+        print("intro frames written")
+    else:
+        build(args.raw, args.cine, args.halftone, args.work, args.out)
