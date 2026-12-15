@@ -36,12 +36,12 @@ The style reference is https://www.instagram.com/reel/Dgw_pwbzHzD/ (v1_forge), f
 How the cells come in:
 
 - Each cell cuts in on a frame. The cells follow the grid lines exactly (verticals at x 620 and 1245, horizontals at y 348 and 698).
-- While they arrive, the new scene carries an edge vignette (0.57 → 0). It was fitted to the reference's per-cell brightness.
+- While they arrive, the new scene has no edge vignette. The reference has one (0.57 → 0), but the user asked for no dark oval anywhere.
 - The collage words go dark with the old scene, and are clipped away as their cells turn over.
 
 ## The grid scene
 
-- **Paper:** warm grey, brighter at the centre (about 205/197/189 at the centre, 167/160/153 at the corners).
+- **Paper:** flat warm grey at the reference's centre tone (about 205/197/189). The reference darkens to 167/160/153 at the corners; that oval is removed at the user's request. The collage card's background has no vignette either.
 - **Lines:** the 3×3 grid lines are rough. The top line is heavier, like a torn edge. They go on the dark frame.
 - **Centre:** the Pentagon, from the user's image (`assets/img/l02-pentagon-source.png`), stands where the reference has the table.
   - It is cut out with `remove-background`. The holes the model left (the portico steps) are filled with the convex hull of the confident matte.

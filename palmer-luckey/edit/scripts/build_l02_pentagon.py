@@ -8,7 +8,7 @@ and assets/video/l02-scene-same.mp4 (the same TED walk three times):
   90-126   the collage card: TED Palmer in front of the Pentagon aerial, palm shadow, on its own blurred copy
   113-127  the reference's "rectangle flash" (measured frame by frame): a bright top-centre cell flashes in and out,
            the old scene darkens, then the grid scene pops in one 3x3 cell per frame (top centre, top left+right,
-           middle row left to right, bottom row left to right), its edge vignette relaxing over ~10 frames
+           middle row left to right, bottom row left to right); no vignette anywhere
   120-199  the grid scene: warm paper, a 3x3 grid of rough lines (gone from the dark-flicker frame on), the Pentagon
            (the user's image, cut out) at the centre, three Palmers (TED walk-off, cut out) standing far away, then
            walking in toward it from the flicker on, growing as they come closer (tracks measured on the reference)
@@ -39,9 +39,6 @@ FLASH = 117  # the grid's top-centre cell flashes in, overexposed
 OLD_DARK_FROM = 118  # the old scene darkens (x0.55); top-centre still new on 118, gone on 119
 CELLS = {(0, 1): 120, (0, 0): 121, (0, 2): 121, (1, 0): 122, (1, 1): 123, (1, 2): 124, (2, 0): 125, (2, 1): 126,
          (2, 2): 127}
-# edge vignette of the arriving grid scene, relaxing (fitted to the reference's cell brightness)
-VIG = {117: 0.57, 118: 0.57, 119: 0.57, 120: 0.57, 121: 0.52, 122: 0.42, 123: 0.32, 124: 0.23, 125: 0.17, 126: 0.12,
-       127: 0.07, 128: 0.05, 129: 0.03, 130: 0.02}
 FLICKER = 145  # (HTML) the dark frame; the grid lines and the red words are gone from 146
 WALK_FROM = 146  # the Palmers start walking in
 GX, GY = (620, 1245), (348, 698)  # grid lines (measured)
@@ -352,21 +349,13 @@ def rough_lines():
 
 
 def paper():
-    """Warm grey paper, brighter at the centre (measured: ~205/197/189 at the centre, ~167/160/153 in the corners),
-    with faint 15 px horizontal scan lines."""
+    """Flat warm grey paper (the reference's centre tone, ~205/197/189) with faint 15 px horizontal scan lines.
+    No darkening toward the corners: the user wants no dark oval anywhere."""
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
-    r2 = ((x - 980) / 1150) ** 2 + ((y - 600) / 760) ** 2
-    shade = 1.0 - 0.21 * np.clip(r2, 0, 1.6) ** 0.9
-    base = np.array([210, 202, 194], np.float32) / 255.0
-    p = shade[..., None] * base
+    base = np.array([205, 197, 189], np.float32) / 255.0
+    p = np.ones((H, W, 1), np.float32) * base
     p = p * (1 + 0.010 * np.cos(2 * np.pi * y / 15.0))[..., None]
     return np.clip(p, 0, 1)
-
-
-def edge_weight():
-    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
-    w = ((x - 960) / 960) ** 2 + 0.5 * ((y - 540) / 540) ** 2
-    return np.clip(w / 0.69, 0, 1.2)
 
 
 def paste(canvas, rgba, x0, y0, alpha_scale=1.0):
@@ -452,7 +441,6 @@ class Collage:
         self.yy = yy
         self.in_card = (xx >= cx0) & (xx < cx0 + cw) & (yy >= cy0) & (yy < cy0 + ch)
         self.circ = np.hypot(xx - CIRCLE[0], yy - CIRCLE[1]) <= r
-        self.vign = 1 - 0.55 * np.clip(np.hypot((xx - 960) / 960, (yy - 540) / 540) - 0.35, 0, 1)
 
     def frame(self, f):
         i = COLLAGE_SKIP + (f - F0)
@@ -485,7 +473,7 @@ class Collage:
         big = Image.fromarray((np.clip(card, 0, 1) * 255).astype(np.uint8)).resize((round(W * 2.3), round(H * 2.3)))
         big = big.crop(((big.width - W) // 2, (big.height - H) // 2, (big.width - W) // 2 + W, (big.height - H) // 2 + H))
         bgv = np.asarray(big.filter(ImageFilter.GaussianBlur(22))).astype(np.float32) / 255.0 * 0.45 + 0.07
-        tone = np.where(self.in_card, card, bgv) * self.vign
+        tone = np.where(self.in_card, card, bgv)  # no vignette
         tone = push(tone, 1 + 0.035 * (f - F0) / (127 - F0))
         tone = dot_screen(tone, mix=0.30, seed=1000 + f)  # lighter than before: the reference's 5 px / 30 deg screen
         return np.repeat(tone[..., None], 3, axis=2)
@@ -501,7 +489,6 @@ def build_scene(raw, work, out, cast):
     s = PENT_W / pent_full.shape[1]
     pim = Image.fromarray((pent_full * 255).astype(np.uint8), "RGBA")
     pent = np.asarray(pim.resize((round(pim.width * s), round(pim.height * s)), Image.LANCZOS)).astype(np.float32) / 255
-    ew = edge_weight()[..., None]
     cell_mask = {}
     for (r, c) in CELLS:
         m = np.zeros((H, W), bool)
@@ -511,8 +498,6 @@ def build_scene(raw, work, out, cast):
     enc = encoder(out)
     for f in range(F0, F1):
         new = grid_frame(f, P, lines, pent, walks, cast) if f >= FLASH else None
-        if new is not None and f in VIG:
-            new = new * (1 - VIG[f] * ew)
         if f < FLASH:
             frame = col.frame(f)
         elif f < 128:

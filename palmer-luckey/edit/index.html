@@ -48,6 +48,8 @@
          L05 (from frame 355 = 11.8333 s, "Now" at VO 11.84; to 15.3333 s): compositions/l05-worth-montage.html (version 7: a 6-clip montage in the card, then the
          money clip full screen on "dollars"). Version 2 (the still photo) is compositions/l05-worth.html: to use it,
          set the L05 host's id, data-composition-id and data-composition-src to l05-worth.
+         L11-L29 (from frame 970 = 32.3333 s to 79.8 s): compositions/l11-l29.html, in the style of the reel
+         https://www.instagram.com/reel/DgGB0i9znBM/ (glow captions, one-frame bloom entrances, fast cuts).
          Hosts start on a frame (n/30 s), so each scene's frames match its standalone render exactly.
          Render one scene with: render --start <host start> --end <host end>, e.g. --start 3 --end 6.64 for L02
          and --start 11.8333 --end 15.3333 for L05. -->
@@ -55,7 +57,7 @@
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="15.3333"
+      data-duration="79.8"
       data-width="1920"
       data-height="1080"
       data-fps="30"
@@ -83,13 +85,24 @@
         data-width="1920"
         data-height="1080"
       ></div>
+      <div
+        id="l11-l29"
+        data-composition-id="l11-l29"
+        data-composition-src="compositions/l11-l29.html"
+        data-start="32.3333"
+        data-duration="47.4667"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1920"
+        data-height="1080"
+      ></div>
       <!-- The voiceover, from its start -->
       <audio
         id="vo"
         class="clip"
         src="assets/audio/palmer-vo.mp3"
         data-start="0"
-        data-duration="15.3333"
+        data-duration="79.8"
         data-media-start="0"
         data-volume="1"
         data-track-index="1"
