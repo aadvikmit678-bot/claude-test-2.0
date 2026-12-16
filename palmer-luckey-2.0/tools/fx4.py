@@ -213,9 +213,10 @@ def dim_tail(im, text, pad, n=2, k=0.62):
     return Image.fromarray(a.astype(np.uint8), 'RGBA')
 
 
-# line 2 takes 27 frames to say: the same ten steps, each held about half as long again
-LINE_OFFS = ([s[0] for s in REF_STEPS], [0, 3, 5, 8, 11, 14, 17, 20, 22, 24])
-LINE_END = (REF_END, 27)
+# line 2: the same ten steps, a little slower than the reference, resolved on the voice's "end." (v15: in v14 the
+# pause cut after "end." took the scene's last 8 frames, and with them the resolved "TO END.": 27 frames was too long)
+LINE_OFFS = ([s[0] for s in REF_STEPS], [0, 2, 4, 6, 9, 11, 13, 16, 18, 19])
+LINE_END = (REF_END, 21)
 
 
 def decode():

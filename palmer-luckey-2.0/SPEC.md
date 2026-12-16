@@ -312,7 +312,7 @@ npx hyperframes render --quality draft -o renders/draft.mp4 && python3 -I tools/
 
 New sources (not in git): `palmer-src/user_v14/` (orgn_media_0-60s.mp4, palmer_vr_60fps_v7.mp4, the SFX pack).
 
-## v15: the user's notes on v14, the reviewer's Frame.io notes (f.io/V1Gyfs5q), the type heard (78.21 s, 1877 frames)
+## v15-v16: the user's notes on v14, the reviewer's Frame.io notes (f.io/V1Gyfs5q), the type heard (78.21 s, 1877 frames)
 
 Timing (`tools/timeline.py`): the pause before "weapons" is 8 frames (v14: 27; the user: "I don't want this much
 longer pause"), so the user's anduril piece from "and starts building" is 29 frames; the reviewer: "blast moment
@@ -320,12 +320,11 @@ should stay a lil longer on screen cuz of its build up before", so 6 frames are 
 strike holds 23 frames (v14: 17), the voice pausing 0.79 s with it.
 
 - S6: the broken-iPhones photos show the whole phone (`tools/prep7.py`, `IP_CROPS`), not just the cracked glass.
-- S12 "That's where the story was supposed to end.": the reviewer found the decode "complete different" and hard to
-  read. It is set in the film's own caption type (Helvetica Neue Roman 100 px, light grey with their soft white glow),
-  two centred lines, typed: each letter in turn while its word is said; "end." lands on the voice (the old decode had
-  lost its last 8 frames, with "TO END.", to v14's pause cut).
-- S15 "Anduril,": the reviewer: "anduril animation looks simple and ai". Anduril's own end card from their film
-  "Anduril Fight Unfair" (its wordmark centred, its tagline decoding; `tools/prep9.py`), 18 frames, untouched.
+- S12 "That's where the story was supposed to end." and S15 "Anduril,": unchanged from v14 (the reviewer's notes
+  on them were tried in v15 and taken back at the user's word: "I want original only"). One correction in S12: its
+  second line resolves "END." on the voice's "end." and holds 6 frames (`tools/fx4.py`, `LINE_OFFS`: steps at
+  0-19 frames, final at 21, was 27); in v14 the pause cut after "end." had taken its last 8 frames, so it stopped on
+  the scramble "TO Efph". The strips are v14's, byte for byte.
 
 ### Sound
 
@@ -335,7 +334,8 @@ quieter; the type had no sound ("it lacks depth"); "flashes, camera flashes, cli
 flash on every flash, white and negative frame (31); a shutter when a photo appears or turns black and white (16); a
 click on the words that carry each caption line, panned toward where the word sits (49); a digital tick on glowing
 words, logos, numbers and name lines (54); keystrokes where type is typed (the name tags, "B o l t", the retyped tags);
-the pack's own typewriter (Computer/Typewriter.mp3, no bell) under S12's typing, quiet (10 dB under the voice).
+the pack's own typewriters (Computer/Typewriter.mp3, SFX_1/Typewriter 3.mp3, no bell) under S12's two decoding
+lines, quiet (each run's loudest stroke 10 dB under the voice's level).
 Measured in the mix against the voice around them, the clicks and ticks now peak at the voice's level (median 0 dB;
 v14's keystrokes had sat 15 dB under it after the ducking, which is why they were not heard); lighter ducking
 (Real SFX voice-safe, light).
@@ -348,8 +348,8 @@ Thiel's silhouette); a longer riser into the blast (the pack's Riser 13 at twice
 "Palmer takes his flip-flops") and Impact 88, a deep cinematic boom, on the explosion's first frame (46.75 s), held
 through the pause; a riser into the last cut with a hit and the fall.
 
-Critique (Real SFX, final): hook 10, sync 9.5 (118/125 on their frames; the rest under a riser's crest), hierarchy 10,
-headroom 10, loudness 10, balance 10, audibility 9.1, mono 10; speech 4.0 (three sounds within 3 dB under the voice,
+Critique (Real SFX, final): hook 10, sync 9.6 (120/126 on their frames; the rest under a riser's crest), hierarchy 10,
+headroom 10, loudness 10, balance 10, audibility 8.8, mono 10; speech 4.0 (three sounds within 3 dB under the voice,
 all on purpose: the reviewer's glitch on DANGEROUS and boom on the blast, the Facebook logo's click); pacing 5.5 (the
 type carries sound now, at the user's request); variety and low end low by their own definitions (31 camera flashes of
 one family; the big moments keep part of their weight).
@@ -359,7 +359,7 @@ The second render keeps v13's effects only (`tools/sfx.py --old`), on this cut, 
 ### Rebuilding it
 
 ```
-python3 -I tools/prep6.py && python3 -I tools/prep7.py && python3 -I tools/prep8.py && python3 -I tools/prep9.py
+python3 -I tools/prep6.py && python3 -I tools/prep7.py && python3 -I tools/prep8.py && python3 -I tools/fx4.py decode
 python3 -I tools/audio.py && python3 -I tools/build.py
 npx hyperframes render --quality draft -o renders/draft.mp4 && python3 -I tools/sfx.py renders/draft.mp4
 ```

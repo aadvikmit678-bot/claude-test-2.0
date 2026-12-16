@@ -84,7 +84,7 @@ FULL_RANGE = (0.042, 21.958, 37.083, 46.75, 60.604, 77.771)   # the hits and dro
 # little less where the moment needs its weight (the blast: its tail swells in the pause after "weapons.")
 SPEECH_DB = {(0.875, 'glitch'): -5, (0.875, 'hit'): -6, (9.625, 'click'): -4, (10.708, 'thump'): -3, (13.958, 'flash'): -6,
              (14.542, 'thump'): -5, (18.979, 'flash'): -6, (19.438, 'hit'): -7, (19.562, 'glitch'): -12,
-             (20.146, 'click'): -2, (37.083, 'drop'): -6, (46.75, 'boom'): -12, (51.125, 'flash'): -4,
+             (20.146, 'click'): -2, (37.083, 'drop'): -6, (46.75, 'boom'): -12, (49.208, 'tick'): -8, (51.125, 'flash'): -4,
              (61.583, 'flash'): -2, (77.771, 'hit'): -13, (77.771, 'drop'): -10}
 # the low end on top of the voice's (critique, low_end; masking.py --lowend): the big moments keep some of their weight
 LOW_DB = {(0.042, 'hit'): -9, (0.875, 'hit'): -9, (19.062, 'hit'): -4, (19.438, 'hit'): -5, (21.958, 'hit'): -11,
