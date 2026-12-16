@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000000;
+      }
+      #root {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background: #000000;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Max Verstappen reel, vertical 1080x1920 at 30 fps, on the voiceover's own clock. Built so far: the opening,
+         0-7.2333 s (frames 0-216, ending just before "Last Sunday" at 7.24 s), compositions/open.html:
+         L01 "For seven years, nobody had won more in Abu Dhabi than Lewis Hamilton." in the style of the reel
+         https://www.instagram.com/reel/Dgb8iHsxqPG/ (card, haze, glow tiles, black and white with one man in
+         colour, a motion-blur whip), and L02 "Then, Max Verstappen happened." in the style of
+         https://www.instagram.com/reel/DPbJ6ANjaDW/ (Max cut out at the centre, three broad frames of his titles
+         entering behind him). The scene carries its pictures (baked by scripts/build_open.py), words and sound.
+         Two versions of L01, picked on the host below with "footage": A (default) on race footage,
+         assets/video/open-a.mp4; B on the user's paddock photos, assets/video/open-b.mp4. To render B, set the
+         host's data-variable-values to {"footage":"assets/video/open-b.mp4"} and render as usual (a render of
+         compositions/open.html with -c and variables from the command line keeps the defaults: version A). -->
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="7.2333"
+      data-width="1080"
+      data-height="1920"
+      data-fps="30"
+    >
+      <div
+        id="open"
+        data-composition-id="open"
+        data-composition-src="compositions/open.html"
+        data-variable-values='{"footage":"assets/video/open-a.mp4"}'
+        data-start="0"
+        data-duration="7.2333"
+        data-track-index="0"
+        data-track-kind="graphics"
+        data-width="1080"
+        data-height="1920"
+      ></div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = gsap.timeline({ paused: true });
+    </script>
+  </body>
+</html>
