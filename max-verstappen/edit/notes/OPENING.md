@@ -11,7 +11,7 @@ The opening is vertical 1080×1920 at 30 fps, frames 0–216 (0–7.2333 s). It 
 
 | Frames | Words | Picture |
 | --- | --- | --- |
-| 0–39 | For seven years | The Palmer Luckey reel's opening, rebuilt with our Hamilton clips in black and white. |
+| 0–39 | For seven years | The Palmer Luckey reel's opening, rebuilt with our Hamilton clips in black and white: two rectangles (top left, bottom right) and many glitch squares. |
 | 40–78 | nobody had won more in | The user's group photo in the Yas Marina paddock, flashed in. |
 | 79–102 | Abu Dhabi than | Yas Marina at dusk, full frame, flashed in, with one rectangle of the hotel by day. |
 | 103–144 | Lewis Hamilton | The whip into Hamilton in the paddock, black and white with him in colour. |
@@ -87,13 +87,19 @@ Ours, frames 0–39, in black and white:
 | --- | --- |
 | 0–3 | The 2019 podium comes up out of white. |
 | 0–32 (background) | The 2019 podium: Hamilton sprays the champagne, Max beside him. This is B46 from 6:43.80 at half speed, because the shot dissolves away at 6:44.5. |
+| 7–32, lower right | A second rectangle, diagonal to the first, swapping on its own beat: 2014 in the cockpit with the Union Jack (B43 2:33.0), 2019 fireworks over the finish line (B46 5:56.0), the 2014 title car (B10 24.6 s), and the 2016 white cap (B44 3:34.6). |
 | 5–11 | Rectangle: the 2014 podium (B43 2:43.36), negative at frames 9–11. |
 | 12–17 | Rectangle: 2016, the white cap (B44 3:34.20). |
 | 18–24 | Rectangle: 2014, the title car with the Union Jack (B10 24.2 s). |
 | 25–32 | Rectangle: the 2016 close-up (B44 3:32.30), blown out at frames 31–32. |
 | 33–39 | Full frame: the 2016 close-up, carrying on. |
 
-The glitch blocks fall on frames 4, 5, 7, 8, 15, 22, 28 and 32. The B43, B44 and B46 in-points are the v5 cut's (its SHOT_LIST.md).
+Glitch squares flick in for a frame at a time:
+
+- In the opening: 2–4 squares on 22 of its 40 frames. Each is black, white, or a piece of another of the clips.
+- Later, on the user's note: 1–3 squares on the cuts and on the word changes through to frame 183. Each is black, white, or a piece of the shot before or after.
+
+The squares' places and sizes come from a fixed seed per frame, so every build is the same. The B43, B44 and B46 in-points of the top rectangle are the v5 cut's (its SHOT_LIST.md).
 
 ## The flashes (no fades)
 
@@ -121,6 +127,7 @@ These hold from before:
 
 | Frames | Words | Style |
 | --- | --- | --- |
+| 0–39 | For seven years | Red (#E3121B), because the opening is mostly white. |
 | 2 | For | Bold Helvetica (TeX Gyre Heros), 120 px; under a lens-flare star. |
 | 5 | seven | Instrument Serif Italic, 150 px. |
 | 17 | years | Bold Helvetica. |
@@ -128,14 +135,14 @@ These hold from before:
 | 40, 50 | nobody, had | Bold Helvetica. |
 | 59 | won | Italic serif, 190 px, alone. |
 | 65, 74 | more, in | Bold Helvetica. |
-| 79, 85 | ABU, DHABI | Capitals, 156 px, with a soft dark shadow under them. |
+| 79, 85 | ABU, DHABI | Capitals, 156 px, each on its own ("DHABI" replaces "ABU"), with a soft dark shadow under them. |
 | 92 | than | Bold Helvetica, below. |
 | 103, 113 | Lewis, Hamilton | "Lewis" in italic serif and "Hamilton" in bold Helvetica, stacked right of his cap. |
-| 146 | Then | Bold Helvetica, at the top. |
-| 165 | Max | Bold Helvetica, 236 px, centred. It slams in from 1.55× with blur under a lens-flare star. |
-| 173 | Verstappen | Bold Helvetica, 150 px, centred under "Max". It smears in from the left with three trailing copies and a strong RGB split, settling in 3 frames. |
+| 146 | Then | Bold Helvetica, at the middle of the frame. |
+| 165 | Max | Bold Helvetica, 236 px, centred at the middle of the frame. It slams in from 1.55× with blur under a lens-flare star. |
+| 173 | Verstappen | Bold Helvetica, 166 px, centred under "Max". It glitches in letter by letter, two letters a frame; each jumps in off the line with a strong RGB split and settles the next frame. |
 
-The L02 words sit at the top of the frame, where all three v5 clips are dark. There are no words over the cut-out and its strips.
+There are no words over the cut-out and its strips.
 
 ## Line 2: the reel DPbJ6ANjaDW
 

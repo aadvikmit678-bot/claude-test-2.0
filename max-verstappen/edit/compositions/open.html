@@ -5,10 +5,12 @@
        https://www.instagram.com/reel/DZnY8TWSZer/ (Palmer Luckey) and https://www.instagram.com/reel/DUn7EXmiHAH/
        (notes/OPENING.md): bold Helvetica (TeX Gyre Heros), lowercase, centred, phrases building word by word and
        resetting, with italic serif accents (Instrument Serif) and one word in big capitals; every word arrives on
-       a fast flash (two frames of blur and glow, then sharp), no fades; a lens-flare star on "For" and "Max"; the
-       words turn black with the picture's negative frames. "Max" and "Verstappen" are bold Helvetica on two
-       centred lines, each with its own entrance: "Max" slams in from large under the star, "Verstappen" smears in
-       from the left with an RGB split. Frame times are VO onsets (whisper corrected on the waveform).
+       a fast flash (two frames of blur and glow, then sharp), no fades; a lens-flare star on "For" and "Max".
+       "For seven years" is red (the opening is mostly white) and turns black with the picture's negative frames.
+       "Abu" then "Dhabi", each on its own. "Max" over "Verstappen" in bold Helvetica, centred at the middle of the
+       frame, each with its own entrance: "Max" slams in from large under the star; "Verstappen" glitches in letter
+       by letter, two at a time, each jumping in off the line with an RGB split. Frame times are VO onsets (whisper
+       corrected on the waveform).
        The variable "footage" picks the version: A, the mix (default); B, L01 on the user's paddock photos only
        (an earlier build; its pictures were not redone in this style). Pick B on the host in index.html:
        data-variable-values='{"footage":"assets/video/open-b.mp4"}'.
@@ -163,11 +165,21 @@
       border-radius: 50%;
       background: radial-gradient(circle, #ffffff 0%, rgba(255, 190, 160, 0.85) 22%, rgba(255, 90, 60, 0) 70%);
     }
-    /* L01 a: "For seven years" */
+    /* L01 a: "For seven years", in red: the opening is mostly white */
     #op-r1a,
     #op-r1b,
     #op-r1c {
       top: 880px;
+    }
+    #op-b1 .w {
+      color: #e3121b;
+    }
+    #op-b1 .hv,
+    #op-b1 .it {
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+    #op-b1 .w .g {
+      color: #ff3b3b;
     }
     /* L01 b: "nobody had" / "won" / "more in" */
     #op-r2a,
@@ -225,32 +237,29 @@
       display: inline-block;
       margin: 0 0.12em;
     }
-    /* L02: "Then", then "Max" over "Verstappen", centred, at the top where the three clips are dark */
+    /* L02: "Then", then "Max" over "Verstappen", centred, at the middle of the frame */
     #op-r5a {
-      top: 380px;
+      top: 900px;
     }
     #op-r5a .hv {
       font-size: 110px;
     }
     #op-r5b {
-      top: 358px;
+      top: 745px;
     }
     #op-r5c {
-      top: 573px;
+      top: 970px;
     }
     #op-max {
       font-size: 236px;
       letter-spacing: -0.045em;
     }
     #op-ver {
-      font-size: 150px;
+      font-size: 166px;
       letter-spacing: -0.035em;
     }
-    #op-ver .e {
-      position: absolute;
-      left: 0;
-      top: 0;
-      color: #ffffff;
+    #op-ver .l {
+      display: inline-block;
       opacity: 0;
     }
   </style>
@@ -327,7 +336,6 @@
           <span class="w cap nw" id="op-abu"><span class="g" aria-hidden="true">Abu</span><span class="t">Abu</span></span>
         </div>
         <div class="row" id="op-r3b">
-          <span class="w cap"><span class="t">Abu</span></span>
           <span class="w cap nw" id="op-dhabi"><span class="g" aria-hidden="true">Dhabi</span><span class="t">Dhabi</span></span>
         </div>
         <div class="row" id="op-r3c">
@@ -357,12 +365,15 @@
         </div>
         <div class="row" id="op-r5c">
           <span class="w hv nw" id="op-ver"
-            ><span class="e" aria-hidden="true">Verstappen</span><span class="e" aria-hidden="true">Verstappen</span
-            ><span class="e" aria-hidden="true">Verstappen</span><span class="g" aria-hidden="true">Verstappen</span
-            ><span class="t">Verstappen</span></span
+            ><span class="g" aria-hidden="true">Verstappen</span
+            ><span class="t"
+              ><span class="l">V</span><span class="l">e</span><span class="l">r</span><span class="l">s</span
+              ><span class="l">t</span><span class="l">a</span><span class="l">p</span><span class="l">p</span
+              ><span class="l">e</span><span class="l">n</span></span
+            ></span
           >
         </div>
-        <div class="flare" id="op-flare2" style="left: 506px; top: 486px"><i class="fh"></i><i class="fv"></i><i class="fc"></i></div>
+        <div class="flare" id="op-flare2" style="left: 506px; top: 874px"><i class="fh"></i><i class="fv"></i><i class="fc"></i></div>
       </div>
     </div>
 
@@ -436,7 +447,7 @@
       step("#op-r1b", "#op-r1a", 5);
       pop("#op-seven", 5);
       tl.set(qa("#op-r1b .t"), { color: "#0b0b0b", textShadow: "none" }, F(9));
-      tl.set(qa("#op-r1b .t"), { color: "#fafafa", textShadow: "" }, F(12));
+      tl.set(qa("#op-r1b .t"), { color: "#e3121b", textShadow: "" }, F(12));
       step("#op-r1c", "#op-r1b", 17);
       pop("#op-years", 17);
 
@@ -486,18 +497,20 @@
       flare("#op-flare2", 165);
       step("#op-r5c", null, 173);
       const vr = q("#op-ver");
-      const vt = vr.querySelector(".t");
-      const ve = vr.querySelectorAll(".e");
       tl.set(vr, { opacity: 1 }, F(173));
-      [
-        [-46, "-9px 0 rgba(0,225,255,0.8), 9px 0 rgba(255,40,90,0.8)", [-150, -96, -48], [0.28, 0.42, 0.6]],
-        [-14, "-4px 0 rgba(0,225,255,0.55), 4px 0 rgba(255,40,90,0.55)", [-60, -38, -18], [0.14, 0.22, 0.32]],
-        [0, "", [0, 0, 0], [0, 0, 0]],
-      ].forEach(([x, ts, ex, eo], i) => {
-        tl.set(vt, { x: x, textShadow: ts }, F(173 + i));
-        ve.forEach((e, k) => tl.set(e, { x: ex[k], opacity: eo[k] }, F(173 + i)));
+      const DY = [-26, 18, -12, 30, -20, 14, -32, 22, -16, 26];
+      vr.querySelectorAll(".l").forEach((l, k) => {
+        const f0 = 173 + Math.floor(k / 2);
+        tl.set(l, {
+          opacity: 1,
+          y: DY[k],
+          textShadow: "-7px 0 rgba(0,225,255,0.85), 7px 0 rgba(255,40,90,0.85)",
+          filter: "brightness(1.8)",
+        }, F(f0));
+        tl.set(l, { y: 0, textShadow: "-2px 0 rgba(0,225,255,0.4), 2px 0 rgba(255,40,90,0.4)", filter: "none" }, F(f0 + 1));
+        tl.set(l, { textShadow: "" }, F(f0 + 2));
       });
-      tl.set(vr.querySelector(".g"), { opacity: 0.16 }, F(175));
+      tl.set(vr.querySelector(".g"), { opacity: 0.16 }, F(179));
 
       window.__timelines = window.__timelines || {};
       window.__timelines["open"] = tl;

@@ -92,34 +92,29 @@ NOBODY = (40, 79)       # "nobody had won more in": the user's group photo, flas
 ABU = (79, 103)         # "Abu Dhabi than": Yas Marina at dusk, full frame, one rectangle of the hotel by day
 OPEN_BG = ("b46", 403.80, 520, 0.5)     # 2019: Hamilton sprays the champagne (v5 #1), the background, at half
                                         # speed (the shot dissolves away at 404.5 s)
-# rectangles: (first frame, last frame + 1, key, in-point, crop centre x, zoom, from the top, rect x0, y0, x1, y1)
+# rectangles: (first frame, last frame + 1, key, in-point, crop centre x, zoom, from the top, rect x0, y0, x1, y1).
+# The top one stays up top (it match-cuts into the full-frame close-up on "years"); on the user's note a second one
+# sits lower right, diagonal to it, swapping on its own beat.
 OPEN_INSETS = [
-    (5, 12, "b43", 163.36, 880, 1.3, True, 90, 120, 950, 1180),     # 2014 podium (v5 #2), a negative at 9-11
-    (12, 18, "b44", 214.20, 1180, 1.0, False, 60, 110, 900, 1190),  # 2016, the white cap (v5 #3)
-    (18, 25, "b10", 24.20, 1060, 1.0, False, 110, 150, 970, 1190),  # 2014, the title car with the Union Jack
-    (25, 33, "b44", 212.30, 900, 1.0, False, 80, 130, 960, 1180),   # 2016 close-up (v5 #5), blows out at 31-32
+    (5, 12, "b43", 163.36, 880, 1.3, True, 50, 110, 880, 1190),     # 2014 podium (v5 #2), a negative at 9-11
+    (12, 18, "b44", 214.20, 1180, 1.0, False, 30, 120, 860, 1180),  # 2016, the white cap (v5 #3)
+    (18, 25, "b10", 24.20, 1060, 1.0, False, 60, 130, 880, 1190),   # 2014, the title car with the Union Jack
+    (25, 33, "b44", 212.30, 900, 1.0, False, 40, 110, 870, 1190),   # 2016 close-up (v5 #5), blows out at 31-32
+]
+OPEN_INSETS_B = [
+    (7, 14, "b43", 153.0, 500, 1.4, True, 470, 1235, 1050, 1835),   # 2014: in the cockpit with the Union Jack
+    (14, 20, "b46", 356.0, 1000, 1.15, True, 450, 1250, 1040, 1830),  # 2019 fireworks at the finish; top crop drops the TV name strip  # 2019: fireworks over the finish line
+    (20, 27, "b46", 394.70, 700, 1.3, False, 480, 1240, 1060, 1840),  # 2019 donuts in the smoke  # 2014: the title car, a moment later
+    (27, 33, "b44", 214.60, 1180, 1.0, False, 460, 1230, 1050, 1830),  # 2016: the white cap, a moment later
 ]
 OPEN_FULL = (33, "b44", 212.55, 900)    # then full frame: the 2016 close-up, carrying on
 OPEN_NEG = (9, 12)                      # the negative frames (the words turn black with it, in the HTML)
-# glitch blocks: frame -> [(x0, y0, x1, y1, fill)] with fill "k" black, "w" white, or "bg" / "in" / "next" for a piece
-# of the background, the rectangle's picture or the next shot
-GLITCH = {
-    4: [(0, 130, 360, 235, "k")],
-    5: [(900, 470, 1080, 640, "w"), (0, 1190, 420, 1270, "k")],
-    7: [(120, 990, 430, 1140, "w")],
-    8: [(130, 1000, 520, 1120, "next"), (640, 60, 1080, 150, "k")],
-    15: [(0, 1180, 470, 1260, "k")],
-    22: [(700, 110, 1080, 190, "w")],
-    28: [(40, 1150, 520, 1300, "next")],
-    32: [(0, 0, 1080, 150, "next")],
-    40: [(80, 160, 560, 330, "prev"), (620, 1220, 1080, 1360, "prev")],
-    41: [(0, 1300, 520, 1380, "k")],
-    58: [(560, 260, 1080, 360, "w")],
-    76: [(0, 120, 640, 260, "next")],
-    77: [(300, 1180, 1080, 1320, "next"), (0, 500, 260, 600, "k")],
-    100: [(0, 1250, 600, 1360, "next")],
-    101: [(520, 140, 1080, 240, "next"), (0, 700, 300, 800, "w")],
-}
+# glitch squares, as in the reel: on these frames 1-4 blocks flick in for a frame - black, white, or a piece of the
+# shot before or after (pieces of other clips, in the opening) - many in the opening, then on the later cuts and words
+GLITCH_FRAMES = sorted(
+    [4, 5, 6, 7, 8, 11, 12, 14, 16, 18, 19, 21, 24, 25, 27, 28, 30, 32, 33, 35, 37, 38]
+    + [40, 41, 49, 50, 58, 59, 64, 65, 73, 74, 76, 77, 78, 79, 80, 84, 85, 91, 92, 100, 101, 102]
+    + [103, 104, 112, 113, 143, 144, 145, 146, 161, 162, 163, 178, 179, 183])
 ABU_BG = ("b08", 125.56, 600)           # Yas Marina from the air at dusk (v5 #4)
 ABU_INSET = (86, 92, "b08", 4.0, 800, 1.0, False, 90, 150, 950, 1180)   # the hotel and the marina by day, on "Dhabi"
 
@@ -417,6 +412,10 @@ class Scene1:
         return [self.rect_pic(key, t0, a1 - a0, cx, z, top, x0, y0, x1, y1, bw)
                 for a0, a1, key, t0, cx, z, top, x0, y0, x1, y1 in OPEN_INSETS]
 
+    def load_open_in_b(self):
+        return [self.rect_pic(key, t0, a1 - a0, cx, z, top, x0, y0, x1, y1, bw)
+                for a0, a1, key, t0, cx, z, top, x0, y0, x1, y1 in OPEN_INSETS_B]
+
     def load_open_full(self):
         f0, key, t0, cx = OPEN_FULL
         return [u8(bw(vcover(f32(f), cx))) for f in read(self.src(key), t0, OPEN[1] - f0)]
@@ -442,6 +441,12 @@ class Scene1:
                     pic = 1.0 - pic             # the negative
                 if k == len(OPEN_INSETS) - 1 and f >= a1 - 2:
                     pic = flash(pic, (0.85, 0.5)[f - (a1 - 2)])   # blows out white before the cut
+                img = inset(img, pic, x0, y0, x1, y1)
+        for k, (a0, a1, key, t0, cx, z, top, x0, y0, x1, y1) in enumerate(OPEN_INSETS_B):
+            if a0 <= f < a1:
+                pic = f32(self.get("open_in_b")[k][f - a0])
+                if k == len(OPEN_INSETS_B) - 1 and f >= a1 - 2:
+                    pic = flash(pic, (0.85, 0.5)[f - (a1 - 2)])
                 img = inset(img, pic, x0, y0, x1, y1)
         return img
 
@@ -470,25 +475,34 @@ class Scene1:
             return self.ham_frame(f - HAM[0])
         return self.l02_frame(f)
 
-    CUTS_A = [5, 12, 18, 25, 33, 40, 79, 103, 145, 162, 179, 184]
+    CUTS_A = [5, 7, 12, 14, 18, 20, 25, 27, 33, 40, 79, 103, 145, 162, 179, 184]
 
     def a_frame(self, f):
         img = self.a_base(f)
-        for x0, y0, x1, y1, fill in GLITCH.get(f, []):
+        if f not in GLITCH_FRAMES:
+            return img
+        rng = np.random.default_rng(1000 + f)
+        n = int(rng.integers(2, 5)) if f < OPEN[1] else int(rng.integers(1, 4))
+        img = img.copy()
+        for _ in range(n):
+            w = int(rng.integers(140, 560))
+            h = int(rng.integers(50, 180))
+            x0 = int(rng.choice([0, int(rng.integers(0, W - w)), W - w]))
+            y0 = int(rng.integers(60, H - 60 - h))
+            x1, y1 = x0 + w, y0 + h
+            fill = rng.choice(["other", "other", "k", "w"])
             if fill == "k":
-                patch = 0.02
+                img[y0:y1, x0:x1] = 0.02
             elif fill == "w":
-                patch = 0.95
+                img[y0:y1, x0:x1] = 0.95
             else:
-                if fill == "bg":
-                    src = f32(self.get("open_bg")[min(f, OPEN[1] - 1)])
-                elif fill == "next":
-                    src = self.a_base(min(c for c in self.CUTS_A if c > f))
-                else:   # "prev": the last frame of the shot before
-                    src = self.a_base(max(c for c in self.CUTS_A if c <= f) - 1)
-                patch = src[y0:y1, x0:x1]
-            img = img.copy()
-            img[y0:y1, x0:x1] = patch
+                prev_ = max([0] + [c for c in self.CUTS_A if c <= f]) - 1
+                next_ = min([c for c in self.CUTS_A if c > f] + [MAX[1] - 1])
+                cands = [max(0, prev_), next_]
+                if f < OPEN[1]:                 # in the opening, pieces of the other clips too
+                    cands += [min(OPEN[1] - 1, f + 9), max(0, f - 9)]
+                src = self.a_base(int(rng.choice(cands)))
+                img[y0:y1, x0:x1] = src[y0:y1, x0:x1]
         return img
 
     def load_l02(self):
