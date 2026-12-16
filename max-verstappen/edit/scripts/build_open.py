@@ -378,13 +378,17 @@ def finish(x, i, scan):
 #            glowing into the room, on j1, j2, j4, j5 (f42-44, f47-49)
 #   j6-10    "had" (f50): the rough white paper border draws on, from his right elbow, over his head, to the hand on
 #            the armrest (only over the top of him, on the user's note: HAM_BORDER_ENDS)
-#   j11      "won" (f59): the hard punch-in (x1.655), him large and right of centre, the room blurred and the
+#   j11      "won" (f59): the hard punch-in (HAM_PUNCH_S), him large and right of centre, the room blurred and the
 #            cut-out sharp; then the picture slides 264 px left (the reference's 470 of 1920), easing out (tau 0.3 s)
 #   f77-78   the negative of the pulled-back picture; then "Abu Dhabi"
 # The cut-out (Hamilton and his helmet) is assets/img/paddock-ham-matte.png, from scripts/ham_cutout.py. The paper
-# border is the Palmer one scaled to this photo: 16 px of paper (21 px on screen, 35 px punched in, as there).
-HAM_CX = 452                 # the photo covers the frame, centred on him (the pull-back starts tight on his face)
+# border is the Palmer one scaled to this photo: 14 px of paper (23 px on screen, 34 px punched in; 21 and 35 there).
 HAM_HEAD = (452, 640)        # Hamilton's face in the photo
+# the pulled-back picture: the photo at this scale with his face here - framed a little tighter than covering the
+# frame so his face and his hand on his chin stay above the words' line (baseline y 989, every caption on it, on
+# the user's note) through the tight start, the pull-back and the punch-in; its bottom edge is the photo's
+HAM_WIDE = (1.62, (540, 612))
+HAM_PUNCH_S = 2.4            # the punch-in's scale (x1.35 on the pulled-back picture)
 HAM_PUNCH = (712, 595)       # where his face lands on the punch-in: right of centre, in the upper third
 HAM_SLIDE = 264              # then it slides this far left
 # on the user's note (a blue line drawn on the punch-in) the paper border runs only over the top of him: from the
@@ -402,10 +406,10 @@ class HamCut:
         self.matte = a
         # the paper border: the outline grown ~16 px, simplified into a hand-cut polygon, its corners jittered
         bin_ = (a > 0.5).astype(np.uint8)
-        grown = cv2.dilate(bin_, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33)))
+        grown = cv2.dilate(bin_, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (29, 29)))
         cs, _ = cv2.findContours(grown, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-        poly = cv2.approxPolyDP(max(cs, key=cv2.contourArea), 10.0, True)[:, 0, :].astype(np.float32)
-        poly += np.random.default_rng(7).uniform(-4.5, 4.5, poly.shape).astype(np.float32)
+        poly = cv2.approxPolyDP(max(cs, key=cv2.contourArea), 9.0, True)[:, 0, :].astype(np.float32)
+        poly += np.random.default_rng(7).uniform(-4.0, 4.0, poly.shape).astype(np.float32)
         outer = np.zeros_like(bin_)
         cv2.fillPoly(outer, [poly.astype(np.int32)], 1)
         ring = np.clip(cv2.GaussianBlur(outer.astype(np.float32), (0, 0), 0.8) - a, 0, 1)
@@ -420,12 +424,10 @@ class HamCut:
         a_l = math.degrees(math.atan2(-(ly - cy_), lx - cx_)) + 8.0      # ... over the head to the hand
         self.sweep = (ang - a_r) % 360.0
         self.sweep_span = (a_l - a_r) % 360.0
-        self.bg_blur = cv2.GaussianBlur(self.img, (0, 0), 5.2)           # 11 px on screen, punched in
-        self.k0 = max(W / self.iw, H / self.ih)
-        x0 = min(max(HAM_CX - W / self.k0 / 2, 0), self.iw - W / self.k0)
-        y0 = (self.ih - H / self.k0) / 2
-        self.T0 = np.array([-x0 * self.k0, -y0 * self.k0], np.float32)
-        self.A = self.k0 * np.array(HAM_HEAD, np.float32) + self.T0      # his face in the wide frame
+        self.bg_blur = cv2.GaussianBlur(self.img, (0, 0), 4.6)           # 11 px on screen, punched in
+        self.k0, face = HAM_WIDE                                         # the pulled-back picture
+        self.A = np.array(face, np.float32)                              # his face in it (the pull-back's centre)
+        self.T0 = self.A - self.k0 * np.array(HAM_HEAD, np.float32)
         self.paper = np.array([238, 234, 226], np.float32) / 255.0
         self.white = np.array([246, 246, 244], np.float32) / 255.0
 
@@ -435,7 +437,7 @@ class HamCut:
         if j <= 10:
             g = 1 + 0.709 * math.exp(-t / 0.28)
             return self.k0 * g, self.A + g * (self.T0 - self.A), False
-        s = self.k0 * 1.655
+        s = HAM_PUNCH_S
         hx = HAM_PUNCH[0] - HAM_SLIDE * (1 - math.exp(-(t - 11 / 18) / 0.3))
         return s, np.array([hx - s * HAM_HEAD[0], HAM_PUNCH[1] - s * HAM_HEAD[1]], np.float32), True
 

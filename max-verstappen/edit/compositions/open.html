@@ -5,17 +5,19 @@
        https://www.instagram.com/reel/DZnY8TWSZer/ (Palmer Luckey) and https://www.instagram.com/reel/DUn7EXmiHAH/
        (notes/OPENING.md): bold Helvetica (TeX Gyre Heros), lowercase, centred, phrases building word by word and
        resetting, with italic serif accents (Instrument Serif) and one word in big capitals; every word arrives on
-       a fast flash (two frames of blur and glow, then sharp), no fades; a lens-flare star on "For" and "Max".
-       "For seven years" is red (the opening is mostly white) and turns black with the picture's negative frames.
-       "Abu Dhabi" together on one line. "Max" over "Verstappen" in bold Helvetica, centred at the middle of the
-       frame, each with its own entrance: "Max" slams in from large under the star; "Verstappen" glitches in letter
-       by letter, two at a time, each jumping in off the line with an RGB split. Frame times are VO onsets (whisper
-       corrected on the waveform).
+       a fast flash (two frames of blur and glow, then sharp), no fades; a lens-flare star on "For".
+       On the user's note every caption of L01 sits in one place: centred on one baseline (y 989), each phrase
+       replacing the last there ("than" replaces "ABU DHABI"). "For seven years" is red (the opening is mostly
+       white) and turns black with the picture's negative frames. "Abu Dhabi" together on one line. "Max" over
+       "Verstappen" in bold Helvetica, centred at the middle of the frame, each cutting straight in on its word (no
+       animation, on the user's note). Frame times are VO onsets (whisper corrected on the waveform).
        The variable "footage" picks the version: A, the mix (default); B, L01 on the user's paddock photos only
        (an earlier build; its pictures were not redone in this style). Pick B on the host in index.html:
        data-variable-values='{"footage":"assets/video/open-b.mp4"}'.
        Sound: the voiceover levelled to -17 LUFS (vo-master.wav, from vo.mp3) and the user's music 10 LU under
-       it, starting 0.15 s in so its beats land on the cuts (frames 145, 162, 179) and the strips (188, 197, 205). */
+       it, from the very first frame (the user's note): the track starts 0.68 s in, past its near-silent lead-in,
+       so its first hit lands on frame 0; its beats and half-beats then fall on the cuts (frames 145, 162, 179)
+       and the strips (188, 197, 205). */
     @font-face {
       font-family: "Heros HF";
       src: url("assets/fonts/TeXGyreHeros-Bold.otf") format("opentype");
@@ -166,10 +168,14 @@
       background: radial-gradient(circle, #ffffff 0%, rgba(255, 190, 160, 0.85) 22%, rgba(255, 90, 60, 0) 70%);
     }
     /* L01 a: "For seven years", in red: the opening is mostly white */
-    #op-r1a,
+    /* every caption of L01 on one baseline, y 989: a row's top is 989 minus its tallest word's ascent in its
+       1em box (bold Helvetica 0.909 em, Instrument Serif italic 0.84 em) */
+    #op-r1a {
+      top: 880px; /* 989 - 0.909 x 120 */
+    }
     #op-r1b,
     #op-r1c {
-      top: 880px;
+      top: 863px; /* 989 - 0.84 x 150, "seven" */
     }
     #op-b1 .w {
       color: #e3121b;
@@ -181,29 +187,25 @@
     #op-b1 .w .g {
       color: #ff3b3b;
     }
-    /* L01 b: "nobody had" / "won" / "more in", low, under Hamilton's hand: clear of his face through the cut-out's
-       pull-back and punch-in (the Zuckerberg shot's words sit low too), and above Reels' bottom band (y 1248) */
+    /* L01 b: "nobody had" / "won" / "more in", on the same line (the photo is framed with Hamilton's face above it) */
     #op-r2a,
     #op-r2b,
     #op-r2d,
     #op-r2e {
-      top: 1110px;
+      top: 880px;
     }
     #op-r2c {
-      top: 1000px;
+      top: 829px; /* 989 - 0.84 x 190 */
     }
     #op-r2c .it {
       font-size: 190px;
     }
-    /* L01 c: "ABU DHABI" together on one line, on the user's note, then "than" under it */
+    /* L01 c: "ABU DHABI" together on one line, on the user's note, then "than" in its place */
     #op-r3a {
-      top: 830px;
+      top: 847px; /* 989 - 0.909 x 156 */
     }
     #op-r3c {
-      top: 1030px;
-    }
-    #op-r3c .hv {
-      font-size: 100px;
+      top: 880px;
     }
     /* L01 d: the name. a: two lines right of Hamilton's cap; b: one line over the night sky */
     .name {
@@ -245,10 +247,7 @@
       width: 1080px;
     }
     #op-r5a {
-      top: 900px;
-    }
-    #op-r5a .hv {
-      font-size: 110px;
+      top: 880px; /* "Then" on the captions' line, y 989 */
     }
     #op-r5b {
       top: 745px;
@@ -263,10 +262,6 @@
     #op-ver {
       font-size: 166px;
       letter-spacing: -0.035em;
-    }
-    #op-ver .l {
-      display: inline-block;
-      opacity: 0;
     }
   </style>
 
@@ -368,16 +363,8 @@
           <span class="w hv nw" id="op-max"><span class="g" aria-hidden="true">Max</span><span class="t">Max</span></span>
         </div>
         <div class="row" id="op-r5c">
-          <span class="w hv nw" id="op-ver"
-            ><span class="g" aria-hidden="true">Verstappen</span
-            ><span class="t"
-              ><span class="l">V</span><span class="l">e</span><span class="l">r</span><span class="l">s</span
-              ><span class="l">t</span><span class="l">a</span><span class="l">p</span><span class="l">p</span
-              ><span class="l">e</span><span class="l">n</span></span
-            ></span
-          >
+          <span class="w hv nw" id="op-ver"><span class="g" aria-hidden="true">Verstappen</span><span class="t">Verstappen</span></span>
         </div>
-        <div class="flare" id="op-flare2" style="left: 540px; top: 874px"><i class="fh"></i><i class="fv"></i><i class="fc"></i></div>
       </div>
     </div>
 
@@ -396,9 +383,9 @@
       id="op-bgm"
       class="clip"
       src="assets/audio/bgm.mp3"
-      data-start="0.15"
-      data-duration="7.0833"
-      data-media-start="0"
+      data-start="0"
+      data-duration="7.2333"
+      data-media-start="0.68"
       data-volume="0.5"
       data-fade-out="0.25"
       data-track-index="3"
@@ -479,49 +466,24 @@
       step("#op-r3a", null, 79);
       pop("#op-abu", 79);
       pop("#op-dhabi", 79);
-      step("#op-r3c", null, 92);
+      step("#op-r3c", "#op-r3a", 92);
       pop("#op-than", 92);
 
       // L01 d: "Lewis" 3.44 on the whip, "Hamilton" 3.76
       pop("#op-lewis", 103);
       pop("#op-hamilton", 113);
 
-      // L02 a: "Then" 4.87 (out on the next cut, 162); "Max" 5.50 slams in from large under the star;
-      // "Verstappen" 5.76 smears in from the left with an RGB split
+      // L02 a: "Then" 4.87 (out on the next cut, 162); "Max" 5.50 and "Verstappen" 5.76 cut straight in on their
+      // words, no animation (the user's note)
       step("#op-r5a", null, 146);
       pop("#op-then", 146);
       tl.set(q("#op-r5a"), { opacity: 0 }, F(162));
       step("#op-r5b", null, 165);
-      const mx = q("#op-max");
-      const mt = mx.querySelector(".t");
-      const mg = mx.querySelector(".g");
-      tl.set(mx, { opacity: 1 }, F(165));
-      [
-        [1.55, 10, 2.2, 0.95],
-        [1.18, 4, 1.5, 0.6],
-        [1.04, 1, 1.15, 0.35],
-        [1, 0, 1, 0.16],
-      ].forEach(([s, b, br, go], i) => {
-        tl.set(mt, { scale: s, filter: b ? `blur(${b}px) brightness(${br})` : "none" }, F(165 + i));
-        tl.set(mg, { opacity: go }, F(165 + i));
-      });
-      flare("#op-flare2", 165);
+      tl.set(q("#op-max"), { opacity: 1 }, F(165));
+      tl.set(q("#op-max .g"), { opacity: 0.16 }, F(165));
       step("#op-r5c", null, 173);
-      const vr = q("#op-ver");
-      tl.set(vr, { opacity: 1 }, F(173));
-      const DY = [-26, 18, -12, 30, -20, 14, -32, 22, -16, 26];
-      vr.querySelectorAll(".l").forEach((l, k) => {
-        const f0 = 173 + Math.floor(k / 2);
-        tl.set(l, {
-          opacity: 1,
-          y: DY[k],
-          textShadow: "-7px 0 rgba(0,225,255,0.85), 7px 0 rgba(255,40,90,0.85)",
-          filter: "brightness(1.8)",
-        }, F(f0));
-        tl.set(l, { y: 0, textShadow: "-2px 0 rgba(0,225,255,0.4), 2px 0 rgba(255,40,90,0.4)", filter: "none" }, F(f0 + 1));
-        tl.set(l, { textShadow: "" }, F(f0 + 2));
-      });
-      tl.set(vr.querySelector(".g"), { opacity: 0.16 }, F(179));
+      tl.set(q("#op-ver"), { opacity: 1 }, F(173));
+      tl.set(q("#op-ver .g"), { opacity: 0.16 }, F(173));
 
       window.__timelines = window.__timelines || {};
       window.__timelines["open"] = tl;

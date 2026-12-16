@@ -36,14 +36,18 @@ The user asked for these changes:
 | `index.html` | Mounts the scene with version A. |
 | `assets/fonts/TeXGyreHeros-Bold.otf` | Bold Helvetica: TeX Gyre Heros, the GUST font licence's free Helvetica clone. |
 | `assets/audio/vo-master.wav` | The voiceover levelled from −26.4 to −17 LUFS (true peak −2 dBFS). It is the same length as `vo.mp3` and time-aligned with it. |
-| `assets/audio/bgm.mp3` | The user's music, at volume 0.5 (about 10 LU under the VO), starting 0.15 s in. |
+| `assets/audio/bgm.mp3` | The user's music, at volume 0.5 (about 10 LU under the VO), from the very first frame (`data-media-start` 0.68 s: past the track's near-silent lead-in, its first hit on frame 0). |
 
 ### The music
 
-The music runs at about 105.5 BPM, so with the 0.15 s offset:
+On the user's note the music plays from the very first frame. The track is nearly silent (about −55 dBFS) for its
+first 0.7 s, so it starts 0.68 s in (`data-media-start`) and its first hit lands on frame 0. Its beat grid (105.5
+BPM, measured from its onsets: 0.699 s + 0.5687 s × k in the track) then puts:
 
-- Its beats fall on frame 145 (the cut to line 2), frames 162 and 179 (the L02 cuts) and frame 197 (the second strip).
-- The other strips (frames 188 and 205) fall on half-beats.
+- the strips at frames 188 and 205 on beats, and the one at 197 on a half-beat;
+- the cut to line 2 (frame 145) and the L02 cuts (162, 179) on half-beats.
+
+Every cut stays on the music's eighth-note grid.
 
 ### Rendering version B
 
@@ -112,17 +116,17 @@ runs at the reference's 18 fps cadence, fitted to the words (`HamCut` in `script
 
 | Frames | Word | What happens |
 | --- | --- | --- |
-| 40 | nobody | A hard cut to the photo, framed tight on Hamilton's face (×1.709). It pulls back about his face, scale 1 + 0.709 e^(−t / 0.28 s). |
+| 40 | nobody | A hard cut to the photo, framed tight on Hamilton's face (×1.709 on the pulled-back picture). It pulls back about his face, scale 1 + 0.709 e^(−t / 0.28 s). |
 | 42–44, 47–49 | | He and his helmet flash solid white, glowing into the room (the Zuckerberg flash). |
 | 50–57 | had | The rough white paper border draws on, from his right elbow, over his head, down his arm to the hand on the armrest: only over the top of him (the user's note), not round his body, legs or helmet. 16 px of paper on the photo, a scissor-cut polygon with jittered corners. |
-| 59 | won | The hard punch-in (×1.655): him large, right of centre, the room blurred and the cut-out sharp. |
+| 59 | won | The hard punch-in (scale 2.4, ×1.35 on the pulled-back picture): him large, right of centre, the room blurred and the cut-out sharp. |
 | 59–76 | more in | The picture slides 264 px left (the reference's 470 px of 1920), easing out (τ 0.3 s). |
 | 77–78 | | The negative of the pulled-back picture, then the cut to "Abu Dhabi". |
 
 The cut-out (Hamilton and the helmet in front of him) is `assets/img/paddock-ham-matte.png`, made by
 `scripts/ham_cutout.py`: the cut-out model's matte of the whole photo, kept inside an outline traced around him,
 with Norris's orange, Sainz's red and Alonso's green taken out by colour, and the helmet from a second model pass.
-The words of this line sit low (y ≈ 1110–1245, above Reels' bottom band at 1248), under his hand, so they never cover his face.
+The pulled-back picture is the photo at scale 1.62 with his face at y 612 (`HAM_WIDE`), a little tighter than covering the frame, so his face and the hand on his chin stay above the captions' line (baseline y 989) in the tight start, the pull-back and the punch-in.
 
 ## The flashes (no fades)
 
@@ -142,7 +146,7 @@ These hold from before:
 
 **Chalamet reel.** The same bold sans, with italic serif accents ("The *truth* is…", "in pursuit of") and one big word in capitals ("GREATNESS"). Every word lands on a two-frame blur and glow flash; "The" lands with a lens-flare star.
 
-**Ours.** In the scene, every word arrives on the flash. Blur, brightness and scale run 6 px / 1.9× / 1.07, then 1.5 px / 1.25× / 1.02, then sharp, with a faint glow left on.
+**Ours.** Every caption of L01 (and "Then") sits in one place, on the user's note: centred, on one baseline at y 989, each phrase replacing the last there. A row's top is 989 minus its tallest word's ascent in its 1em box: bold Helvetica 0.909 em, Instrument Serif italic 0.84 em (so "For seven" no longer drops 17 px below "For"). In the scene, every word arrives on the flash, except "Max" and "Verstappen", which cut straight in. Blur, brightness and scale run 6 px / 1.9× / 1.07, then 1.5 px / 1.25× / 1.02, then sharp, with a faint glow left on.
 
 | Frames | Words | Style |
 | --- | --- | --- |
@@ -151,16 +155,16 @@ These hold from before:
 | 5 | seven | Instrument Serif Italic, 150 px. |
 | 17 | years | Bold Helvetica. |
 | 9–11 | (For seven) | The words go black with the negative. |
-| 40, 50 | nobody, had | Bold Helvetica, low (y ≈ 1110–1245), under Hamilton's hand, above Reels' bottom band. |
+| 40, 50 | nobody, had | Bold Helvetica, on the captions' line. |
 | 59 | won | Italic serif, 190 px, alone. |
 | 65, 74 | more, in | Bold Helvetica. |
 | 42–44, 47–49, 77–78 | (nobody, more in) | The words go black while Hamilton flashes white under them, and on the negative. |
 | 79 | ABU DHABI | Capitals, 156 px, both words together on one line (the user's note), with a soft dark shadow under them. |
-| 92 | than | Bold Helvetica, below. |
+| 92 | than | Bold Helvetica, in place of ABU DHABI. |
 | 103, 113 | Lewis, Hamilton | "Lewis" in italic serif and "Hamilton" in bold Helvetica, stacked right of his cap. |
-| 146 | Then | Bold Helvetica, at the middle of the frame. |
-| 165 | Max | Bold Helvetica, 236 px, centred on the frame itself (x 540, not the safe-area line the other captions use); with "Verstappen" its ink runs y 787–1121, centred on y 954. It slams in from 1.55× with blur under a lens-flare star. |
-| 173 | Verstappen | Bold Helvetica, 166 px, centred under "Max". It glitches in letter by letter, two letters a frame; each jumps in off the line with a strong RGB split and settles the next frame. |
+| 146 | Then | Bold Helvetica, 120 px, on the captions' line. |
+| 165 | Max | Bold Helvetica, 236 px, centred on the frame itself (x 540, not the safe-area line the other captions use); with "Verstappen" its ink runs y 787–1121, centred on y 954. It cuts straight in on its word, with no animation (the user's note). |
+| 173 | Verstappen | Bold Helvetica, 166 px, centred under "Max". It cuts straight in on its word, with no animation. |
 
 There are no words over the cut-out and its strips.
 
