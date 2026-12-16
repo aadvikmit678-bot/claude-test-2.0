@@ -11,7 +11,7 @@ Bloom, TV scanlines and grain over all of it.
   a  the mix, on the user's notes (no inset card, no hazes: fast flashes). "For seven years" is the opening second
      of the Palmer Luckey reel https://www.instagram.com/reel/DZnY8TWSZer/ with our Hamilton clips instead of
      photos, in black and white: out of white, the 2019 podium (v5 #1) as the background, rectangles of the 2014
-     and 2016 podiums and the 2014 title car punching in and swapping, glitch blocks, one negative, one blow-out,
+     and 2016 podiums punching in and swapping (three in the top one), glitch blocks, one negative, one blow-out,
      then the 2016 close-up full frame. "nobody had won more in" is the user's group photo in the Yas Marina
      paddock with the Palmer edit's Zuckerberg opening on Hamilton (see HamCut): tight on him, pulling back while
      he flashes solid white, a paper border drawing on around him, a hard punch-in with the room blurred, a slide,
@@ -100,11 +100,11 @@ OPEN_BG = ("b46", 403.80, 520, 0.5)     # 2019: Hamilton sprays the champagne (v
 # The top one stays up top (it match-cuts into the full-frame close-up on "years"); on the user's note a second one
 # sits lower right, diagonal to it, swapping on its own beat.
 OPEN_INSETS = [
-    (5, 12, "b43", 163.36, 880, 1.3, True, 50, 110, 880, 1190),     # 2014 podium (v5 #2), a negative at 9-11
-    (12, 18, "b44", 214.20, 1180, 1.0, False, 30, 120, 860, 1180),  # 2016, the white cap (v5 #3)
-    (18, 25, "b10", 24.20, 1060, 1.0, False, 60, 130, 880, 1190),   # 2014, the title car with the Union Jack
-    (25, 33, "b44", 212.30, 900, 1.0, False, 40, 110, 870, 1190),   # 2016 close-up (v5 #5), blows out at 31-32
-]
+    (5, 15, "b43", 163.36, 880, 1.3, True, 50, 110, 880, 1190),     # 2014 podium (v5 #2), a negative at 9-11
+    (15, 24, "b44", 214.20, 1180, 1.0, False, 30, 120, 860, 1180),  # 2016, the white cap (v5 #3)
+    (24, 33, "b44", 212.25, 900, 1.0, False, 40, 110, 870, 1190),   # 2016 close-up (v5 #5), blows out at 31-32;
+]                                                                   # it runs on into the full frame at 212.55
+# (on the user's note the 2014 title car with the Union Jack is out of the top square; the other three run longer)
 OPEN_INSETS_B = [
     (7, 14, "b43", 153.0, 500, 1.4, True, 470, 1235, 1050, 1835),   # 2014: in the cockpit with the Union Jack
     (14, 20, "b46", 356.0, 1000, 1.15, True, 450, 1250, 1040, 1830),  # 2019: fireworks over the finish line (from
@@ -117,7 +117,7 @@ OPEN_NEG = (9, 12)                      # the negative frames (the words turn bl
 # glitch squares, as in the reel, kept light on the user's note ("I don't want this much"): a block or two flick in
 # for one frame - black, white, or a piece of the shot before or after - on the opening's cuts, then one on each of
 # the later cuts. None over the Hamilton cut-out.
-GLITCH_FRAMES = [5, 12, 18, 25, 33] + [79, 103, 145, 179]
+GLITCH_FRAMES = [5, 15, 24, 33] + [79, 103, 145, 179]
 ABU_BG = ("b08", 125.56, 600)           # Yas Marina from the air at dusk (v5 #4)
 ABU_INSET = (86, 92, "b08", 4.0, 800, 1.0, False, 90, 150, 950, 1180)   # the hotel and the marina by day, on "Dhabi"
 
@@ -376,7 +376,8 @@ def finish(x, i, scan):
 #   j0       "nobody" (f40): a hard cut to the photo framed tight on Hamilton (x1.709)
 #   j0-10    it pulls back about his face, scale = 1 + 0.709 exp(-t / 0.28 s); he and his helmet flash solid white,
 #            glowing into the room, on j1, j2, j4, j5 (f42-44, f47-49)
-#   j6-10    "had" (f50): the rough white paper border draws on, from his lower right, over his head, to the left
+#   j6-10    "had" (f50): the rough white paper border draws on, from his right elbow, over his head, to the hand on
+#            the armrest (only over the top of him, on the user's note: HAM_BORDER_ENDS)
 #   j11      "won" (f59): the hard punch-in (x1.655), him large and right of centre, the room blurred and the
 #            cut-out sharp; then the picture slides 264 px left (the reference's 470 of 1920), easing out (tau 0.3 s)
 #   f77-78   the negative of the pulled-back picture; then "Abu Dhabi"
@@ -386,6 +387,11 @@ HAM_CX = 452                 # the photo covers the frame, centred on him (the p
 HAM_HEAD = (452, 640)        # Hamilton's face in the photo
 HAM_PUNCH = (712, 595)       # where his face lands on the punch-in: right of centre, in the upper third
 HAM_SLIDE = 264              # then it slides this far left
+# on the user's note (a blue line drawn on the punch-in) the paper border runs only over the top of him: from the
+# hand on the armrest, up the arm, over his head, down to his right elbow - not round his body, legs or helmet.
+# It is cut along the line between these two points in the photo (the hand's foot, the elbow), and draws on from
+# the elbow, over his head, to the hand (the reference's direction).
+HAM_BORDER_ENDS = ((110, 935), (600, 805))
 
 
 class HamCut:
@@ -402,11 +408,18 @@ class HamCut:
         poly += np.random.default_rng(7).uniform(-4.5, 4.5, poly.shape).astype(np.float32)
         outer = np.zeros_like(bin_)
         cv2.fillPoly(outer, [poly.astype(np.int32)], 1)
-        self.ring = np.clip(cv2.GaussianBlur(outer.astype(np.float32), (0, 0), 0.8) - a, 0, 1)
+        ring = np.clip(cv2.GaussianBlur(outer.astype(np.float32), (0, 0), 0.8) - a, 0, 1)
         ys, xs = np.nonzero(bin_)
         yy, xx = np.mgrid[0:self.ih, 0:self.iw].astype(np.float32)
-        ang = np.degrees(np.arctan2(-(yy - ys.mean()), xx - xs.mean()))   # 0 = east, counter-clockwise
-        self.sweep = (ang + 60.0) % 360.0                                 # it starts at the lower right
+        (lx, ly), (rx, ry) = HAM_BORDER_ENDS
+        above = ((yy - ly) * (rx - lx) < (ry - ly) * (xx - lx)).astype(np.float32)   # above the line hand-elbow
+        self.ring = ring * cv2.GaussianBlur(above, (0, 0), 0.8)
+        cx_, cy_ = xs.mean(), ys.mean()
+        ang = np.degrees(np.arctan2(-(yy - cy_), xx - cx_))              # 0 = east, counter-clockwise
+        a_r = math.degrees(math.atan2(-(ry - cy_), rx - cx_)) - 8.0      # from just past the elbow ...
+        a_l = math.degrees(math.atan2(-(ly - cy_), lx - cx_)) + 8.0      # ... over the head to the hand
+        self.sweep = (ang - a_r) % 360.0
+        self.sweep_span = (a_l - a_r) % 360.0
         self.bg_blur = cv2.GaussianBlur(self.img, (0, 0), 5.2)           # 11 px on screen, punched in
         self.k0 = max(W / self.iw, H / self.ih)
         x0 = min(max(HAM_CX - W / self.k0 / 2, 0), self.iw - W / self.k0)
@@ -437,7 +450,7 @@ class HamCut:
             img = self.warp(self.bg_blur, s, T) * (1 - mat) + img * mat
         out = img
         if border_p > 0:
-            reveal = (self.sweep <= border_p * 360.0).astype(np.float32)
+            reveal = (self.sweep <= border_p * self.sweep_span).astype(np.float32)
             ring = self.warp(self.ring * reveal, s, T, cv2.BORDER_CONSTANT)[..., None]
             out = out * (1 - ring) + self.paper * ring
         if white:  # the white-silhouette flash, glowing into the room
@@ -562,7 +575,7 @@ class Scene1:
             return self.ham_frame(f - HAM[0])
         return self.l02_frame(f)
 
-    CUTS_A = [5, 7, 12, 14, 18, 20, 25, 27, 33, 40, 79, 103, 145, 162, 179, 184]
+    CUTS_A = [5, 7, 14, 15, 20, 24, 27, 33, 40, 79, 103, 145, 162, 179, 184]
 
     def a_frame(self, f):
         img = self.a_base(f)

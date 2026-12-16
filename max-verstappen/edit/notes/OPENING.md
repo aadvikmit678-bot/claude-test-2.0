@@ -88,15 +88,17 @@ Ours, frames 0–39, in black and white:
 | 0–3 | The 2019 podium comes up out of white. |
 | 0–32 (background) | The 2019 podium: Hamilton sprays the champagne, Max beside him. This is B46 from 6:43.80 at half speed, because the shot dissolves away at 6:44.5. |
 | 7–32, lower right | A second rectangle, diagonal to the first, swapping on its own beat: 2014 in the cockpit with the Union Jack (B43 2:33.0), 2019 fireworks over the finish line (B46 5:56.0, cropped from the top so the TV name strip stays out), Hamilton's 2019 donuts in the smoke (B46 6:34.7), and the 2016 white cap (B44 3:34.6). No shot is in both rectangles at once. |
-| 5–11 | Rectangle: the 2014 podium (B43 2:43.36), negative at frames 9–11. |
-| 12–17 | Rectangle: 2016, the white cap (B44 3:34.20). |
-| 18–24 | Rectangle: 2014, the title car with the Union Jack (B10 24.2 s). |
-| 25–32 | Rectangle: the 2016 close-up (B44 3:32.30), blown out at frames 31–32. |
+| 5–14 | Rectangle: the 2014 podium (B43 2:43.36), negative at frames 9–11. |
+| 15–23 | Rectangle: 2016, the white cap (B44 3:34.20). |
+| 24–32 | Rectangle: the 2016 close-up (B44 3:32.25), blown out at frames 31–32; it runs on into the full frame. |
+
+On the user's note the 2014 title car with the Union Jack (B10 24.2 s) is out of the top rectangle, and the other
+three run longer. Its swaps (15, 24) fall between the lower rectangle's (14, 20, 27).
 | 33–39 | Full frame: the 2016 close-up, carrying on. |
 
 Glitch squares flick in for one frame, kept light on the user's note ("I don't want this much"):
 
-- In the opening: one or two squares on its cuts (frames 5, 12, 18, 25 and 33).
+- In the opening: one or two squares on its cuts (frames 5, 15, 24 and 33).
 - Later: one square on each of the cuts at frames 79, 103, 145 and 179. None over the Hamilton cut-out.
 - Each is black, white, or a piece of the shot before or after.
 
@@ -112,7 +114,7 @@ runs at the reference's 18 fps cadence, fitted to the words (`HamCut` in `script
 | --- | --- | --- |
 | 40 | nobody | A hard cut to the photo, framed tight on Hamilton's face (×1.709). It pulls back about his face, scale 1 + 0.709 e^(−t / 0.28 s). |
 | 42–44, 47–49 | | He and his helmet flash solid white, glowing into the room (the Zuckerberg flash). |
-| 50–57 | had | The rough white paper border draws on, from his lower right, over his head, to the left: 16 px of paper on the photo, a scissor-cut polygon with jittered corners. |
+| 50–57 | had | The rough white paper border draws on, from his right elbow, over his head, down his arm to the hand on the armrest: only over the top of him (the user's note), not round his body, legs or helmet. 16 px of paper on the photo, a scissor-cut polygon with jittered corners. |
 | 59 | won | The hard punch-in (×1.655): him large, right of centre, the room blurred and the cut-out sharp. |
 | 59–76 | more in | The picture slides 264 px left (the reference's 470 px of 1920), easing out (τ 0.3 s). |
 | 77–78 | | The negative of the pulled-back picture, then the cut to "Abu Dhabi". |
