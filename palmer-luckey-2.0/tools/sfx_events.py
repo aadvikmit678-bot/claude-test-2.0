@@ -267,18 +267,7 @@ ev(62.688, 'tick', 0.5, '"didn\'t" blooms')
 ev(63.021, 'tick', 0.5, '"care" blooms')
 ev(63.688, 'click', 0.4, '"He"')
 ev(64.438, 'tick', 0.45, '"toe"')
-ev(64.688, 'tick', 0.45, '"with"')
-ev(64.854, 'thump', 0.5, 'Palmer, in his own words: "we were competing against"')
-ev(64.854, 'tick', 0.5, 'the words')
-ev(65.354, 'tick', 0.5, 'NORTHROP GRUMMAN')
-ev(66.271, 'tick', 0.5, 'LOCKHEED MARTIN')
-ev(67.354, 'tick', 0.5, 'BOEING')
-ev(67.854, 'tick', 0.5, '"guess"')
-ev(68.688, 'tick', 0.55, '"beat"')
-ev(69.188, 'click', 0.45, '"them"')
-ev(69.417, 'riser', 0.7, 'into "We beat all of them"')
-ev(69.417, 'hit', 0.85, 'the negative flash after "them"')
-ev(69.417, 'flash', 0.7, 'the negative flash')
+# (v17: Palmer's own words are placed below, on the user's metromedia.house video; "with" is no longer said)
 ev(69.583, 'glow', 0.5, 'the white silhouette: Peter Thiel')
 keys([69.625, 69.688, 69.75], 0.4, 'his name tag types')
 ev(69.771, 'click', 0.45, '"Peter"')
@@ -308,6 +297,36 @@ HOLD_AT, HOLD = 47.3, 6 / 24
 for e_ in EV:
     if e_['t'] >= HOLD_AT:
         e_['t'] = round(e_['t'] + HOLD, 3)
+
+# v17, the user: Palmer's own words from their metromedia.house video, with a beat before and between (tools/timeline.py,
+# Q): the end after them moves by the bite's new length; the bite's own sounds are read off its picture (its clock: its
+# first frame at 0.125 s): the cut to him, "We were competing against", the three logos as they land, "and guess what",
+# "we beat all of them", its negative frame
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import timeline  # noqa: E402
+B1_V16 = 69.795                                    # v16: the end of the bite, where their clip resumes ("Peter")
+T_CUT = timeline.new_t(timeline.CUT_PIC)           # the cut to Palmer
+P1 = T_CUT + timeline.HOLD                         # his first piece (its 0.125 s)
+P2 = P1 + timeline.BITE[0][2] - timeline.BITE[0][1]   # the second (its 10.125 s)
+B1 = P2 + timeline.BITE[1][2] - timeline.BITE[1][1]
+BITE_SHIFT = round(B1 - B1_V16, 3)
+for e_ in EV:
+    if e_['t'] >= B1_V16 - 0.05:
+        e_['t'] = round(e_['t'] + BITE_SHIFT, 3)
+at1 = lambda c: P1 + c - timeline.BITE[0][1]
+at2 = lambda c: P2 + c - timeline.BITE[1][1]
+NEG = round(at2(11.833), 3)                        # its negative frame, on the end of "them"
+ev(T_CUT, 'thump', 0.5, 'the cut to Palmer, his own words')
+ev(at1(0.292), 'tick', 0.5, '"We were competing against"')
+ev(at1(1.208), 'tick', 0.5, 'the Northrop Grumman logo')
+ev(at1(2.208), 'tick', 0.5, 'the Lockheed Martin logo')
+ev(at1(3.208), 'tick', 0.5, 'the Boeing logo')
+ev(at2(10.25), 'tick', 0.5, '"guess"')
+ev(at2(11.125), 'tick', 0.55, '"we beat"')
+ev(at2(11.5), 'click', 0.45, '"all of them"')
+ev(NEG, 'riser', 0.7, 'into "We beat all of them"')
+ev(NEG, 'hit', 0.85, 'the negative frame after "them"')
+ev(NEG, 'flash', 0.7, 'the negative frame')
 
 if __name__ == '__main__':
     EV.sort(key=lambda e: e['t'])

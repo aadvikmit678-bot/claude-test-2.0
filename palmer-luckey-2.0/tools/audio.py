@@ -111,6 +111,31 @@ def sfx():
 
 
 BITE_VOX = os.path.join(ROOT, '..', 'palmer-src', 'work2', 'v14', 'sep', 'htdemucs', 'orgn_0_9', 'vocals.wav')
+# v17: Palmer's words without music, from the user (the sound of their metromedia.house video, sample-aligned with it)
+BITE_SOUND = os.path.join(ROOT, '..', 'palmer-src', 'user_v17', 'metromedia_bite_0-20.9s.mp3')
+
+
+def bite_audio(narr):
+    """the splice's sound (tools/timeline.py, Q): the pause before Palmer speaks, then his two pieces on the picture's
+    clock, set to the narrator's speech level; the first piece's sound stops before "So it's us ..." (left out)"""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', BITE_SOUND, '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'],
+                         capture_output=True, check=True).stdout
+    mm = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
+    sec = lambda t: int(round(t * SR))
+    speech = np.concatenate([mm[sec(0.17):sec(3.77)], mm[sec(10.2):sec(11.89)]])
+    g = speech_rms(narr[sec(62.5):sec(66.5)]) / speech_rms(speech)
+    fade = int(0.008 * SR)
+    out = [np.zeros((sec(timeline.CUT_PIC + timeline.HOLD - timeline.CUT_VO), 2), np.float32)]
+    for k, (_, b0, b1) in enumerate(timeline.BITE):
+        piece = mm[sec(b0):sec(b1)].copy() * g
+        if k == 0:                                       # silent from BITE_MUTE, a 20 ms fade into it
+            m = sec(timeline.BITE_MUTE - b0)
+            piece[m - int(0.02 * SR):m] *= np.linspace(1, 0, int(0.02 * SR))[:, None]
+            piece[m:] = 0
+        piece[:fade] *= np.linspace(0, 1, fade)[:, None]
+        piece[-fade:] *= np.linspace(1, 0, fade)[:, None]
+        out.append(piece)
+    return np.concatenate(out)
 
 
 def speech_rms(x):
@@ -124,9 +149,9 @@ def speech_rms(x):
 
 
 def vo_edit(a):
-    """the voiceover with the v13/v14 edits (tools/timeline.py): cuts, an inserted beat and the splice (Palmer's
-    own words from the user's Origin Media video, its music taken out with demucs, set to the narrator's level),
-    each joint faded over 8 ms"""
+    """the voiceover with the v13-v17 edits (tools/timeline.py): cuts, inserted beats and the splice (Palmer's own
+    words, v17 from the user's metromedia.house video without its music, set to the narrator's level), each joint faded
+    over 8 ms"""
     fade = int(0.008 * SR)
     out, pos = [], 0
     for op in sorted(timeline.OPS, key=lambda o: o[1]):
@@ -140,14 +165,10 @@ def vo_edit(a):
         elif kind == 'insert':
             out.append(np.zeros((int(round(n * SR)), 2), np.float32))
             pos = i0
-        else:                                                    # splice
-            vox = read_wav(BITE_VOX)
-            g = speech_rms(a[int(62.5 * SR):int(66.5 * SR)]) / speech_rms(vox[int(0.86 * SR):int(8.28 * SR)])
-            for _, b0, b1 in timeline.BITE:
-                piece = vox[int(round(b0 * SR)):int(round(b1 * SR))].copy() * g
-                piece[:fade] *= np.linspace(0, 1, fade)[:, None]
-                piece[-fade:] *= np.linspace(1, 0, fade)[:, None]
-                out.append(piece)
+        else:                                                    # splice (v17: tools/timeline.py, Q)
+            piece = bite_audio(a)
+            assert abs(len(piece) / SR - op[3]) < 2 / SR, (len(piece) / SR, op[3])
+            out.append(piece)
             pos = int(round((t0 + n) * SR))
         nxt = a[pos:pos + fade].copy()
         a[pos:pos + fade] = nxt * np.linspace(0, 1, fade)[:, None]

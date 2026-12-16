@@ -14,9 +14,12 @@ The voiceover is the clock; every edit sits inside silence (measured: under -66 
   W  after "weapons."      insert 6 frames   v15, the reviewer (Frame.io on v14): "blast moment should stay a lil
                                              longer on screen cuz of its build up before": the strike holds 23 frames
   H  after "again."        cut 7 frames      v14, the user: "Remove that pause ... bring the other clip earlier"
-  Q  "toe to toe with"     splice            Palmer's own words from the user's Origin Media video (music removed):
-                                             "Northrop Grumman, Lockheed Martin, and Boeing." + "And guess what? We
-                                             beat all of them." in place of the narrator's 4.833 s
+  Q  "toe to toe"          splice            Palmer's own words (v17): the user's metromedia.house video for the
+                                             picture, the same 20.9 s without music for the sound: a beat of silence,
+                                             "We were competing against Northrop Grumman, Lockheed Martin, and
+                                             Boeing." + a beat + "And guess what, we beat all of them." in place of
+                                             the narrator's "with Lockheed, ... He beats all of them." (v14-v16: the
+                                             Origin Media video, its music taken out with demucs)
 
 Scenes are still written on the original frames (their words come from words.json); each is placed on the new
 timeline by SHIFT (new start - old start). Some are written on new frames: the user's VR video ('svr'), the user's
@@ -36,12 +39,26 @@ OPS = [  # (kind, original time s, length s[, new length s])
     ('insert', 1153 / 24, P_LEN / 24),   # P: between "building" (ends 48.014) and "weapons"
     ('insert', 1170 / 24, W_LEN / 24),   # W: after "weapons." (ends 48.495), at the strike's last frame (old f1170)
     ('cut', 1296 / 24, 7 / 24),       # H: "again." ends at old f1293.0, "Built" starts at f1305.0
-    ('splice', 66.563, 4.833, 4.69),  # Q
 ]
 L11_OFF = 32.333                                # the user's l11-l29-v3: its t = VO - 32.333 up to the bite
-# the bite: (source, from s, to s) in the user's Origin Media video (palmer-src/user_v14/orgn_media_0-60s.mp4)
-BITE = [('orgn', 0.86, 3.72), ('orgn', 6.45, 8.28)]
+# the bite (v17, the user): their metromedia.house video (palmer-src/user_v17/metromedia_bite_0-20.9s.mp4, 24 fps, its
+# first frame at 0.125 s) for the picture, the same 20.9 s without its music (the .mp3, sample-aligned with it) for the
+# sound. "When he says 'toe to toe,' I want some subtle pause, and then start this video ... Then a bit of a subtle
+# pause, and 'guess what? We beat all of them.'" Not "So it's us toe-to-toe with the big guys, saying we are going to
+# build ...": "toe-to-toe is already in our line voiceover".
+MM_T0 = 0.125                                   # its first frame
+CUT_PIC = 66.400                                # the narrator's picture to here (VO s): l11 34.067, its last frame before
+                                                # "with" blooms in (its frame 1022)
+CUT_VO = 66.488                                 # the narrator's voice to here: the end of "toe to toe" ("with" goes)
+HOLD = 8 / FPS                                  # Palmer's first frame held: the pause before he speaks (0.29 s silent)
+BITE = [('mmh', MM_T0, 4.125),                  # "We were competing against Northrop Grumman, Lockheed Martin, and Boeing."
+        ('mmh', 10.125, 11.875)]                # "And guess what, we beat all of them." (to its own negative frame)
+BITE_MUTE = 3.88                                # the first piece's sound stops here ("So it's us ..." starts at 3.93); its
+                                                # picture runs on to its cut (4.125): the second pause, 0.43 s silent
 BITE_AFTER = 38.03                              # the user's clip resumes here ("Peter Thiel's ..."), our voice at 71.396
+VO_RESUME = 71.396
+SPLICE_LEN = CUT_PIC + HOLD - CUT_VO + sum(b - a for _, a, b in BITE)   # the voice's seconds from CUT_VO to VO_RESUME
+OPS.append(('splice', CUT_VO, VO_RESUME - CUT_VO, SPLICE_LEN))           # Q
 
 
 def new_t(t):
@@ -88,9 +105,10 @@ X_START = round(newf(1132))       # the user's piece from "and starts building" 
 X_LEN = 1153 - 1132 + P_LEN       # its frames: "and starts building" (21) and the beat before "weapons"
 TAIL_START = round(newf(1497))    # the user's ending ("Silicon Valley hated it ...") from its 30.042 s
 TAIL_FROM = 1497 / 24 - L11_OFF   # 30.0417 s into their clip
-TAIL_PARTS = [  # (source, from s, to s): their clip up to "toe to toe with", the bite, their clip from "Peter"
-    ('l11', TAIL_FROM, 66.563 - L11_OFF)] + BITE + [('l11', BITE_AFTER, 46.4333)]
-TAIL_LEN = sum(b - a for _, a, b in TAIL_PARTS)
+TAIL_PARTS = [  # (source, from s, to s[, 'hold']): their clip to "toe to toe", Palmer's first frame held, the bite,
+    # their clip from "Peter"
+    ('l11', TAIL_FROM, CUT_PIC - L11_OFF), ('mmh', MM_T0, MM_T0 + HOLD, 'hold')] + BITE + [('l11', BITE_AFTER, 46.4333)]
+TAIL_LEN = sum(p[2] - p[1] for p in TAIL_PARTS)
 TOTAL = TAIL_START + round(TAIL_LEN * FPS)
 
 if __name__ == '__main__':

@@ -351,9 +351,10 @@ def u15():
 
 
 def utail():
-    """"Silicon Valley hated it, but Palmer didn't care. He goes toe to toe with ... Northrop Grumman, Lockheed
-    Martin and Boeing. We beat all of them. Peter Thiel's Founders Fund backed the company and military contracts
-    started rolling in. And Zuckerberg? He came back to build military headsets with him." (new f1517 to the end)"""
+    """"Silicon Valley hated it, but Palmer didn't care. He goes toe to toe ... [Palmer, the user's metromedia.house
+    video, v18:] We were competing against Northrop Grumman, Lockheed Martin, and Boeing. ... And guess what, we beat
+    all of them. Peter Thiel's Founders Fund backed the company and military contracts started rolling in. And
+    Zuckerberg? He came back to build military headsets with him." (new f1462 to the end; tools/prep6.py, tail)"""
     sc = Scene('utail', timeline.TAIL_START, timeline.TOTAL)
     sc.video('utail-v', 'assets/clips/utail.mp4', 0, sc.n)
     return sc

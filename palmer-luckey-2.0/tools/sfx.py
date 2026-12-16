@@ -72,7 +72,7 @@ KEYBOARD = '246,239,244,262'                 # the v1 keyboard of the pack's Bot
 # each riser lands its climax on its moment (moment -> (file, extras)): the build's length fits the moment. The blast
 # (the reviewer: "better riser"): Riser 13 at twice its speed (3.65 s), its build from "Palmer takes his flip-flops"
 RISERS = {0.875: (283, {}), 13.958: (393, {}), 21.958: (985, {}), 29.583: (211, {}),
-          46.75: (968, {'fit_dur': 3.65}), 69.667: (341, {}), 77.771: (51, {})}
+          46.75: (968, {'fit_dur': 3.65}), sfx_events.NEG: (341, {}), 77.771 + sfx_events.BITE_SHIFT: (51, {})}
 CAPS = {'hit': 1.2, 'sub_drop': 2.5}  # tails cut (faded) to clear the next words (v15: the hits' 2.6 s tails sat on
 #                                       the voice: critique, speech)
 THUMP_CAP = 1.4
@@ -85,7 +85,7 @@ KEY_DB = 3.0                      # keystrokes are quiet single strokes
 # sat a median 4-5 dB under the voice's level around them (the first stroke of a readout is its softest); lifted so
 # their peaks sit about at it, short and bright above the voice's band
 TYPE_DB = {'click': 5.0, 'tick': 5.0, 'ticks': 3.0, 'key': 3.0, 'glow': 3.0}
-FULL_RANGE = (0.042, 21.958, 37.083, 46.75, 60.604, 77.771)   # the hits and drops that keep their sub: the
+FULL_RANGE = (0.042, 21.958, 37.083, 46.75, 60.604, 77.771 + sfx_events.BITE_SHIFT)   # the hits and drops that keep their sub: the
 #                                       open, the VR reveal, the drops in pauses, the strike, the end; others from 180 Hz
 # sounds the critique found on top of the voice after the ducking, (moment, kind) -> dB: lowered by what it asked or a
 # little less where the moment needs its weight (the blast: its tail swells in the pause after "weapons.")
@@ -97,6 +97,9 @@ SPEECH_DB = {(0.875, 'glitch'): -5, (0.875, 'hit'): -6, (9.625, 'click'): -4, (1
 LOW_DB = {(0.042, 'hit'): -9, (0.875, 'hit'): -9, (19.062, 'hit'): -4, (19.438, 'hit'): -5, (21.958, 'hit'): -11,
           (29.583, 'hit'): -8, (37.083, 'drop'): -7, (41.333, 'hit'): -1, (46.75, 'boom'): -4, (60.604, 'drop'): -9,
           (77.771, 'hit'): -5}
+# v17: the end moved by the bite's new length (tools/sfx_events.py, BITE_SHIFT): its moments' keys move with it
+SPEECH_DB = {((t + sfx_events.BITE_SHIFT) if t > 69.7 else t, k): d for (t, k), d in SPEECH_DB.items()}
+LOW_DB = {((t + sfx_events.BITE_SHIFT) if t > 69.7 else t, k): d for (t, k), d in LOW_DB.items()}
 THUMP_HP = 180                    # the thumps knock without a sub (the check measures 30-140 Hz)
 START = ('click', 'tick', 'ticks', 'flick', 'key', 'type', 'bflick')   # these land with their first sound
 

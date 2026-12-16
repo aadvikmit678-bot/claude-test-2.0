@@ -469,3 +469,27 @@ npx hyperframes render --quality delivery --sdr -o renders/v17-squares-pre.mp4
 BEACH_STYLE=squares python3 -I tools/sfx.py renders/v17-squares-pre.mp4
 ```
 Then the voice and `assets/audio/sfx.wav` onto the render's picture (amix, normalize=0) and `tools/master.py`.
+
+## v18: Palmer's own words at the end, from the user's metromedia.house video (79.42 s, 1906 frames)
+
+The user: "change the clip of 'we are competing against Northrop Grumman ...' This is the one without background
+music. Use this. When he says 'toe to toe,' I want some subtle pause, and then start this video ... Then a bit of a
+subtle pause, and 'guess what? We beat all of them.'" Not "So it's us toe-to-toe with the big guys, saying we are
+going to build ...": "toe-to-toe is already in our line voiceover". Their video (`palmer-src/user_v17/
+metromedia_bite_0-20.9s.mp4`, 1916x1078, 24 fps, its first frame at 0.125 s; its own captions and logos) for the
+picture, its sound without the music (the .mp3, sample-aligned with it: cross-correlation 0.5 ms) for the sound
+(`tools/timeline.py`, Q; `tools/prep6.py`, `tail`; `tools/audio.py`, `bite_audio`):
+
+| new s | picture | sound |
+|---|---|---|
+| to 64.942 | the user's clip to "He goes toe to toe" (its frame 1021: "with" blooms in on 1022) | the narrator to the end of "toe to toe" (65.030; "with" goes) |
+| 64.942-65.275 | Palmer's first frame, held 8 frames | silence: 0.28 s with his first breath |
+| 65.275-69.275 | their video 0.125-4.125 s: "We were competing against", the Northrop Grumman (1.208 s), Lockheed Martin (2.208 s) and Boeing (3.208 s) logos | "We were competing against Northrop Grumman, Lockheed Martin, and Boeing." stops at 3.88 s ("So it's us ..." starts at 3.93) |
+| 69.275-71.025 | their video 10.125-11.875 s: "and guess what", "we beat all of them", its negative frame | 0.39 s silence, then "And guess what? We beat all of them." |
+| from 71.025 | the user's clip from "Peter Thiel's" | the narrator from "Peter Thiel's" |
+
+The end is 1.23 s longer (29.5 frames): 1906 frames. Palmer's voice is set to the narrator's speech level. The effects:
+a thump on the cut to him; ticks on "We were competing against", on each logo as it lands, on "guess", "we beat"; a
+click on "all of them"; the riser, the hit and a camera flash on the negative frame; everything after moves by 1.23 s
+(`tools/sfx_events.py`, `BITE_SHIFT`; `tools/sfx.py` moves the risers and levels of the last cut with it). All three
+beach versions get the new end.

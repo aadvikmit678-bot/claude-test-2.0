@@ -34,6 +34,7 @@ VR = os.path.join(P.SRC, 'user_v14', 'palmer_vr_60fps_v7.mp4')   # v14: the user
 AC = os.path.join(USER, 'palmer-anduril-color.mp4')          # 1920x1080, 30 fps, 391 frames, bt709
 L11 = os.path.join(USER, 'l11-l29-v3.mp4')                   # 1920x1080, 30 fps, 1393 frames, bt709
 ORGN = os.path.join(P.SRC, 'user_v14', 'orgn_media_0-60s.mp4')   # 1916x1078, 30 fps: Palmer's own words (v14)
+MMH = os.path.join(P.SRC, 'user_v17', 'metromedia_bite_0-20.9s.mp4')  # 1916x1078, 24 fps from 0.125 s: his words (v17)
 CLIPS = P.CLIPS
 FPS = 24
 
@@ -94,29 +95,33 @@ def clips():
 
 
 def tail(out=os.path.join(CLIPS, 'utail.mp4')):
-    """the end on new frames: the user's clip to "toe to toe with", Palmer's own words from their Origin Media video
-    (two pieces: "Northrop Grumman, Lockheed Martin, and Boeing." and "And guess what? We beat all of them."), then
-    their clip again from "Peter Thiel's". Each run of frames is cut from its source, then the runs are joined."""
+    """the end on new frames: the user's clip to "toe to toe", Palmer's own words from their metromedia.house video
+    (v17: his first frame held for the pause, "We were competing against Northrop Grumman, Lockheed Martin, and
+    Boeing.", "And guess what, we beat all of them."), then their clip again from "Peter Thiel's". Each run of frames
+    is cut from its source, then the runs are joined."""
     if os.path.exists(out) and not P.FORCE:
         return out
     n = timeline.TOTAL - timeline.TAIL_START
-    src = {'l11': (L11, None), 'orgn': (ORGN, (1920, 1080))}
+    src = {'l11': (L11, None, 30, 0.0), 'orgn': (ORGN, (1920, 1080), 30, 0.0),     # (path, scale, fps, first frame s)
+           'mmh': (MMH, (1920, 1080), 24, timeline.MM_T0)}
     runs, cum = [], 0.0
-    for name, a, b in timeline.TAIL_PARTS:
-        runs.append((name, a, cum, cum + (b - a)))
+    for part in timeline.TAIL_PARTS:
+        name, a, b = part[:3]
+        runs.append((name, a, cum, cum + (b - a), part[3:] == ('hold',)))
         cum += b - a
     groups = []
     for k in range(n):
         t = k / FPS
-        name, a, c0, c1 = next(r for r in runs if t < r[3] - 1e-9) if t < runs[-1][3] else runs[-1]
-        f = math.floor((a + t - c0) * 30 + 1e-6)
+        name, a, c0, c1, hold = next(r for r in runs if t < r[3] - 1e-9) if t < runs[-1][3] else runs[-1]
+        _, _, fps, t0 = src[name]
+        f = math.floor(((a if hold else a + t - c0) - t0) * fps + 1e-6)
         if groups and groups[-1][0] == (name, c0):
             groups[-1][1].append(f)
         else:
             groups.append(((name, c0), [f]))
     parts = []
     for j, ((name, _), fr) in enumerate(groups):
-        path, scale = src[name]
+        path, scale = src[name][:2]
         p_ = os.path.join(CLIPS, f'_tail{j}.mp4')
         held = len(fr) - len(set(fr))
         assert fr == sorted(fr), name
