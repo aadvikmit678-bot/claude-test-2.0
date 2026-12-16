@@ -8,20 +8,25 @@ an inset card on a blurred copy of itself, growing slowly; a two-frame white haz
 reveal into the full frame (the picture pixelated under the tiles, then sharp, the tile seams lingering); a haze back
 to the card; a hard cut to black and white with only the subject in colour; a whip with horizontal motion blur.
 Bloom, TV scanlines and grain over all of it.
-  a  video: Hamilton's 2014 title car with the Union Jack (B10) on the card and the full frame, the Yas hotel and
-     marina from the air (B08) on the second card, then Hamilton in the Abu Dhabi paddock (B44), black and white
-     with him in colour, whipping in.
-  b  the user's photos: the drivers on a sofa in the Yas Marina paddock at night, in colour (paddock-color.png), on
-     the card, the full frame and the second card; then the same photo in black and white with only Hamilton in
-     colour (paddock-bw.png), framed closer on him, whipping in.
-L02 (both) copies https://www.instagram.com/reel/DPbJ6ANjaDW/: Max cut out at the centre on black (the three-peat
-film's neon tunnel, slowed to 0.6x), and three broad frames of his title years (2021, 2022, 2023) entering one by
-one behind him, left to right, each arriving on one smeared frame and each showing his face. No year text.
+  a  the mix (the user's pick): "For seven years" is a fast montage in the card of the v5 cut's opening clips
+     (SHOT_LIST.md #1-3, #5: Hamilton on the 2019, 2014 and 2016 Abu Dhabi podiums) and his 2014 title car with
+     the Union Jack (B10), each cut opening on a white flash; on "nobody" the glow tiles flash in the user's group
+     photo in the Yas Marina paddock (paddock-color.png); "Abu Dhabi" is Yas Marina from the air at dusk (B08,
+     v5 #4) on the second card; then Hamilton in the Abu Dhabi paddock (B44), black and white with him in colour,
+     whipping in.
+  b  the user's photos only: the group photo on the card, the full frame and the second card; then the same photo
+     in black and white with only Hamilton in colour (paddock-bw.png), framed closer on him, whipping in.
+L02 (both): "Then, Max Verstappen" on the v5 cut's own clips (#6-8: onboard at night, Max in the cockpit with the
+visor up, Max pointing up at night), slowed with motion-compensated in-betweens where v5 slowed them; then on
+"happened" the style of https://www.instagram.com/reel/DPbJ6ANjaDW/: Max cut out at the centre on black (the
+three-peat film's neon tunnel, slowed to 0.6x), and three broad frames (the flag, the helmet, the trophy) entering
+behind him, left to right, each arriving on one smeared frame and each showing his face. No year text.
 
 Usage (from max-verstappen/edit):
   python3 scripts/build_open.py --src DIR --version a|b|both          # writes assets/video/open-a.mp4 / open-b.mp4
   python3 scripts/build_open.py --src DIR --version b --png OUT --frames 0,30,110   # stills for review
-DIR holds the clips under the names in SRC (Drive B-roll in broll/, the cut-outs in cut/, the user's clips in new/).
+DIR holds the clips under the names in SRC (Drive B-roll in broll/, the cut-outs in cut/, the user's clips in new/,
+the v5 cut's clips from the user's Verstappen-AbuDhabi_v5_clips.zip in v5/).
 """
 import argparse
 import os
@@ -34,19 +39,26 @@ from PIL import Image
 W, H, FPS = 1080, 1920, 30
 N = 217                                   # frames 0..216
 
-CARD1 = (0, 26)        # "For" / "seven years"
-HAZE1 = (26, 28)
-TILES = (28, 42)       # the 3x3 glow tiles over the full frame
-FULL = (42, 75)        # "nobody had won more in"
+CARD1 = (0, 38)        # "For seven years": a fast montage of Hamilton in Abu Dhabi in the card (a), the photo (b)
+HAZE1 = (38, 40)
+TILES = (40, 54)       # the glow tiles flash the group photo in on "nobody" (1.32 s)
+FULL = (54, 75)        # "had won more in": the group photo, full frame
 HAZE2 = (75, 79)
 CARD2 = (79, 103)      # "Abu Dhabi" / "than"
 HAM = (103, 145)       # "Lewis Hamilton"
-MAX = (145, 217)       # "Then, Max Verstappen happened."
-STRIPS = [163, 180, 197]   # the three broad frames enter here, left to right, on the music's beats (bgm at +0.15 s)
+L02V5 = (145, 184)     # "Then, Max Verstappen": the v5 cut's own clips (SHOT_LIST #6-8)
+MAX = (184, 217)       # "happened": Max cut out at the centre, the three broad frames behind him
+STRIPS = [188, 197, 205]   # on the music's half-beat, beat, half-beat (bgm at +0.15 s)
 
 SRC = {
     "b10": "broll/B10.mp4",                     # Hamilton's 2014 Abu Dhabi title, the Union Jack from the cockpit
     "b08": "broll/B08.mp4",                     # the Yas hotel and marina from the air
+    "b43": "broll/B43.mp4",                     # 2014 Abu Dhabi race and podium
+    "b44": "broll/B44.mp4",                     # 2016 Abu Dhabi: podium, paddock
+    "b46": "broll/B46.mp4",                     # 2019 Abu Dhabi race and podium (50 fps)
+    "v5_06": "v5/06_IG3_17.56.mp4",             # the v5 cut's clips (user's zip): onboard at night, the Red Bull's side
+    "v5_07": "v5/07_IG3_12.56.mp4",             # Max in the cockpit, helmet on, visor up (its last frame is a cut)
+    "v5_08": "v5/08_IG3_0.61.mp4",              # Max at night, pointing up
     "ham": "cut/ham_b44_src.mp4",               # B44 5.68-7.12 s: Hamilton in the paddock (2016), 25 fps
     "ham_cut": "cut/ham_cut.webm",              # its cut-out (hyperframes remove-background)
     "max_cut": "cut/max_center_cut.webm",       # three-peat film 13.72-15.16 s, Max in the neon tunnel, cut out
@@ -68,6 +80,24 @@ STRIP_SRC = [
 ]
 CUT_K = 1.25            # the cut-out Max: scale, his face (x 955 in its source) on the centre line
 
+# version a, "For seven years": the v5 cut's opening clips (SHOT_LIST #1, #2, #3, #5) and the 2014 title car, a cut
+# about every half-beat, each cut opening on a white flash as in v5: (first frame, key, in-point s, crop centre x,
+# zoom, crop from the top)
+MONTAGE = [
+    (0, "b46", 403.80, 520, 1.0, False),    # 2019: Hamilton sprays the champagne, Max beside him
+    (9, "b43", 163.36, 860, 1.3, True),     # 2014: Hamilton on the podium (from the top: the results table is out)
+    (18, "b44", 214.20, 1180, 1.0, False),  # 2016: on the podium in the white cap
+    (26, "b44", 212.30, 900, 1.0, False),   # 2016: the podium close-up
+    (33, "b10", 24.20, 1060, 1.0, False),   # 2014: his title car with the Union Jack
+]
+CARD2_A = ("b08", 125.56, 600)          # version a, "Abu Dhabi": Yas Marina from the air at dusk (SHOT_LIST #4)
+# "Then, Max Verstappen" (both versions): (first frame, key, speed, crop centre x, how it comes in)
+L02_CLIPS = [
+    (145, "v5_06", 0.53, 1050, "flash"),    # "Then,": onboard at night, slowed (9 source frames)
+    (162, "v5_07", 0.88, 880, "whip"),      # "Max": in the cockpit, visor up (its 15 frames before the cut)
+    (179, "v5_08", 1.0, 980, "flash"),      # "Verstappen": pointing up at night
+]
+
 
 # ---------------------------------------------------------------- reading
 def probe(path):
@@ -83,6 +113,19 @@ def read(path, t0, n):
     p = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t0:.3f}", "-i", path, "-an", "-vf", f"fps={FPS}",
                         "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
                        capture_output=True, check=True)
+    fs = np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w, 3)
+    if len(fs) < n:
+        fs = np.concatenate([fs, np.repeat(fs[-1:], n - len(fs), axis=0)])
+    return fs[:n]
+
+
+def read_slow(path, n, speed):
+    """n frames of a clip from its start at 30 fps, slowed to `speed` with motion-compensated in-betweens."""
+    w, h = probe(path)
+    vf = f"fps={FPS}" if speed >= 0.999 else \
+        f"setpts=PTS/{speed},minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
+    p = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-an", "-vf", vf, "-frames:v", str(n), "-f", "rawvideo",
+                        "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
     fs = np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w, 3)
     if len(fs) < n:
         fs = np.concatenate([fs, np.repeat(fs[-1:], n - len(fs), axis=0)])
@@ -116,6 +159,23 @@ def vcover(img, cx):
     rw = h * W / H
     x0 = int(round(min(max(cx - rw / 2, 0), w - rw)))
     return cv2.resize(img[:, x0:x0 + int(round(rw))], (W, H), interpolation=cv2.INTER_LANCZOS4)
+
+
+def vcrop(img, cx, zoom=1.0, top=False):
+    """The vertical frame from a landscape picture, zoomed in: a 9:16 window of height h/zoom centred on x = cx,
+    vertically centred or taken from the top."""
+    h, w = img.shape[:2]
+    ch = h / zoom
+    cw = ch * W / H
+    x0 = min(max(cx - cw / 2, 0), w - cw)
+    y0 = 0.0 if top else (h - ch) / 2
+    M = np.float32([[W / cw, 0, -x0 * W / cw], [0, H / ch, -y0 * H / ch]])
+    return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+
+
+def flash(img, a):
+    """v5's cut flash: the frame lifted toward warm white."""
+    return img * (1 - a) + a * np.array([0.97, 0.96, 0.93], np.float32)
 
 
 def pcover(img, cx):
@@ -280,14 +340,38 @@ class Scene1:
 
     # -- sources as vertical frames, kept as uint8 to save memory
     def load_fv1(self):
-        if self.v == "a":
-            return [u8(grade_warm(vcover(f32(f), 1060))) for f in read(self.src("b10"), 24.20, HAZE2[1])]
+        # the user's group photo in the Yas Marina paddock: from the glow tiles on (a), and the card too (b)
         return [u8(grade_warm(pcover(still("paddock-color.png"), 600)))]
+
+    def load_montage(self):
+        out = []
+        ends = [m[0] for m in MONTAGE[1:]] + [CARD1[1]]
+        for (f0, key, t0, cx, z, top), f1 in zip(MONTAGE, ends):
+            out += [u8(grade_warm(vcrop(f32(f), cx, z, top))) for f in read(self.src(key), t0, f1 - f0)]
+        return out
 
     def load_fv2(self):
         if self.v == "a":
-            return [u8(grade_warm(vcover(f32(f), 760))) for f in read(self.src("b08"), 2.00, CARD2[1] - CARD2[0])]
+            key, t0, cx = CARD2_A
+            return [u8(grade_warm(vcover(f32(f), cx))) for f in read(self.src(key), t0, CARD2[1] - CARD2[0])]
         return self.get("fv1")
+
+    def load_l02(self):
+        out = []
+        ends = [c[0] for c in L02_CLIPS[1:]] + [L02V5[1]]
+        for (f0, key, speed, cx, how), f1 in zip(L02_CLIPS, ends):
+            out += [u8(grade_warm(vcover(f32(f), cx))) for f in read_slow(self.src(key), f1 - f0, speed)]
+        return out
+
+    def l02_frame(self, f):
+        img = f32(self.get("l02")[f - L02V5[0]])
+        for f0, key, speed, cx, how in L02_CLIPS:
+            q = f - f0
+            if how == "flash" and 0 <= q < 2:
+                img = flash(img, (0.5, 0.16)[q])
+            if how == "whip" and 0 <= q < len(WHIP_L):
+                img = whip(img, q)
+        return img
 
     def load_ham(self):
         if self.v == "a":
@@ -324,15 +408,22 @@ class Scene1:
 
         if f < CARD1[1]:
             u = (f - CARD1[0]) / (CARD1[1] - CARD1[0])
-            return card(g1(f), 0.745 + 0.045 * (1 - (1 - u) ** 1.6))
+            k = 0.745 + 0.045 * (1 - (1 - u) ** 1.6)
+            if self.v == "b":
+                return card(g1(f), k)
+            img = card(f32(self.get("montage")[f]), k)
+            for m in MONTAGE[1:]:              # each cut opens on a flash, as in v5
+                if 0 <= f - m[0] < 2:
+                    img = flash(img, (0.45, 0.14)[f - m[0]])
+            return img
         if f < HAZE1[1]:
             a, s, sp = ((0.30, 6, 3), (0.42, 12, 5))[f - HAZE1[0]]
-            return haze(card(g1(f), 0.79), a, s, sp)
+            last = f32(self.get("montage")[CARD1[1] - 1]) if self.v == "a" else g1(f)
+            return haze(card(last, 0.79), a, s, sp)
         if f < FULL[1]:
             q = f - TILES[0]
             img = g1(f)
-            if self.v == "b":   # the still drifts in slowly, as the reel's does
-                img = scale_about(img, 1.0 + 0.03 * q / (FULL[1] - TILES[0]))
+            img = scale_about(img, 1.0 + 0.03 * q / (FULL[1] - TILES[0]))   # the photo drifts in slowly
             if q < 2:
                 img = haze(img, 0.32, 14 - 4 * q, 4)
             elif q < 9:
@@ -342,10 +433,7 @@ class Scene1:
             return seams(img, s)
         if f < HAZE2[1]:
             a, s, sp = ((0.25, 4, 0), (0.40, 9, 3), (0.45, 14, 5), (0.36, 18, 4))[f - HAZE2[0]]
-            img = g1(f)
-            if self.v == "b":
-                img = scale_about(img, 1.03)
-            return haze(img, a, s, sp)
+            return haze(scale_about(g1(f), 1.03), a, s, sp)
         if f < CARD2[1]:
             q = f - CARD2[0]
             fv2 = self.get("fv2")
@@ -354,7 +442,9 @@ class Scene1:
             if q < 3:
                 img = blur(img, (6, 3, 1.5)[q])
             return img
-        return self.ham_frame(f - HAM[0])
+        if f < HAM[1]:
+            return self.ham_frame(f - HAM[0])
+        return self.l02_frame(f)
 
 
 # ---------------------------------------------------------------- scene 2

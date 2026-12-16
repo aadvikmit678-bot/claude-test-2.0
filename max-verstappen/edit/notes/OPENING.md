@@ -7,6 +7,25 @@ Vertical 1080×1920, 30 fps, frames 0–216 (0–7.2333 s). It ends one frame be
 | L01 | For seven years, nobody had won more in Abu Dhabi than Lewis Hamilton. | 0.07–4.29 | 0–144 |
 | L02 | Then, Max Verstappen happened. | 4.87–6.68 | 145–216 |
 
+| Frames | Words | Picture (version A, the mix) |
+| --- | --- | --- |
+| 0–37 | For seven years | a fast montage in the card: Hamilton on the 2019, 2014 and 2016 Abu Dhabi podiums, then his 2014 title car; each cut opens on a white flash |
+| 38–39 | (pause) | the haze |
+| 40–53 | nobody | the glow tiles flash in the user's group photo in the Yas Marina paddock |
+| 54–74 | had won more in | the group photo, full frame |
+| 75–78 | | the haze |
+| 79–102 | Abu Dhabi than | Yas Marina from the air at dusk, on the second card |
+| 103–144 | Lewis Hamilton | the whip into Hamilton in the paddock, black and white with him in colour |
+| 145–161 | Then | onboard at night, slowed |
+| 162–178 | Max | the whip into Max in the cockpit, visor up |
+| 179–183 | Verstappen | Max pointing up at night |
+| 184–216 | happened | Max cut out at the centre; the strips arrive at frames 188, 197 and 205 |
+
+The clips for frames 0–37, 79–102 and 145–183 are the ones the user's v5 cut uses (its SHOT_LIST.md, clips #1–#8).
+
+- The B-roll ones are cut from the Drive sources at the same in-points.
+- The Instagram ones (IG3: onboard, cockpit, pointing up) come from the user's `Verstappen-AbuDhabi_v5_clips.zip`.
+
 ## Files
 
 | File | What it holds |
@@ -33,10 +52,11 @@ Both versions are in one scene, not two root files: two roots would make the run
 
 The music starts 0.15 s in. At about 105.5 BPM, its beats then fall on:
 
-- frame 26, the first haze;
 - frame 77, the second haze;
-- frame 145, the cut to Max;
-- frames 163, 180 and 197, the three strips.
+- frames 145, 162 and 179, the three cuts of L02;
+- frame 197, the second strip.
+
+The montage cuts and the other two strips (frames 188 and 205) fall on half-beats.
 
 ### Rebuilding
 
@@ -48,7 +68,8 @@ python3 scripts/build_open.py --src <clips> --version both
 
 `<clips>` holds:
 
-- the Drive B-roll in `broll/` (B08, B10);
+- the Drive B-roll in `broll/` (B08, B10, B43, B44, B46);
+- the v5 cut's clips in `v5/` (the user's zip; clips 06–08 are used);
 - the cut-outs in `cut/` (`ham_b44_src.mp4`, `ham_cut.webm`, `max_center_cut.webm`);
 - the user's three Max clips in `new/` (`max2021_podium.mp4`, `max2022_japan.mp4`, `max_threepeat.mp4`).
 
@@ -75,18 +96,20 @@ Frames 16–17. A pale veil, defocus and a slight RGB split.
 
 In our version:
 
-- frames 26–27: veil 0.30/0.42, blur 6/12, split 3/5 px;
+- frames 38–39: veil 0.30/0.42, blur 6/12, split 3/5 px;
 - frames 75–78: the same haze, back to the card.
 
 ### The glow tiles
 
 Frames 18–31. A 3×3 grid of pale tiles flashes in roughly reading order and fades over about 7 frames. The tile start offsets are 0, 2, 3 / 5, 6, 7 / 8, 10, 10. Alpha runs 0.93, 0.88, 0.70, 0.50, 0.32, 0.18, 0.08.
 
-Under the tiles, the picture goes from hazy to a pixel mosaic (18 → 2 px blocks) to sharp. Thin dark seams persist faintly for about a second. This is frames 28–41 in our version.
+Under the tiles, the picture goes from hazy to a pixel mosaic (18 → 2 px blocks) to sharp. Thin dark seams persist faintly for about a second.
+
+In our version this is frames 40–53, on "nobody", and it reveals the group photo.
 
 ### Full frame
 
-Frames 30–40 in the reel. In ours, frames 42–74.
+Frames 30–40 in the reel. In ours, frames 54–74.
 
 ### The second card
 
@@ -139,7 +162,7 @@ Hero words are in Instrument Serif: upright for the number, italic for the names
 | For | 0.07 | bar at frame 0, word at 3 |
 | 7 | 0.16 | ghost from frame 5 |
 | years | 0.56 | bar at 14, word at 17 |
-| nobody | 1.32 | bar at 38, word at 41 |
+| nobody | 1.32 | bar at 40, word at 43 |
 | had | 1.68 | bar at 48 |
 | won | 1.96 | bar at 57 |
 | more | 2.16 | bar at 63 |
@@ -148,17 +171,26 @@ Hero words are in Instrument Serif: upright for the number, italic for the names
 | than | 3.06 | bar at 90 |
 | Lewis Hamilton | 3.44 | glow from 103 |
 | (Hamilton) | 3.76 | swoosh from 110 |
+| Then | 4.87 | bar at 145, word at 148, out at 162 |
+| Max Verstappen | 5.50 | glow from 165, at the top of the frame |
 
 Whisper's onsets were corrected on the waveform. Whisper put "nobody" at 1.50 s; it is 1.32 s.
 
 ## L01: the two versions
 
-### Version A: race footage
+### Version A: the mix
+
+The user asked for this version: version A's footage, the user's photo on "nobody", and v5's clips at the start.
 
 | Frames | Clip | Shot | Crop |
 | --- | --- | --- | --- |
-| 0–78 | B10 24.2 s | Hamilton's 2014 title car with the Union Jack | crop centre x 1060 |
-| 79–102 | B08 2.0 s | the Yas hotel and marina from the air | crop centre x 760; the F1 bug is out of frame |
+| 0–8 | B46 6:43.80 (v5 #1) | 2019: Hamilton sprays the champagne, Max beside him | centre x 520 |
+| 9–17 | B43 2:43.36 (v5 #2) | 2014: Hamilton on the podium | zoom 1.3 from the top, so the results table is out |
+| 18–25 | B44 3:34.20 (v5 #3) | 2016: on the podium in the white cap | centre x 1180 |
+| 26–32 | B44 3:32.30 (v5 #5) | 2016: the podium close-up | centre x 900 |
+| 33–37 | B10 24.2 s | 2014: his title car with the Union Jack | centre x 1060 |
+| 40–78 | `paddock-color.png` | the user's group photo | — |
+| 79–102 | B08 2:05.56 (v5 #4) | Yas Marina from the air at dusk | centre x 600; the F1 bug and a "See more" caption are out of frame |
 | 103–144 | B44 5.68 s | Hamilton in the Abu Dhabi paddock, black and white with him in colour | — |
 
 The colour matte for the last shot is the cut-out × a soft edge that keeps the men behind him grey.
@@ -181,7 +213,17 @@ Earlier landscape images (`group-color.png`, `group-bw.png`, `hamilton-close-tex
 
 ## L02: what was copied from reel DPbJ6ANjaDW (1600×1080, 30 fps)
 
-Max is cut out at the centre on black. In the reel he is seen from behind; ours is the three-peat film's neon-tunnel shot, slowed to 0.6×, with the cut-out at 1.25× standing on the bottom edge.
+First, "Then, Max Verstappen" (frames 145–183) plays the v5 cut's own clips, as the user asked:
+
+| Frames | Clip | Shot | How it comes in |
+| --- | --- | --- | --- |
+| 145–161 | IG3 0:17.56 (v5 #6) | onboard at night, slowed to 0.53× | a white flash |
+| 162–178 | IG3 0:12.56 (v5 #7) | Max in the cockpit, visor up, 0.88× | the motion-blur whip |
+| 179–183 | IG3 0:00.61 (v5 #8) | Max pointing up at night | a white flash |
+
+The slowed clips use motion-compensated in-betweens (ffmpeg `minterpolate`), not repeated frames.
+
+Then, on "happened" (frame 184), comes the reel's device. Max is cut out at the centre on black. In the reel he is seen from behind; ours is the three-peat film's neon-tunnel shot, slowed to 0.6×, with the cut-out at 1.25× standing on the bottom edge.
 
 Then broad vertical frames of his title moments enter behind him, left to right. In the reel this happens every 19–20 frames, and each strip arrives on one vertically smeared frame and settles on the next. The year labels are left out.
 
@@ -193,8 +235,8 @@ On the user's notes:
 
 | Strip | Arrives | Clip | Shot |
 | --- | --- | --- | --- |
-| left | frame 163 ("Max") | 2021 Abu Dhabi podium, 7.2 s | Max with the Dutch flag over his head |
-| middle | frame 180 ("Verstappen") | 2022 Suzuka, 19.0 s | Max in his helmet, just out of the car, fists up |
-| right | frame 197 ("happened") | 2022 Suzuka podium, 43.6 s | Max lifting the trophy (brightness ×0.86 against the white backdrop) |
+| left | frame 188 | 2021 Abu Dhabi podium, 7.2 s | Max with the Dutch flag over his head |
+| middle | frame 197 | 2022 Suzuka, 19.0 s | Max in his helmet, just out of the car, fists up |
+| right | frame 205 | 2022 Suzuka podium, 43.6 s | Max lifting the trophy (brightness ×0.86 against the white backdrop) |
 
 Where a strip's picture runs out low beside the shoulders, it fades to black rather than smearing.
