@@ -12,9 +12,12 @@ Bloom, TV scanlines and grain over all of it.
      of the Palmer Luckey reel https://www.instagram.com/reel/DZnY8TWSZer/ with our Hamilton clips instead of
      photos, in black and white: out of white, the 2019 podium (v5 #1) as the background, rectangles of the 2014
      and 2016 podiums and the 2014 title car punching in and swapping, glitch blocks, one negative, one blow-out,
-     then the 2016 close-up full frame. On "nobody" the user's group photo in the Yas Marina paddock flashes in;
-     "Abu Dhabi" is Yas Marina from the air at dusk (B08, v5 #4), flashed in, with one rectangle of the hotel by
-     day; then Hamilton in the Abu Dhabi paddock (B44), black and white with him in colour, whipping in.
+     then the 2016 close-up full frame. "nobody had won more in" is the user's group photo in the Yas Marina
+     paddock with the Palmer edit's Zuckerberg opening on Hamilton (see HamCut): tight on him, pulling back while
+     he flashes solid white, a paper border drawing on around him, a hard punch-in with the room blurred, a slide,
+     a negative frame. "Abu Dhabi" is Yas Marina from the air at dusk (B08, v5 #4), flashed in, with one rectangle
+     of the hotel by day; then Hamilton in the Abu Dhabi paddock (B44), black and white with him in colour,
+     whipping in.
   b  the user's photos only: the group photo on the card, the full frame and the second card; then the same photo
      in black and white with only Hamilton in colour (paddock-bw.png), framed closer on him, whipping in.
 L02 (both): "Then, Max Verstappen" on the v5 cut's own clips (#6-8: onboard at night, Max in the cockpit with the
@@ -30,6 +33,7 @@ DIR holds the clips under the names in SRC (Drive B-roll in broll/, the cut-outs
 the v5 cut's clips from the user's Verstappen-AbuDhabi_v5_clips.zip in v5/).
 """
 import argparse
+import math
 import os
 import subprocess
 
@@ -88,7 +92,7 @@ CUT_K = 1.25            # the cut-out Max: scale, his face (x 955 in its source)
 # another picture) for a frame or two; one rectangle flips to a negative; one blows out white; then a hard cut to a
 # full-frame picture. Ours plays our Hamilton clips instead of photos.
 OPEN = (0, 40)          # "For seven years"
-NOBODY = (40, 79)       # "nobody had won more in": the user's group photo, flashed in
+NOBODY = (40, 79)       # "nobody had won more in": the user's group photo, the Zuckerberg cut-out on Hamilton
 ABU = (79, 103)         # "Abu Dhabi than": Yas Marina at dusk, full frame, one rectangle of the hotel by day
 OPEN_BG = ("b46", 403.80, 520, 0.5)     # 2019: Hamilton sprays the champagne (v5 #1), the background, at half
                                         # speed (the shot dissolves away at 404.5 s)
@@ -103,18 +107,17 @@ OPEN_INSETS = [
 ]
 OPEN_INSETS_B = [
     (7, 14, "b43", 153.0, 500, 1.4, True, 470, 1235, 1050, 1835),   # 2014: in the cockpit with the Union Jack
-    (14, 20, "b46", 356.0, 1000, 1.15, True, 450, 1250, 1040, 1830),  # 2019 fireworks at the finish; top crop drops the TV name strip  # 2019: fireworks over the finish line
-    (20, 27, "b46", 394.70, 700, 1.3, False, 480, 1240, 1060, 1840),  # 2019 donuts in the smoke  # 2014: the title car, a moment later
+    (14, 20, "b46", 356.0, 1000, 1.15, True, 450, 1250, 1040, 1830),  # 2019: fireworks over the finish line (from
+                                                                      # the top, clear of the TV name strip)
+    (20, 27, "b46", 394.70, 700, 1.3, False, 480, 1240, 1060, 1840),  # 2019: the donuts in the smoke
     (27, 33, "b44", 214.60, 1180, 1.0, False, 460, 1230, 1050, 1830),  # 2016: the white cap, a moment later
 ]
 OPEN_FULL = (33, "b44", 212.55, 900)    # then full frame: the 2016 close-up, carrying on
 OPEN_NEG = (9, 12)                      # the negative frames (the words turn black with it, in the HTML)
-# glitch squares, as in the reel: on these frames 1-4 blocks flick in for a frame - black, white, or a piece of the
-# shot before or after (pieces of other clips, in the opening) - many in the opening, then on the later cuts and words
-GLITCH_FRAMES = sorted(
-    [4, 5, 6, 7, 8, 11, 12, 14, 16, 18, 19, 21, 24, 25, 27, 28, 30, 32, 33, 35, 37, 38]
-    + [40, 41, 49, 50, 58, 59, 64, 65, 73, 74, 76, 77, 78, 79, 80, 84, 85, 91, 92, 100, 101, 102]
-    + [103, 104, 112, 113, 143, 144, 145, 146, 161, 162, 163, 178, 179, 183])
+# glitch squares, as in the reel, kept light on the user's note ("I don't want this much"): a block or two flick in
+# for one frame - black, white, or a piece of the shot before or after - on the opening's cuts, then one on each of
+# the later cuts. None over the Hamilton cut-out.
+GLITCH_FRAMES = [5, 12, 18, 25, 33] + [79, 103, 145, 179]
 ABU_BG = ("b08", 125.56, 600)           # Yas Marina from the air at dusk (v5 #4)
 ABU_INSET = (86, 92, "b08", 4.0, 800, 1.0, False, 90, 150, 950, 1180)   # the hotel and the marina by day, on "Dhabi"
 
@@ -366,6 +369,92 @@ def finish(x, i, scan):
     return np.clip(x, 0, 1)
 
 
+# ---------------------------------------------------------------- "nobody had won more in": the cut-out on Hamilton
+# On the user's note, the Palmer edit's Zuckerberg opening (the XLIDES cut-out: palmer-luckey/edit/scripts/
+# build_l11_l29.py, class Intro) on Lewis Hamilton in the user's group photo, at its 18 fps cadence
+# (j = floor(q * 18 / 30), q = frames into the beat), fitted to the words:
+#   j0       "nobody" (f40): a hard cut to the photo framed tight on Hamilton (x1.709)
+#   j0-10    it pulls back about his face, scale = 1 + 0.709 exp(-t / 0.28 s); he and his helmet flash solid white,
+#            glowing into the room, on j1, j2, j4, j5 (f42-44, f47-49)
+#   j6-10    "had" (f50): the rough white paper border draws on, from his lower right, over his head, to the left
+#   j11      "won" (f59): the hard punch-in (x1.655), him large and right of centre, the room blurred and the
+#            cut-out sharp; then the picture slides 264 px left (the reference's 470 of 1920), easing out (tau 0.3 s)
+#   f77-78   the negative of the pulled-back picture; then "Abu Dhabi"
+# The cut-out (Hamilton and his helmet) is assets/img/paddock-ham-matte.png, from scripts/ham_cutout.py. The paper
+# border is the Palmer one scaled to this photo: 16 px of paper (21 px on screen, 35 px punched in, as there).
+HAM_CX = 452                 # the photo covers the frame, centred on him (the pull-back starts tight on his face)
+HAM_HEAD = (452, 640)        # Hamilton's face in the photo
+HAM_PUNCH = (712, 595)       # where his face lands on the punch-in: right of centre, in the upper third
+HAM_SLIDE = 264              # then it slides this far left
+
+
+class HamCut:
+    def __init__(self):
+        self.img = grade_warm(still("paddock-color.png"))
+        self.ih, self.iw = self.img.shape[:2]
+        a = np.asarray(Image.open(IMG + "paddock-ham-matte.png").convert("L")).astype(np.float32) / 255.0
+        self.matte = a
+        # the paper border: the outline grown ~16 px, simplified into a hand-cut polygon, its corners jittered
+        bin_ = (a > 0.5).astype(np.uint8)
+        grown = cv2.dilate(bin_, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33)))
+        cs, _ = cv2.findContours(grown, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        poly = cv2.approxPolyDP(max(cs, key=cv2.contourArea), 10.0, True)[:, 0, :].astype(np.float32)
+        poly += np.random.default_rng(7).uniform(-4.5, 4.5, poly.shape).astype(np.float32)
+        outer = np.zeros_like(bin_)
+        cv2.fillPoly(outer, [poly.astype(np.int32)], 1)
+        self.ring = np.clip(cv2.GaussianBlur(outer.astype(np.float32), (0, 0), 0.8) - a, 0, 1)
+        ys, xs = np.nonzero(bin_)
+        yy, xx = np.mgrid[0:self.ih, 0:self.iw].astype(np.float32)
+        ang = np.degrees(np.arctan2(-(yy - ys.mean()), xx - xs.mean()))   # 0 = east, counter-clockwise
+        self.sweep = (ang + 60.0) % 360.0                                 # it starts at the lower right
+        self.bg_blur = cv2.GaussianBlur(self.img, (0, 0), 5.2)           # 11 px on screen, punched in
+        self.k0 = max(W / self.iw, H / self.ih)
+        x0 = min(max(HAM_CX - W / self.k0 / 2, 0), self.iw - W / self.k0)
+        y0 = (self.ih - H / self.k0) / 2
+        self.T0 = np.array([-x0 * self.k0, -y0 * self.k0], np.float32)
+        self.A = self.k0 * np.array(HAM_HEAD, np.float32) + self.T0      # his face in the wide frame
+        self.paper = np.array([238, 234, 226], np.float32) / 255.0
+        self.white = np.array([246, 246, 244], np.float32) / 255.0
+
+    def xf(self, j):
+        """photo -> frame: out = s * p + T"""
+        t = j / 18.0
+        if j <= 10:
+            g = 1 + 0.709 * math.exp(-t / 0.28)
+            return self.k0 * g, self.A + g * (self.T0 - self.A), False
+        s = self.k0 * 1.655
+        hx = HAM_PUNCH[0] - HAM_SLIDE * (1 - math.exp(-(t - 11 / 18) / 0.3))
+        return s, np.array([hx - s * HAM_HEAD[0], HAM_PUNCH[1] - s * HAM_HEAD[1]], np.float32), True
+
+    def warp(self, arr, s, T, border=cv2.BORDER_REFLECT, interp=cv2.INTER_LINEAR):
+        M = np.float32([[s, 0, T[0]], [0, s, T[1]]])
+        return cv2.warpAffine(arr, M, (W, H), flags=interp, borderMode=border)
+
+    def compose(self, s, T, punched, border_p=0.0, white=False):
+        img = self.warp(self.img, s, T, interp=cv2.INTER_CUBIC)
+        mat = self.warp(self.matte, s, T, cv2.BORDER_CONSTANT)[..., None]
+        if punched:  # the room goes soft; the cut-out stays sharp
+            img = self.warp(self.bg_blur, s, T) * (1 - mat) + img * mat
+        out = img
+        if border_p > 0:
+            reveal = (self.sweep <= border_p * 360.0).astype(np.float32)
+            ring = self.warp(self.ring * reveal, s, T, cv2.BORDER_CONSTANT)[..., None]
+            out = out * (1 - ring) + self.paper * ring
+        if white:  # the white-silhouette flash, glowing into the room
+            glow = cv2.GaussianBlur(mat[..., 0], (0, 0), 30)[..., None]
+            out = out + (1 - out) * np.clip(glow * 0.75, 0, 1)
+            out = out * (1 - mat) + self.white * mat
+        return np.clip(out, 0, 1)
+
+    def frame(self, q):
+        if q >= NOBODY[1] - NOBODY[0] - 2:   # the last two frames: the negative of the pulled-back picture
+            return 1.0 - self.compose(self.k0, self.T0, False, border_p=1.0)
+        j = (q * 18) // 30
+        s, T, punched = self.xf(j)
+        p = 0.0 if j < 6 else min(1.0, (j - 5) / 5.0)
+        return self.compose(s, T, punched, border_p=p, white=j in (1, 2, 4, 5))
+
+
 # ---------------------------------------------------------------- scene 1
 HAM_FACE_B = (540, 900)     # where Hamilton's face sits in version b's black-and-white frame (the name goes above)
 
@@ -387,6 +476,9 @@ class Scene1:
 
     def load_fv2(self):
         return self.get("fv1")
+
+    def load_hamcut(self):
+        return HamCut()
 
     # -- version a's L01 (the Palmer reel's opening, the photo flashed in, Yas Marina at dusk)
     def rect_pic(self, key, t0, n, cx, z, top, x0, y0, x1, y1, look):
@@ -455,12 +547,7 @@ class Scene1:
         if f < OPEN[1]:
             return self.open_base(f)
         if f < NOBODY[1]:
-            q = f - NOBODY[0]
-            img = scale_about(f32(self.get("fv1")[0]), 1.0 + 0.03 * q / (NOBODY[1] - NOBODY[0]))
-            if q < 3:
-                img = flash(img, (0.92, 0.6, 0.28)[q])                # flashed in, fast
-            img = {59: flash(img, 0.5), 60: flash(img, 0.18), 78: flash(img, 0.65)}.get(f, img)
-            return img
+            return self.get("hamcut").frame(f - NOBODY[0])         # the Zuckerberg cut-out on Hamilton
         if f < ABU[1]:
             q = f - ABU[0]
             img = f32(self.get("abu")[q])
@@ -482,7 +569,7 @@ class Scene1:
         if f not in GLITCH_FRAMES:
             return img
         rng = np.random.default_rng(1000 + f)
-        n = int(rng.integers(2, 5)) if f < OPEN[1] else int(rng.integers(1, 4))
+        n = int(rng.integers(1, 3)) if f < OPEN[1] else 1
         img = img.copy()
         for _ in range(n):
             w = int(rng.integers(140, 560))
@@ -497,7 +584,7 @@ class Scene1:
                 img[y0:y1, x0:x1] = 0.95
             else:
                 prev_ = max([0] + [c for c in self.CUTS_A if c <= f]) - 1
-                next_ = min([c for c in self.CUTS_A if c > f] + [MAX[1] - 1])
+                next_ = min([c for c in self.CUTS_A if f < c < MAX[0]] + [MAX[0] - 1])   # within scene 1
                 cands = [max(0, prev_), next_]
                 if f < OPEN[1]:                 # in the opening, pieces of the other clips too
                     cands += [min(OPEN[1] - 1, f + 9), max(0, f - 9)]

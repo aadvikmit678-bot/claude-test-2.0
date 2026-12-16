@@ -11,8 +11,8 @@ The opening is vertical 1080×1920 at 30 fps, frames 0–216 (0–7.2333 s). It 
 
 | Frames | Words | Picture |
 | --- | --- | --- |
-| 0–39 | For seven years | The Palmer Luckey reel's opening, rebuilt with our Hamilton clips in black and white: two rectangles (top left, bottom right) and many glitch squares. |
-| 40–78 | nobody had won more in | The user's group photo in the Yas Marina paddock, flashed in. |
+| 0–39 | For seven years | The Palmer Luckey reel's opening, rebuilt with our Hamilton clips in black and white: two rectangles (top left, bottom right) and a few glitch squares on its cuts. |
+| 40–78 | nobody had won more in | The user's group photo in the Yas Marina paddock, with the Palmer edit's Zuckerberg cut-out effect on Lewis Hamilton (below). |
 | 79–102 | Abu Dhabi than | Yas Marina at dusk, full frame, flashed in, with one rectangle of the hotel by day. |
 | 103–144 | Lewis Hamilton | The whip into Hamilton in the paddock, black and white with him in colour. |
 | 145–161 | Then | Onboard at night (the v5 cut's clip), slowed. |
@@ -94,22 +94,39 @@ Ours, frames 0–39, in black and white:
 | 25–32 | Rectangle: the 2016 close-up (B44 3:32.30), blown out at frames 31–32. |
 | 33–39 | Full frame: the 2016 close-up, carrying on. |
 
-Glitch squares flick in for a frame at a time:
+Glitch squares flick in for one frame, kept light on the user's note ("I don't want this much"):
 
-- In the opening: 2–4 squares on 22 of its 40 frames. Each is black, white, or a piece of another of the clips.
-- Later, on the user's note: 1–3 squares on the cuts and on the word changes through to frame 183. Each is black, white, or a piece of the shot before or after.
+- In the opening: one or two squares on its cuts (frames 5, 12, 18, 25 and 33).
+- Later: one square on each of the cuts at frames 79, 103, 145 and 179. None over the Hamilton cut-out.
+- Each is black, white, or a piece of the shot before or after.
 
 The squares' places and sizes come from a fixed seed per frame, so every build is the same. The B43, B44 and B46 in-points of the top rectangle are the v5 cut's (its SHOT_LIST.md).
 
+## "nobody had won more in": the Zuckerberg cut-out on Hamilton
+
+On the user's note, the effect the Palmer Luckey edit puts on Mark Zuckerberg ("At 21": the XLIDES cut-out,
+`palmer-luckey/edit/scripts/build_l11_l29.py`, class `Intro`), here on Lewis Hamilton in the user's group photo. It
+runs at the reference's 18 fps cadence, fitted to the words (`HamCut` in `scripts/build_open.py`):
+
+| Frames | Word | What happens |
+| --- | --- | --- |
+| 40 | nobody | A hard cut to the photo, framed tight on Hamilton's face (×1.709). It pulls back about his face, scale 1 + 0.709 e^(−t / 0.28 s). |
+| 42–44, 47–49 | | He and his helmet flash solid white, glowing into the room (the Zuckerberg flash). |
+| 50–57 | had | The rough white paper border draws on, from his lower right, over his head, to the left: 16 px of paper on the photo, a scissor-cut polygon with jittered corners. |
+| 59 | won | The hard punch-in (×1.655): him large, right of centre, the room blurred and the cut-out sharp. |
+| 59–76 | more in | The picture slides 264 px left (the reference's 470 px of 1920), easing out (τ 0.3 s). |
+| 77–78 | | The negative of the pulled-back picture, then the cut to "Abu Dhabi". |
+
+The cut-out (Hamilton and the helmet in front of him) is `assets/img/paddock-ham-matte.png`, made by
+`scripts/ham_cutout.py`: the cut-out model's matte of the whole photo, kept inside an outline traced around him,
+with Norris's orange, Sainz's red and Alonso's green taken out by colour, and the helmet from a second model pass.
+The words of this line sit low (y ≈ 1110–1245, above Reels' bottom band at 1248), under his hand, so they never cover his face.
+
 ## The flashes (no fades)
 
-- **Frame 40, "nobody":** the group photo comes in out of white (0.92 → 0.6 → 0.28), with two blocks of the shot before.
-- **Frame 59, "won":** a white flash, 0.5 then 0.18.
-- **Frames 76–78:** blocks of the next shot flick in, then a white flash.
 - **Frames 79–80:** Yas Marina at dusk comes in out of white.
 - **Frames 86–91:** a rectangle of the Yas hotel and marina by day (B08 0:04).
 - **Frame 92:** a flash on "than".
-- **Frames 100–101:** blocks of the Hamilton shot flick in.
 
 These hold from before:
 
@@ -132,10 +149,11 @@ These hold from before:
 | 5 | seven | Instrument Serif Italic, 150 px. |
 | 17 | years | Bold Helvetica. |
 | 9–11 | (For seven) | The words go black with the negative. |
-| 40, 50 | nobody, had | Bold Helvetica. |
+| 40, 50 | nobody, had | Bold Helvetica, low (y ≈ 1110–1245), under Hamilton's hand, above Reels' bottom band. |
 | 59 | won | Italic serif, 190 px, alone. |
 | 65, 74 | more, in | Bold Helvetica. |
-| 79, 85 | ABU, DHABI | Capitals, 156 px, each on its own ("DHABI" replaces "ABU"), with a soft dark shadow under them. |
+| 42–44, 47–49, 77–78 | (nobody, more in) | The words go black while Hamilton flashes white under them, and on the negative. |
+| 79 | ABU DHABI | Capitals, 156 px, both words together on one line (the user's note), with a soft dark shadow under them. |
 | 92 | than | Bold Helvetica, below. |
 | 103, 113 | Lewis, Hamilton | "Lewis" in italic serif and "Hamilton" in bold Helvetica, stacked right of his cap. |
 | 146 | Then | Bold Helvetica, at the middle of the frame. |

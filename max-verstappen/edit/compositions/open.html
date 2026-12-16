@@ -7,7 +7,7 @@
        resetting, with italic serif accents (Instrument Serif) and one word in big capitals; every word arrives on
        a fast flash (two frames of blur and glow, then sharp), no fades; a lens-flare star on "For" and "Max".
        "For seven years" is red (the opening is mostly white) and turns black with the picture's negative frames.
-       "Abu" then "Dhabi", each on its own. "Max" over "Verstappen" in bold Helvetica, centred at the middle of the
+       "Abu Dhabi" together on one line. "Max" over "Verstappen" in bold Helvetica, centred at the middle of the
        frame, each with its own entrance: "Max" slams in from large under the star; "Verstappen" glitches in letter
        by letter, two at a time, each jumping in off the line with an RGB split. Frame times are VO onsets (whisper
        corrected on the waveform).
@@ -181,22 +181,22 @@
     #op-b1 .w .g {
       color: #ff3b3b;
     }
-    /* L01 b: "nobody had" / "won" / "more in" */
+    /* L01 b: "nobody had" / "won" / "more in", low, under Hamilton's hand: clear of his face through the cut-out's
+       pull-back and punch-in (the Zuckerberg shot's words sit low too), and above Reels' bottom band (y 1248) */
     #op-r2a,
     #op-r2b,
     #op-r2d,
     #op-r2e {
-      top: 890px;
+      top: 1110px;
     }
     #op-r2c {
-      top: 860px;
+      top: 1000px;
     }
     #op-r2c .it {
       font-size: 190px;
     }
-    /* L01 c: "ABU DHABI" / "than" */
-    #op-r3a,
-    #op-r3b {
+    /* L01 c: "ABU DHABI" together on one line, on the user's note, then "than" under it */
+    #op-r3a {
       top: 830px;
     }
     #op-r3c {
@@ -312,7 +312,7 @@
       </div>
     </div>
 
-    <!-- L01 b: "nobody had won more in" (VO 1.32-2.60 s), as the group photo flashes in -->
+    <!-- L01 b: "nobody had won more in" (VO 1.32-2.60 s), low, over the group photo's Zuckerberg cut-out on Hamilton -->
     <div id="op-b2" class="beat clip" data-start="1.3333" data-duration="1.3" data-track-index="1" data-layout-allow-overlap="">
       <div class="inner" id="op-b2i">
         <div class="row" id="op-r2a">
@@ -340,8 +340,6 @@
       <div class="inner" id="op-b3i">
         <div class="row" id="op-r3a">
           <span class="w cap nw" id="op-abu"><span class="g" aria-hidden="true">Abu</span><span class="t">Abu</span></span>
-        </div>
-        <div class="row" id="op-r3b">
           <span class="w cap nw" id="op-dhabi"><span class="g" aria-hidden="true">Dhabi</span><span class="t">Dhabi</span></span>
         </div>
         <div class="row" id="op-r3c">
@@ -468,12 +466,19 @@
       pop("#op-more", 65);
       step("#op-r2e", "#op-r2d", 74);
       pop("#op-in", 74);
+      // the words go black while Hamilton flashes solid white under them (frames 42-44, 47-49) and on the negative
+      // (77-78), as "For seven" does on the opening's negative
+      const HV_SHADOW = "-1.5px 0 rgba(0, 225, 255, 0.3), 1.5px 0 rgba(255, 40, 90, 0.3), 0 3px 16px rgba(0, 0, 0, 0.45)";
+      [[42, 45], [47, 50]].forEach(([a, b]) => {
+        tl.set(qa("#op-r2a .t"), { color: "#0b0b0b", textShadow: "none" }, F(a));
+        tl.set(qa("#op-r2a .t"), { color: "#fafafa", textShadow: HV_SHADOW }, F(b));
+      });
+      tl.set(qa("#op-r2e .t"), { color: "#0b0b0b", textShadow: "none" }, F(77));
 
-      // L01 c: "Abu" 2.64, "Dhabi" 2.82, "than" 3.06
+      // L01 c: "Abu Dhabi" 2.64 (both words together, on the user's note), "than" 3.06
       step("#op-r3a", null, 79);
       pop("#op-abu", 79);
-      step("#op-r3b", "#op-r3a", 85);
-      pop("#op-dhabi", 85);
+      pop("#op-dhabi", 79);
       step("#op-r3c", null, 92);
       pop("#op-than", 92);
 
