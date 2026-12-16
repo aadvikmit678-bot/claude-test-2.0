@@ -369,7 +369,8 @@ npx hyperframes render --quality draft -o renders/draft.mp4 && python3 -I tools/
 The user on v16: the beach frame (f120-157, 5.00-6.54 s) "is very very bad". Three versions of its picture,
 `BEACH_STYLE` (an environment variable read by `tools/scenes2.py` and `tools/sfx_events.py`): `squares` (default),
 `split`, `clip`. The user: "Don't change the typography in any 3. Typography should be original only": the line
-"he's headed to the beach" is v16's in all three (`beach_caption`: dark, word by word, baseline 420, x 650-1790).
+"he's headed to the beach" is v16's (`beach_caption`: dark, word by word, baseline 420, x 650-1790); then, for the
+third version only, "at the center, written in white" (below).
 And on 0:21: "Remove this clip also and extend the previous clip only to cover this. Don't add any new clip": S7's
 jet under "military" (`s7_fly`, f505-509) is out; the static fire before it runs on over its 5 frames (12 frames from
 0.04 s, its shot unbroken through the 15 baked).
@@ -427,7 +428,9 @@ onto black over f154-157 (60, 240, 640, 1360 px), into the cards.
 
 The user's own clip, uploaded with v17 (`palmer-src/user_v17/beach_walk_hf.mp4`: Palmer walking a beach, a coconut in
 his hand; 1920x1080, 24 fps, 73 frames, one shot): full frame from its start, without its sound (`s2_user_beach.mp4`,
-its colour tags kept); v16's flash into it.
+its colour tags kept); v16's flash into it. The user on this version: the line "at the center, written in white": the
+film's own caption over footage (white #F7F8F3, HN Medium 78 px, spread across the centre, x 240-1680, baseline 568),
+its words cutting in on the same frames as before. Its sound is unchanged.
 
 ### Sound
 

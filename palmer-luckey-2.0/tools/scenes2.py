@@ -226,7 +226,10 @@ def beach_split(sc, b0):
 # into it as in v16.
 def beach_clip(sc, b0):
     sc.video('s2-userbeach', 'assets/clips/s2_user_beach.mp4', b0, sc.n - b0, z=10)
-    beach_caption(sc, b0)
+    # the user on this version: the line "at the center, written in white": the film's own caption over footage
+    # (white, spread across the centre, baseline 568), its words cutting in as in v16
+    bstarts = [max(b0, sc.lw(i)) for i in (17, 18, 19, 20, 21)]          # he's headed to the beach
+    cap_line(sc, 's2-b', [17, 18, 19, 20, 21], sc.n, starts=bstarts, z=30)
     beach_flash(sc, b0)
 
 
