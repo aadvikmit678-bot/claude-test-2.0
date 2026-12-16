@@ -87,7 +87,7 @@ Ours, frames 0–39, in black and white:
 | --- | --- |
 | 0–3 | The 2019 podium comes up out of white. |
 | 0–32 (background) | The 2019 podium: Hamilton sprays the champagne, Max beside him. This is B46 from 6:43.80 at half speed, because the shot dissolves away at 6:44.5. |
-| 7–32, lower right | A second rectangle, diagonal to the first, swapping on its own beat: 2014 in the cockpit with the Union Jack (B43 2:33.0), 2019 fireworks over the finish line (B46 5:56.0), the 2014 title car (B10 24.6 s), and the 2016 white cap (B44 3:34.6). |
+| 7–32, lower right | A second rectangle, diagonal to the first, swapping on its own beat: 2014 in the cockpit with the Union Jack (B43 2:33.0), 2019 fireworks over the finish line (B46 5:56.0, cropped from the top so the TV name strip stays out), Hamilton's 2019 donuts in the smoke (B46 6:34.7), and the 2016 white cap (B44 3:34.6). No shot is in both rectangles at once. |
 | 5–11 | Rectangle: the 2014 podium (B43 2:43.36), negative at frames 9–11. |
 | 12–17 | Rectangle: 2016, the white cap (B44 3:34.20). |
 | 18–24 | Rectangle: 2014, the title car with the Union Jack (B10 24.2 s). |
@@ -139,7 +139,7 @@ These hold from before:
 | 92 | than | Bold Helvetica, below. |
 | 103, 113 | Lewis, Hamilton | "Lewis" in italic serif and "Hamilton" in bold Helvetica, stacked right of his cap. |
 | 146 | Then | Bold Helvetica, at the middle of the frame. |
-| 165 | Max | Bold Helvetica, 236 px, centred at the middle of the frame. It slams in from 1.55× with blur under a lens-flare star. |
+| 165 | Max | Bold Helvetica, 236 px, centred on the frame itself (x 540, not the safe-area line the other captions use); with "Verstappen" its ink runs y 787–1121, centred on y 954. It slams in from 1.55× with blur under a lens-flare star. |
 | 173 | Verstappen | Bold Helvetica, 166 px, centred under "Max". It glitches in letter by letter, two letters a frame; each jumps in off the line with a strong RGB split and settles the next frame. |
 
 There are no words over the cut-out and its strips.
