@@ -1,24 +1,24 @@
 <template>
   <style>
-    /* The Max Verstappen reel, the opening (0-7.2333 s, frames 0-216), the words over the baked footage
-       (assets/video/open-a.mp4 or open-b.mp4, from scripts/build_open.py). The typography copies the opening of
-       https://www.instagram.com/reel/Dgb8iHsxqPG/ (notes/OPENING.md): hero words in Instrument Serif (upright for
-       the number, italic for the names) with a white bloom that ghost in over 8 frames with a faint echo; small
-       words in a tight grotesk that arrive as a flat white bar of their own size for 3 frames, then the word; the
-       hero name glowing in over 4 frames; the words haze out with the picture. Frame times are VO onsets
-       (whisper corrected on the waveform). The variable "footage" picks the version: A, L01 on race footage
-       (assets/video/open-a.mp4), the name beside Hamilton's cap; B, L01 on the user's paddock photos
-       (open-b.mp4), the name over the night sky above the drivers. L02 is the same in both.
-       Pick B on the host in index.html: data-variable-values='{"footage":"assets/video/open-b.mp4"}'.
-       L02: "Then" and "Max Verstappen" over the v5 cut's clips (frames 145-183); no words over the cut-out and
-       its three strips ("happened", from frame 184).
+    /* The Max Verstappen reel, the opening (0-7.2333 s, frames 0-216): the words over the baked footage
+       (assets/video/open-a.mp4, from scripts/build_open.py). On the user's notes, the typography of the reels
+       https://www.instagram.com/reel/DZnY8TWSZer/ (Palmer Luckey) and https://www.instagram.com/reel/DUn7EXmiHAH/
+       (notes/OPENING.md): bold Helvetica (TeX Gyre Heros), lowercase, centred, phrases building word by word and
+       resetting, with italic serif accents (Instrument Serif) and one word in big capitals; every word arrives on
+       a fast flash (two frames of blur and glow, then sharp), no fades; a lens-flare star on "For" and "Max"; the
+       words turn black with the picture's negative frames. "Max" and "Verstappen" are bold Helvetica on two
+       centred lines, each with its own entrance: "Max" slams in from large under the star, "Verstappen" smears in
+       from the left with an RGB split. Frame times are VO onsets (whisper corrected on the waveform).
+       The variable "footage" picks the version: A, the mix (default); B, L01 on the user's paddock photos only
+       (an earlier build; its pictures were not redone in this style). Pick B on the host in index.html:
+       data-variable-values='{"footage":"assets/video/open-b.mp4"}'.
        Sound: the voiceover levelled to -17 LUFS (vo-master.wav, from vo.mp3) and the user's music 10 LU under
        it, starting 0.15 s in so its beats land on the cuts (frames 145, 162, 179) and the strips (188, 197, 205). */
     @font-face {
-      font-family: "Instrument Serif HF";
-      src: url("assets/fonts/InstrumentSerif-Regular.woff2") format("woff2");
+      font-family: "Heros HF";
+      src: url("assets/fonts/TeXGyreHeros-Bold.otf") format("opentype");
       font-style: normal;
-      font-weight: 400;
+      font-weight: 700;
       font-display: block;
     }
     @font-face {
@@ -26,12 +26,6 @@
       src: url("assets/fonts/InstrumentSerif-Italic.woff2") format("woff2");
       font-style: italic;
       font-weight: 400;
-      font-display: block;
-    }
-    @font-face {
-      font-family: "Inter HF";
-      src: url("assets/fonts/Inter-Variable.ttf") format("truetype");
-      font-weight: 100 900;
       font-display: block;
     }
     #root {
@@ -59,7 +53,8 @@
       position: absolute;
       inset: 0;
     }
-    /* one line of words on a shared baseline, centred on the safe area's centre line (x 520) */
+    /* a line of words, centred on the Reels safe area's centre line (x 506); the steps of a building phrase are
+       separate lines shown one after another */
     .row {
       position: absolute;
       left: 0;
@@ -67,150 +62,196 @@
       display: flex;
       justify-content: center;
       align-items: baseline;
+      gap: 0 0.26em;
+      font-size: 120px;
       white-space: nowrap;
+      opacity: 0;
     }
-    /* small words: Inter Display-like, medium, tight */
-    .sw {
+    .w {
       position: relative;
       display: inline-block;
-      font-family: "Inter HF", sans-serif;
-      font-weight: 500;
-      font-size: 78px;
       line-height: 1;
-      letter-spacing: -0.04em;
-      color: #f2f2f0;
-      /* a tight dark edge keeps the words legible as the glow tiles flash white behind them */
-      text-shadow: 0 0 2px rgba(0, 0, 0, 0.5), 0 0 12px rgba(0, 0, 0, 0.32), 0 0 10px rgba(255, 255, 255, 0.18);
+      color: #fafafa;
     }
-    .sw .t {
-      opacity: 0;
-    }
-    .sw .bar {
-      position: absolute;
-      left: -0.03em;
-      right: -0.01em;
-      top: 0.13em;
-      bottom: 0.1em;
-      background: #efefec;
-      opacity: 0;
-    }
-    /* hero words */
-    .hero {
-      position: relative;
+    .w .t,
+    .w .g {
       display: inline-block;
-      font-family: "Instrument Serif HF", serif;
-      font-weight: 400;
-      line-height: 1;
-      color: #f6f3ee;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.72), 0 0 22px rgba(255, 255, 255, 0.42),
-        0 0 60px rgba(255, 255, 255, 0.22);
     }
-    .hero.it {
-      font-style: italic;
-    }
-    .hero .t,
-    .hero .echo {
-      display: inline-block;
-      opacity: 0;
-    }
-    .hero .echo {
+    .w .g {
       position: absolute;
       left: 0;
       top: 0;
-    }
-    .hero .halo {
-      position: absolute;
-      left: 0;
-      top: 0;
-      opacity: 0;
       color: #ffffff;
-      filter: blur(14px);
+      filter: blur(12px);
+      opacity: 0;
     }
-    /* beat 1: "For 7 years" */
-    #op-r1 {
-      top: 742px;
-      gap: 0 30px;
+    .nw {
+      opacity: 0;
     }
-    #op-seven {
-      font-size: 330px;
+    /* bold Helvetica, the reels' main face: tight, with a faint RGB fringe and a soft shadow */
+    .hv {
+      font-family: "Heros HF", "Helvetica Neue", Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 120px;
+      letter-spacing: -0.035em;
+      text-shadow: -1.5px 0 rgba(0, 225, 255, 0.3), 1.5px 0 rgba(255, 40, 90, 0.3), 0 3px 16px rgba(0, 0, 0, 0.45);
     }
-    /* beat 2: "nobody had won / more in" */
-    #op-r2a {
-      top: 860px;
-      gap: 0 22px;
+    /* the italic serif accent (the Chalamet reel's "truth", "in pursuit of") */
+    .it {
+      font-family: "Instrument Serif HF", serif;
+      font-style: italic;
+      font-weight: 400;
+      font-size: 150px;
+      letter-spacing: -0.01em;
+      text-shadow: 0 0 10px rgba(255, 255, 255, 0.22), 0 3px 16px rgba(0, 0, 0, 0.45);
     }
-    #op-r2b {
-      top: 958px;
-      gap: 0 22px;
+    /* the one word in capitals (the Chalamet reel's "GREATNESS"), a soft dark shadow under it */
+    .cap {
+      font-family: "Heros HF", "Helvetica Neue", Helvetica, sans-serif;
+      font-weight: 700;
+      font-size: 156px;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      text-shadow: -2px 0 rgba(0, 225, 255, 0.3), 2px 0 rgba(255, 40, 90, 0.3), 0 20px 34px rgba(0, 0, 0, 0.55);
     }
-    /* beat 3: "Abu Dhabi" / "than" */
-    #op-r3 {
-      top: 790px;
-    }
-    #op-abu {
-      font-size: 206px;
-    }
-    #op-than-wrap {
+    /* lens-flare star */
+    .flare {
       position: absolute;
-      left: 118px;
-      top: 1052px;
+      width: 0;
+      height: 0;
+      opacity: 0;
     }
-    /* L02: "Then", then "Max Verstappen" in the same place at the top */
-    #op-r5a {
-      top: 352px;
-    }
-    #op-r5b {
-      top: 330px;
-    }
-    #op-maxv {
-      font-size: 124px;
-    }
-    /* beat 4: the name. a: two lines right of the cap; b: one line over the night sky */
-    .name {
+    .flare i {
       position: absolute;
-      font-size: 112px;
-    }
-    .name .ln {
       display: block;
     }
-    .swoosh {
+    .flare .fh {
+      left: -460px;
+      top: -4px;
+      width: 920px;
+      height: 8px;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 90, 60, 0) 0%,
+        rgba(255, 120, 90, 0.55) 30%,
+        rgba(255, 240, 225, 1) 50%,
+        rgba(255, 120, 90, 0.55) 70%,
+        rgba(255, 90, 60, 0) 100%
+      );
+      filter: blur(2px);
+    }
+    .flare .fv {
+      left: -3px;
+      top: -230px;
+      width: 6px;
+      height: 460px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 90, 60, 0) 0%,
+        rgba(255, 150, 120, 0.6) 35%,
+        rgba(255, 245, 235, 1) 50%,
+        rgba(255, 150, 120, 0.6) 65%,
+        rgba(255, 90, 60, 0) 100%
+      );
+      filter: blur(1.5px);
+    }
+    .flare .fc {
+      left: -70px;
+      top: -70px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #ffffff 0%, rgba(255, 190, 160, 0.85) 22%, rgba(255, 90, 60, 0) 70%);
+    }
+    /* L01 a: "For seven years" */
+    #op-r1a,
+    #op-r1b,
+    #op-r1c {
+      top: 880px;
+    }
+    /* L01 b: "nobody had" / "won" / "more in" */
+    #op-r2a,
+    #op-r2b,
+    #op-r2d,
+    #op-r2e {
+      top: 890px;
+    }
+    #op-r2c {
+      top: 860px;
+    }
+    #op-r2c .it {
+      font-size: 190px;
+    }
+    /* L01 c: "ABU DHABI" / "than" */
+    #op-r3a,
+    #op-r3b {
+      top: 830px;
+    }
+    #op-r3c {
+      top: 1030px;
+    }
+    #op-r3c .hv {
+      font-size: 100px;
+    }
+    /* L01 d: the name. a: two lines right of Hamilton's cap; b: one line over the night sky */
+    .name {
       position: absolute;
-      overflow: visible;
     }
-    .swoosh path {
-      fill: #f6f3ee;
+    .name .w {
+      display: block;
     }
-    .swoosh {
-      filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.7)) drop-shadow(0 0 14px rgba(255, 255, 255, 0.35));
+    .name .it {
+      font-size: 124px;
+    }
+    .name .hv {
+      font-size: 112px;
     }
     #op-b4i.v-a #op-name {
       right: 140px;
-      top: 352px;
+      top: 350px;
       text-align: right;
-      line-height: 1.02;
     }
-    #op-b4i.v-a #op-swoosh {
-      right: 128px;
-      top: 616px;
-      width: 430px;
-      height: 44px;
+    #op-b4i.v-a #op-name .w .g {
+      left: auto;
+      right: 0;
     }
     #op-b4i.v-b #op-name {
       left: 0;
       width: 1012px;
       top: 330px;
       text-align: center;
-      font-size: 124px;
-      line-height: 1;
     }
-    #op-b4i.v-b #op-name .ln {
-      display: inline;
+    #op-b4i.v-b #op-name .w {
+      display: inline-block;
+      margin: 0 0.12em;
     }
-    #op-b4i.v-b #op-swoosh {
-      left: 222px;
-      top: 470px;
-      width: 570px;
-      height: 50px;
+    /* L02: "Then", then "Max" over "Verstappen", centred, at the top where the three clips are dark */
+    #op-r5a {
+      top: 380px;
+    }
+    #op-r5a .hv {
+      font-size: 110px;
+    }
+    #op-r5b {
+      top: 358px;
+    }
+    #op-r5c {
+      top: 573px;
+    }
+    #op-max {
+      font-size: 236px;
+      letter-spacing: -0.045em;
+    }
+    #op-ver {
+      font-size: 150px;
+      letter-spacing: -0.035em;
+    }
+    #op-ver .e {
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: #ffffff;
+      opacity: 0;
     }
   </style>
 
@@ -220,10 +261,11 @@
     data-width="1080"
     data-height="1920"
     data-duration="7.2333"
-    data-composition-variables='[{"id":"footage","type":"enum","label":"Line 1 pictures","options":[{"value":"assets/video/open-a.mp4","label":"A: race footage"},{"value":"assets/video/open-b.mp4","label":"B: the paddock photos"}],"default":"assets/video/open-a.mp4"}]'
+    data-composition-variables='[{"id":"footage","type":"enum","label":"Line 1 pictures","options":[{"value":"assets/video/open-a.mp4","label":"A: the mix"},{"value":"assets/video/open-b.mp4","label":"B: the paddock photos (earlier build)"}],"default":"assets/video/open-a.mp4"}]'
   >
-    <!-- the pictures, baked by scripts/build_open.py: card, haze, glow tiles, full frame, card, black and white
-         with Hamilton in colour (L01); Max cut out at the centre with three frames of his titles behind (L02) -->
+    <!-- the pictures, baked by scripts/build_open.py: the Palmer-reel opening in black and white, the group photo
+         flashed in, Yas Marina at dusk, Hamilton in colour (L01); the v5 cut's Max clips, then Max cut out at the
+         centre with three frames of his titles behind (L02) -->
     <video
       id="op-footage"
       class="clip"
@@ -235,73 +277,95 @@
       data-duration="7.2333"
       data-track-index="0"
     ></video>
-    <!-- L01 a: "For seven years," (VO 0.07-1.07 s), over the montage in the card; hazes out at frames 38-39 -->
-    <div id="op-b1" class="beat clip" data-start="0" data-duration="1.3333" data-track-index="1">
+
+    <!-- L01 a: "For seven years," (VO 0.07-1.07 s), over the Palmer-reel opening -->
+    <div id="op-b1" class="beat clip" data-start="0" data-duration="1.3333" data-track-index="1" data-layout-allow-overlap="">
       <div class="inner" id="op-b1i">
-        <div class="row" id="op-r1">
-          <span class="sw" id="op-for"><span class="bar"></span><span class="t">For</span></span>
-          <span class="hero" id="op-seven" data-layout-allow-overlap=""
-            ><span class="halo" aria-hidden="true">7</span><span class="echo" aria-hidden="true">7</span
-            ><span class="t">7</span></span
-          >
-          <span class="sw" id="op-years"><span class="bar"></span><span class="t">years</span></span>
+        <div class="row" id="op-r1a">
+          <span class="w hv nw" id="op-for"><span class="g" aria-hidden="true">For</span><span class="t">For</span></span>
         </div>
+        <div class="row" id="op-r1b">
+          <span class="w hv"><span class="t">For</span></span>
+          <span class="w it nw" id="op-seven"><span class="g" aria-hidden="true">seven</span><span class="t">seven</span></span>
+        </div>
+        <div class="row" id="op-r1c">
+          <span class="w hv"><span class="t">For</span></span>
+          <span class="w it"><span class="t">seven</span></span>
+          <span class="w hv nw" id="op-years"><span class="g" aria-hidden="true">years</span><span class="t">years</span></span>
+        </div>
+        <div class="flare" id="op-flare1" style="left: 452px; top: 950px"><i class="fh"></i><i class="fv"></i><i class="fc"></i></div>
       </div>
     </div>
-    <!-- L01 b: "nobody had won more in" (VO 1.32-2.60 s), as the glow tiles flash the group photo in -->
-    <div id="op-b2" class="beat clip" data-start="1.3333" data-duration="1.3" data-track-index="1">
+
+    <!-- L01 b: "nobody had won more in" (VO 1.32-2.60 s), as the group photo flashes in -->
+    <div id="op-b2" class="beat clip" data-start="1.3333" data-duration="1.3" data-track-index="1" data-layout-allow-overlap="">
       <div class="inner" id="op-b2i">
         <div class="row" id="op-r2a">
-          <span class="sw" id="op-nobody"><span class="bar"></span><span class="t">nobody</span></span>
-          <span class="sw" id="op-had"><span class="bar"></span><span class="t">had</span></span>
-          <span class="sw" id="op-won"><span class="bar"></span><span class="t">won</span></span>
+          <span class="w hv nw" id="op-nobody"><span class="g" aria-hidden="true">nobody</span><span class="t">nobody</span></span>
         </div>
         <div class="row" id="op-r2b">
-          <span class="sw" id="op-more"><span class="bar"></span><span class="t">more</span></span>
-          <span class="sw" id="op-in"><span class="bar"></span><span class="t">in</span></span>
+          <span class="w hv"><span class="t">nobody</span></span>
+          <span class="w hv nw" id="op-had"><span class="g" aria-hidden="true">had</span><span class="t">had</span></span>
+        </div>
+        <div class="row" id="op-r2c">
+          <span class="w it nw" id="op-won"><span class="g" aria-hidden="true">won</span><span class="t">won</span></span>
+        </div>
+        <div class="row" id="op-r2d">
+          <span class="w hv nw" id="op-more"><span class="g" aria-hidden="true">more</span><span class="t">more</span></span>
+        </div>
+        <div class="row" id="op-r2e">
+          <span class="w hv"><span class="t">more</span></span>
+          <span class="w hv nw" id="op-in"><span class="g" aria-hidden="true">in</span><span class="t">in</span></span>
         </div>
       </div>
     </div>
-    <!-- L01 c: "Abu Dhabi than" (VO 2.64-3.40 s), on the second card -->
-    <div id="op-b3" class="beat clip" data-start="2.6333" data-duration="0.8" data-track-index="1">
+
+    <!-- L01 c: "Abu Dhabi than" (VO 2.64-3.40 s), Yas Marina at dusk -->
+    <div id="op-b3" class="beat clip" data-start="2.6333" data-duration="0.8" data-track-index="1" data-layout-allow-overlap="">
       <div class="inner" id="op-b3i">
-        <div class="row" id="op-r3">
-          <span class="hero it" id="op-abu" data-layout-allow-overlap=""
-            ><span class="halo" aria-hidden="true">Abu Dhabi</span><span class="echo" aria-hidden="true">Abu Dhabi</span
-            ><span class="t">Abu Dhabi</span></span
-          >
+        <div class="row" id="op-r3a">
+          <span class="w cap nw" id="op-abu"><span class="g" aria-hidden="true">Abu</span><span class="t">Abu</span></span>
         </div>
-        <div id="op-than-wrap">
-          <span class="sw" id="op-than"><span class="bar"></span><span class="t">than</span></span>
+        <div class="row" id="op-r3b">
+          <span class="w cap"><span class="t">Abu</span></span>
+          <span class="w cap nw" id="op-dhabi"><span class="g" aria-hidden="true">Dhabi</span><span class="t">Dhabi</span></span>
+        </div>
+        <div class="row" id="op-r3c">
+          <span class="w hv nw" id="op-than"><span class="g" aria-hidden="true">than</span><span class="t">than</span></span>
         </div>
       </div>
     </div>
+
     <!-- L01 d: "Lewis Hamilton" (VO 3.44-4.29 s), over black and white with Hamilton in colour -->
-    <div id="op-b4" class="beat clip" data-start="3.4333" data-duration="1.4" data-track-index="1">
+    <div id="op-b4" class="beat clip" data-start="3.4333" data-duration="1.4" data-track-index="1" data-layout-allow-overlap="">
       <div class="inner" id="op-b4i">
-        <div class="hero it name" id="op-name" data-layout-allow-overlap=""
-          ><span class="halo" aria-hidden="true"><span class="ln">Lewis</span> <span class="ln">Hamilton</span></span
-          ><span class="t"><span class="ln">Lewis</span> <span class="ln">Hamilton</span></span></div
-        >
-        <svg class="swoosh" id="op-swoosh" viewBox="0 0 420 40" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M2,33 C96,31 214,24 418,9 C214,27 104,35 2,35 Z" />
-        </svg>
+        <div class="name" id="op-name">
+          <span class="w it nw" id="op-lewis"><span class="g" aria-hidden="true">Lewis</span><span class="t">Lewis</span></span>
+          <span class="w hv nw" id="op-hamilton"><span class="g" aria-hidden="true">Hamilton</span><span class="t">Hamilton</span></span>
+        </div>
       </div>
     </div>
-    <!-- L02 a: "Then, Max Verstappen" (VO 4.87-6.10 s), over the v5 cut's clips: onboard, the cockpit, pointing up;
-         at the top, where all three are dark -->
-    <div id="op-b5" class="beat clip" data-start="4.8333" data-duration="1.3" data-track-index="1">
+
+    <!-- L02 a: "Then, Max Verstappen" (VO 4.87-6.10 s), over the v5 cut's clips: onboard, the cockpit, pointing up -->
+    <div id="op-b5" class="beat clip" data-start="4.8333" data-duration="1.3" data-track-index="1" data-layout-allow-overlap="">
       <div class="inner" id="op-b5i">
         <div class="row" id="op-r5a">
-          <span class="sw" id="op-then"><span class="bar"></span><span class="t">Then</span></span>
+          <span class="w hv nw" id="op-then"><span class="g" aria-hidden="true">Then</span><span class="t">Then</span></span>
         </div>
         <div class="row" id="op-r5b">
-          <span class="hero it" id="op-maxv" data-layout-allow-overlap=""
-            ><span class="halo" aria-hidden="true">Max Verstappen</span><span class="t">Max Verstappen</span></span
+          <span class="w hv nw" id="op-max"><span class="g" aria-hidden="true">Max</span><span class="t">Max</span></span>
+        </div>
+        <div class="row" id="op-r5c">
+          <span class="w hv nw" id="op-ver"
+            ><span class="e" aria-hidden="true">Verstappen</span><span class="e" aria-hidden="true">Verstappen</span
+            ><span class="e" aria-hidden="true">Verstappen</span><span class="g" aria-hidden="true">Verstappen</span
+            ><span class="t">Verstappen</span></span
           >
         </div>
+        <div class="flare" id="op-flare2" style="left: 506px; top: 486px"><i class="fh"></i><i class="fv"></i><i class="fc"></i></div>
       </div>
     </div>
+
     <audio
       id="op-vo"
       class="clip"
@@ -330,106 +394,110 @@
     (() => {
       const vars = (window.__hyperframes && window.__hyperframes.getVariables && window.__hyperframes.getVariables()) || {};
       const isB = /open-b/.test(String(vars.footage || ""));
-      const root = document.getElementById("op-b1").closest('[data-composition-id="open"]');
       document.getElementById("op-b4i").classList.add(isB ? "v-b" : "v-a");
+      const root = document.getElementById("op-b1").closest('[data-composition-id="open"]');
+      const q = (s) => root.querySelector(s);
+      const qa = (s) => root.querySelectorAll(s);
 
       const tl = gsap.timeline({ paused: true });
       // a frame's change lands half a frame before it, so frame n shows it at n/30 exactly
       const F = (n) => (n - 0.5) / 30;
-      const q = (s) => root.querySelector(s);
 
-      // small word: a flat white bar of the word's size for 3 frames, then the word
-      const small = (sel, barFrame) => {
+      // the reels' fast flash: two frames of blur and glow (a touch large), then sharp, a faint glow left on
+      const pop = (sel, f0) => {
+        const w = q(sel);
+        const t = w.querySelector(".t");
+        const g = w.querySelector(".g");
+        tl.set(w, { opacity: 1 }, F(f0));
+        tl.set(t, { filter: "blur(6px) brightness(1.9)", scale: 1.07 }, F(f0));
+        tl.set(g, { opacity: 0.95 }, F(f0));
+        tl.set(t, { filter: "blur(1.5px) brightness(1.25)", scale: 1.02 }, F(f0 + 1));
+        tl.set(g, { opacity: 0.5 }, F(f0 + 1));
+        tl.set(t, { filter: "none", scale: 1 }, F(f0 + 2));
+        tl.set(g, { opacity: 0.16 }, F(f0 + 2));
+      };
+      // the steps of a building phrase: each line replaces the one before
+      const step = (show, hide, f) => {
+        tl.set(q(show), { opacity: 1 }, F(f));
+        if (hide) tl.set(q(hide), { opacity: 0 }, F(f));
+      };
+      // the lens-flare star, five frames
+      const flare = (sel, f0) => {
         const el = q(sel);
-        tl.set(el.querySelector(".bar"), { opacity: 1 }, F(barFrame));
-        tl.set(el.querySelector(".bar"), { opacity: 0 }, F(barFrame + 3));
-        tl.set(el.querySelector(".t"), { opacity: 1 }, F(barFrame + 3));
-      };
-      // hero word: ghosts in over 8 frames, a faint echo trailing 14 px to its right (the reel's "2026")
-      const OP = [0.12, 0.18, 0.25, 0.35, 0.5, 0.7, 0.88, 1];
-      const BL = [6, 5, 4, 3, 2, 1, 0.5, 0];
-      const DX = [26, 22, 18, 14, 10, 6, 3, 0];
-      const EO = [0.15, 0.2, 0.22, 0.2, 0.15, 0.1, 0.05, 0];
-      const ghost = (sel, f0) => {
-        const el = q(sel);
-        const t = el.querySelector(".t");
-        const e = el.querySelector(".echo");
-        const h = el.querySelector(".halo");
-        OP.forEach((o, i) => {
-          tl.set(t, { opacity: o, filter: `blur(${BL[i]}px)`, x: DX[i] }, F(f0 + i));
-          tl.set(e, { opacity: EO[i], filter: `blur(${BL[i] + 2}px)`, x: DX[i] + 14 }, F(f0 + i));
-          tl.set(h, { opacity: [0.1, 0.16, 0.22, 0.3, 0.38, 0.46, 0.5, 0.45][i], x: DX[i] }, F(f0 + i));
-        });
-        tl.set(t, { filter: "none" }, F(f0 + 8));
-      };
-      // the reel's haze: the words defocus and fade with the picture
-      const haze = (sel, f0, steps) => {
-        steps.forEach(([b, o], i) => tl.set(q(sel), { filter: `blur(${b}px)`, opacity: o }, F(f0 + i)));
+        const fh = el.querySelector(".fh");
+        [1, 0.8, 0.5, 0.22, 0].forEach((o, i) => tl.set(el, { opacity: o }, F(f0 + i)));
+        [0.55, 0.85, 1.1, 1.25, 1.3].forEach((s, i) => tl.set(fh, { scaleX: s }, F(f0 + i)));
       };
 
-      // L01 a: "For" 0.07 s, "seven" 0.16 s, "years" 0.56 s; the haze at frames 38-39
-      small("#op-for", 0);
-      ghost("#op-seven", 5);
-      small("#op-years", 14);
-      haze("#op-b1i", 38, [
-        [4, 0.75],
-        [9, 0.4],
-      ]);
+      // L01 a: "For" 0.07, "seven" 0.16, "years" 0.56; the words go black with the negative (frames 9-11)
+      step("#op-r1a", null, 2);
+      pop("#op-for", 2);
+      flare("#op-flare1", 2);
+      step("#op-r1b", "#op-r1a", 5);
+      pop("#op-seven", 5);
+      tl.set(qa("#op-r1b .t"), { color: "#0b0b0b", textShadow: "none" }, F(9));
+      tl.set(qa("#op-r1b .t"), { color: "#fafafa", textShadow: "" }, F(12));
+      step("#op-r1c", "#op-r1b", 17);
+      pop("#op-years", 17);
 
-      // L01 b: "nobody" 1.32 (the tiles flash the photo in from frame 40), "had" 1.68, "won" 1.96, "more" 2.16,
-      // "in" 2.46; the haze at frames 75-78
-      small("#op-nobody", 40);
-      small("#op-had", 48);
-      small("#op-won", 57);
-      small("#op-more", 63);
-      small("#op-in", 70);
-      haze("#op-b2i", 75, [
-        [2, 0.85],
-        [5, 0.6],
-        [9, 0.38],
-        [14, 0.18],
-      ]);
+      // L01 b: "nobody" 1.32 (the photo flashes in on frame 40), "had" 1.68, "won" 1.96, "more" 2.16, "in" 2.46
+      step("#op-r2a", null, 40);
+      pop("#op-nobody", 40);
+      step("#op-r2b", "#op-r2a", 50);
+      pop("#op-had", 50);
+      step("#op-r2c", "#op-r2b", 59);
+      pop("#op-won", 59);
+      step("#op-r2d", "#op-r2c", 65);
+      pop("#op-more", 65);
+      step("#op-r2e", "#op-r2d", 74);
+      pop("#op-in", 74);
 
-      // L01 c: "Abu" 2.64 (the card's first frame), "than" 3.06; out on the cut at frame 103
-      ghost("#op-abu", 79);
-      small("#op-than", 90);
+      // L01 c: "Abu" 2.64, "Dhabi" 2.82, "than" 3.06
+      step("#op-r3a", null, 79);
+      pop("#op-abu", 79);
+      step("#op-r3b", "#op-r3a", 85);
+      pop("#op-dhabi", 85);
+      step("#op-r3c", null, 92);
+      pop("#op-than", 92);
 
-      // L01 d: "Lewis" 3.44 on the cut (frame 103): the name glows in over 4 frames, its bloom swelling then
-      // settling (the reel's "Nvidia"); the swoosh underline draws on "Hamilton" (3.76 s), frames 110-119
-      const nt = q("#op-name .t");
-      const nh = q("#op-name .halo");
+      // L01 d: "Lewis" 3.44 on the whip, "Hamilton" 3.76
+      pop("#op-lewis", 103);
+      pop("#op-hamilton", 113);
+
+      // L02 a: "Then" 4.87 (out on the next cut, 162); "Max" 5.50 slams in from large under the star;
+      // "Verstappen" 5.76 smears in from the left with an RGB split
+      step("#op-r5a", null, 146);
+      pop("#op-then", 146);
+      tl.set(q("#op-r5a"), { opacity: 0 }, F(162));
+      step("#op-r5b", null, 165);
+      const mx = q("#op-max");
+      const mt = mx.querySelector(".t");
+      const mg = mx.querySelector(".g");
+      tl.set(mx, { opacity: 1 }, F(165));
       [
-        [0.6, 4, 0.7],
-        [0.78, 2, 0.62],
-        [0.92, 1, 0.52],
-        [1, 0, 0.42],
-      ].forEach(([o, b, h], i) => {
-        tl.set(nt, { opacity: o, filter: `blur(${b}px)` }, F(103 + i));
-        tl.set(nh, { opacity: h }, F(103 + i));
+        [1.55, 10, 2.2, 0.95],
+        [1.18, 4, 1.5, 0.6],
+        [1.04, 1, 1.15, 0.35],
+        [1, 0, 1, 0.16],
+      ].forEach(([s, b, br, go], i) => {
+        tl.set(mt, { scale: s, filter: b ? `blur(${b}px) brightness(${br})` : "none" }, F(165 + i));
+        tl.set(mg, { opacity: go }, F(165 + i));
       });
-      tl.set(nt, { filter: "none" }, F(107));
-      tl.fromTo(
-        q("#op-swoosh"),
-        { clipPath: "inset(0% 100% 0% 0%)" },
-        { clipPath: "inset(0% 0% 0% 0%)", duration: 10 / 30, ease: "power3.out" },
-        F(110) + 0.5 / 30
-      );
-
-      // L02 a: "Then" 4.87 (bar on the cut at frame 145, out at the next cut, 162); "Max" 5.50: the name glows in
-      small("#op-then", 145);
-      tl.set(q("#op-then"), { opacity: 0 }, F(162));
-      const mt = q("#op-maxv .t");
-      const mh = q("#op-maxv .halo");
+      flare("#op-flare2", 165);
+      step("#op-r5c", null, 173);
+      const vr = q("#op-ver");
+      const vt = vr.querySelector(".t");
+      const ve = vr.querySelectorAll(".e");
+      tl.set(vr, { opacity: 1 }, F(173));
       [
-        [0.6, 4, 0.7],
-        [0.78, 2, 0.62],
-        [0.92, 1, 0.52],
-        [1, 0, 0.42],
-      ].forEach(([o, b, h], i) => {
-        tl.set(mt, { opacity: o, filter: `blur(${b}px)` }, F(165 + i));
-        tl.set(mh, { opacity: h }, F(165 + i));
+        [-46, "-9px 0 rgba(0,225,255,0.8), 9px 0 rgba(255,40,90,0.8)", [-150, -96, -48], [0.28, 0.42, 0.6]],
+        [-14, "-4px 0 rgba(0,225,255,0.55), 4px 0 rgba(255,40,90,0.55)", [-60, -38, -18], [0.14, 0.22, 0.32]],
+        [0, "", [0, 0, 0], [0, 0, 0]],
+      ].forEach(([x, ts, ex, eo], i) => {
+        tl.set(vt, { x: x, textShadow: ts }, F(173 + i));
+        ve.forEach((e, k) => tl.set(e, { x: ex[k], opacity: eo[k] }, F(173 + i)));
       });
-      tl.set(mt, { filter: "none" }, F(169));
+      tl.set(vr.querySelector(".g"), { opacity: 0.16 }, F(175));
 
       window.__timelines = window.__timelines || {};
       window.__timelines["open"] = tl;

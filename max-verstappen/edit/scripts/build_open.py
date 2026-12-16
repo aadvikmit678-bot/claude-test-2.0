@@ -8,12 +8,13 @@ an inset card on a blurred copy of itself, growing slowly; a two-frame white haz
 reveal into the full frame (the picture pixelated under the tiles, then sharp, the tile seams lingering); a haze back
 to the card; a hard cut to black and white with only the subject in colour; a whip with horizontal motion blur.
 Bloom, TV scanlines and grain over all of it.
-  a  the mix (the user's pick): "For seven years" is a fast montage in the card of the v5 cut's opening clips
-     (SHOT_LIST.md #1-3, #5: Hamilton on the 2019, 2014 and 2016 Abu Dhabi podiums) and his 2014 title car with
-     the Union Jack (B10), each cut opening on a white flash; on "nobody" the glow tiles flash in the user's group
-     photo in the Yas Marina paddock (paddock-color.png); "Abu Dhabi" is Yas Marina from the air at dusk (B08,
-     v5 #4) on the second card; then Hamilton in the Abu Dhabi paddock (B44), black and white with him in colour,
-     whipping in.
+  a  the mix, on the user's notes (no inset card, no hazes: fast flashes). "For seven years" is the opening second
+     of the Palmer Luckey reel https://www.instagram.com/reel/DZnY8TWSZer/ with our Hamilton clips instead of
+     photos, in black and white: out of white, the 2019 podium (v5 #1) as the background, rectangles of the 2014
+     and 2016 podiums and the 2014 title car punching in and swapping, glitch blocks, one negative, one blow-out,
+     then the 2016 close-up full frame. On "nobody" the user's group photo in the Yas Marina paddock flashes in;
+     "Abu Dhabi" is Yas Marina from the air at dusk (B08, v5 #4), flashed in, with one rectangle of the hotel by
+     day; then Hamilton in the Abu Dhabi paddock (B44), black and white with him in colour, whipping in.
   b  the user's photos only: the group photo on the card, the full frame and the second card; then the same photo
      in black and white with only Hamilton in colour (paddock-bw.png), framed closer on him, whipping in.
 L02 (both): "Then, Max Verstappen" on the v5 cut's own clips (#6-8: onboard at night, Max in the cockpit with the
@@ -80,17 +81,48 @@ STRIP_SRC = [
 ]
 CUT_K = 1.25            # the cut-out Max: scale, his face (x 955 in its source) on the centre line
 
-# version a, "For seven years": the v5 cut's opening clips (SHOT_LIST #1, #2, #3, #5) and the 2014 title car, a cut
-# about every half-beat, each cut opening on a white flash as in v5: (first frame, key, in-point s, crop centre x,
-# zoom, crop from the top)
-MONTAGE = [
-    (0, "b46", 403.80, 520, 1.0, False),    # 2019: Hamilton sprays the champagne, Max beside him
-    (9, "b43", 163.36, 860, 1.3, True),     # 2014: Hamilton on the podium (from the top: the results table is out)
-    (18, "b44", 214.20, 1180, 1.0, False),  # 2016: on the podium in the white cap
-    (26, "b44", 212.30, 900, 1.0, False),   # 2016: the podium close-up
-    (33, "b10", 24.20, 1060, 1.0, False),   # 2014: his title car with the Union Jack
+# version a's L01, on the user's notes: no inset card and no hazes, fast flashes instead. "For seven years" copies
+# the opening second of the Palmer Luckey reel https://www.instagram.com/reel/DZnY8TWSZer/ (measured frame by frame):
+# in black and white, the first picture comes up out of white, then holds as the background while a rectangle of
+# another picture punches in over it and swaps every 4-7 frames, with small glitch blocks (black, white, or a piece of
+# another picture) for a frame or two; one rectangle flips to a negative; one blows out white; then a hard cut to a
+# full-frame picture. Ours plays our Hamilton clips instead of photos.
+OPEN = (0, 40)          # "For seven years"
+NOBODY = (40, 79)       # "nobody had won more in": the user's group photo, flashed in
+ABU = (79, 103)         # "Abu Dhabi than": Yas Marina at dusk, full frame, one rectangle of the hotel by day
+OPEN_BG = ("b46", 403.80, 520, 0.5)     # 2019: Hamilton sprays the champagne (v5 #1), the background, at half
+                                        # speed (the shot dissolves away at 404.5 s)
+# rectangles: (first frame, last frame + 1, key, in-point, crop centre x, zoom, from the top, rect x0, y0, x1, y1)
+OPEN_INSETS = [
+    (5, 12, "b43", 163.36, 880, 1.3, True, 90, 120, 950, 1180),     # 2014 podium (v5 #2), a negative at 9-11
+    (12, 18, "b44", 214.20, 1180, 1.0, False, 60, 110, 900, 1190),  # 2016, the white cap (v5 #3)
+    (18, 25, "b10", 24.20, 1060, 1.0, False, 110, 150, 970, 1190),  # 2014, the title car with the Union Jack
+    (25, 33, "b44", 212.30, 900, 1.0, False, 80, 130, 960, 1180),   # 2016 close-up (v5 #5), blows out at 31-32
 ]
-CARD2_A = ("b08", 125.56, 600)          # version a, "Abu Dhabi": Yas Marina from the air at dusk (SHOT_LIST #4)
+OPEN_FULL = (33, "b44", 212.55, 900)    # then full frame: the 2016 close-up, carrying on
+OPEN_NEG = (9, 12)                      # the negative frames (the words turn black with it, in the HTML)
+# glitch blocks: frame -> [(x0, y0, x1, y1, fill)] with fill "k" black, "w" white, or "bg" / "in" / "next" for a piece
+# of the background, the rectangle's picture or the next shot
+GLITCH = {
+    4: [(0, 130, 360, 235, "k")],
+    5: [(900, 470, 1080, 640, "w"), (0, 1190, 420, 1270, "k")],
+    7: [(120, 990, 430, 1140, "w")],
+    8: [(130, 1000, 520, 1120, "next"), (640, 60, 1080, 150, "k")],
+    15: [(0, 1180, 470, 1260, "k")],
+    22: [(700, 110, 1080, 190, "w")],
+    28: [(40, 1150, 520, 1300, "next")],
+    32: [(0, 0, 1080, 150, "next")],
+    40: [(80, 160, 560, 330, "prev"), (620, 1220, 1080, 1360, "prev")],
+    41: [(0, 1300, 520, 1380, "k")],
+    58: [(560, 260, 1080, 360, "w")],
+    76: [(0, 120, 640, 260, "next")],
+    77: [(300, 1180, 1080, 1320, "next"), (0, 500, 260, 600, "k")],
+    100: [(0, 1250, 600, 1360, "next")],
+    101: [(520, 140, 1080, 240, "next"), (0, 700, 300, 800, "w")],
+}
+ABU_BG = ("b08", 125.56, 600)           # Yas Marina from the air at dusk (v5 #4)
+ABU_INSET = (86, 92, "b08", 4.0, 800, 1.0, False, 90, 150, 950, 1180)   # the hotel and the marina by day, on "Dhabi"
+
 # "Then, Max Verstappen" (both versions): (first frame, key, speed, crop centre x, how it comes in)
 L02_CLIPS = [
     (145, "v5_06", 0.53, 1050, "flash"),    # "Then,": onboard at night, slowed (9 source frames)
@@ -119,13 +151,14 @@ def read(path, t0, n):
     return fs[:n]
 
 
-def read_slow(path, n, speed):
-    """n frames of a clip from its start at 30 fps, slowed to `speed` with motion-compensated in-betweens."""
+def read_slow(path, n, speed, t0=0.0):
+    """n frames of a clip from t0 at 30 fps, slowed to `speed` with motion-compensated in-betweens."""
     w, h = probe(path)
     vf = f"fps={FPS}" if speed >= 0.999 else \
         f"setpts=PTS/{speed},minterpolate=fps={FPS}:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"
-    p = subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-an", "-vf", vf, "-frames:v", str(n), "-f", "rawvideo",
-                        "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
+    seek = ["-ss", f"{t0:.3f}"] if t0 > 0 else []
+    p = subprocess.run(["ffmpeg", "-v", "error"] + seek + ["-i", path, "-an", "-vf", vf, "-frames:v", str(n), "-f",
+                        "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True, check=True)
     fs = np.frombuffer(p.stdout, np.uint8).reshape(-1, h, w, 3)
     if len(fs) < n:
         fs = np.concatenate([fs, np.repeat(fs[-1:], n - len(fs), axis=0)])
@@ -171,6 +204,20 @@ def vcrop(img, cx, zoom=1.0, top=False):
     y0 = 0.0 if top else (h - ch) / 2
     M = np.float32([[W / cw, 0, -x0 * W / cw], [0, H / ch, -y0 * H / ch]])
     return cv2.warpAffine(img, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+
+
+def bw(img):
+    """The Palmer reel's black and white: neutral, a touch of contrast."""
+    l = lum(img)[..., None]
+    l = l + 0.16 * (l - 0.5) * (1 - np.abs(2 * l - 1))
+    return np.repeat(np.clip(l, 0, 1), 3, axis=2) * np.array([1.0, 1.0, 0.985], np.float32)
+
+
+def inset(base, pic, x0, y0, x1, y1):
+    """A rectangle of another picture over the frame (the Palmer reel's photo-in-photo)."""
+    out = base.copy()
+    out[y0:y1, x0:x1] = cv2.resize(pic, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA)
+    return out
 
 
 def flash(img, a):
@@ -343,18 +390,106 @@ class Scene1:
         # the user's group photo in the Yas Marina paddock: from the glow tiles on (a), and the card too (b)
         return [u8(grade_warm(pcover(still("paddock-color.png"), 600)))]
 
-    def load_montage(self):
+    def load_fv2(self):
+        return self.get("fv1")
+
+    # -- version a's L01 (the Palmer reel's opening, the photo flashed in, Yas Marina at dusk)
+    def rect_pic(self, key, t0, n, cx, z, top, x0, y0, x1, y1, look):
+        """n frames of a clip cut to a rectangle's shape (its height / zoom, centred on cx), in a look."""
         out = []
-        ends = [m[0] for m in MONTAGE[1:]] + [CARD1[1]]
-        for (f0, key, t0, cx, z, top), f1 in zip(MONTAGE, ends):
-            out += [u8(grade_warm(vcrop(f32(f), cx, z, top))) for f in read(self.src(key), t0, f1 - f0)]
+        aspect = (x1 - x0) / (y1 - y0)
+        for f in read(self.src(key), t0, n):
+            img = f32(f)
+            h, w = img.shape[:2]
+            ch = h / z
+            cw = ch * aspect
+            sx0 = int(round(min(max(cx - cw / 2, 0), w - cw)))
+            sy0 = 0 if top else int(round((h - ch) / 2))
+            crop = img[sy0:sy0 + int(round(ch)), sx0:sx0 + int(round(cw))]
+            out.append(u8(look(cv2.resize(crop, (x1 - x0, y1 - y0), interpolation=cv2.INTER_AREA))))
         return out
 
-    def load_fv2(self):
-        if self.v == "a":
-            key, t0, cx = CARD2_A
-            return [u8(grade_warm(vcover(f32(f), cx))) for f in read(self.src(key), t0, CARD2[1] - CARD2[0])]
-        return self.get("fv1")
+    def load_open_bg(self):
+        key, t0, cx, speed = OPEN_BG
+        return [u8(bw(vcover(f32(f), cx))) for f in read_slow(self.src(key), OPEN[1], speed, t0)]
+
+    def load_open_in(self):
+        return [self.rect_pic(key, t0, a1 - a0, cx, z, top, x0, y0, x1, y1, bw)
+                for a0, a1, key, t0, cx, z, top, x0, y0, x1, y1 in OPEN_INSETS]
+
+    def load_open_full(self):
+        f0, key, t0, cx = OPEN_FULL
+        return [u8(bw(vcover(f32(f), cx))) for f in read(self.src(key), t0, OPEN[1] - f0)]
+
+    def load_abu(self):
+        key, t0, cx = ABU_BG
+        return [u8(grade_warm(vcover(f32(f), cx))) for f in read(self.src(key), t0, ABU[1] - ABU[0])]
+
+    def load_abu_in(self):
+        a0, a1, key, t0, cx, z, top, x0, y0, x1, y1 = ABU_INSET
+        return self.rect_pic(key, t0, a1 - a0, cx, z, top, x0, y0, x1, y1, grade_warm)
+
+    def open_base(self, f):
+        if f >= OPEN_FULL[0]:
+            return f32(self.get("open_full")[f - OPEN_FULL[0]])
+        img = f32(self.get("open_bg")[f])
+        if f < 4:                               # the first picture comes up out of white
+            img = flash(img, (0.92, 0.7, 0.45, 0.2)[f])
+        for k, (a0, a1, key, t0, cx, z, top, x0, y0, x1, y1) in enumerate(OPEN_INSETS):
+            if a0 <= f < a1:
+                pic = f32(self.get("open_in")[k][f - a0])
+                if k == 0 and OPEN_NEG[0] <= f < OPEN_NEG[1]:
+                    pic = 1.0 - pic             # the negative
+                if k == len(OPEN_INSETS) - 1 and f >= a1 - 2:
+                    pic = flash(pic, (0.85, 0.5)[f - (a1 - 2)])   # blows out white before the cut
+                img = inset(img, pic, x0, y0, x1, y1)
+        return img
+
+    def a_base(self, f):
+        """Version a's picture at frame f, before the glitch blocks."""
+        if f < OPEN[1]:
+            return self.open_base(f)
+        if f < NOBODY[1]:
+            q = f - NOBODY[0]
+            img = scale_about(f32(self.get("fv1")[0]), 1.0 + 0.03 * q / (NOBODY[1] - NOBODY[0]))
+            if q < 3:
+                img = flash(img, (0.92, 0.6, 0.28)[q])                # flashed in, fast
+            img = {59: flash(img, 0.5), 60: flash(img, 0.18), 78: flash(img, 0.65)}.get(f, img)
+            return img
+        if f < ABU[1]:
+            q = f - ABU[0]
+            img = f32(self.get("abu")[q])
+            a0, a1, key, t0, cx, z, top, x0, y0, x1, y1 = ABU_INSET
+            if a0 <= f < a1:
+                img = inset(img, f32(self.get("abu_in")[f - a0]), x0, y0, x1, y1)
+            if q < 2:
+                img = flash(img, (0.7, 0.3)[q])
+            img = {92: flash(img, 0.45), 93: flash(img, 0.15)}.get(f, img)
+            return img
+        if f < HAM[1]:
+            return self.ham_frame(f - HAM[0])
+        return self.l02_frame(f)
+
+    CUTS_A = [5, 12, 18, 25, 33, 40, 79, 103, 145, 162, 179, 184]
+
+    def a_frame(self, f):
+        img = self.a_base(f)
+        for x0, y0, x1, y1, fill in GLITCH.get(f, []):
+            if fill == "k":
+                patch = 0.02
+            elif fill == "w":
+                patch = 0.95
+            else:
+                if fill == "bg":
+                    src = f32(self.get("open_bg")[min(f, OPEN[1] - 1)])
+                elif fill == "next":
+                    src = self.a_base(min(c for c in self.CUTS_A if c > f))
+                else:   # "prev": the last frame of the shot before
+                    src = self.a_base(max(c for c in self.CUTS_A if c <= f) - 1)
+                patch = src[y0:y1, x0:x1]
+            img = img.copy()
+            img[y0:y1, x0:x1] = patch
+        return img
 
     def load_l02(self):
         out = []
@@ -401,6 +536,8 @@ class Scene1:
         return whip(img, q)
 
     def frame(self, f):
+        if self.v == "a":
+            return self.a_frame(f)
         fv1 = self.get("fv1")
 
         def g1(i):
@@ -408,18 +545,10 @@ class Scene1:
 
         if f < CARD1[1]:
             u = (f - CARD1[0]) / (CARD1[1] - CARD1[0])
-            k = 0.745 + 0.045 * (1 - (1 - u) ** 1.6)
-            if self.v == "b":
-                return card(g1(f), k)
-            img = card(f32(self.get("montage")[f]), k)
-            for m in MONTAGE[1:]:              # each cut opens on a flash, as in v5
-                if 0 <= f - m[0] < 2:
-                    img = flash(img, (0.45, 0.14)[f - m[0]])
-            return img
+            return card(g1(f), 0.745 + 0.045 * (1 - (1 - u) ** 1.6))
         if f < HAZE1[1]:
             a, s, sp = ((0.30, 6, 3), (0.42, 12, 5))[f - HAZE1[0]]
-            last = f32(self.get("montage")[CARD1[1] - 1]) if self.v == "a" else g1(f)
-            return haze(card(last, 0.79), a, s, sp)
+            return haze(card(g1(f), 0.79), a, s, sp)
         if f < FULL[1]:
             q = f - TILES[0]
             img = g1(f)
