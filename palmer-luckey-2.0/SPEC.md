@@ -363,3 +363,106 @@ python3 -I tools/prep6.py && python3 -I tools/prep7.py && python3 -I tools/prep8
 python3 -I tools/audio.py && python3 -I tools/build.py
 npx hyperframes render --quality draft -o renders/draft.mp4 && python3 -I tools/sfx.py renders/draft.mp4
 ```
+
+## v17: "he's headed to the beach" in three versions; the jet at 0:21 out (78.21 s, 1877 frames)
+
+The user on v16: the beach frame (f120-157, 5.00-6.54 s) "is very very bad". Three versions of its picture,
+`BEACH_STYLE` (an environment variable read by `tools/scenes2.py` and `tools/sfx_events.py`): `squares` (default),
+`split`, `clip`. The user: "Don't change the typography in any 3. Typography should be original only": the line
+"he's headed to the beach" is v16's in all three (`beach_caption`: dark, word by word, baseline 420, x 650-1790).
+And on 0:21: "Remove this clip also and extend the previous clip only to cover this. Don't add any new clip": S7's
+jet under "military" (`s7_fly`, f505-509) is out; the static fire before it runs on over its 5 frames (12 frames from
+0.04 s, its shot unbroken through the 15 baked).
+
+### 1. squares: their reference Dc803cWhYln, 5.67-8.0 s (its frames 136-192, 24 fps)
+
+Measured: a 2x2 grid of four shots, abutting; white panels, then the pictures washed, then clean; the grid pushing in
+from its top-left corner (1.03-1.10); one smeared frame and the top-left square lands at 1.44 and keeps pushing
+(1.47-1.54); a three-frame whip pan to the top-right square, smeared along the move; a slow push there, held by that
+corner; a two-frame whip down to the bottom-right; a negative block (183); a two-frame pull back to the whole grid
+through a negative block (184-185); the grid held; a smeared glitch out (190-192). The square being read fills about
+75 % of the frame. Here in 38 frames, each square landing on its words:
+
+| k (f120+k) | scale, held by | smear (px) | |
+|---|---|---|---|
+| 0-3 | 1.0, 1.0, 1.02, 1.08 | 0-2 | top two white, then washed; bottom two white, washed; clean |
+| 4-5 | 1.30, 1.45 top-left | 14, 3 | the push; lands on "headed" (5.20 s) |
+| 6-8 | 1.47-1.505 | 0 | |
+| 9-11 | 1.515, 1.52, 1.52 top-right | 20, 64, 10 (x) | the whip; lands on "to" (5.44 s) |
+| 12-15 | 1.53-1.56 | 0 | |
+| 16-17 | 1.565, 1.57 bottom-right | 64, 10 (y) | the whip down; lands on "beach" (5.74 s) |
+| 18-26 | 1.58-1.63 | 0 | k26: a negative block down the beach (x 1530-1720) |
+| 27-28 | 1.28, 1.06 centre | 12, 4 | the pull back, through a negative block (x 820-1040) |
+| 29-35 | 1.05-1.03 | 0 | the whole grid |
+| 36-37 | 1.03 | 36, 90 (x) | the glitch out |
+
+Their words in the squares are not used (the line stays v16's). The squares (`tools/prep10.py`, 1536x864 each): Palmer
+walking up to his beach house with Emily Chang (The Circuit 368.75 s, cropped 175,200 1555x875), Palmer on his boat's
+deck against the sky (The Circuit 1620.3 s, cropped 0,0 1210x680), a Hawaiian shirt on a stage (The Circuit 366.2 s),
+the beach. The negative blocks are white in difference blend, set on the clip itself.
+
+The line is dark ink, so the two top squares, which it crosses, are chosen and framed for it to read. Measured on
+every frame of the camera's path, the contrast of the ink with the picture under each word (median at least 4.5:1,
+under a quarter of it darker than 3:1), with the first squares tried (the walk at 368.25 s full width, his floral
+shirt at BlueChip on a black factory) and with these:
+
+| | top-left hold | top-right hold | bottom-right hold | whole grid |
+|---|---|---|---|---|
+| first squares | 0/8 | 0/20 | 48/50 | 7/35 |
+| these | 8/8 | 20/20 | 48/50 | 35/35 |
+
+On the walk, "he's" falls on the street between the two of them and "headed" on the cars beside her, not on her navy
+sweater; on the deck, the words are on the sky, his face at the square's right edge.
+
+### 2. split: their reference Dg-fjk4o3X1, 4.16-5.24 s (its frames 104-131, 25 fps)
+
+Measured: a negative frame; the frame divided, one shot each side, a soft seam (105-110); a thin white line with a
+soft glow lands on the seam (111), bright 8 frames, dimming over 3; a strip opens at the seam and widens until it fills
+the frame (122-131). Here: v16's frame (the warm ground, the grain, Palmer walking, the flash into it), without the
+floating beach; on "to" a negative frame (f130), then the beach on the right half (f131, 960x1080), panning 240 px
+eased over 1.4 s; the line lands with "beach" (f136, 4 px, white, glow 5/16/38 px), dims over f151-153; the strip opens
+onto black over f154-157 (60, 240, 640, 1360 px), into the cards.
+
+### 3. clip
+
+The user's own clip, uploaded with v17 (`palmer-src/user_v17/beach_walk_hf.mp4`: Palmer walking a beach, a coconut in
+his hand; 1920x1080, 24 fps, 73 frames, one shot): full frame from its start, without its sound (`s2_user_beach.mp4`,
+its colour tags kept); v16's flash into it.
+
+### Sound
+
+The line's sounds stay v16's in all three (the camera flash into the part at 4.979 s, the tick on "beach"). Each
+version's moves get theirs: squares, a snap on the whip right (Quick Whoosh 115 cut to 0.15 s), a glitch on the
+negative block and one on the glitch out; split, a camera flash on the negative frame and the snap on the strip; clip,
+nothing added. They are kinds of their own (`bflick`, `bglitch`, `bflash`), one file each, and keep their level: a
+kind's files take turns in time order and a role's sounds are levelled to their median, so adding to flick, glitch or
+flash would have changed the sounds after them. The rest of the track is v16's: the effects stem of `clip` is v16's
+sample for sample; `squares` and `split` differ from it only between 5.0 and 7.0 s.
+
+Measured in the mix (peak in the ducked stem against the voice's level around it): the whip's snap +0.2 dB (where the
+captions' clicks sit, under "headed to"), the negative block's glitch +4.2 dB and the glitch out +2.4 dB (in the pause
+after "beach."), the negative frame's flash +8.7 dB (the film's camera flashes: median peak -13.2 dBFS, this one -11.1),
+the strip's snap -17.4 dBFS in the pause (the card flicks: median -17.7). Critique (Real SFX), all three versions: hook
+10, sync 9.6, hierarchy 10, headroom 10, loudness 10, balance 10, audibility 8.8, mono 10; speech 4.0 on v16's three
+moments only (the reviewer's glitch on DANGEROUS, the Facebook logo's click, the boom on the blast).
+
+Mastering: the voice and the effects are mixed onto each version's picture (lossless) and mastered by
+`tools/master.py`, which now measures its file and makes it again with the ceiling 0.2 dB lower while the true peak
+is over -1 dBTP (with the lossless mix, loudnorm's dynamic gain sent one click of `split` at 17.8 s to -0.4 dBTP).
+The three files: 1877 frames, 78.208 s, 24 fps; -14.2 LUFS and -1.4 dBTP (`squares`, `split`), -14.1 LUFS and
+-1.3 dBTP (`clip`).
+
+### Credits to carry if this is published
+
+The beach in the squares and the split: "Plage d'Isola Rossa - 2017 - vagues" by Benoît Prieur, Wikimedia Commons,
+CC0 (`palmer-src/stock/CREDITS.json`).
+
+### Rebuilding it
+
+```
+python3 -I tools/prep10.py
+BEACH_STYLE=squares python3 -I tools/build.py          # or split, clip
+npx hyperframes render --quality delivery --sdr -o renders/v17-squares-pre.mp4
+BEACH_STYLE=squares python3 -I tools/sfx.py renders/v17-squares-pre.mp4
+```
+Then the voice and `assets/audio/sfx.wav` onto the render's picture (amix, normalize=0) and `tools/master.py`.

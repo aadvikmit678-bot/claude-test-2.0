@@ -47,7 +47,6 @@ GRID_START = [0, 1, 2, 2, 3, 4, 5, 6, 7]     # a cell's white frame (then its ne
 FLASH_RECTS = [(0, (90, 355, 650, 250), 1.0), (1, (90, 355, 650, 250), 1.0), (2, (292, 118, 210, 176), 0.72),
                (3, (1260, 805, 660, 235), 1.0), (5, (1495, 0, 425, 255), 1.0), (6, (1495, 0, 425, 255), 1.0)]
 P_X, P_Y = 150, 105                          # Palmer (v14: TED, moving, prep7.walk): head at y 105, soles at 1035
-BEACH_BOX = (690, 585, 1130, 267)            # the floating beach, right of him, low
 
 
 def s2():
@@ -87,8 +86,113 @@ def s2():
         sc.text(f's2-w-{name}', lf + 1, b0 - lf - 1, name, x, base=prep7.GLOW_BASE, size=prep7.GLOW_SZ,
                 ls=prep7.GLOW_LS, z=21)
 
-    # ---- f120-157: the beach frame. A warm pale ground, a light grain; Palmer big on the left, the floating beach
-    # on the right; the words appended one by one at his chest's height, dark on the light ground
+    # ---- f120-157: "he's headed to the beach". v17, the user: the old beach frame "is very very bad"; three versions
+    # of the picture (tools/prep10.py has their clips): BEACH_STYLE=squares (default), split or clip. The user: "Don't
+    # change the typography in any 3. Typography should be original only": the line is v16's in all three
+    {'split': beach_split, 'clip': beach_clip}.get(BEACH_STYLE, beach_squares)(sc, b0)
+    return sc
+
+
+BEACH_STYLE = os.environ.get('BEACH_STYLE', 'squares')
+
+
+def beach_caption(sc, b0):
+    """the line as in v16, untouched: the words appended one by one, dark, at his chest's height"""
+    bstarts = [max(b0, sc.lw(i)) for i in (17, 18, 19, 20, 21)]          # he's headed to the beach
+    cap_line(sc, 's2-b', [17, 18, 19, 20, 21], sc.n, starts=bstarts, z=30, color='#141414', base=420,
+             span=(650, 1790), gaps=(60, 200))
+
+
+def beach_flash(sc, b0):
+    """the flash into the frame, as in v16: the first two frames tinted teal, light grey panels popping over it"""
+    sc.clip('s2-teal', b0, 2, '', z=25, style='background:#5fa7b6;mix-blend-mode:multiply',
+            attrs='data-layout-allow-occlusion')
+    for k, (lf, (x, y, w, h), op) in enumerate(FLASH_RECTS):
+        sc.clip(f's2-fr{k}', b0 + lf, 1, f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
+                                        f'opacity:{op};background:linear-gradient(90deg,#e3e3e1,#c9c9c6)"></div>', z=26)
+
+
+# ---- version 1, their reference Dc803cWhYln 5.67-8.0 s (frames 136-192 at 24 fps), measured frame by frame: a 2x2
+# grid of four shots, abutting, no gaps. The squares come in as white panels, then their pictures washed, then clean
+# (136-141); the whole grid pushing in from its top-left corner (1.03 .. 1.10, 142-144); one smeared frame (145) and
+# the top-left square lands at 1.44 (146); its word comes in (147) as it keeps pushing slowly (1.47 -> 1.54); a
+# three-frame whip pan to the top-right square, smeared along the move (156-158), its word on the landing; a slow push
+# there, anchored at that corner; a two-frame whip down to the bottom-right square (168-169), its word on the landing;
+# a negative block cut across its word (183); a two-frame pull back to the whole grid, every word in its square, a
+# negative block in the middle (184-185); a held grid (186-189); a smeared glitch out (190-192). The square being read
+# fills about 75 % of the frame, its neighbours at the edges. Here in 38 frames instead of 57, each square landing on
+# its words: the top-left (Palmer walking up to his beach house) on "headed" (5.20 s), the top-right (Palmer on his
+# boat's deck, the sky behind him) on "to" (5.44 s), the bottom-right (the beach) on "beach" (5.74 s); the bottom-left
+# (a Hawaiian shirt on a stage) is seen in the grid. Their words in the squares are not used: the line stays v16's
+# (the user), and the top squares, which it crosses, are framed for it to read (tools/prep10.py).
+SQ_BOX = {'tl': (0, 0), 'tr': (960, 0), 'bl': (0, 540), 'br': (960, 540)}
+SQ_IN = {'tl': 1, 'tr': 1, 'bl': 2, 'br': 2}            # the frame each picture comes in (its white panel the frame
+                                                         # before, the picture washed on its first frame)
+# the camera per frame: (scale, the square it holds by its outer corner, or 'c' the centre, or an explicit (x, y) for
+# the frames in flight; the smear in screen px, x and y)
+SQ_CAM = [(1.0, 'tl', (0, 0)), (1.0, 'tl', (0, 0)), (1.02, 'tl', (0, 0)), (1.08, 'tl', (2, 2)),        # k0-3 build
+          (1.30, 'tl', (14, 14)), (1.45, 'tl', (3, 3)),                                                # k4-5 push in
+          (1.47, 'tl', (0, 0)), (1.49, 'tl', (0, 0)), (1.505, 'tl', (0, 0)),                           # k6-8 hold
+          (1.515, (-170, 0), (20, 0)), (1.52, (-640, 0), (64, 0)), (1.52, 'tr', (10, 0)),              # k9-11 whip
+          (1.53, 'tr', (0, 0)), (1.54, 'tr', (0, 0)), (1.55, 'tr', (0, 0)), (1.56, 'tr', (0, 0)),     # k12-15 hold
+          (1.565, (-1084.8, -420), (0, 64)), (1.57, 'br', (0, 10)),                                    # k16-17 whip
+          (1.58, 'br', (0, 0)), (1.59, 'br', (0, 0)), (1.60, 'br', (0, 0)), (1.605, 'br', (0, 0)),    # k18-25 hold
+          (1.61, 'br', (0, 0)), (1.615, 'br', (0, 0)), (1.62, 'br', (0, 0)), (1.625, 'br', (0, 0)),
+          (1.63, 'br', (0, 0)),                                                                        # k26 block
+          (1.28, (-512, -286), (12, 12)), (1.06, 'c', (4, 4)),                                         # k27-28 pull
+          (1.05, 'c', (0, 0)), (1.045, 'c', (0, 0)), (1.04, 'c', (0, 0)), (1.035, 'c', (0, 0)),       # k29-35 grid
+          (1.03, 'c', (0, 0)), (1.03, 'c', (0, 0)), (1.03, 'c', (0, 0)),
+          (1.03, 'c', (36, 0)), (1.03, 'c', (90, 0))]                                                  # k36-37 out
+# the negative blocks (screen px, under the line): one cut down through the beach under "beach" (their 183, over
+# their word), then one in the middle of the pull back (184-185)
+SQ_NEG = [(26, (1530, 110, 190, 790)), (27, (820, 440, 220, 520)), (28, (820, 440, 220, 520))]
+
+
+def sq_xy(s, at):
+    """the camera's translation for scale s, holding square `at`'s outer corner (or the centre) where it is"""
+    if isinstance(at, tuple):
+        return at
+    cx, cy = {'tl': (0, 0), 'tr': (W, 0), 'bl': (0, H), 'br': (W, H), 'c': (W / 2, H / 2)}[at]
+    return cx * (1 - s), cy * (1 - s)
+
+
+def beach_squares(sc, b0):
+    n = sc.n - b0
+    assert len(SQ_CAM) == n, (len(SQ_CAM), n)
+    sc.solid('s2-sq-black', b0, n, '#050506', z=8)
+    smear_filter(sc, 's2sq-mb')
+    sc.camera('s2-sq', z=9, origin='0px 0px', style='filter:url(#s2sq-mb)')
+    for name, (x, y) in SQ_BOX.items():
+        k = SQ_IN[name]
+        sc.video(f's2-sq-{name}', f'assets/clips/s2_sq_{name}.mp4', b0 + k, n - k, z=1, cam='s2-sq',
+                 box=(x, y, 960, 540))
+        sc.clip(f's2-sq-{name}-w', b0 + k - 1, 1, f'<div style="position:absolute;left:{x}px;top:{y}px;width:960px;'
+                f'height:540px;background:linear-gradient(90deg,#f1f1ef,#d8d8d5)"></div>', z=3, cam='s2-sq')
+        sc.clip(f's2-sq-{name}-wash', b0 + k, 1, f'<div style="position:absolute;left:{x}px;top:{y}px;width:960px;'
+                f'height:540px;background:rgba(236,236,234,.5)"></div>', z=3, cam='s2-sq')
+    beach_caption(sc, b0)
+    # a white block in difference blend inverts what is under it (the blend on the clip itself: its own stacking
+    # context would leave nothing under a blend inside it)
+    for k, (x, y, w, h) in SQ_NEG:
+        sc.clip(f's2-sq-neg{k}', b0 + k, 1, f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;'
+                f'height:{h}px;background:#fff"></div>', style='mix-blend-mode:difference', z=12,
+                attrs='data-layout-allow-occlusion')
+    for k, (s_, at, (bx, by)) in enumerate(SQ_CAM):
+        x, y = sq_xy(s_, at)
+        sc.set('#s2-sq', b0 + k, {'x': round(x, 1), 'y': round(y, 1), 'scale': s_})
+        sc.set('#s2sq-mb-g', b0 + k, {'attr': {'stdDeviation': f'{bx / s_:.1f} {by / s_:.1f}'}})
+
+
+# ---- version 2, their reference Dg-fjk4o3X1 4.16-5.24 s (frames 104-131 at 25 fps), measured: a negative frame; the
+# frame divided, one shot on each half, a soft seam (105-110); a thin bright white line with a soft glow lands on the
+# seam (111), bright for 8 frames, dimming over 3 (119-121); then a strip opens at the seam and widens until it fills
+# the frame (122-131). Here, the user's brief: his cut-out on the plain ground first ("he's headed"); the negative and
+# the division on "to"; the beach panning smoothly on the right half ("to the beach"); the line on "beach"; the
+# floating beach image is gone.
+SPLIT, LINE = 11, 16             # f131 (5.458 s), just after "to" (5.44 s); the line on "beach." (its caption, f136)
+
+
+def beach_split(sc, b0):
     n = sc.n - b0
     sc.clip('s2-ground', b0, n, '', z=10, style='background:radial-gradient(ellipse 75% 80% at 50% 48%,'
                                                  '#d7d2cb 0%,#cfcac2 55%,#c2bcb4 100%)')
@@ -98,19 +202,32 @@ def s2():
     sc.clip('s2-shadow', b0, n, f'<div style="position:absolute;left:{P_X + 202 - 250}px;top:{P_Y + 930 - 30}px;'
                                 f'width:500px;height:60px;border-radius:50%;background:radial-gradient(closest-side,'
                                 f'rgba(40,34,28,0.34),rgba(40,34,28,0.14) 60%,rgba(40,34,28,0))"></div>', z=12)
-    sc.video('s2-palmer', 'assets/clips/s2_palmer_walk.webm', b0, n, z=13, box=prep7.WALK_BOX)   # v14: he moves
-    bx, by, bw, bh = BEACH_BOX
-    sc.img('s2-beach', 'assets/img/s2_beach_float.png', b0, n, x=bx, y=by, w=bw, h=bh, z=13)
-    bstarts = [max(b0, sc.lw(i)) for i in (17, 18, 19, 20, 21)]          # he's headed to the beach
-    cap_line(sc, 's2-b', [17, 18, 19, 20, 21], sc.n, starts=bstarts, z=30, color='#141414', base=420,
-             span=(650, 1790), gaps=(60, 200))
-    # the flash: the first two frames tinted teal, light grey panels popping over it
-    sc.clip('s2-teal', b0, 2, '', z=25, style='background:#5fa7b6;mix-blend-mode:multiply',
-            attrs='data-layout-allow-occlusion')
-    for k, (lf, (x, y, w, h), op) in enumerate(FLASH_RECTS):
-        sc.clip(f's2-fr{k}', b0 + lf, 1, f'<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{h}px;'
-                                        f'opacity:{op};background:linear-gradient(90deg,#e3e3e1,#c9c9c6)"></div>', z=26)
-    return sc
+    sc.video('s2-palmer', 'assets/clips/s2_palmer_walk.webm', b0, n, z=13, box=prep7.WALK_BOX)
+    beach_caption(sc, b0)
+    beach_flash(sc, b0)
+    # the division: a negative frame, then the beach on the right half, panning (tools/prep10.py: an eased 240 px)
+    a, ln = b0 + SPLIT, b0 + LINE
+    sc.flash_negative('s2-split-neg', a - 1, 1)
+    sc.video('s2-beachpan', 'assets/clips/s2_beach_pan.mp4', a, sc.n - a, z=15, box=(960, 0, 960, 1080))
+    line = ('<div class="s2-line" style="position:absolute;left:958px;top:0;width:4px;height:1080px;background:#fff;'
+            'box-shadow:0 0 5px rgba(255,255,255,.95),0 0 16px rgba(255,255,255,.55),0 0 38px rgba(255,255,255,.25)">'
+            '</div>')
+    end = sc.n - 4                                                       # the strip opens on the last 4 frames
+    sc.clip('s2-split-line', ln, end - ln, line, z=24)
+    sc.steps('.s2-line', end - 3, [{'opacity': v} for v in (0.55, 0.3, 0.12)])
+    # the strip opening at the seam onto black, into the cards (their 122-131)
+    for k, wd in enumerate((60, 240, 640, 1360)):
+        sc.clip(f's2-split-open{k}', end + k, 1, f'<div style="position:absolute;left:{960 - wd / 2:.0f}px;top:0;'
+                f'width:{wd}px;height:1080px;background:#050506"></div>', z=40, attrs='data-layout-allow-occlusion')
+
+
+# ---- version 3, the user's own clip (uploaded with v17): Palmer walking a beach, a coconut in his hand. "Make a third
+# version by just using this clip": the clip, full frame, from its start, without its sound; the line and the flash
+# into it as in v16.
+def beach_clip(sc, b0):
+    sc.video('s2-userbeach', 'assets/clips/s2_user_beach.mp4', b0, sc.n - b0, z=10)
+    beach_caption(sc, b0)
+    beach_flash(sc, b0)
 
 
 # ===================================================================== S3 outfit (film f158-227)
@@ -642,8 +759,10 @@ def s7():
     sc.img('s7-dn1', 'assets/img/s7_dneg_a.png', 27, 2, z=10)
     sc.img('s7-dn2', 'assets/img/s7_dneg_b.png', 29, 2, z=10)
     # the military, a cut every 5-7 frames, the line on the caption baseline; one negative frame
+    # v17, the user: the jet under "military" (s7_fly, 62-66) is gone; the static fire before it runs on over it (its
+    # shot has no cut through its 15 frames: 0.04 s + 12 frames ends at 0.54 s)
     clips = [('s7_apache', 31, 7, 0.04), ('s7_f16', 38, 6, 0.04), ('s7_ch53', 44, 6, 0.04), ('s7_tank', 50, 5, 0.04),
-             ('s7_static', 55, 7, 0.04), ('s7_fly', 62, 5, 0.45)]
+             ('s7_static', 55, 12, 0.04)]
     for k, (c, a, n, m) in enumerate(clips):
         sc.video(f's7-m{k}', f'assets/clips/{c}.mp4', a, n, media_start=m)
     sc.flash_negative('s7-neg1', 55, 1)

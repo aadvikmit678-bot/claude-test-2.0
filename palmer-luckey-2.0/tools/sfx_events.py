@@ -26,6 +26,7 @@ elsewhere), the flash frames measured (a frame much brighter than both neighbour
     python3 -I tools/sfx_events.py > OUT.json
 """
 import json
+import os
 import sys
 
 EV = []
@@ -81,6 +82,16 @@ ev(4.938, 'shutter', 0.4, 'the last cell')
 ev(4.979, 'flash', 0.7, 'the rectangle flash into the beach')
 # ---- he's headed to the beach
 ev(5.646, 'tick', 0.5, '"beach"', pan=0.3)
+# v17: the picture behind the line in three versions (tools/scenes2.py BEACH_STYLE). The line and its sounds stay
+# v16's in all three (the flash into it: the white panels in the squares); the moves of each version get theirs
+BEACH_STYLE = os.environ.get('BEACH_STYLE', 'squares')
+if BEACH_STYLE == 'squares':
+    ev(5.354, 'bflick', 0.45, 'the whip pan to the top-right square (f129)')
+    ev(6.062, 'bglitch', 0.4, 'the negative block down the beach (f146)')
+    ev(6.479, 'bglitch', 0.4, 'the smeared glitch out (f156)')
+elif BEACH_STYLE == 'split':
+    ev(5.396, 'bflash', 0.6, 'the negative frame: the frame divides (f130)')
+    ev(6.396, 'bflick', 0.45, 'the strip opens at the seam (f154)')
 # ---- Flip-flops, shorts, Hawaiian shirt: the cards
 ev(6.688, 'flick', 0.55, 'card 1 rises')
 ev(6.771, 'thump', 0.4, '"Flip-flops" lands')

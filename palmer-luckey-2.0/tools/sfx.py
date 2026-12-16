@@ -60,7 +60,14 @@ MAP = {
     'thump': {'ids': [1320, 1314, 1285, 392, 1297, 1307, 1330, 1318], 'role': 'hit'},
     'riser': {'ids': [977, 972, 1336, 964, 393, 987], 'role': 'riser'},
     'drop': {'ids': [1335, 1338, 60, 496, 501], 'role': 'sub_drop'},
+    # v17, the moves of each version of "he's headed to the beach" (BEACH_STYLE): kinds of their own, one file each,
+    # so every later flick, glitch and flash keeps its file (the ids of a kind take turns in time order) and, with
+    # keep_level, its level (a role's sounds are levelled to their median): the rest of the track stays v16's
+    'bflick': {'ids': [851], 'role': 'pop', 'max_dur': 0.16},          # a whip pan, the strip opening: the snap
+    'bglitch': {'ids': [305, 309], 'role': 'glitch', 'max_dur': 0.35},  # the negative block, the glitch out
+    'bflash': {'ids': [12], 'role': 'camera', 'max_dur': 0.6},          # the negative frame: the frame divides
 }
+BEACH_KINDS = ('bflick', 'bglitch', 'bflash')
 KEYBOARD = '246,239,244,262'                 # the v1 keyboard of the pack's Botanica typing folder: its single strokes
 # each riser lands its climax on its moment (moment -> (file, extras)): the build's length fits the moment. The blast
 # (the reviewer: "better riser"): Riser 13 at twice its speed (3.65 s), its build from "Palmer takes his flip-flops"
@@ -91,7 +98,7 @@ LOW_DB = {(0.042, 'hit'): -9, (0.875, 'hit'): -9, (19.062, 'hit'): -4, (19.438, 
           (29.583, 'hit'): -8, (37.083, 'drop'): -7, (41.333, 'hit'): -1, (46.75, 'boom'): -4, (60.604, 'drop'): -9,
           (77.771, 'hit'): -5}
 THUMP_HP = 180                    # the thumps knock without a sub (the check measures 30-140 Hz)
-START = ('click', 'tick', 'ticks', 'flick', 'key', 'type')   # these land with their first sound
+START = ('click', 'tick', 'ticks', 'flick', 'key', 'type', 'bflick')   # these land with their first sound
 
 
 def run(cmd):
@@ -146,8 +153,10 @@ def build(render):
             x['anchor'] = 'start'                      # lands with its first sound
         g = TRIM_DB + next((d for (t, k), d in SPEECH_DB.items() if abs(t - x['t']) < 0.02 and k == kind), 0.0)
         g += next((d for (t, k), d in LOW_DB.items() if abs(t - x['t']) < 0.02 and k == kind), 0.0)
-        if kind in ('flash', 'shutter'):
+        if kind in ('flash', 'shutter', 'bflash'):
             x['mono'] = True                           # a camera is one point (a flash at 38.75 lost 7 dB in mono)
+        if kind in BEACH_KINDS:
+            x['keep_level'] = True
         x['gain_db'] = round(x.get('gain_db', 0.0) + g, 2)
     if evs:
         raise SystemExit(f'events whose extras found no cue: {[(e["t"], e["type"]) for e in evs]}')
