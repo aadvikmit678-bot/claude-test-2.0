@@ -1,0 +1,73 @@
+{
+ "id": "wiggle",
+ "title": "Wiggle",
+ "kind": "moment",
+ "category": "texture",
+ "format": "any",
+ "fps": 30,
+ "what": "A setting, not a look: a very small, slow shake on the whole frame, so a still frame never sits dead. After Effects wiggle(3,12).",
+ "how": "wiggle.js has wiggleLayer(tl, sel, ranges, f0, dur). The path is a smooth seeded curve (Catmull-Rom through 3 knots a second), a pure function of film time, so every render is identical. Wrap the scene in a full-frame layer scaled 1.03 and give it the still ranges.",
+ "next": [
+  "Only where a still frame would otherwise sit dead, and only when you ask for it. You tried it on the Ashton edit and then had it taken out everywhere.",
+  "Prefer more pictures or real camera moves over a wiggle.",
+  "Turn the renderer's motion blur off on the wrapper, or slow type loses glyphs.",
+  "Put the scene's background inside the wrapper, or difference-blend type goes wrong."
+ ],
+ "source": {
+  "edit": "Ashton Kutcher",
+  "version": "v3-v4",
+  "where": "tried on the still frames, removed in v5"
+ },
+ "refs": [
+  {
+   "reel": "Wiggle tutorial (After Effects)",
+   "url": "https://www.instagram.com/reel/DcbRA_hhCVE/",
+   "refId": "ig-DcbRA-hhCVE",
+   "fps": 30,
+   "what": "Adjustment layer, Effect > Distort > Transform, Position, wiggle(3,12).",
+   "in": 12.6,
+   "out": 31.0
+  }
+ ],
+ "beats": [],
+ "numbers": [
+  {
+   "k": "Moves",
+   "v": "3 a second"
+  },
+  {
+   "k": "Distance",
+   "v": "12 px at most on each axis, at 1080 px height"
+  },
+  {
+   "k": "Layer scale",
+   "v": "1.03, so no edge shows"
+  },
+  {
+   "k": "amp",
+   "v": "12 by default; 8 for a quieter float, 16 for handheld"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "a setting on how we can make edits look good, that very minimal movement shake",
+   "did": "Saved as a setting with its numbers."
+  },
+  {
+   "said": "don't use the wiggle effect everywhere",
+   "did": "Removed from the Ashton edit; used only on request."
+  }
+ ],
+ "inputs": [
+  "The still parts of each scene, in frames",
+  "amp, freq and seed if the default path does not suit"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/presets/wiggle/PRESET.md",
+  ".claude/skills/edit-presets/presets/wiggle/recipe.py",
+  ".claude/skills/edit-presets/presets/wiggle/frames.jpg",
+  ".claude/skills/edit-presets/presets/wiggle/wiggle.js"
+ ],
+ "status": "ready",
+ "say": "apply preset wiggle"
+}

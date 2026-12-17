@@ -1,0 +1,91 @@
+{
+ "id": "look-max-flash",
+ "title": "Bold Helvetica flash",
+ "kind": "look",
+ "category": "look",
+ "format": "9:16",
+ "fps": 30,
+ "what": "The Max Verstappen opening: vertical, bold Helvetica captions with italic serif accents on one line, fast flashes instead of fades, black and white with the subject in colour, and the music from the first frame.",
+ "how": "Typography: TeX Gyre Heros Bold 120 px with Instrument Serif Italic accents, every caption on one baseline at y 989, each word on a two-frame flash; names cut straight in.\n\nMotion: flashes, whips and hard cuts, no fades; every cut on the music's eighth-note grid. The opening is the rectangle opening; the group photo is the cut-out with paper border; the name is the three strips.\n\nTexture: fine scanlines every 3rd row at -14 %, grain, a soft bloom on highlights, a warm grade on the colour shots. No vignette.\n\nSound: the voiceover levelled to -17 LUFS; your music at volume 0.5, about 10 LU under the voice, starting on the first frame at the track's first hit.",
+ "next": [
+  "Music from the very first frame.",
+  "Every caption on one line; names hard cut.",
+  "Few glitch squares.",
+  "Check captions against the Reels safe zone.",
+  "No vignette."
+ ],
+ "source": {
+  "edit": "Max Verstappen opening",
+  "version": "v7",
+  "where": "0-7.23 s, lines 1 and 2"
+ },
+ "refs": [
+  {
+   "reel": "Palmer Luckey reel (vertical)",
+   "url": "https://www.instagram.com/reel/DZnY8TWSZer/",
+   "refId": "ig-DZnY8TWSZer",
+   "fps": 30,
+   "what": "The opening second and the bold type."
+  },
+  {
+   "reel": "Chalamet reel",
+   "url": "https://www.instagram.com/reel/DUn7EXmiHAH/",
+   "refId": "ig-DUn7EXmiHAH",
+   "fps": 30,
+   "what": "The italic serif accents and the flash."
+  },
+  {
+   "reel": "Max Verstappen reel",
+   "url": "https://www.instagram.com/reel/DPbJ6ANjaDW/",
+   "refId": "ig-DPbJ6ANjaDW",
+   "fps": 30,
+   "what": "The strips behind him.",
+   "in": 0.3,
+   "out": 3.9
+  },
+  {
+   "reel": "XLIDES reel",
+   "url": "https://www.instagram.com/reel/DgaMJS5TfRB/",
+   "refId": "ig-DgaMJS5TfRB",
+   "fps": 18,
+   "what": "The cut-out with the paper border.",
+   "in": 0.0,
+   "out": 2.33
+  }
+ ],
+ "beats": [],
+ "numbers": [
+  {
+   "k": "Frame",
+   "v": "1080 x 1920, 30 fps"
+  },
+  {
+   "k": "Loudness",
+   "v": "-13.9 LUFS, peak -1.1 dBFS"
+  },
+  {
+   "k": "Music",
+   "v": "105.5 BPM; cuts on its eighth-note grid"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "First of all, I need the background music to start from the very beginning.",
+   "did": "The track starts 0.68 s in, so its first hit lands on frame 0."
+  }
+ ],
+ "inputs": [
+  "The voiceover and the music",
+  "Clips of the subject; one photo you supply for the cut-out"
+ ],
+ "files": [
+  "max-verstappen/edit/scripts/build_open.py",
+  "max-verstappen/edit/compositions/open.html",
+  "max-verstappen/edit/notes/OPENING.md"
+ ],
+ "status": "ready",
+ "say": "apply preset look-max-flash",
+ "demo": {
+  "from": "max-verstappen/edit/renders/max-open-v7.mp4"
+ }
+}

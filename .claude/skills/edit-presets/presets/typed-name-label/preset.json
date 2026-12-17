@@ -1,0 +1,65 @@
+{
+ "id": "typed-name-label",
+ "title": "Typed name label",
+ "kind": "moment",
+ "category": "motion-graphic",
+ "format": "16:9",
+ "fps": 30,
+ "what": "A person's name and role type in on pale boxes beside them, after a one- or two-frame white-silhouette flash of the person.",
+ "how": "The label is baked with the footage by scripts/build_l11_l29.py: black tight grotesk on white boxes, about two letters a frame and then one. It rides with the picture when the picture moves, and it inverts in a negative frame.",
+ "next": [
+  "No punctuation in the label: \"CEO of Facebook\", not \"CEO, Facebook\".",
+  "A short caption can share the label's line on the right, following its height.",
+  "Keep the captions clear of the label while it is up."
+ ],
+ "source": {
+  "edit": "Palmer Luckey",
+  "version": "v3",
+  "where": "Mark Zuckerberg, Palmer Luckey and Peter Thiel"
+ },
+ "refs": [
+  {
+   "reel": "XLIDES reel",
+   "url": "https://www.instagram.com/reel/DgaMJS5TfRB/",
+   "refId": "ig-DgaMJS5TfRB",
+   "fps": 18,
+   "what": "A white name label types in at the left of the subject: the name in black on a white box, the role smaller on a second box; complete by f6.",
+   "in": 0.0,
+   "out": 2.33
+  }
+ ],
+ "beats": [
+  {
+   "at": "0-1 f",
+   "what": "A white-silhouette flash of the person"
+  },
+  {
+   "at": "1-6 f",
+   "what": "The name types in on its box, then the role on a second box"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Typing",
+   "v": "about two letters a frame, then one; complete in about 6 frames at 18 fps"
+  }
+ ],
+ "lessons": [],
+ "inputs": [
+  "The name and the role",
+  "The person's cut-out matte, for the flash"
+ ],
+ "files": [
+  "palmer-luckey/edit/scripts/build_l11_l29.py",
+  "palmer-luckey/edit/notes/L11-L29.md"
+ ],
+ "status": "ready",
+ "say": "apply preset typed-name-label",
+ "demo": {
+  "from": "palmer-luckey/edit/renders/l11-l29-v3.mp4",
+  "trim": [
+   12.3,
+   14.3
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 ---
 name: edit-presets
-description: The user's saved edit presets, named animations from their BlackRock edit, each with its Instagram reference reel and timestamps, reference frames next to ours, the exact numbers and the working code. Use when the user says "apply preset <name>", "use the <name> preset", runs /edit-presets, names one of powerful-man-rise, name-mosaic, built-red-word, founder-squares, counter-roll, crisis-date-grid, money-handoff, wiggle (the minimal wiggle(3,12) shake setting), or asks which presets exist.
+description: The user's saved edit presets, named moments and whole-video looks taken from their finished edits (BlackRock, Palmer Luckey, Max Verstappen, Buffett and others), each with its reference reel and timestamps, how it was built, the exact numbers, the user's own corrections and, where there is one, the working code. Use when the user says "apply preset <name>", "use the <name> preset", runs /edit-presets, names one (powerful-man-rise, name-mosaic, built-red-word, founder-squares, counter-roll, crisis-date-grid, money-handoff, wiggle, cutout-paper-border, rectangle-open, flash-captions-one-line, three-strips, pixel-reveal-card, bloom-captions, slide-in-key-word, typed-name-label, dangerous-hero-word, dressed-photo-grid, pal-word-rise, or a look-* name), or asks which presets exist. The Cut room board shows the same presets with their demo clips; see the cut-room skill.
 ---
 
 # Edit presets
@@ -10,11 +10,14 @@ Seven animations from the BlackRock edit (`blackrock-open/`, render v17), and on
 - `/edit-presets` lists them.
 - `/edit-presets <name>`, or "apply preset <name>", applies one.
 
-Each preset has a folder under `presets/` with three files:
+Each preset has a folder under `presets/`:
 
 - `PRESET.md`: what the animation does frame by frame, the reference reel and its timestamps, the numbers, the user's notes that shaped it, and the inputs a new edit swaps.
-- `frames.jpg`: the reference reel's frames on top (gold labels) and ours below (blue labels), every frame labelled with its time. The user approved these sheets.
-- `recipe.py`: runs the preset's steps with the code in `lib/`.
+- `preset.json`: the same as data, for the Cut room board's card: `what`, `how`, `next` (what to do differently next time), `refs`, `beats`, `numbers`, `lessons` (the user's words, quoted), `inputs`, `files`.
+- `frames.jpg` (the eight below): the reference reel's frames on top (gold labels) and ours below (blue labels), every frame labelled with its time. The user approved these sheets.
+- `recipe.py` (the eight below): runs the preset's steps with the code in `lib/`. The newer presets name their code in `files` instead; it lives in the edit they came from.
+
+The board is where the user reads, edits and deletes presets. If a preset's notes on the board differ from the folder, the board is right. If a preset is gone from the board, the user deleted it: leave it off, and use it only if they name it.
 
 ## The presets
 
@@ -30,6 +33,38 @@ Each preset has a folder under `presets/` with three files:
 | [`wiggle`](presets/wiggle/PRESET.md) | A setting, not an animation: the minimal shake (After Effects `wiggle(3,12)`), on still frames only. Ashton 16:9 edit | Tutorial reel https://www.instagram.com/reel/DcbRA_hhCVE/ 12.6–31 s |
 
 With no preset named, show this table and the `frames.jpg` of any preset the user asks about.
+
+## More moments, from the later edits
+
+| Preset | What it is | From | Reference |
+|---|---|---|---|
+| [`cutout-paper-border`](presets/cutout-paper-border/PRESET.md) | Tight cut, pull-back with white flashes, a paper border drawing on, punch-in and slide | Max Verstappen v7 (Hamilton) and Palmer Luckey v3 (Zuckerberg) | XLIDES reel https://www.instagram.com/reel/DgaMJS5TfRB/ 0-2.33 s |
+| [`rectangle-open`](presets/rectangle-open/PRESET.md) | Rectangles of clips swapping over a full-frame shot, out of white, with a few glitch squares | Max Verstappen v7 | https://www.instagram.com/reel/DZnY8TWSZer/ 0-1.27 s |
+| [`flash-captions-one-line`](presets/flash-captions-one-line/PRESET.md) | Bold Helvetica with italic serif accents on one baseline, two-frame flash, names hard cut | Max Verstappen v7 | DZnY8TWSZer and https://www.instagram.com/reel/DUn7EXmiHAH/ |
+| [`three-strips`](presets/three-strips/PRESET.md) | A cut-out at the centre and three broad strips arriving behind it | Max Verstappen v7 | https://www.instagram.com/reel/DPbJ6ANjaDW/ 0.3-3.9 s |
+| [`pixel-reveal-card`](presets/pixel-reveal-card/PRESET.md) | A card revealing in mosaic blocks, one camera move, an exposure burn out | Palmer Luckey L05 | https://www.instagram.com/reel/DeRssdegQgm/ 0-3.5 s |
+| [`bloom-captions`](presets/bloom-captions/PRESET.md) | Grey glow captions that arrive on one bloom frame | Palmer Luckey L11-L29 | https://www.instagram.com/reel/DgGB0i9znBM/ |
+| [`slide-in-key-word`](presets/slide-in-key-word/PRESET.md) | A big word entering as a streak and sliding 400 px | Palmer Luckey L11-L29 | https://www.instagram.com/reel/DgieC1bTTP_/ |
+| [`typed-name-label`](presets/typed-name-label/PRESET.md) | A name and role typing in on pale boxes after a white-silhouette flash | Palmer Luckey L11-L29 | DgaMJS5TfRB 0-2.33 s |
+| [`dangerous-hero-word`](presets/dangerous-hero-word/PRESET.md) | The hook: pixel mosaic, stacked pixel words, the hero word stretched behind a cut-out | Palmer Luckey v18 | https://www.instagram.com/reel/DgrNN8aPHGM/ 0-3.38 s |
+| [`dressed-photo-grid`](presets/dressed-photo-grid/PRESET.md) | A 3 x 3 grid pulling back while its cells fill, two words blooming in the middle | Palmer Luckey v18 | DgGB0i9znBM 0-1.2 s |
+| [`pal-word-rise`](presets/pal-word-rise/PRESET.md) | Bold lowercase words rising into place on their spoken word | Warren Buffett v3 | https://www.instagram.com/reel/DfNWN82R0wR/ 0-8 s |
+
+## Whole-video looks
+
+One for each finished edit: the typography, the motion, the texture and the sound, with the rules the user set on that edit.
+
+| Look | Edit |
+|---|---|
+| [`look-gta-leak`](presets/look-gta-leak/PRESET.md) | Palmer Luckey, the first 30 seconds: type on black and paper |
+| [`look-glow-captions`](presets/look-glow-captions/PRESET.md) | Palmer Luckey, the second half: glow captions over real footage |
+| [`look-max-flash`](presets/look-max-flash/PRESET.md) | Max Verstappen opening: bold Helvetica flash, vertical |
+| [`look-blackrock`](presets/look-blackrock/PRESET.md) | BlackRock: serif glow on reel devices |
+| [`look-dimon`](presets/look-dimon/PRESET.md) | Jamie Dimon: motion-graphics documentary |
+| [`look-pattinson`](presets/look-pattinson/PRESET.md) | Robert Pattinson: milky matte and paper |
+| [`look-gta`](presets/look-gta/PRESET.md) | GTA 6: white glow type on gameplay |
+| [`look-buffett`](presets/look-buffett/PRESET.md) | Warren Buffett: one style a caption |
+| [`look-ashton`](presets/look-ashton/PRESET.md) | Ashton Kutcher: stepped type and difference moments |
 
 ## Applying a preset to a new edit
 
@@ -67,4 +102,4 @@ With no preset named, show this table and the `frames.jpg` of any preset the use
 
 ## Adding a preset
 
-Use the same layout: `presets/<name>/PRESET.md`, `frames.jpg` (reference row above ours, frames labelled with times) and `recipe.py`. Add a row to the table above.
+Use the same layout: `presets/<name>/PRESET.md` and `preset.json`, plus `frames.jpg` and `recipe.py` where you have them. Add a row to a table above, then put it on the board as the cut-room skill describes (a demo clip, then `tools/preset_doc.py`).

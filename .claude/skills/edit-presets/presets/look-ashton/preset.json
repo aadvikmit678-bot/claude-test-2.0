@@ -1,0 +1,62 @@
+{
+ "id": "look-ashton",
+ "title": "Stepped type and difference moments",
+ "kind": "look",
+ "category": "look",
+ "format": "16:9",
+ "fps": 30,
+ "what": "The Ashton Kutcher edit: near-black, mint and white; words that step into place on a 12 fps clock while the pictures run smooth; negative patches that turn words black; big words in difference blend over changing pictures; and uneven cuts with no black holds.",
+ "how": "Typography: Inter Display, upright, tight tracking. A word arrives 42 % seen and 0.3 em right of its place, steps to 80 % and 0.08 em, then sits; the steps fall 2 and 5 frames after its spoken frame. Every word of the script is on screen on its frame.\n\nMotion: footage and photos run at the full 30 fps; only the words step. Cuts are uneven, 5 to 40 frames a shot, with one- and two-frame flashes and negatives. Logos pop and open out; they do not slide.\n\nTexture: a fine CRT grid and a faint halftone over the film in overlay mode at low opacity. Photos are pushed in, cut to black-and-white blobs, then turned to LED dots that twinkle.\n\nColours: near-black #080808, mint #C9F9B8, white.",
+ "next": [
+  "Moving pictures in the opening, no stills.",
+  "The pictures run at the full frame rate; only the type steps.",
+  "A big figure sits on one line.",
+  "No wiggle unless you ask for it.",
+  "No black holds: the voice's pauses keep moving."
+ ],
+ "source": {
+  "edit": "Ashton Kutcher",
+  "version": "v6.2",
+  "where": "the whole film"
+ },
+ "refs": [
+  {
+   "reel": "Stepped-type reel",
+   "url": "https://www.instagram.com/reel/DfMw6OWiKAF/",
+   "refId": "ig-DfMw6OWiKAF",
+   "fps": 29.97,
+   "what": "The type, measured frame by frame, and the difference moments."
+  }
+ ],
+ "beats": [],
+ "numbers": [
+  {
+   "k": "Frame",
+   "v": "1920 x 1080, 30 fps"
+  },
+  {
+   "k": "Colours",
+   "v": "#080808, #C9F9B8, white"
+  },
+  {
+   "k": "Type clock",
+   "v": "about 12 fps steps"
+  }
+ ],
+ "lessons": [],
+ "inputs": [
+  "The script and the voiceover",
+  "Interviews and footage of the subject",
+  "Logos of the companies named"
+ ],
+ "files": [
+  "ashton-16x9/README.md",
+  "ashton-16x9/SHOTLIST.md",
+  "ashton-16x9/tools/"
+ ],
+ "status": "ready",
+ "say": "apply preset look-ashton",
+ "demo": {
+  "from": "the posted Ashton Kutcher film"
+ }
+}

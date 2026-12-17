@@ -1,0 +1,84 @@
+{
+ "id": "look-glow-captions",
+ "title": "Glow captions over real footage",
+ "kind": "look",
+ "category": "look",
+ "format": "16:9",
+ "fps": 30,
+ "what": "The second half of the Palmer Luckey edit: grey glow captions that bloom in for one frame, over real video only, with name labels, cards on black, negative and white-silhouette flashes, rack focus and a halftone screen.",
+ "how": "Typography: the MuhammadAli reel's. Inter Regular 118 px, #DFDFDF, a broad soft halo, one bloom frame a word, slots left, centre and right, connecting words alone on black. Three big words slide in on a streak.\n\nMotion: the XLIDES reel's. Clips play as shot. Picture changes every 0.5 to 1.5 s, with bursts of uneven lengths (5, 4, 6, 3, 7 and 3 frames). Name labels type in after a white-silhouette flash; a shot shrinks into a card and leaves upward; a card grows to full frame; negative frames; rack focus; one-frame inverted glitch boxes; light leaks.\n\nTexture: a halftone screen and fine grain over every frame; black and white for archive.\n\nSound: the voiceover, with the subject's own words spliced in where they say it better.",
+ "next": [
+  "Videos only. The one picture allowed is an image you supply.",
+  "No money B-roll, now or in any later edit.",
+  "No artificial movement on footage: no zoom pushes, no pans, no zoom-blur whips.",
+  "No montage with equal-length shots.",
+  "No dark oval or vignette anywhere.",
+  "No punctuation in captions.",
+  "The two references have separate jobs: one for typography only, one for everything behind the words."
+ ],
+ "source": {
+  "edit": "Palmer Luckey",
+  "version": "v3",
+  "where": "32.3-78.8 s, lines 11 to 29"
+ },
+ "refs": [
+  {
+   "reel": "MuhammadAli reel",
+   "url": "https://www.instagram.com/reel/DgGB0i9znBM/",
+   "refId": "ig-DgGB0i9znBM",
+   "fps": 29.97,
+   "what": "Typography only."
+  },
+  {
+   "reel": "XLIDES reel",
+   "url": "https://www.instagram.com/reel/DgaMJS5TfRB/",
+   "refId": "ig-DgaMJS5TfRB",
+   "fps": 18,
+   "what": "The B-roll and everything behind the words."
+  },
+  {
+   "reel": "Supreme brick reel",
+   "url": "https://www.instagram.com/reel/DgieC1bTTP_/",
+   "refId": "ig-DgieC1bTTP-",
+   "fps": 24,
+   "what": "The three big slide-in words."
+  }
+ ],
+ "beats": [],
+ "numbers": [
+  {
+   "k": "Captions",
+   "v": "Inter Regular 118 px, #DFDFDF"
+  },
+  {
+   "k": "Cut rate",
+   "v": "a change every 0.5-1.5 s; bursts of 3-7 frames"
+  },
+  {
+   "k": "Frame",
+   "v": "1920 x 1080, 30 fps"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "this black oval shadow wherever it is remove absolutely",
+   "did": "No vignette anywhere in the film."
+  }
+ ],
+ "inputs": [
+  "The script and the voiceover",
+  "Real video for every line, with the subject on camera wherever it fits",
+  "Textures: a halftone screen, light leaks"
+ ],
+ "files": [
+  "palmer-luckey/edit/scripts/build_l11_l29.py",
+  "palmer-luckey/edit/scripts/l11_captions.py",
+  "palmer-luckey/edit/notes/L11-L29.md",
+  "palmer-luckey/edit/notes/REFERENCE-ANALYSIS.md"
+ ],
+ "status": "ready",
+ "say": "apply preset look-glow-captions",
+ "demo": {
+  "from": "palmer-luckey/edit/renders/l11-l29-v3.mp4"
+ }
+}

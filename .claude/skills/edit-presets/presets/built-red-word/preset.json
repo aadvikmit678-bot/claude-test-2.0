@@ -1,0 +1,89 @@
+{
+ "id": "built-red-word",
+ "title": "Red word",
+ "kind": "moment",
+ "category": "typography",
+ "format": "16:9",
+ "fps": 60,
+ "what": "One hard word at the end of a line: small side words over a dim black-and-white shot, then the word lands huge in red serif with a red glow, stretched wide for a moment and then condensed tall. You call it \"the belt one\".",
+ "how": "Two baked shots (the one behind the side words, the dark one behind the word) and one scene: a red radial light in screen blend, and the word as HTML text with two scaleX sets.",
+ "next": [
+  "The red scene stays as it was in v6.",
+  "Behind the side words: less texture and less opacity, so the person can be seen."
+ ],
+ "source": {
+  "edit": "BlackRock",
+  "version": "v17",
+  "where": "7.87-9.57 s, \"company ever BUILT\""
+ },
+ "refs": [
+  {
+   "reel": "Chainsmokers reel",
+   "url": "https://www.instagram.com/reel/DgHoW0vhPvb/",
+   "refId": "ig-DgHoW0vhPvb",
+   "fps": 30,
+   "what": "Small words at the sides over a hazy crowd, then NOISE: a tall, condensed red serif word with a red glow, stretched wide on its first two frames.",
+   "in": 8.4,
+   "out": 9.8
+  }
+ ],
+ "beats": [
+  {
+   "at": "7.87-8.73 s",
+   "what": "Side words fade in from a 5 px blur over 3 frames, each on its onset; the shot pushes 1.10 to 1.12"
+  },
+  {
+   "at": "8.73 s",
+   "what": "The word lands stretched wide (scaleX 0.95) for 4 frames"
+  },
+  {
+   "at": "then",
+   "what": "Condensed tall (scaleX 0.28) and held to the cut at 9.57 s"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Side words",
+   "v": "TeX Gyre Heros Bold 78 px, white with a soft glow, at x 22 % and 47 %, y 502"
+  },
+  {
+   "k": "The word",
+   "v": "Bodoni Moda 600, 777 px, #ff1414, red glow at 18, 60 and 140 px"
+  },
+  {
+   "k": "Red light",
+   "v": "ellipse 30 % x 48 %, rgba(255,60,70,0.60), screen blend"
+  },
+  {
+   "k": "Shot behind the word",
+   "v": "contrast x1.2, pulled down, grain 5"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "less texture, less opacity, so he can be seen",
+   "did": "The shot behind \"company ever\" is only lightly lifted."
+  }
+ ],
+ "inputs": [
+  "The shot behind the side words and the dark shot behind the word",
+  "The side words, the big word and their times",
+  "Bodoni Moda 600"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/presets/built-red-word/PRESET.md",
+  ".claude/skills/edit-presets/presets/built-red-word/recipe.py",
+  ".claude/skills/edit-presets/presets/built-red-word/frames.jpg",
+  ".claude/skills/edit-presets/lib/prep_v10.py (r_company2, r_built)",
+  ".claude/skills/edit-presets/lib/build.py (s_hook)"
+ ],
+ "status": "ready",
+ "say": "apply preset built-red-word",
+ "demo": {
+  "from": "the posted BlackRock film",
+  "trim": [
+   8.03,
+   9.73
+  ]
+ }
+}

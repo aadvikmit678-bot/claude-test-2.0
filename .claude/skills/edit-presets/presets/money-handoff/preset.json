@@ -1,0 +1,111 @@
+{
+ "id": "money-handoff",
+ "title": "Hand-off and stacks",
+ "kind": "moment",
+ "category": "motion-graphic",
+ "format": "16:9",
+ "fps": 60,
+ "what": "On a white page, the person's cut-out slides in holding out a stack; a wipe clears them, the stack drops, then stacks rain onto the page while a grey label opens over its words, left to right.",
+ "how": "One baked clip for the hand-off and the stacks (prep_v16.r_money, with v17's layout), and a scene for the caption, the growing label and the flash (build.s_money). It uses your own money image, which is the one exception to the no-money rule.",
+ "next": [
+  "The caption sits in the centre and a bit big.",
+  "The label never comes in whole: it opens with its words, left to right.",
+  "This is the one money graphic you asked for, with your own image. Do not reach for it on other lines: no money B-roll is the standing rule."
+ ],
+ "source": {
+  "edit": "BlackRock",
+  "version": "v17",
+  "where": "60.72-63.57 s, \"He came out of that crisis with 3x the money\""
+ },
+ "refs": [
+  {
+   "reel": "Travis Kalanick reel",
+   "url": "https://www.instagram.com/reel/DdbK-PAT7O6/",
+   "refId": "ig-DdbK-PAT7O6",
+   "fps": 10,
+   "what": "39.4-41.9 s the hand-off on white with a small caption building; 42.1-44.0 s stacks falling while a grey label grows with its words.",
+   "in": 39.0,
+   "out": 44.0
+  }
+ ],
+ "beats": [
+  {
+   "at": "0-0.45 s",
+   "what": "The cut-out (scale 0.70) slides in from the left, 760 px with an ease-out cubic; the stack slides in from the right"
+  },
+  {
+   "at": "0.78 s",
+   "what": "A wipe clears the person, right to left, over 0.15 s"
+  },
+  {
+   "at": "0.95 s",
+   "what": "The stack drops off the bottom, accelerating"
+  },
+  {
+   "at": "stacks",
+   "what": "49 stacks: the first comes down slowly, the rest drop from 560 px above, faster and faster, landing in 8 rows tilted up to 4 degrees"
+  },
+  {
+   "at": "label",
+   "what": "Each word turns on at its onset and the box opens over it in 0.2 s; the box rises with the stacks, a step every 5 frames"
+  },
+  {
+   "at": "out",
+   "what": "A white flash at 0.82 opacity for 6 frames on the cut"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Caption",
+   "v": "Instrument Serif 80 px, #222, centred at y 905"
+  },
+  {
+   "k": "Label",
+   "v": "rgba(58,58,58,0.92), 104 px tall, white Instrument Serif 72 px, 28 px padding"
+  },
+  {
+   "k": "Layout",
+   "v": "person scale 0.70 at x -290; stack 560 px wide at x 575, y 592"
+  },
+  {
+   "k": "Steps",
+   "v": "12 fps"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "he came out of that crises should be in centre. and a bit big",
+   "did": "The caption is centred at 80 px."
+  },
+  {
+   "said": "3x the money should be a bit more big. and rectangle is coming first full then text is coming instead it should animate with text coming on screen from left to right",
+   "did": "The box opens over each word as it lands."
+  },
+  {
+   "said": "following years of controversy ... flashes ... I want a similar kind of flashes in my video in this part",
+   "did": "A white flash on the cut out."
+  }
+ ],
+ "inputs": [
+  "The person's cut-out",
+  "Your money image (a transparent PNG)",
+  "The caption, the label's words and their times"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/presets/money-handoff/PRESET.md",
+  ".claude/skills/edit-presets/presets/money-handoff/recipe.py",
+  ".claude/skills/edit-presets/presets/money-handoff/frames.jpg",
+  ".claude/skills/edit-presets/lib/prep_v16.py (r_money)",
+  ".claude/skills/edit-presets/lib/prep_v17.py (r_money2)",
+  ".claude/skills/edit-presets/lib/build.py (s_money)"
+ ],
+ "status": "ready",
+ "say": "apply preset money-handoff",
+ "demo": {
+  "from": "the posted BlackRock film",
+  "trim": [
+   53.48,
+   56.55
+  ]
+ }
+}

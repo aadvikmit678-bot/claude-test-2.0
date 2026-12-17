@@ -1,0 +1,103 @@
+{
+ "id": "flash-captions-one-line",
+ "title": "Flash captions on one line",
+ "kind": "moment",
+ "category": "caption-style",
+ "format": "9:16",
+ "fps": 30,
+ "what": "Bold Helvetica captions with italic serif accents, every phrase replacing the last on one baseline. Each word lands on a two-frame blur and glow flash; names cut straight in.",
+ "how": "HTML text in compositions/open.html. A row's top is the baseline minus its tallest word's ascent (bold Helvetica 0.909 em, Instrument Serif italic 0.84 em), so mixed faces sit on one line. The flash is three sets a word: 6 px blur, 1.9x brightness, scale 1.07; then 1.5 px, 1.25x, 1.02; then sharp, with a faint glow left on.",
+ "next": [
+  "Every caption of a line sits in one place: centred, on one baseline, each phrase replacing the last.",
+  "Names cut straight in on their word, with no bounce and no animation.",
+  "A two-word place name goes on screen together, not one word and then the pair.",
+  "No fades. Fast flashes only.",
+  "Words go black while the picture under them is white or negative.",
+  "Check the baseline against the platform's safe zone before rendering."
+ ],
+ "source": {
+  "edit": "Max Verstappen opening",
+  "version": "v7",
+  "where": "frames 0-183, lines 1 and 2"
+ },
+ "refs": [
+  {
+   "reel": "Palmer Luckey reel (vertical)",
+   "url": "https://www.instagram.com/reel/DZnY8TWSZer/",
+   "refId": "ig-DZnY8TWSZer",
+   "fps": 30,
+   "what": "Bold Helvetica-style sans, lowercase, centred, about 140 px, tight tracking, a faint RGB fringe; a phrase builds word by word and then resets."
+  },
+  {
+   "reel": "Chalamet reel",
+   "url": "https://www.instagram.com/reel/DUn7EXmiHAH/",
+   "refId": "ig-DUn7EXmiHAH",
+   "fps": 30,
+   "what": "The same bold sans with italic serif accents and one big word in capitals; every word lands on a two-frame blur and glow flash."
+  }
+ ],
+ "beats": [],
+ "numbers": [
+  {
+   "k": "Sans",
+   "v": "TeX Gyre Heros Bold (a free Helvetica), 120 px"
+  },
+  {
+   "k": "Serif accent",
+   "v": "Instrument Serif Italic, 150-190 px"
+  },
+  {
+   "k": "Baseline",
+   "v": "y 989 of 1920"
+  },
+  {
+   "k": "Flash",
+   "v": "6 px / 1.9x / 1.07, then 1.5 px / 1.25x / 1.02, then sharp"
+  },
+  {
+   "k": "Big name",
+   "v": "236 px over 166 px, centred on x 540, hard cut"
+  },
+  {
+   "k": "Capitals",
+   "v": "156 px with a soft dark shadow"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "Why is the text coming here and there? \"For 7 years\" is written at the center, then \"nobody had one.\" ... \"One\" is written above, and \"more\" is written down when it comes next.",
+   "did": "Every caption on one baseline at y 989."
+  },
+  {
+   "said": "I want Max Verstappen to directly just come, outrightly cut, not come in any animation or something.",
+   "did": "\"Max\" and \"Verstappen\" hard cut on their words."
+  },
+  {
+   "said": "Why is \"first Abu\" written and then \"Abu Dhabi collective\" written? ... I want Abu Dhabi to be written together",
+   "did": "ABU DHABI lands together on one line."
+  },
+  {
+   "said": "I don't want fade animation. I want that flash animation, fast.",
+   "did": "Every entrance is the two-frame flash."
+  }
+ ],
+ "inputs": [
+  "The words and the frame each is spoken on",
+  "Which word of each phrase takes the italic serif",
+  "The baseline"
+ ],
+ "files": [
+  "max-verstappen/edit/compositions/open.html",
+  "max-verstappen/edit/assets/fonts/TeXGyreHeros-Bold.otf",
+  "max-verstappen/edit/notes/OPENING.md"
+ ],
+ "status": "ready",
+ "say": "apply preset flash-captions-one-line",
+ "demo": {
+  "from": "max-verstappen/edit/renders/max-open-v7.mp4",
+  "trim": [
+   0,
+   4.83
+  ]
+ }
+}

@@ -1,0 +1,92 @@
+{
+ "id": "look-blackrock",
+ "title": "Serif glow on reel devices",
+ "kind": "look",
+ "category": "look",
+ "format": "16:9",
+ "fps": 60,
+ "what": "The BlackRock edit: Instrument Serif with a white glow and a bold Helvetica for some lines, every big moment a device matched frame by frame to a reference reel, and nothing ever sitting still.",
+ "how": "Typography: mostly Instrument Serif, with TeX Gyre Heros Bold for some lines, and never both in one line. Glow on type is white only; the one exception is a moment's own colour, such as the red word. Words land on their spoken onset.\n\nMotion: smooth and subtle. No zoom in and back out; one slow push at most. Nothing sits still after it lands; it keeps drifting. A picture changes 2 frames before its word. Cuts land on the base cut's real cut frames.\n\nDevices: the seven presets saved from this edit (the rise, the name mosaic, the red word, the squares, the counter roll, the date frame and grid, the hand-off).\n\nSound: no sound effects.",
+ "next": [
+  "Captions have no commas or full stops. Abbreviation dots stay.",
+  "No footage repeats.",
+  "No money backgrounds or overlays, except your own money graphic.",
+  "Every device is matched to its reference frame by frame before you see it.",
+  "1920 x 1080 at 60 fps."
+ ],
+ "source": {
+  "edit": "BlackRock",
+  "version": "v17",
+  "where": "the whole film"
+ },
+ "refs": [
+  {
+   "reel": "Chainsmokers reel",
+   "url": "https://www.instagram.com/reel/DgHoW0vhPvb/",
+   "refId": "ig-DgHoW0vhPvb",
+   "fps": 30,
+   "what": "The rise, the red word and the date frame."
+  },
+  {
+   "reel": "Travis Kalanick reel",
+   "url": "https://www.instagram.com/reel/DdbK-PAT7O6/",
+   "refId": "ig-DdbK-PAT7O6",
+   "fps": 10,
+   "what": "The counter roll and the hand-off."
+  },
+  {
+   "reel": "Nvidia reel",
+   "url": "https://www.instagram.com/reel/DdB8LATJ_1z/",
+   "refId": "ig-DdB8LATJ-1z",
+   "fps": 24,
+   "what": "The squares.",
+   "in": 0.0,
+   "out": 1.0
+  },
+  {
+   "reel": "Trading-floor grid reel",
+   "url": "https://www.instagram.com/reel/DelkyjLP4p_/",
+   "refId": "ig-DelkyjLP4p-",
+   "fps": 24,
+   "what": "The grid.",
+   "in": 26.8,
+   "out": 30.4
+  }
+ ],
+ "beats": [],
+ "numbers": [
+  {
+   "k": "Frame",
+   "v": "1920 x 1080, 60 fps"
+  },
+  {
+   "k": "Serif",
+   "v": "Instrument Serif, #f4efe6 with a white glow"
+  },
+  {
+   "k": "Sans",
+   "v": "TeX Gyre Heros Bold"
+  },
+  {
+   "k": "Picture lead",
+   "v": "2 frames before the word"
+  }
+ ],
+ "lessons": [],
+ "inputs": [
+  "The script and the voiceover",
+  "The person's cut-out",
+  "Footage for every line"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/SKILL.md",
+  ".claude/skills/edit-presets/lib/",
+  "blackrock-open/README.md",
+  "blackrock-open/notes/"
+ ],
+ "status": "ready",
+ "say": "apply preset look-blackrock",
+ "demo": {
+  "from": "the posted BlackRock film"
+ }
+}

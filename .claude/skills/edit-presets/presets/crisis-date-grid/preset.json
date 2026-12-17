@@ -1,0 +1,119 @@
+{
+ "id": "crisis-date-grid",
+ "title": "Date frame into a grid",
+ "kind": "moment",
+ "category": "motion-graphic",
+ "format": "16:9",
+ "fps": 60,
+ "what": "A year sets the scene inside a curved white frame, counting to its value over a moving picture; a datamosh smear leads into a five-tile grid with an LED scoreboard tile and a white light jumping from tile to tile; another datamosh leads out.",
+ "how": "Three baked clips and one scene: the year frame (prep_v17.r_date2), the grid (prep_v16.r_grid) and the following shots with a datamosh at their cuts (prep_v16.r_gov), placed by build.s_crisis.",
+ "next": [
+  "The picture inside the year frame plays and pushes; it is never a still."
+ ],
+ "source": {
+  "edit": "BlackRock",
+  "version": "v17",
+  "where": "53.55-57.10 s, \"When the 2008 crisis hit, the U.S. government called the one guy\""
+ },
+ "refs": [
+  {
+   "reel": "Chainsmokers reel",
+   "url": "https://www.instagram.com/reel/DgHoW0vhPvb/",
+   "refId": "ig-DgHoW0vhPvb",
+   "fps": 30,
+   "what": "The year frame: a clock in a curved white frame, years counting down in white with a glow, the first frame a negative.",
+   "in": 28.17,
+   "out": 29.03
+  },
+  {
+   "reel": "Trading-floor grid reel",
+   "url": "https://www.instagram.com/reel/DelkyjLP4p_/",
+   "refId": "ig-DelkyjLP4p-",
+   "fps": 24,
+   "what": "The grid: a datamosh into a 5-tile grid with a green LED scoreboard tile, a white chase, a datamosh out.",
+   "in": 26.8,
+   "out": 30.4
+  }
+ ],
+ "beats": [
+  {
+   "at": "0-3 f",
+   "what": "The year as a negative, blurred"
+  },
+  {
+   "at": "4-17 f",
+   "what": "Three other years, 4-6 frames each"
+  },
+  {
+   "at": "18 f on",
+   "what": "The year, held, over the clock pushing 1.0 to 1.045"
+  },
+  {
+   "at": "grid, 0-5 f",
+   "what": "Datamosh in: bands of the two pictures dragged sideways into streaks"
+  },
+  {
+   "at": "grid, 9-33 f",
+   "what": "The white chase: each tile white for 5 frames, in the order TL, BL, C, R, LED"
+  },
+  {
+   "at": "grid, out",
+   "what": "A 6-frame datamosh into the next shot"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Year",
+   "v": "TeX Gyre Heros Bold 112 px, centred at y 545, white glow"
+  },
+  {
+   "k": "Curved frame",
+   "v": "white 244; top edge 60 px at the sides, 87 px in the middle; bottom 1023 and 993 px"
+  },
+  {
+   "k": "Grade",
+   "v": "sepia x1.10 / 0.93 / 0.72, concave lens 0.20, blur 1.3, grain 4"
+  },
+  {
+   "k": "Tiles",
+   "v": "TL 0,0-938,548; BL 0,552-438,1080; LED 442,552-938,1080; C 942,0-1458,1080; R 1462,0-1920,1080; 4 px gaps"
+  },
+  {
+   "k": "LED tile",
+   "v": "green dot matrix, pitch 12 px, dots 3.7 px"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "In the 2008 financial crash time, I want the frame to be the 28th second of the Chainsmoker video, where he says the timeline...",
+   "did": "The year frame is that reel's, with our clock."
+  },
+  {
+   "said": "this can be more animated... video can be played in side of it",
+   "did": "The clock plays and pushes instead of being a still."
+  }
+ ],
+ "inputs": [
+  "The picture inside the year frame",
+  "The years and how long each shows",
+  "A clip for each of the four footage tiles, and the LED values",
+  "The base cut that follows"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/presets/crisis-date-grid/PRESET.md",
+  ".claude/skills/edit-presets/presets/crisis-date-grid/recipe.py",
+  ".claude/skills/edit-presets/presets/crisis-date-grid/frames.jpg",
+  ".claude/skills/edit-presets/lib/prep_v16.py (TILES, GRID_SHOTS, r_grid, r_gov)",
+  ".claude/skills/edit-presets/lib/prep_v17.py (r_date2)",
+  ".claude/skills/edit-presets/lib/build.py (s_crisis)"
+ ],
+ "status": "ready",
+ "say": "apply preset crisis-date-grid",
+ "demo": {
+  "from": "the posted BlackRock film",
+  "trim": [
+   46.32,
+   50.28
+  ]
+ }
+}

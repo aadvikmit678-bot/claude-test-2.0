@@ -1,0 +1,132 @@
+{
+ "id": "dangerous-hero-word",
+ "title": "Dangerous: hero word behind him",
+ "kind": "moment",
+ "category": "opener",
+ "format": "16:9",
+ "fps": 60,
+ "what": "The hook of the Palmer Luckey edit: his portrait resolves out of a pixel mosaic, chunky pixel words stack up beside him, the hero word flashes as a white silhouette, then lands stretched tall behind his cut-out and snaps down in steps. The line finishes as a label and a headline with a highlight sweeping across it.",
+ "how": "Scene s1() in palmer-luckey-2.0/tools/build.py, on the branch claude/palmer-luckey-session-2.0. It is laid out on the reference's 24 fps grid and rendered at 60 fps. The mosaic and the shots are baked clips; the word stack, the hero word and the labels are HTML and images. The hero word sits between the background plate and a cut-out video of him.",
+ "next": [
+  "The glitch on the portrait ends early: mosaic for 6 frames, clean from frame 7.",
+  "No zoom-out of the word stack, and it does not come back.",
+  "The hero word leaves on a normal cut: no black frame, no fly-away.",
+  "\"man in Silicon Valley\" pulls back while it is said, over the video.",
+  "No zoom, push or pan of our own on footage; no grain; no commas or full stops.",
+  "Caption words cut in on one frame, two frames before they are said."
+ ],
+ "source": {
+  "edit": "Palmer Luckey",
+  "version": "v18",
+  "where": "frames 0-74 at 24 fps, \"This is the most dangerous man in Silicon Valley\""
+ },
+ "refs": [
+  {
+   "reel": "GTA 6 leak reel",
+   "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+   "refId": "ig-DgrNN8aPHGM",
+   "fps": 24,
+   "what": "The hook: pixel mosaic portrait, chunky words stacking, glitch panels, a white silhouette alternating with the word stack, the hero word landing stretched.",
+   "in": 0.0,
+   "out": 1.63
+  },
+  {
+   "reel": "GTA 6 leak reel",
+   "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+   "refId": "ig-DgrNN8aPHGM",
+   "fps": 24,
+   "what": "\"sold 53 Million copies\": the glitch slice, the label box, the grey card, the white frame, the lockup pulling back.",
+   "in": 1.29,
+   "out": 3.38
+  }
+ ],
+ "beats": [
+  {
+   "at": "0-6 f",
+   "what": "The pixel mosaic resolving on twos; the clean shot from frame 7"
+  },
+  {
+   "at": "3, 10, 13, 15 f",
+   "what": "\"this\" drops from the top edge, \"is\" enters from the right, \"the\" is appended, \"most\" rises from below oversized and settles"
+  },
+  {
+   "at": "12, 15, 16 f",
+   "what": "One-frame glitch panels: grey with a white dot cluster, near-white, white"
+  },
+  {
+   "at": "21, 23 f",
+   "what": "The hero word flashes as a white silhouette over the shot; the stack is gone at 21"
+  },
+  {
+   "at": "25 f",
+   "what": "The pixel silhouette of the word"
+  },
+  {
+   "at": "26-29 f",
+   "what": "The hero word behind him, 2.1x tall, held"
+  },
+  {
+   "at": "30-32 f",
+   "what": "1.25x, then at rest"
+  },
+  {
+   "at": "37-41 f",
+   "what": "A glitch slice, the \"man\" label box, a square greyscale card, a greyscale frame, an overexposed white frame"
+  },
+  {
+   "at": "42-70 f",
+   "what": "A plain cut to the second shot; \"man\", \"in\", \"Silicon Valley\" written on it, with a difference rectangle sweeping across the last two words"
+  },
+  {
+   "at": "71-74 f",
+   "what": "A white, black, white, black strobe into the next line"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Grid",
+   "v": "24 fps layout, rendered at 60 fps"
+  },
+  {
+   "k": "Type",
+   "v": "Helvetica Neue Medium, #F7F8F3, hero words at -0.068 em"
+  },
+  {
+   "k": "Stretch on entry",
+   "v": "scaleY 2.1 for 4 frames, 1.25 for 2, then 1.0"
+  },
+  {
+   "k": "Word stack",
+   "v": "three lines centred on x 1455, top y 70, 40 px gap, 12 px lead"
+  },
+  {
+   "k": "Headline",
+   "v": "150 px; label box 90 px text, padding 12 px top and 30 px sides"
+  },
+  {
+   "k": "Grounds",
+   "v": "black #08090B, paper #F0EFEB"
+  }
+ ],
+ "lessons": [],
+ "inputs": [
+  "Two shots of the person: one for the hook, one to cut to",
+  "A cut-out video of them for the first shot",
+  "The hero word, the stacked words and the headline",
+  "Word times from forced alignment"
+ ],
+ "files": [
+  "palmer-luckey-2.0/tools/build.py (s1), branch claude/palmer-luckey-session-2.0",
+  "palmer-luckey-2.0/SPEC.md, the same branch",
+  "reel-analysis/gta6-leak-mmh-style/ANALYSIS.md"
+ ],
+ "status": "ready",
+ "say": "apply preset dangerous-hero-word",
+ "demo": {
+  "from": "the posted Palmer Luckey film",
+  "trim": [
+   0,
+   3.2
+  ]
+ }
+}

@@ -1,0 +1,58 @@
+{
+ "id": "look-gta",
+ "title": "White glow type on gameplay",
+ "kind": "look",
+ "category": "look",
+ "format": "16:9",
+ "fps": 30,
+ "what": "The GTA edit: white type only, glowing captions over gameplay and found footage, giant words behind cut-out characters, single words replacing each other, and serif lines for the quiet beats.",
+ "how": "Typography: normal captions in Inter 76 px, weight 540, with a glow and a small set of entrances (pop, bloom, scale, streak, soft). Instrument Serif lines for the reflective beats: a glowing white square marks each small word's place for two frames, then the word sits in its glow; the big word comes in blown out and settles over four frames. Giant words in Inter Display ExtraBold behind cut-outs, never repeated in a small line. Single words that replace each other, all cut in directly. One typed box.\n\nMotion: captions do not slide. Fast bursts mixing cinematic clips with gameplay, with posterised and black-and-white flash frames.\n\nTexture: grain only. No other textures.\n\nSound: no sound effects.",
+ "next": [
+  "White type only. The one exception is black words on a light card.",
+  "No commas or full stops on the serif lines.",
+  "A giant word is never repeated in a small caption.",
+  "Not the same entrance everywhere.",
+  "The slow part gets slower, softer entrances."
+ ],
+ "source": {
+  "edit": "GTA 6",
+  "version": "v4",
+  "where": "the whole film"
+ },
+ "refs": [
+  {
+   "reel": "Sequoia reel",
+   "url": "https://www.instagram.com/reel/DfRrJC9z5mi/",
+   "refId": "ig-DfRrJC9z5mi",
+   "fps": 30,
+   "what": "The type: big words, the flicker, the typed box, words behind people."
+  }
+ ],
+ "beats": [],
+ "numbers": [
+  {
+   "k": "Captions",
+   "v": "Inter variable 76 px, weight 540"
+  },
+  {
+   "k": "Giant words",
+   "v": "Inter Display ExtraBold, white, wide glow"
+  }
+ ],
+ "lessons": [],
+ "inputs": [
+  "The script and the voiceover",
+  "Gameplay and footage for every line",
+  "Cut-outs of the characters for the giant words"
+ ],
+ "files": [
+  "GTA6-v3/README.md",
+  "GTA6-v3/TYPE.md",
+  "GTA6-v3/tools/"
+ ],
+ "status": "ready",
+ "say": "apply preset look-gta",
+ "demo": {
+  "from": "the posted GTA film"
+ }
+}

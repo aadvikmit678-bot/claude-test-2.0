@@ -1,0 +1,89 @@
+{
+ "id": "founder-squares",
+ "title": "Founder squares",
+ "kind": "moment",
+ "category": "transition",
+ "format": "16:9",
+ "fps": 60,
+ "what": "A transition out of a person's clip: two negative frames near its start, then over its last 0.2 s the frame breaks into a 3 x 3 grid of white, black and next-shot squares that turns into the next shot.",
+ "how": "One function, tile_out(name, frames, next_frame) in lib/prep_v10.py: give it any clip's frames and the next shot's first frame, and it adds the two negatives and the squares.",
+ "next": [
+  "Start the squares slightly before the cut, while the face is still on screen."
+ ],
+ "source": {
+  "edit": "BlackRock",
+  "version": "v17",
+  "where": "24.10-29.63 s, Jensen Huang, Bill Gates, Steve Jobs"
+ },
+ "refs": [
+  {
+   "reel": "Nvidia reel",
+   "url": "https://www.instagram.com/reel/DdB8LATJ_1z/",
+   "refId": "ig-DdB8LATJ-1z",
+   "fps": 24,
+   "what": "Jensen on stage; frames 2 and 4 are negatives; frames 15-18 are a 3 x 3 grid of white, black and next-shot squares.",
+   "in": 0.0,
+   "out": 1.0
+  }
+ ],
+ "beats": [
+  {
+   "at": "5-7 f and 10-12 f",
+   "what": "The full picture inverted (the reel's frames 2 and 4)"
+  },
+  {
+   "at": "last 12 f, 1-3",
+   "what": "C W C / C B C / C W C  (C current shot, W white, B black, N next shot)"
+  },
+  {
+   "at": "4-6",
+   "what": "W C B / N C W / B C N"
+  },
+  {
+   "at": "7-9",
+   "what": "N W N / B N N / W N B"
+  },
+  {
+   "at": "10-12",
+   "what": "N N W / N N B / N N N, then the next shot cuts in whole"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Grid",
+   "v": "3 x 3 cells of 640 x 360 with 6 px dark gaps"
+  },
+  {
+   "k": "White / black",
+   "v": "246 / 6"
+  },
+  {
+   "k": "Finish",
+   "v": "soft blur in the corners (zoom 0.014, blur 2.4), no texture"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "slightly before, on his face ... a transition between the clips",
+   "did": "The squares start 0.2 s before the cut."
+  }
+ ],
+ "inputs": [
+  "The clip to leave and the first frame of the next shot"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/presets/founder-squares/PRESET.md",
+  ".claude/skills/edit-presets/presets/founder-squares/recipe.py",
+  ".claude/skills/edit-presets/presets/founder-squares/frames.jpg",
+  ".claude/skills/edit-presets/lib/prep_v10.py (tile_out, r_founders2)"
+ ],
+ "status": "ready",
+ "say": "apply preset founder-squares",
+ "demo": {
+  "from": "the posted BlackRock film",
+  "trim": [
+   58.08,
+   63.68
+  ]
+ }
+}

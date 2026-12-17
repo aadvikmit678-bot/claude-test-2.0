@@ -1,0 +1,130 @@
+{
+ "id": "powerful-man-rise",
+ "title": "Powerful man rise",
+ "kind": "moment",
+ "category": "opener",
+ "format": "16:9",
+ "fps": 60,
+ "what": "A smeared wall of photos builds behind the opening words, flashes to a photocopy frame and two false-colour frames, then the person rises from the bottom in steps and keeps drifting while the big words land behind their head.",
+ "how": "Six baked steps and one scene, all in the BlackRock code: the person's cut-out on a 2200 x 1238 canvas, two background plates, the wall clip, the false-colour frames, the plates cleaned of screen lines, then the scene with the words as HTML text. The rise follows a curve measured on the reel frame by frame.",
+ "next": [
+  "Measure the rise and the background's move from the reel; it must not be slow.",
+  "Nothing sits still after it lands: the person keeps drifting up and closer.",
+  "No full stop on the last word, and a capital on the key word.",
+  "No effects on the background plates. One subtle push only, never a zoom in and back out."
+ ],
+ "source": {
+  "edit": "BlackRock",
+  "version": "v17",
+  "where": "0.00-2.68 s, \"This is the most powerful man on Earth\""
+ },
+ "refs": [
+  {
+   "reel": "Chainsmokers reel",
+   "url": "https://www.instagram.com/reel/DgHoW0vhPvb/",
+   "refId": "ig-DgHoW0vhPvb",
+   "fps": 30,
+   "what": "A curved, smeared wall of photos; one photocopy frame; two false-colour frames; the duo rising from the bottom in steps, easing out; a straight cut.",
+   "in": 0.2,
+   "out": 1.7
+  }
+ ],
+ "beats": [
+  {
+   "at": "0-5 f",
+   "what": "The smeared pan: the wall smeared sideways (140 px box blur), rows bowed 22 % at the edges, red and blue split 16 px"
+  },
+  {
+   "at": "6-9 f",
+   "what": "The same wall, grey and soft"
+  },
+  {
+   "at": "10-48 f",
+   "what": "The wall builds on 12 fps steps: 12 photos fill a 4 x 3 grid, then 7 more cut in, each step pushing in 0.6 %"
+  },
+  {
+   "at": "49-52 f",
+   "what": "Photocopy: a hard black-and-white threshold with a blocky checker over the right half"
+  },
+  {
+   "at": "53-56 f",
+   "what": "False colour (TURBO map, inverted, blur 3) of the rise's first state"
+  },
+  {
+   "at": "57 f (0.95 s)",
+   "what": "The cut-out starts 324 px low and steps up over 0.633 s; the background starts at 1.08 and 9 px blur, then 1.04 and 3 px, then sharp"
+  },
+  {
+   "at": "from 1.583 s",
+   "what": "He keeps moving: 24 px more, scale 1.0 to 1.035; the whole frame pushes 1.0 to 1.03"
+  },
+  {
+   "at": "2.07 s, the last word",
+   "what": "A white silhouette of the person for 2 frames, fading over 0.2 s; the background switches to the second plate"
+  },
+  {
+   "at": "2.683 s",
+   "what": "Straight cut"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Frame",
+   "v": "1920 x 1080, 60 fps"
+  },
+  {
+   "k": "Small words",
+   "v": "Instrument Serif 150 px, #f4efe6; entrance: 6 px blur with a white bloom for 6 frames, then sharp"
+  },
+  {
+   "k": "Big words",
+   "v": "Instrument Serif 170 px behind the head, top 96 px; blur 7 on entry"
+  },
+  {
+   "k": "Rise",
+   "v": "324 px; share left at 0 / 0.10 / 0.167 / 0.233 / 0.333 / 0.40 / 0.467 / 0.567 / 0.633 s = 1 / 0.6 / 0.413 / 0.273 / 0.173 / 0.097 / 0.043 / 0.01 / 0"
+  },
+  {
+   "k": "Lead",
+   "v": "The person appears 2 frames before the word"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "How Larry Fink is coming is not exactly like the Chainsmokers video... how the background was moving, and then how the Chainsmokers image came from the bottom... the texture... It should not be very slow.",
+   "did": "The rise and the background are measured from the reel frame by frame."
+  },
+  {
+   "said": "his image just ... becomes still after coming ... for some split seconds makes the video less animated",
+   "did": "He keeps drifting up and closer after the rise."
+  },
+  {
+   "said": "remove the dot from Earth and keep the power P capital. Remove any effects in the background",
+   "did": "\"Powerful\" is capitalised, there is no full stop, and the screen lines are gone from the plates."
+  }
+ ],
+ "inputs": [
+  "The person's photo, cut out (npx hyperframes remove-background)",
+  "12 wall photos and 7 that cut in",
+  "Two background plates: before and after the last word",
+  "The words and their onset times"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/presets/powerful-man-rise/PRESET.md",
+  ".claude/skills/edit-presets/presets/powerful-man-rise/recipe.py",
+  ".claude/skills/edit-presets/presets/powerful-man-rise/frames.jpg",
+  ".claude/skills/edit-presets/lib/prep_v10.py",
+  ".claude/skills/edit-presets/lib/prep_v16.py",
+  ".claude/skills/edit-presets/lib/prep_v17.py",
+  ".claude/skills/edit-presets/lib/build.py (s_first)"
+ ],
+ "status": "ready",
+ "say": "apply preset powerful-man-rise",
+ "demo": {
+  "from": "the posted BlackRock film",
+  "trim": [
+   0,
+   2.83
+  ]
+ }
+}

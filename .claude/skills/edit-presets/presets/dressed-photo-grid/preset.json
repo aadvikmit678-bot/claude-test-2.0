@@ -1,0 +1,85 @@
+{
+ "id": "dressed-photo-grid",
+ "title": "Dressed: photo grid with bloom words",
+ "kind": "moment",
+ "category": "transition",
+ "format": "16:9",
+ "fps": 60,
+ "what": "A 3 x 3 grid pulls back about its middle cell while its cells fill in reading order, each white, then negative, then its picture; two words land in the middle as a bloom and then sharp in a soft halo. A rectangle flash carries it into the next shot.",
+ "how": "Scene s2() in palmer-luckey-2.0/tools/scenes2.py, on the branch claude/palmer-luckey-session-2.0. The grid is a camera group scaled in steps at the reference's own rate; cells are images or short clips; the bloom and the halo are baked images under live text. The demo is the whole line: the grid is at 1.5 s.",
+ "next": [
+  "The walk before it stays a normal video of him with the spread caption.",
+  "Each cell is white for a frame, negative for a frame, then its picture.",
+  "The typography stays the same whichever picture follows the flash.",
+  "Every caption line sits inside x 240 to 1680."
+ ],
+ "source": {
+  "edit": "Palmer Luckey",
+  "version": "v18",
+  "where": "frames 110-119 at 24 fps, \"dressed like\""
+ },
+ "refs": [
+  {
+   "reel": "MuhammadAli reel",
+   "url": "https://www.instagram.com/reel/DgGB0i9znBM/",
+   "refId": "ig-DgGB0i9znBM",
+   "fps": 29.97,
+   "what": "The opening: a 3 x 3 grid of thin lines on black, the cells filling one a frame while \"In\" and \"2018\" bloom in the centre.",
+   "in": 0.0,
+   "out": 1.2
+  }
+ ],
+ "beats": [
+  {
+   "at": "0-9 f",
+   "what": "The grid pulls back about its middle cell: 1.0, .9835, .9595, .944, .934, .910, .897, .882, .874, .861"
+  },
+  {
+   "at": "cells",
+   "what": "They start on frames 0, 1, 2, 2, 3, 4, 5, 6, 7 in reading order: white, then negative, then the picture"
+  },
+  {
+   "at": "1 f and 7 f",
+   "what": "\"dressed\" and \"like\": one frame of bloom, then the word sharp in its halo"
+  },
+  {
+   "at": "10 f",
+   "what": "The rectangle flash: light grey panels over the new frame, the first two tinted teal"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Grid",
+   "v": "3 x 3, grey lines 3 px (#bcbcbc), on black #050506"
+  },
+  {
+   "k": "Pull-back",
+   "v": "1 to 0.861 in 10 frames at 24 fps"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "Don't change the typography in any 3. Typography should be original only",
+   "did": "The line's type is the same in all three versions of the frame that follows."
+  }
+ ],
+ "inputs": [
+  "Nine pictures or short clips of the person",
+  "The two words and their frames",
+  "The shot that follows the flash"
+ ],
+ "files": [
+  "palmer-luckey-2.0/tools/scenes2.py (s2), branch claude/palmer-luckey-session-2.0",
+  "palmer-luckey-2.0/tools/prep7.py, the same branch",
+  "palmer-luckey-2.0/SPEC.md, the same branch"
+ ],
+ "status": "ready",
+ "say": "apply preset dressed-photo-grid",
+ "demo": {
+  "from": "the posted Palmer Luckey film",
+  "trim": [
+   3.23,
+   6.7
+  ]
+ }
+}

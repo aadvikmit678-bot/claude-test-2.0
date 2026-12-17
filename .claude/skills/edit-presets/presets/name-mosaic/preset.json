@@ -1,0 +1,84 @@
+{
+ "id": "name-mosaic",
+ "title": "Name mosaic",
+ "kind": "moment",
+ "category": "motion-graphic",
+ "format": "16:9",
+ "fps": 60,
+ "what": "A mosaic takes over the frame for the person's name and title: one big tile in the middle and three down each side, each arriving as a white card and then playing a different clip of them, with the name in serif over the middle.",
+ "how": "One baked mosaic clip (prep_v9.r_mosaic) with the name and title as HTML text over it (build.s_name). Tiles are crops of clips of the person; on the company's name every tile flips to the company's footage.",
+ "next": [
+  "Every tile is white for its first 3 frames, then plays its clip.",
+  "The name lands with a wash toward white on the frames around it.",
+  "The title replaces the name in the bold grotesque, word by word, each in its own place."
+ ],
+ "source": {
+  "edit": "BlackRock",
+  "version": "v17",
+  "where": "2.68-5.67 s, \"Larry Fink, the CEO of BlackRock\""
+ },
+ "refs": [
+  {
+   "reel": "Hemant Taneja reel (RC Media), your Drive file \"Copy of hemant taneja vid.mp4\"",
+   "url": "",
+   "fps": 30,
+   "in": 5.4,
+   "out": 8.7,
+   "what": "A mosaic of tiles, each a white card first; the name in a serif with a bloom; the title building word by word in a bold grotesque."
+  }
+ ],
+ "beats": [
+  {
+   "at": "0, 4, 8 ... 24 f",
+   "what": "Tiles arrive every 4 frames: centre, left 1, right 3, left 3, right 1, left 2, right 2"
+  },
+  {
+   "at": "on the name",
+   "what": "The frame washes toward white by 0.55, 0.85, 0.35 over three frames; the name lands blurred and blooming at 1.04, sharp 4 frames later"
+  },
+  {
+   "at": "on \"the\"",
+   "what": "The title replaces the name, each word cutting in on its onset"
+  },
+  {
+   "at": "on the company",
+   "what": "Every tile flips to the company's footage with 0-7 frame delays, each white for 3 frames first"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Layout",
+   "v": "Centre tile 960 x 1080 at x 480; three 480 x 360 tiles down each side; 6 px gaps"
+  },
+  {
+   "k": "Name",
+   "v": "Instrument Serif 230 px, centred at y 545, white glow"
+  },
+  {
+   "k": "Title",
+   "v": "TeX Gyre Heros Bold 124 px, same height"
+  }
+ ],
+ "lessons": [],
+ "inputs": [
+  "Seven or more clips of the person, cropped to them",
+  "The company's footage for the flip",
+  "The name, the title and their word times"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/presets/name-mosaic/PRESET.md",
+  ".claude/skills/edit-presets/presets/name-mosaic/recipe.py",
+  ".claude/skills/edit-presets/presets/name-mosaic/frames.jpg",
+  ".claude/skills/edit-presets/lib/prep_v9.py (MOSAIC_RECTS, MOSAIC_FINK, MOSAIC_BR)",
+  ".claude/skills/edit-presets/lib/build.py (s_name)"
+ ],
+ "status": "ready",
+ "say": "apply preset name-mosaic",
+ "demo": {
+  "from": "the posted BlackRock film",
+  "trim": [
+   2.83,
+   5.83
+  ]
+ }
+}

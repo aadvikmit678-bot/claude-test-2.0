@@ -1,0 +1,107 @@
+{
+ "id": "counter-roll",
+ "title": "Counter roll",
+ "kind": "moment",
+ "category": "typography",
+ "format": "16:9",
+ "fps": 60,
+ "what": "A figure rolls up and lands: the values stream upward with a vertical smear, slow into place on the spoken word, and a last word blooms in beside it.",
+ "how": "One baked clip (prep_v17.r_count3 runs prep_v10.r_count): each value is a line of type; the position follows an ease-out cubic to the word's onset, and only a soft-edged band around the centre shows. Everything moves on 12 fps steps.",
+ "next": [
+  "White glow only, a strong one on the figure.",
+  "No full stop or commas.",
+  "The background here was money footage. Your rule since then is no money B-roll: on a new edit, put footage of the subject behind the figure."
+ ],
+ "source": {
+  "edit": "BlackRock",
+  "version": "v17",
+  "where": "37.03-39.68 s, \"cost him $100 million loss\""
+ },
+ "refs": [
+  {
+   "reel": "Travis Kalanick reel",
+   "url": "https://www.instagram.com/reel/DdbK-PAT7O6/",
+   "refId": "ig-DdbK-PAT7O6",
+   "fps": 10,
+   "what": "The year rolls from 2013 to 2017: digits stream upward with a vertical smear, then slow into place; black serif on white.",
+   "in": 19.2,
+   "out": 20.8
+  }
+ ],
+ "beats": [
+  {
+   "at": "step 1",
+   "what": "The reel's soft white frame"
+  },
+  {
+   "at": "steps 2-3",
+   "what": "\"$1 million\" sharp"
+  },
+  {
+   "at": "the roll",
+   "what": "$1, $7, $18, $31, $46, $60, $73, $84, $92, $97, $100, each as one line; fast and blurred first, then slow and sharp"
+  },
+  {
+   "at": "on the last word",
+   "what": "The line re-centres and the word blooms in, blurred 7 px for one step"
+  },
+  {
+   "at": "out",
+   "what": "Two steps sliding left, 340 px then 980 px, with a 60 px smear"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Type",
+   "v": "Instrument Serif 250 px, tracking -0.045, #FAF7F0, centre y 470"
+  },
+  {
+   "k": "Line step",
+   "v": "1.08 x the type size; band of 0.62 lines with 18 px soft edges"
+  },
+  {
+   "k": "Smear",
+   "v": "speed x line x 0.9, at most 140 px"
+  },
+  {
+   "k": "Glow",
+   "v": "three blurs at 5, 18 and 52 px, capped at 0.9"
+  },
+  {
+   "k": "Steps",
+   "v": "12 fps (5 frames each)"
+  }
+ ],
+ "lessons": [
+  {
+   "said": "$100 million. There can be a glow effect on it.",
+   "did": "The stronger white glow."
+  },
+  {
+   "said": "remove any full stop or commas",
+   "did": "The line is \"$100 million loss\" with no full stop."
+  }
+ ],
+ "inputs": [
+  "The values the roll passes through",
+  "The word that joins at the end",
+  "The background footage",
+  "The start, landing and joining times"
+ ],
+ "files": [
+  ".claude/skills/edit-presets/presets/counter-roll/PRESET.md",
+  ".claude/skills/edit-presets/presets/counter-roll/recipe.py",
+  ".claude/skills/edit-presets/presets/counter-roll/frames.jpg",
+  ".claude/skills/edit-presets/lib/prep_v10.py (COUNT_VALUES, r_count)",
+  ".claude/skills/edit-presets/lib/prep_v17.py (r_count3)"
+ ],
+ "status": "ready",
+ "say": "apply preset counter-roll",
+ "demo": {
+  "from": "the posted BlackRock film",
+  "trim": [
+   29.9,
+   32.5
+  ]
+ }
+}

@@ -1,0 +1,56 @@
+{
+ "id": "look-pattinson",
+ "title": "Milky matte and paper",
+ "kind": "look",
+ "category": "look",
+ "format": "16:9",
+ "fps": 30,
+ "what": "The Robert Pattinson edit: a milky matte grade, white bold captions with a glow, Instrument Serif hero words, and warm paper pages with black ink and photo cards between the footage.",
+ "how": "Typography: white captions in Inter Tight 700 at -4 % tracking with a white glow; hero words in Instrument Serif with a bloom while they land; on paper, flat black Inter Tight with punch words in black serif italic. One word or one short lockup on screen at a time, changing on every spoken word, 2 frames early. The white entrance is opacity 0 to 1, blur 16 px to 0 and scale 1.12 to 1.00 over 7 frames.\n\nMotion: about one visual change a second; hard cuts on the word; negative flashes on about one cut in five; a pixel-mosaic resolve; paper card drops; triptych and five-panel builds.\n\nTexture: blacks lifted to about 20, highlights rolled off to about 221, saturation about 0.26. Halftone, VHS and old-film treatments on the moments that belong to those eras. Grain at 6 %.\n\nSound: voice only, no music beds.",
+ "next": [
+  "This look was made before two of your rules. On a new edit, drop the paper's soft oval vignette and the slow pushes on stills: no vignettes, and videos rather than photos.",
+  "No caption on a face.",
+  "No glow on the paper ink; it stays flat black.",
+  "Not everything centred, and not the same entrance on every element.",
+  "Crop out watermarks and burned-in captions."
+ ],
+ "source": {
+  "edit": "Robert Pattinson",
+  "version": "v5",
+  "where": "the whole film"
+ },
+ "refs": [],
+ "beats": [],
+ "numbers": [
+  {
+   "k": "White ink",
+   "v": "#F7F4F7, Inter Tight 700, -4 %"
+  },
+  {
+   "k": "Paper",
+   "v": "#EEE4E0 to #E0D7D4"
+  },
+  {
+   "k": "Sizes at 1080",
+   "v": "normal words 64-80 px, hero words 150-230 px, counters 260 px"
+  },
+  {
+   "k": "Grade",
+   "v": "contrast -0.12, saturation -0.12, grain 0.10 (media-treatment)"
+  }
+ ],
+ "lessons": [],
+ "inputs": [
+  "The script and the voiceover",
+  "Footage for every line"
+ ],
+ "files": [
+  "pattinson/SPEC.md",
+  "pattinson-v5/PLAN_v5.md"
+ ],
+ "status": "ready",
+ "say": "apply preset look-pattinson",
+ "demo": {
+  "from": "the posted Robert Pattinson film"
+ }
+}

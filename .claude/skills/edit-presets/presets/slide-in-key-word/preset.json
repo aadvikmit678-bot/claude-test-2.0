@@ -1,0 +1,69 @@
+{
+ "id": "slide-in-key-word",
+ "title": "Slide-in key word",
+ "kind": "moment",
+ "category": "typography",
+ "format": "16:9",
+ "fps": 30,
+ "what": "A big key word enters as a bright horizontal streak with a red fringe, slides about 400 px while it sharpens, then keeps drifting slowly.",
+ "how": "HTML text in the L11 to L29 caption generator (scripts/l11_captions.py), used on three words of the section: the figure, the turn and the question. The small words around it keep the one-frame bloom.",
+ "next": [
+  "Keep it for the few words that carry the line; everything else uses the small caption style.",
+  "It keeps drifting after it lands; nothing sits dead."
+ ],
+ "source": {
+  "edit": "Palmer Luckey",
+  "version": "v3",
+  "where": "\"$2 billion\", \"weapons\" and \"Zuckerberg\""
+ },
+ "refs": [
+  {
+   "reel": "Supreme brick reel",
+   "url": "https://www.instagram.com/reel/DgieC1bTTP_/",
+   "refId": "ig-DgieC1bTTP-",
+   "fps": 24,
+   "what": "Big key words, 250 px class: a bright streak with a red fringe on the first frame, a 400 px slide left that slows and sharpens over about 5 frames, then a drift."
+  }
+ ],
+ "beats": [
+  {
+   "at": "0 f",
+   "what": "A bright horizontal streak with a red fringe"
+  },
+  {
+   "at": "0-5 f",
+   "what": "Slides about 400 px, slowing and sharpening"
+  },
+  {
+   "at": "after",
+   "what": "A slow drift to the cut"
+  }
+ ],
+ "numbers": [
+  {
+   "k": "Size",
+   "v": "250 px class, semibold"
+  },
+  {
+   "k": "Slide",
+   "v": "about 400 px over about 5 frames"
+  }
+ ],
+ "lessons": [],
+ "inputs": [
+  "The word and its frame"
+ ],
+ "files": [
+  "palmer-luckey/edit/scripts/l11_captions.py",
+  "palmer-luckey/edit/notes/REFERENCE-ANALYSIS.md"
+ ],
+ "status": "ready",
+ "say": "apply preset slide-in-key-word",
+ "demo": {
+  "from": "palmer-luckey/edit/renders/l11-l29-v3.mp4",
+  "trim": [
+   2.4,
+   4.65
+  ]
+ }
+}
