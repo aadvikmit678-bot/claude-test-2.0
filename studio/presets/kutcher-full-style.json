@@ -1,0 +1,51 @@
+{
+ "id": "kutcher-full-style",
+ "name": "Ashton Kutcher: the whole look",
+ "category": "full-style",
+ "status": "final",
+ "summary": "Raw Canvas colours on near-black. Words step in from the right at a low frame rate while the footage runs smoothly, big words sit in difference blend over changing pictures, cuts are uneven with one and two frame flashes, and photos turn into black and white blobs and then twinkling LED dots.",
+ "project": "Ashton Kutcher",
+ "usedAt": {
+  "line": "Whole video",
+  "video": "kutcher",
+  "in": 44.0,
+  "out": 51.0
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DfMw6OWiKAF/",
+  "title": "Reel DfMw6OWiKAF (type, cut cadence, negatives)",
+  "in": null,
+  "out": null,
+  "what": "The stepped word entrance and drift, difference moments, uneven cuts"
+ },
+ "recipe": {
+  "typography": "Inter Display, upright, tight tracking. A word arrives 42 % seen and 0.3 em right of its place, steps to 80 % and 0.08 em, then sits; the steps fall 2 and 5 frames after its spoken frame. The line then drifts left in steps.",
+  "motion": "Only the words step on a clock of about 12 fps. Footage, photo push-ins, logos and tiles move smoothly at the full 30 fps. Logos pop and open out; they do not slide.",
+  "texture": "A fine CRT/LCD grid and a faint halftone over the film in overlay mode at low opacity (not over the user's own video).",
+  "color": "Near-black #080808, mint #C9F9B8, white. Negative patches over part of a line so the words turn black inside them.",
+  "pacing": "Uneven cuts of 5-40 frames with one and two frame flashes and negatives. No black holds: the voice's pauses keep moving."
+ },
+ "lessons": [
+  "v6.1: a low frame rate on the pictures made them feel stuck. Footage and photos run at the full frame rate; only type steps.",
+  "v6.2: moving pictures in the opening, no stills. Named people appear on video where the user has video.",
+  "In the opening the stepped type felt stuck, so there the same entrance runs at the full 30 fps."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "ashton-16x9/README.md",
+   "ashton-16x9/SHOTLIST.md",
+   "ashton-16x9/TRANSLATION_NOTES.md"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/kutcher-full-style.mp4",
+  "poster": "media/kutcher-full-style.jpg",
+  "final": "kutcher",
+  "in": 44.0,
+  "out": 51.0
+ },
+ "source": "seed"
+}

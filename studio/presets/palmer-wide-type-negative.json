@@ -1,0 +1,46 @@
+{
+ "id": "palmer-wide-type-negative",
+ "name": "Wide type across the top with a negative flip",
+ "category": "typography",
+ "status": "final",
+ "summary": "Two words in very wide type run across the top of the frame, one after the other, over fast footage; the second lands on a dithered negative of the shot.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "fighter jets",
+  "video": "palmer",
+  "in": 18.8,
+  "out": 19.95
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 30.67,
+  "out": 31.54,
+  "what": "Wide type across the top and the dithered negative flip (reference frames 736-757)"
+ },
+ "recipe": {
+  "typography": "Wide extended sans in white, set across the full width at the top edge.",
+  "motion": "Each word cuts in on its spoken frame. The second word arrives with a dithered negative of the shot. A cut every 5-7 frames through the rest of the line.",
+  "texture": "1-bit dither on the negative frame only."
+ },
+ "lessons": [
+  "v17: a shot the user did not want was removed and the shot before it was extended to cover the gap. No new clip was added."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/compositions/s7.html",
+   "palmer-luckey-2.0/SPEC.md (S7)"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-wide-type-negative.mp4",
+  "poster": "media/palmer-wide-type-negative.jpg",
+  "final": "palmer",
+  "in": 18.8,
+  "out": 19.95
+ },
+ "source": "seed"
+}

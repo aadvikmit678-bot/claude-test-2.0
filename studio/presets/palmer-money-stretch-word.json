@@ -1,0 +1,49 @@
+{
+ "id": "palmer-money-stretch-word",
+ "name": "Stretched word over money macros",
+ "category": "typography",
+ "status": "final",
+ "summary": "Over fast macro shots of banknotes in a cool green grade, one word resolves from pixel blocks, stands twice as tall for a few frames, then drops to size in steps and finally widens.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "dollars",
+  "video": "palmer",
+  "in": 13.9,
+  "out": 15.45
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 6.29,
+  "out": 7.5,
+  "what": "The '4.7 billion dollars' device (reference frames 151-180)"
+ },
+ "recipe": {
+  "typography": "Helvetica Neue Medium, small money lines 148 px at -0.08 em; the hero figure up to 450 px.",
+  "motion": "Pixel blocks (22 px, then 8 px, then sharp over three frames), 2x tall held 5 frames, 1.45x, rest, then a panoramic widen and black. Steps, no easing, no overshoot.",
+  "color": "Money macros in a cool green grade, soft, with a vignette baked into the clips (tools/prep.py).",
+  "pacing": "A new macro shot every 3-5 frames."
+ },
+ "lessons": [
+  "v10 and v11: the word comes in exactly like the reference's, with no expand, and it is written where the reference writes its figure.",
+  "v6: keep the user's own montage for the first half of the line; only the money part is rebuilt."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/compositions/s5.html",
+   "palmer-luckey-2.0/tools/prep.py",
+   "palmer-luckey-2.0/SPEC.md (S5)"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-money-stretch-word.mp4",
+  "poster": "media/palmer-money-stretch-word.jpg",
+  "final": "palmer",
+  "in": 13.9,
+  "out": 15.45
+ },
+ "source": "seed"
+}

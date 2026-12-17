@@ -1,0 +1,162 @@
+[
+ {
+  "id": "rule_seed_01",
+  "text": "Caption words appear on the frame they are spoken, or up to 2 frames before, at full strength. No fades, slides or blur-ins on caption words.",
+  "scope": "typography",
+  "on": true,
+  "why": "Palmer Luckey 2.0 spec; BlackRock: every caption on its word.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_02",
+  "text": "No commas or full stops in captions. Abbreviation dots such as U.S. stay.",
+  "scope": "typography",
+  "on": true,
+  "why": "Palmer Luckey 2.0 banned list; edit-presets rules.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_03",
+  "text": "White type only, unless the look puts dark type on a light card. Glow on type is white, except a preset's own colour.",
+  "scope": "typography",
+  "on": true,
+  "why": "GTA v4; edit-presets rules.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_04",
+  "text": "Never mix the serif and the bold sans inside one line.",
+  "scope": "typography",
+  "on": true,
+  "why": "edit-presets rules.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_05",
+  "text": "Word timing comes from forced alignment, checked against the waveform. Whisper timings drift by 0.1 to 0.9 s and are not used for captions.",
+  "scope": "workflow",
+  "on": true,
+  "why": "Palmer Luckey 2.0 and BlackRock (align.py).",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_06",
+  "text": "Measure the reference, do not estimate: write down its frame numbers, sizes and timings before building, and compare the result with it frame by frame before showing it.",
+  "scope": "workflow",
+  "on": true,
+  "why": "Palmer Luckey 2.0 spec; edit-presets rules.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_07",
+  "text": "When a note says to keep something as it was, change nothing else about it. If only the picture changes, the typography stays exactly as approved.",
+  "scope": "workflow",
+  "on": true,
+  "why": "Palmer Luckey v17: 'Typography should be original only'.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_08",
+  "text": "Render in SDR. Tone-map HDR sources first, otherwise blend modes are lost.",
+  "scope": "workflow",
+  "on": true,
+  "why": "Palmer Luckey 2.0 spec.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_09",
+  "text": "No bounce, elastic or overshoot on anything.",
+  "scope": "motion",
+  "on": true,
+  "why": "Palmer Luckey 2.0 banned list.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_10",
+  "text": "No zoom, push, pull or pan added to footage unless the chosen reference or preset does it at that moment. Never zoom in and back out.",
+  "scope": "motion",
+  "on": true,
+  "why": "Palmer Luckey 2.0; edit-presets rules.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_11",
+  "text": "No crossfades between scenes. Use hard cuts or the reference's own transition: a flash, a negative frame, a whip.",
+  "scope": "motion",
+  "on": true,
+  "why": "Palmer Luckey 2.0 banned list; Max Verstappen opening notes.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_12",
+  "text": "Footage runs at its full frame rate. Only type may step at a lower rate, and only when the look calls for it.",
+  "scope": "motion",
+  "on": true,
+  "why": "Ashton Kutcher v6.1.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_13",
+  "text": "Video first. Use a still only where no video exists.",
+  "scope": "footage",
+  "on": true,
+  "why": "Palmer Luckey 2.0; Buffett; Ashton Kutcher v6.2.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_14",
+  "text": "Crop channel logos, credits and burned-in captions out of every source.",
+  "scope": "footage",
+  "on": true,
+  "why": "Palmer Luckey 2.0; Buffett.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_15",
+  "text": "No footage repeats within a video.",
+  "scope": "footage",
+  "on": true,
+  "why": "edit-presets rules.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_16",
+  "text": "No vignettes, and no grain, unless the chosen look calls for them.",
+  "scope": "footage",
+  "on": true,
+  "why": "Palmer L11-L29: 'no vignettes anywhere'; Palmer 2.0: no grain.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_17",
+  "text": "No sound effects unless asked. When they are used, keep them sparse (about one every 3 seconds) and on their own track so they can be muted.",
+  "scope": "sound",
+  "on": true,
+  "why": "Dimon; Pattinson note round 8; GTA v4; Palmer 2.0.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_18",
+  "text": "No music unless a track is supplied. The user adds music.",
+  "scope": "sound",
+  "on": true,
+  "why": "Dimon and GTA specs; Palmer v14.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_19",
+  "text": "A picture changes within 200 ms of the spoken word it belongs to, usually 2 frames before the word.",
+  "scope": "pacing",
+  "on": true,
+  "why": "Palmer Luckey 2.0 banned list; Buffett; edit-presets rules.",
+  "source": "seed"
+ },
+ {
+  "id": "rule_seed_20",
+  "text": "No black holds in pauses. Cut silences longer than 0.3 s down to about 0.2 s, and keep the picture moving through what remains.",
+  "scope": "pacing",
+  "on": true,
+  "why": "Ashton Kutcher; GTA v4; BlackRock pace.",
+  "source": "seed"
+ }
+]

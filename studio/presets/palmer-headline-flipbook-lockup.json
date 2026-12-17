@@ -1,0 +1,48 @@
+{
+ "id": "palmer-headline-flipbook-lockup",
+ "name": "Headline flip-book into a lockup",
+ "category": "motion-graphic",
+ "status": "final",
+ "summary": "A name lands in a label box over a face, real headlines flip past with the key word held on one spot and a highlight sweeping across it, then the whole sentence sits small on black and pulls back as one before a strobe.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "Facebook fired him at 24",
+  "video": "palmer",
+  "in": 9.5,
+  "out": 11.45
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 1.67,
+  "out": 3.38,
+  "what": "Headline flip-book with the word on one spot, then the black lockup pulling back (reference frames 40-81)"
+ },
+ "recipe": {
+  "motion": "Flip-book: a new page every 2 frames with the key word registered on the same spot; the highlight starts as a thin bar at the word's first letter and sweeps across. Lockup: small words 78 px, big word 160 px, centred on y 540, pulling back to 0.871 over 9 frames while the small words close from 149 to 39 px. Then a white/black/white/black strobe.",
+  "typography": "Helvetica Neue Medium. Label box: black box, 90 px text, 12 px top padding, 30 px sides.",
+  "layout": "Real headline screenshots, full frame, with the key word centred. The second label box sits 50 px from the highlight."
+ },
+ "lessons": [
+  "v6: one mention of the brand only, no wordmark and nothing flying away.",
+  "v13: the label lands the way the reference's 'sold' does, beside the logo, so the word is never on screen twice.",
+  "The lockup pulls back at the reference's own per-frame values; do not substitute an ease."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/compositions/s4.html",
+   "palmer-luckey-2.0/SPEC.md (S4, v6 and v13 notes)"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-headline-flipbook-lockup.mp4",
+  "poster": "media/palmer-headline-flipbook-lockup.jpg",
+  "final": "palmer",
+  "in": 9.5,
+  "out": 11.45
+ },
+ "source": "seed"
+}

@@ -1,0 +1,53 @@
+{
+ "id": "buffett-full-style",
+ "name": "Warren Buffett: the whole look",
+ "category": "full-style",
+ "status": "final",
+ "summary": "A warm, slow film at 60 fps. Every shot drifts on one slow push, the grade is faded and soft with paper fibre, dust and fine grain, serif type lands two frames before its word, and big serif counters roll up to their figure.",
+ "project": "Warren Buffett",
+ "usedAt": {
+  "line": "Whole video",
+  "video": "buffett",
+  "in": 9.0,
+  "out": 16.0
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgGimxlsfU8/",
+  "title": "Rick Rubin reel (Version Zero), studied for version 3",
+  "in": null,
+  "out": null,
+  "what": "Rapid triples under a held word, flash into a built picture, the cream aside card"
+ },
+ "recipe": {
+  "typography": "Instrument Serif. Counters at 250 px centred on y 470.",
+  "motion": "One slow push per shot (1.2 % a second, sub-pixel) so the shot keeps drifting. No zoom-throughs, whips or negatives. Counters: a soft white first step of 5 frames, then 12 fps steps on an ease-out cubic; the figure lands on its word.",
+  "texture": "Mist and bloom, soft sides, a little lens fringe and vignette, paper fibre, dust at 15 Hz and fine grain at 30 Hz. A white bloom marks each section change.",
+  "color": "Warm faded grade. Under type the shot is darkened as a whole, or only in the lower frame with a smoothstep so faces keep their light.",
+  "pacing": "A picture changes 2 frames before its word. Speeds are set so that no shot runs into its source's own next cut.",
+  "sound": "Music carries the film (a slowed track for the cold open, then a song under the voiceover)."
+ },
+ "lessons": [
+  "Videos only as sources. Footage at 24, 25 or 29.97 fps is blended between neighbouring frames, never repeated.",
+  "Channel logos, credits and burned-in subtitles are cropped off every source."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "buffett/SPEC.md",
+   "buffett/REFERENCES_v3.md",
+   "buffett/V3_PLAN.md",
+   "buffett/STATUS.md",
+   "buffett/tools/build.py"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/buffett-full-style.mp4",
+  "poster": "media/buffett-full-style.jpg",
+  "final": "buffett",
+  "in": 9.0,
+  "out": 16.0
+ },
+ "source": "seed"
+}

@@ -1,0 +1,52 @@
+{
+ "id": "gta-full-style",
+ "name": "GTA: the whole look",
+ "category": "full-style",
+ "status": "final",
+ "summary": "White type only. Small captions that never slide, with giant words for emphasis, some placed behind people. Serif lines with a white glow for the reflective parts, fast bursts of game footage in the middle and a slower ending.",
+ "project": "GTA",
+ "usedAt": {
+  "line": "Whole video",
+  "video": "gta",
+  "in": 20.0,
+  "out": 27.0
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DfRrJC9z5mi/",
+  "title": "Sequoia '$1 billion bet' reel and the Tesla Roadster reel (DezFTyktEUp), measured frame by frame",
+  "in": null,
+  "out": null,
+  "what": "Giant words, single words replacing each other, a word typed in a box, words behind people"
+ },
+ "recipe": {
+  "typography": "Captions: Inter variable 76 px, weight 540, with a soft glow. Second face: Instrument Serif for lines in the reflective style, with a white glow. Giant words at 320-430 px. White type only, except black words on light cards.",
+  "motion": "Base words land at full brightness on their frame. Entrances: pop, bloom, scale, streak, soft. One word flickers off for 5 frames and back. Giant words can be held while the footage cuts under them. Captions do not slide.",
+  "texture": "No added textures beyond light grain and vignette.",
+  "pacing": "Every silence over 0.3 s is cut to 0.2 s. About 94 shots in 110 s in the first version, median 0.9 s; the energetic middle 0.5-0.8 s, the slow ending 1.3-1.8 s.",
+  "sound": "No sound effects. The user adds music."
+ },
+ "lessons": [
+  "When asked for new type moves, keep the old caption animation everywhere else: the user asked to bring it back after a blanket change.",
+  "Not the same entrance everywhere: vary the moves and keep emphasis words big, on the whole screen."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "GTA6-v3/README.md",
+   "GTA6-v3/TYPE.md",
+   "gta6/SPEC.md",
+   "gta6/notes/REFERENCES.md",
+   "gta6/notes/refs/"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/gta-full-style.mp4",
+  "poster": "media/gta-full-style.jpg",
+  "final": "gta",
+  "in": 20.0,
+  "out": 27.0
+ },
+ "source": "seed"
+}

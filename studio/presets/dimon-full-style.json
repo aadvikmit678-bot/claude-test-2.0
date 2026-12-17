@@ -1,0 +1,52 @@
+{
+ "id": "dimon-full-style",
+ "name": "Jamie Dimon: the whole look",
+ "category": "full-style",
+ "status": "final",
+ "summary": "A motion-graphics documentary at 30 fps: a new picture every one to three words with negative flashes on the cuts, a seal ring with portraits swapping inside it, a name card on paper with a decoding name, typed giant words and serif lines with a soft glow.",
+ "project": "Jamie Dimon",
+ "usedAt": {
+  "line": "Whole video",
+  "video": "dimon",
+  "in": 44.0,
+  "out": 52.0
+ },
+ "ref": {
+  "url": null,
+  "title": "Larry Fink reel (Metro Media House), plus the Hemant Taneja and Dario Amodei reels (RC Media)",
+  "in": null,
+  "out": null,
+  "what": "Pace, the seal ring, the name card, typed giant words; the cream silhouette opening; the one-word glitch band"
+ },
+ "recipe": {
+  "typography": "Serif lines with a soft white glow for narration, bold sans for emphasis, typed giant words with grey-to-white letters and jump reframes.",
+  "motion": "Negative flashes on cuts. Photo cards land after a white box marks their spot one or two frames earlier, so nothing just appears. Chunk counters ($60 to $60,000 to $60,000,000). 2 x 2 grids.",
+  "pacing": "The voice is the clock: word times from Parakeet, snapped to the waveform. A new picture every 1-3 words.",
+  "sound": "No sound effects, as the user prefers. No music supplied; the user adds it."
+ },
+ "lessons": [
+  "18 versions of notes are in jpm-dimon/notes/v7 to v18; read the latest before reusing any device.",
+  "A talking head becomes an icon first: a flat cream silhouette with the live picture showing through for single frames.",
+  "Give every card an anticipation frame (a white box) before it lands."
+ ],
+ "code": {
+  "branch": "claude/jpm-dimon-edit",
+  "files": [
+   "jpm-dimon/SPEC.md",
+   "jpm-dimon/REFERENCES.md",
+   "jpm-dimon/REVIEW.md",
+   "jpm-dimon/notes/",
+   "dimon/reference/FINK_REEL_REFERENCE.md"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/dimon-full-style.mp4",
+  "poster": "media/dimon-full-style.jpg",
+  "final": "dimon",
+  "in": 44.0,
+  "out": 52.0
+ },
+ "source": "seed"
+}

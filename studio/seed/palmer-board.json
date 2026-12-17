@@ -1,0 +1,674 @@
+{
+ "project": {
+  "id": "proj_palmer",
+  "name": "Palmer Luckey",
+  "aspect": "16:9",
+  "fps": 24,
+  "notes": "The published edit, kept here as a worked example. Built in the style of the GTA 6 leak reel, measured frame by frame. 1920x1080, laid out on a 24 fps grid and rendered at 60 fps. Source: palmer-luckey-2.0 on branch claude/palmer-luckey-session-2.0.",
+  "style": {
+   "typography": {
+    "kind": "preset",
+    "id": "palmer-spread-captions",
+    "match": "exact",
+    "note": "Helvetica Neue Medium for everything. No commas or full stops."
+   },
+   "motion": {
+    "kind": "preset",
+    "id": "palmer-full-style",
+    "match": "exact",
+    "note": "No zoom, push or pan of our own. Words cut in. Hero words resolve from pixels or stretch and snap in steps."
+   },
+   "texture": {
+    "note": "No grain anywhere. Footage looks are baked per clip."
+   },
+   "sound": {
+    "note": "No music. Sparse effects on their own track."
+   },
+   "pacing": {
+    "note": "A picture changes within 200 ms of its word."
+   }
+  }
+ },
+ "lines": [
+  {
+   "id": "line_palmer_01",
+   "projectId": "proj_palmer",
+   "idx": 10,
+   "text": "This is the most dangerous man in Silicon Valley",
+   "start": 0.0,
+   "end": 2.95,
+   "cues": [
+    {
+     "kind": "preset",
+     "id": "palmer-pixel-word-stack",
+     "take": [],
+     "match": "exact",
+     "note": ""
+    },
+    {
+     "kind": "preset",
+     "id": "palmer-giant-word-behind-subject",
+     "take": [
+      "typography",
+      "transition"
+     ],
+     "match": "exact",
+     "note": ""
+    },
+    {
+     "kind": "preset",
+     "id": "palmer-found-headline-label",
+     "take": [],
+     "match": "exact",
+     "note": ""
+    },
+    {
+     "kind": "clip",
+     "id": "clip_gta_hook",
+     "take": [
+      "typography",
+      "motion"
+     ],
+     "match": "exact",
+     "note": ""
+    }
+   ],
+   "note": "DANGEROUS lands behind Palmer. The glitch on his portrait ends early.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_02",
+   "projectId": "proj_palmer",
+   "idx": 20,
+   "text": "and he walks into the Pentagon",
+   "start": 3.0,
+   "end": 4.35,
+   "cues": [
+    {
+     "kind": "preset",
+     "id": "palmer-spread-captions",
+     "take": [
+      "typography"
+     ],
+     "match": "exact",
+     "note": ""
+    }
+   ],
+   "note": "A normal video of him walking, with the text. No box, cut-out or strip.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_03",
+   "projectId": "proj_palmer",
+   "idx": 30,
+   "text": "dressed like",
+   "start": 4.35,
+   "end": 5.0,
+   "cues": [
+    {
+     "kind": "preset",
+     "id": "palmer-dressed-grid",
+     "take": [],
+     "match": "exact",
+     "note": ""
+    },
+    {
+     "kind": "clip",
+     "id": "clip_grid_open",
+     "take": [
+      "layout",
+      "motion",
+      "typography"
+     ],
+     "match": "exact",
+     "note": ""
+    }
+   ],
+   "note": "Nine photos of him in Hawaiian shirts.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_04",
+   "projectId": "proj_palmer",
+   "idx": 40,
+   "text": "he's headed to the beach",
+   "start": 5.0,
+   "end": 6.5,
+   "cues": [],
+   "note": "Three versions were built (squares, split, your own clip). Published: your beach clip, the line in white at the centre. Typography unchanged.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_05",
+   "projectId": "proj_palmer",
+   "idx": 50,
+   "text": "Flip-flops, shorts, Hawaiian shirt",
+   "start": 6.9,
+   "end": 9.45,
+   "cues": [
+    {
+     "kind": "preset",
+     "id": "palmer-card-wall",
+     "take": [],
+     "match": "exact",
+     "note": ""
+    },
+    {
+     "kind": "clip",
+     "id": "clip_gta_cards",
+     "take": [
+      "layout",
+      "motion"
+     ],
+     "match": "exact",
+     "note": ""
+    }
+   ],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_06",
+   "projectId": "proj_palmer",
+   "idx": 60,
+   "text": "Facebook fired him at 24",
+   "start": 9.5,
+   "end": 11.45,
+   "cues": [
+    {
+     "kind": "preset",
+     "id": "palmer-headline-flipbook-lockup",
+     "take": [],
+     "match": "exact",
+     "note": ""
+    },
+    {
+     "kind": "clip",
+     "id": "clip_gta_sold",
+     "take": [
+      "typography",
+      "motion",
+      "transition"
+     ],
+     "match": "exact",
+     "note": ""
+    }
+   ],
+   "note": "One mention of Facebook only. The two real headlines, full frame.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_07",
+   "projectId": "proj_palmer",
+   "idx": 70,
+   "text": "Now his weapons company is worth 61 billion dollars",
+   "start": 11.45,
+   "end": 15.45,
+   "cues": [
+    {
+     "kind": "preset",
+     "id": "palmer-money-stretch-word",
+     "take": [
+      "typography",
+      "motion"
+     ],
+     "match": "exact",
+     "note": ""
+    },
+    {
+     "kind": "clip",
+     "id": "clip_gta_billion",
+     "take": [
+      "typography",
+      "motion"
+     ],
+     "match": "exact",
+     "note": ""
+    }
+   ],
+   "note": "Your own montage for the first half; only 'dollars' is rebuilt.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_08",
+   "projectId": "proj_palmer",
+   "idx": 80,
+   "text": "So how does a kid who fixed broken iPhones for pocket money",
+   "start": 15.5,
+   "end": 18.45,
+   "cues": [],
+   "note": "The selection box snaps onto 'iPhones' and a card grows out of it; 'for pocket money' on paper with pixel money icons.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_09",
+   "projectId": "proj_palmer",
+   "idx": 90,
+   "text": "end up building fighter jets for the most powerful military on earth",
+   "start": 18.5,
+   "end": 21.9,
+   "cues": [
+    {
+     "kind": "preset",
+     "id": "palmer-wide-type-negative",
+     "take": [
+      "typography"
+     ],
+     "match": "exact",
+     "note": ""
+    }
+   ],
+   "note": "The globe in the centre between 'on' and 'earth'.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_10",
+   "projectId": "proj_palmer",
+   "idx": 100,
+   "text": "His name is Palmer Luckey",
+   "start": 21.9,
+   "end": 23.95,
+   "cues": [
+    {
+     "kind": "preset",
+     "id": "palmer-name-cutout-outline",
+     "take": [],
+     "match": "exact",
+     "note": ""
+    },
+    {
+     "kind": "clip",
+     "id": "clip_gta_date",
+     "take": [
+      "typography",
+      "layout",
+      "transition"
+     ],
+     "match": "exact",
+     "note": ""
+    }
+   ],
+   "note": "One boom on the name.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_11",
+   "projectId": "proj_palmer",
+   "idx": 110,
+   "text": "At 17, he decides every VR headset on the market sucks",
+   "start": 24.0,
+   "end": 27.4,
+   "cues": [],
+   "note": "Your own VR video (palmer_vr_60fps_v6).",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_12",
+   "projectId": "proj_palmer",
+   "idx": 120,
+   "text": "so he builds his own in his parents' garage, Oculus Rift",
+   "start": 27.5,
+   "end": 31.0,
+   "cues": [],
+   "note": "Your own VR video.",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_13",
+   "projectId": "proj_palmer",
+   "idx": 130,
+   "text": "At 21, Zuckerberg buys the whole thing for 2 billion dollars.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_14",
+   "projectId": "proj_palmer",
+   "idx": 140,
+   "text": "That's where the story was supposed to end.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_15",
+   "projectId": "proj_palmer",
+   "idx": 150,
+   "text": "Twenty-four, rich, a couple of Lambos, never work again.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_16",
+   "projectId": "proj_palmer",
+   "idx": 160,
+   "text": "But instead of retiring to a beach, Palmer takes his flip-flops into the Pentagon and starts building weapons.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_17",
+   "projectId": "proj_palmer",
+   "idx": 170,
+   "text": "He names the company Anduril, after the sword from Lord of the Rings that was broken and forged again.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_18",
+   "projectId": "proj_palmer",
+   "idx": 180,
+   "text": "Built drones that hunt on their own.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_19",
+   "projectId": "proj_palmer",
+   "idx": 190,
+   "text": "Towers that never sleep.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_20",
+   "projectId": "proj_palmer",
+   "idx": 200,
+   "text": "Fighter jets with no pilots.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_21",
+   "projectId": "proj_palmer",
+   "idx": 210,
+   "text": "And one brain running all of it.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_22",
+   "projectId": "proj_palmer",
+   "idx": 220,
+   "text": "Silicon Valley hated it, but Palmer didn't care.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_23",
+   "projectId": "proj_palmer",
+   "idx": 230,
+   "text": "He goes toe to toe with Lockheed, Boeing and Northrop Grumman.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_24",
+   "projectId": "proj_palmer",
+   "idx": 240,
+   "text": "And guess what? He beats all of them.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_25",
+   "projectId": "proj_palmer",
+   "idx": 250,
+   "text": "Peter Thiel's Founders Fund backed the company and military contracts started rolling in.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  },
+  {
+   "id": "line_palmer_26",
+   "projectId": "proj_palmer",
+   "idx": 260,
+   "text": "And Zuckerberg? He came back to build military headsets with him.",
+   "start": null,
+   "end": null,
+   "cues": [],
+   "note": "",
+   "status": "approved"
+  }
+ ],
+ "refs": [
+  {
+   "id": "ref_gta6_leak",
+   "key": "DgrNN8aPHGM",
+   "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+   "title": "GTA 6 leak reel (Prasoon Pandey, MMH style)",
+   "source": "Instagram",
+   "note": "The main reference for Palmer Luckey 2.0. Full analysis in reel-analysis/gta6-leak-mmh-style.",
+   "status": "link"
+  },
+  {
+   "id": "ref_chainsmokers",
+   "key": "DgHoW0vhPvb",
+   "url": "https://www.instagram.com/reel/DgHoW0vhPvb/",
+   "title": "Chainsmokers reel (next_creatives)",
+   "source": "Instagram",
+   "note": "Reference for three BlackRock presets.",
+   "status": "link"
+  },
+  {
+   "id": "ref_dressed_grid",
+   "key": "DgGB0i9znBM",
+   "url": "https://www.instagram.com/reel/DgGB0i9znBM/",
+   "title": "Grid opening reel (jaineeshat)",
+   "source": "Instagram",
+   "note": "Its opening grid became 'dressed like'.",
+   "status": "link"
+  },
+  {
+   "id": "ref_mmh_squares",
+   "key": "Dc803cWhYln",
+   "url": "https://www.instagram.com/reel/Dc803cWhYln/",
+   "title": "Metro Media House reel (four squares)",
+   "source": "Instagram",
+   "note": "The squares version of 'he's headed to the beach'.",
+   "status": "link"
+  },
+  {
+   "id": "ref_split_seam",
+   "key": null,
+   "url": "https://www.instagram.com/reel/Dg-fjk4o3X1/",
+   "title": "Instagram Dg-fjk4o3X1",
+   "source": "Instagram",
+   "note": "The split version of the beach line (4.16-5.24 s).",
+   "status": "link"
+  }
+ ],
+ "clips": [
+  {
+   "id": "clip_gta_hook",
+   "refId": "ref_gta6_leak",
+   "in": 0.0,
+   "out": 1.0,
+   "name": "Hook: pixel portrait and word stack",
+   "take": [
+    "typography",
+    "motion"
+   ],
+   "note": "Reference frames 0-24."
+  },
+  {
+   "id": "clip_gta_sold",
+   "refId": "ref_gta6_leak",
+   "in": 1.29,
+   "out": 3.38,
+   "name": "Label box, flip-book and lockup pull-back",
+   "take": [
+    "typography",
+    "motion",
+    "transition"
+   ],
+   "note": "'sold 53 Million copies', reference frames 31-81."
+  },
+  {
+   "id": "clip_gta_billion",
+   "refId": "ref_gta6_leak",
+   "in": 6.29,
+   "out": 7.5,
+   "name": "Stretched figure over money",
+   "take": [
+    "typography",
+    "motion"
+   ],
+   "note": "'4.7 billion dollars', reference frames 151-180."
+  },
+  {
+   "id": "clip_gta_date",
+   "refId": "ref_gta6_leak",
+   "in": 16.83,
+   "out": 18.33,
+   "name": "Name behind a cut-out, exit triplet",
+   "take": [
+    "typography",
+    "layout",
+    "transition"
+   ],
+   "note": "'November 19th', reference frames 404-440."
+  },
+  {
+   "id": "clip_gta_cards",
+   "refId": "ref_gta6_leak",
+   "in": 39.0,
+   "out": 49.25,
+   "name": "Cards that push each other",
+   "take": [
+    "layout",
+    "motion"
+   ],
+   "note": "The 'Pc Build' cards, reference frames 936-1182."
+  },
+  {
+   "id": "clip_chain_rise",
+   "refId": "ref_chainsmokers",
+   "in": 0.2,
+   "out": 1.7,
+   "name": "Person rises into frame",
+   "take": [
+    "motion",
+    "layout"
+   ],
+   "note": "Reference for the preset powerful-man-rise."
+  },
+  {
+   "id": "clip_chain_noise",
+   "refId": "ref_chainsmokers",
+   "in": 8.4,
+   "out": 9.8,
+   "name": "Tall red word",
+   "take": [
+    "typography",
+    "color"
+   ],
+   "note": "Reference for the preset built-red-word."
+  },
+  {
+   "id": "clip_chain_year",
+   "refId": "ref_chainsmokers",
+   "in": 28.17,
+   "out": 29.03,
+   "name": "Year frame",
+   "take": [
+    "typography",
+    "layout"
+   ],
+   "note": "Reference for the preset crisis-date-grid."
+  },
+  {
+   "id": "clip_grid_open",
+   "refId": "ref_dressed_grid",
+   "in": 0.0,
+   "out": 1.0,
+   "name": "Grid filling with photos, glowing type",
+   "take": [
+    "layout",
+    "motion",
+    "typography"
+   ],
+   "note": "Became 'dressed like'."
+  },
+  {
+   "id": "clip_mmh_squares",
+   "refId": "ref_mmh_squares",
+   "in": 5.67,
+   "out": 8.0,
+   "name": "Four squares with whip pans",
+   "take": [
+    "motion",
+    "transition"
+   ],
+   "note": "Its frames 136-192 at 24 fps."
+  }
+ ],
+ "cut": {
+  "id": "cut_palmer_published",
+  "projectId": "proj_palmer",
+  "label": "Published",
+  "note": "The version on Instagram",
+  "file": "cut_palmer.mp4"
+ },
+ "notes": [
+  {
+   "id": "note_palmer_01",
+   "cutId": "cut_palmer_published",
+   "projectId": "proj_palmer",
+   "t": 5.0,
+   "tEnd": 6.5,
+   "status": "done",
+   "text": "The beach frame is very very bad. Don't change the typography. Typography should be original only.",
+   "reply": "Built three versions of the picture (squares, split, your own clip) with the line unchanged. The published cut uses your beach clip with the line in white at the centre.",
+   "cue": null
+  },
+  {
+   "id": "note_palmer_02",
+   "cutId": "cut_palmer_published",
+   "projectId": "proj_palmer",
+   "t": 21.0,
+   "tEnd": null,
+   "status": "done",
+   "text": "Remove this clip also and extend the previous clip only to cover this. Don't add any new clip.",
+   "reply": "The jet under 'military' is out. The shot before it runs on over those 5 frames.",
+   "cue": null
+  }
+ ]
+}

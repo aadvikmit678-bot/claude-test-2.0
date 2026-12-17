@@ -1,0 +1,47 @@
+{
+ "id": "palmer-pixel-word-stack",
+ "name": "Pixel-letter word stack",
+ "category": "typography",
+ "status": "final",
+ "summary": "The small words before the hero word arrive as chunky pixel letters stacked on the right half of the frame: one drops from the top edge, one enters from the right, one is appended, one rises oversized from below and settles. The stack then holds still.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "this / is the / most",
+  "video": "palmer",
+  "in": 0.1,
+  "out": 1.05
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 0.0,
+  "out": 0.75,
+  "what": "The opening word stack (reference frames 1-18)"
+ },
+ "recipe": {
+  "typography": "Chunky pixel letters, white, three lines stacked on the right half. The first word is black for one frame on the inverted threshold frame (frame 2).",
+  "motion": "Each word cuts in on its own frame: drop from the top edge, enter from the right edge, append, rise from below oversized then settle. Glitch panels for one frame each at frames 12, 15 and 16 (grey with a white dot cluster, near-white, white), sized as in the reference.",
+  "layout": "Right half of a 1920x1080 frame, over the portrait.",
+  "pacing": "Runs through frames 2-20 of a 24 fps grid. The stack is gone at frame 21 when the hero word starts flashing."
+ },
+ "lessons": [
+  "v6: the stack holds still. No zoom-out, and it does not return between the hero word's flashes."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/tools/build.py:505-536",
+   "palmer-luckey-2.0/compositions/s1.html"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-pixel-word-stack.mp4",
+  "poster": "media/palmer-pixel-word-stack.jpg",
+  "final": "palmer",
+  "in": 0.1,
+  "out": 1.05
+ },
+ "source": "seed"
+}

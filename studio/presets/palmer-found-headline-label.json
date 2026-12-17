@@ -1,0 +1,47 @@
+{
+ "id": "palmer-found-headline-label",
+ "name": "Label box and found headline",
+ "category": "typography",
+ "status": "final",
+ "summary": "One word lands in a small black label box, then the rest of the line sits over the next shot like a headline found in a document, with a highlight sweeping across it while the line pulls back slightly.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "man / in Silicon Valley",
+  "video": "palmer",
+  "in": 1.45,
+  "out": 2.95
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 1.29,
+  "out": 3.38,
+  "what": "The 'sold 53 Million copies' device: label box, card, highlight sweep, pull-back (reference frames 31-81)"
+ },
+ "recipe": {
+  "typography": "Helvetica Neue Medium. Label box: black box, 90 px text, padding 12 px top and 30 px at the sides. Headline words at hero size 150 px, tracking -0.068 em.",
+  "motion": "Label: a glitch slice for one frame, the label on the next, then a square greyscale card, a greyscale frame, an overexposed white frame (one frame each). From the word 'Silicon' the line pulls back to 87 % over 14 frames. Ends on a white/black/white/black strobe of 4 frames on plain paper and black.",
+  "color": "Black #08090B, paper #F0EFEB, type #F7F8F3. Highlight as a block behind the words."
+ },
+ "lessons": [
+  "v6: the line zooms out while it is being said, over the video, not after.",
+  "A reviewer's note (v15): a short glitch on the hero word, kept brief so the word stays readable."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/tools/build.py:544-600",
+   "palmer-luckey-2.0/compositions/s1.html"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-found-headline-label.mp4",
+  "poster": "media/palmer-found-headline-label.jpg",
+  "final": "palmer",
+  "in": 1.45,
+  "out": 2.95
+ },
+ "source": "seed"
+}

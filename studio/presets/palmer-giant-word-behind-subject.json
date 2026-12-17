@@ -1,0 +1,53 @@
+{
+ "id": "palmer-giant-word-behind-subject",
+ "name": "Giant word behind the subject",
+ "category": "typography",
+ "status": "final",
+ "summary": "The key word flashes twice over the shot as a white pixel silhouette, then lands huge between the background and a cut-out of the person: tall at first, snapping down to size in steps, and gone on a plain cut.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "This is the most DANGEROUS man in Silicon Valley",
+  "video": "palmer",
+  "in": 0.0,
+  "out": 2.3
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 0.79,
+  "out": 1.63,
+  "what": "The hero word landing behind the subject and its exit (reference frames 19-39)"
+ },
+ "recipe": {
+  "typography": "Helvetica Neue Medium, tracking -0.068 em, colour #F7F8F3. The hero word is pre-rendered as an image (assets/img/s1_hero.png) so it can be scaled without reflow.",
+  "motion": "24 fps grid, rendered at 60. Frames 21 and 23: the word's white silhouette flashes for one frame each over the shot. Frame 25: one frame of the pixel silhouette. Frames 26-29: the word held at scaleY 2.1. Frames 30-31: scaleY 1.25. Frame 32: scaleY 1.0. No easing between steps, no overshoot. Out on a plain cut at frame 42.",
+  "layout": "Three layers inside one camera: the plate (z 1), the word (z 2), a cut-out of the person as an alpha WebM (z 3) so the word sits behind them.",
+  "texture": "None. No grain. The opening portrait resolves from a pixel mosaic on twos during frames 1-6 and is clean from frame 7.",
+  "sound": "A short glitch tick on the word; nothing else.",
+  "pacing": "The word lands 2 frames before it is spoken."
+ },
+ "lessons": [
+  "v6: the glitch on the portrait must end early (mosaic frames 1-6 only, clean from frame 7).",
+  "v6: no zoom-out of the small words and they do not come back between the word's flashes.",
+  "v6: the word leaves on a normal cut. No black frame, no fly-away into depth.",
+  "The subject cut-out must cover the same frames as the word, otherwise the word jumps in front for a frame."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/tools/build.py:488-546",
+   "palmer-luckey-2.0/compositions/s1.html",
+   "palmer-luckey-2.0/SPEC.md (shot list S1, v6 notes)"
+  ],
+  "snippet": "# DANGEROUS between the plate and the cut-out, until the cut at f42 (no fly-away: a plain cut)\nsc.in_cam('s1-cam', '<div id=\"s1-hero\" class=\"clip\" data-start=... style=\"...z-index:2\">' + hero_img + '</div>')\nsc.in_cam('s1-cam', '<video id=\"s1-subj\" class=\"clip\" src=\"assets/cut/s1_a_subj.webm\" ... muted playsinline style=\"...z-index:3\"></video>')\n# stretch-on-entry: f25 the pixel silhouette, f26-29 2x tall (held), f30-31 1.25, f32 on 1.0\nsc.img('s1-silA', 'assets/img/s1_sil_dangerous.png', 25, 1, x=sx, y=sy, w=sw, z=2)\nsc.steps('#s1-hero-t', 26, [{'scaleY': 2.1}, {'scaleY': 2.1}, {'scaleY': 2.1}, {'scaleY': 2.1},\n                            {'scaleY': 1.25}, {'scaleY': 1.25}, {'scaleY': 1.0}])\n# f21, f23: the white DANGEROUS silhouette flashes over the shot\nfor f in (21, 23):\n    sc.img(f's1-sil{f}', 'assets/img/s1_sil_dangerous.png', f, 1, x=sx, y=sy, w=sw, z=15)"
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-giant-word-behind-subject.mp4",
+  "poster": "media/palmer-giant-word-behind-subject.jpg",
+  "final": "palmer",
+  "in": 0.0,
+  "out": 2.3
+ },
+ "source": "seed"
+}

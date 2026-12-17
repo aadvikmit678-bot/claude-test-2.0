@@ -1,0 +1,50 @@
+{
+ "id": "palmer-card-wall",
+ "name": "Three cards that push each other",
+ "category": "layout",
+ "status": "final",
+ "summary": "Three rounded picture cards arrive one after another and end as three columns. The first rises from the bottom edge, the second slides in from the right while the first narrows and turns grey, the third pushes in. Each spoken word stands on its card and rides with it.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "Flip-flops, shorts, Hawaiian shirt",
+  "video": "palmer",
+  "in": 6.9,
+  "out": 9.45
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 39.0,
+  "out": 49.25,
+  "what": "The 'Pc Build' cards (reference frames 936-1182): rise, slide, narrow, three columns"
+ },
+ "recipe": {
+  "motion": "Progress per frame is copied from the reference, not eased by hand. Card 1 rises from the bottom edge; its picture holds still while the card narrows, and is pushed along only once the incoming card reaches it. Cards 2 and 3 travel with their right edge. Rendered at 60 fps on the reference's 24 fps grid.",
+  "typography": "Helvetica Neue Medium. Each word stands large on its card and rides with it; it leaves letter by letter as the next card arrives, cut off by the card's edge, then is typed small into the card's corner.",
+  "layout": "Three rounded cards on black, ending as three equal columns. The outgoing card turns black and white.",
+  "pacing": "One card per spoken word; each lands on its word."
+ },
+ "lessons": [
+  "v6: use the reference's card moves exactly (rise, slide, push), not three cards popping in place.",
+  "v8: card 1's picture must hold still while it narrows; the rise starts on the reference's first sliver.",
+  "A blank white card for one frame before each clip was the first version; the user preferred the moving cards."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/compositions/s3.html",
+   "palmer-luckey-2.0/tools/cards.py",
+   "palmer-luckey-2.0/SPEC.md (v6 notes, S3)"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-card-wall.mp4",
+  "poster": "media/palmer-card-wall.jpg",
+  "final": "palmer",
+  "in": 6.9,
+  "out": 9.45
+ },
+ "source": "seed"
+}

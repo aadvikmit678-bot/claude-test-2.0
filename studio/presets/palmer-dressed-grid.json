@@ -1,0 +1,49 @@
+{
+ "id": "palmer-dressed-grid",
+ "name": "Photo grid with glowing words",
+ "category": "motion-graphic",
+ "status": "final",
+ "summary": "A three by three grid of photos fills in on black while pulling back: each cell is white for a frame, then a negative, then the photo. Two words land over it, each as one frame of bloom and then sharp inside a soft halo.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "dressed like",
+  "video": "palmer",
+  "in": 4.3,
+  "out": 5.0
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgGB0i9znBM/",
+  "title": "Reel by jaineeshat: the opening grid",
+  "in": 0.0,
+  "out": 1.0,
+  "what": "The grid of cells filling with photos and the glowing type over it"
+ },
+ "recipe": {
+  "motion": "10 frames at 24 fps. The grid pulls back about its middle cell at the reel's own rate: scale 1.0, .9835, .9595, .944, .934, .910, .897, .882, .874, .861. Cells start in reading order on frames 0, 1, 2, 2, 3, 4, 5, 6, 7; each is white for one frame, negative for one frame, then the photo. Some cells are moving video from their third frame.",
+  "typography": "Each word: one frame of bloom (a pre-rendered blurred image), then the word sharp inside a soft halo, fitted to the reference's 'In 2018'. First word 1 frame after the grid starts, second word 6 frames later.",
+  "layout": "3 x 3 cells with thin grey rules (3 px, #bcbcbc) on a near-black ground #050506. Nine photos of the same subject on the same theme.",
+  "sound": "None of its own."
+ },
+ "lessons": [
+  "v13: this replaced an earlier treatment of the line; the walk before it stays untouched with its own caption.",
+  "The grid needs nine pictures that each read in a few frames: one clear subject per cell."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/tools/scenes2.py:44-96",
+   "palmer-luckey-2.0/tools/prep7.py",
+   "palmer-luckey-2.0/compositions/s2.html"
+  ],
+  "snippet": "GRID_SCALE = [1.0, .9835, .9595, .944, .934, .910, .897, .882, .874, .861]   # the reel's pull-back, per 24 fps frame\nGRID_START = [0, 1, 2, 2, 3, 4, 5, 6, 7]     # a cell's white frame (then its negative, then its photo), reading order\nsc.solid('s2-gblack', g0, b0 - g0, '#050506', z=8)\nsc.camera('s2-grid', z=9, origin=f'{prep7.GRID_C[0]}px {prep7.GRID_C[1]}px')\nfor i, st in enumerate(GRID_START):\n    x, y, cw, ch = prep7.cell_box(i)\n    for tag, a_, n_ in (('_w', st, 1), ('_n', st + 1, 1), ('', st + 2, b0 - g0 - st - 2)):\n        sc.img(f's2-c{i}{tag}', f'assets/img/s2_cell_{i}{tag}.jpg', g0 + a_, n_, x=x, y=y, w=cw, h=ch, z=1, cam='s2-grid')\nsc.steps('#s2-grid', g0, [{'scale': v} for v in GRID_SCALE])\n# \"dressed\", \"like\": a frame of bloom, then the word sharp in its halo\nfor name, lf in (('dressed', g0 + 1), ('like', g0 + 7)):\n    sc.img(f's2-bl-{name}', f'assets/img/s2_bloom_{name}.png', lf, 1, ...)\n    sc.img(f's2-gl-{name}', f'assets/img/s2_glow_{name}.png', lf + 1, b0 - lf - 1, ...)\n    sc.text(f's2-w-{name}', lf + 1, b0 - lf - 1, name, x, base=prep7.GLOW_BASE, size=prep7.GLOW_SZ, ls=prep7.GLOW_LS, z=21)"
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-dressed-grid.mp4",
+  "poster": "media/palmer-dressed-grid.jpg",
+  "final": "palmer",
+  "in": 4.3,
+  "out": 5.0
+ },
+ "source": "seed"
+}

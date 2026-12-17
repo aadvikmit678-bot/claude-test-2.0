@@ -1,0 +1,55 @@
+{
+ "id": "palmer-full-style",
+ "name": "Palmer Luckey: the whole look",
+ "category": "full-style",
+ "status": "final",
+ "summary": "Fast documentary reel in one grotesque typeface on black and paper. Words cut in on the spoken frame, hero words resolve from pixels or stretch and snap, pictures change every few frames, and single-frame flashes (white, black, negative, overexposed) carry the cuts.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "Whole video",
+  "video": "palmer",
+  "in": 0.0,
+  "out": 9.5
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 0.0,
+  "out": 61.2,
+  "what": "The whole reel was measured frame by frame and its devices mapped line by line"
+ },
+ "recipe": {
+  "typography": "Helvetica Neue Medium for everything (captions, hero words, numbers, labels), tracking about -0.06 to -0.068 em, colour #F7F8F3. Spread captions 78 px. Hero words 150-450 px. No commas or full stops.",
+  "motion": "No zoom, push, pull or pan of our own. Caption words cut in on one frame. Hero words resolve from pixel blocks in three frames (22 px, 8 px, sharp) or stretch on entry and snap down in steps. Motion blur only on fast moves. No bounce, elastic or overshoot. Rendered at 60 fps on a 24 fps grid; cuts and held steps stay on the 24 fps grid.",
+  "layout": "1920 x 1080. Lines sit inside x 240-1680. Label boxes, selection boxes (2 px white outline, 16 px square handles), rounded cards.",
+  "texture": "No grain anywhere. Footage looks are baked per clip: crops that remove channel logos and burned text, black and white plates, pixel mosaic, dither.",
+  "color": "Black #08090B, paper #F0EFEB. Flashes are single frames: white, black, negative (difference blend), desaturated, overexposed.",
+  "sound": "Voiceover brought to -17 LUFS, master at -14 LUFS and -1 dBTP. No music in the final versions (v14). Sound effects sparse, about one every 3 seconds, on their own track: click when a card lands, whoosh on fast moves, glitch tick, one boom on the name, one camera flash.",
+  "pacing": "A picture changes within 200 ms of its spoken word. Pauses are cut from the voiceover in one timeline table."
+ },
+ "lessons": [
+  "Measure the reference at full resolution; do not estimate sizes or timings.",
+  "Render in SDR and tone-map HDR sources first, otherwise the renderer drops every blend mode.",
+  "At 60 fps, clips that run to a scene's end must reach past it or a black frame shows at the boundary.",
+  "v14: no music; real cinematic effects were asked for in place of stock devices."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/SPEC.md",
+   "palmer-luckey-2.0/tools/timeline.py",
+   "palmer-luckey-2.0/tools/build.py",
+   "reel-analysis/gta6-leak-mmh-style/ANALYSIS.md"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-full-style.mp4",
+  "poster": "media/palmer-full-style.jpg",
+  "final": "palmer",
+  "in": 0.0,
+  "out": 9.5
+ },
+ "source": "seed"
+}

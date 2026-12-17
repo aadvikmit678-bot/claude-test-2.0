@@ -1,0 +1,49 @@
+{
+ "id": "palmer-name-cutout-outline",
+ "name": "Name behind a cut-out with a stepped outline",
+ "category": "motion-graphic",
+ "status": "final",
+ "summary": "The person is cut out in colour with a thick yellow outline that has staircase edges, over a black and white plate. Their name lands huge behind them, and the shot leaves on three single frames: negative, greyscale, overexposed.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "His name is Palmer Luckey",
+  "video": "palmer",
+  "in": 21.9,
+  "out": 23.95
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 16.83,
+  "out": 18.33,
+  "what": "The 'November 19th' device (reference frames 404-440): cut-out, plate, name behind, exit triplet"
+ },
+ "recipe": {
+  "typography": "Helvetica Neue Medium, 437 px, condensed to 71 %, tracking -0.068 em. The second word is appended.",
+  "motion": "The small words on the plain shot first. One white frame with the subject's stepped black silhouette. The name on a black plate behind the cut-out, a white plate, a grey halftone plate, then the second word. Exit: negative, desaturated, overexposed white with black type, one frame each.",
+  "layout": "Cut-out outline: 14 px, yellow, with staircase edges (the matte is pixelated in 6 px steps before it is dilated). Plate in black and white, subject in colour.",
+  "sound": "One boom on the name."
+ },
+ "lessons": [
+  "v6: it must land like the reference's date card, including the white frame with the stepped silhouette.",
+  "The outline's stair-steps come from pixelating the matte before growing it; a smooth outline reads as a different style."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/compositions/s8.html (v6-v12)",
+   "palmer-luckey-2.0/tools/prep.py",
+   "palmer-luckey-2.0/SPEC.md (S8)"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-name-cutout-outline.mp4",
+  "poster": "media/palmer-name-cutout-outline.jpg",
+  "final": "palmer",
+  "in": 21.9,
+  "out": 23.95
+ },
+ "source": "seed"
+}

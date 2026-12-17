@@ -1,0 +1,51 @@
+{
+ "id": "pattinson-full-style",
+ "name": "Robert Pattinson: the whole look",
+ "category": "full-style",
+ "status": "final",
+ "summary": "Two upright typefaces only: a bold sans for the punchy lines and a serif with a soft white halo for the rest. Serif words write on after a glowing box flashes where they will sit; sans words bloom in at the centre one at a time, each replacing the last.",
+ "project": "Robert Pattinson",
+ "usedAt": {
+  "line": "Whole video",
+  "video": "pattinson",
+  "in": 33.0,
+  "out": 40.0
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DcEN0yGh4DD/",
+  "title": "The 'AI cold war' reference for serif type and the F1 reel for sans type",
+  "in": null,
+  "out": null,
+  "what": "Serif write-on with a flash box and bloom; centred sans words that replace each other"
+ },
+ "recipe": {
+  "typography": "Inter Tight Bold and Instrument Serif, both upright, never slanted. Every serif word keeps a soft white halo.",
+  "motion": "Small serif words: a glowing white box flashes for 2 frames where the word will sit, then the word writes on with a one-frame bloom. Hero serif words: a blown-out white bloom for one frame, then crisp. Names: first word blooms with a corner light flare, two glitch frames, second word blooms, they leave word by word. Sans: each word blooms in centred about 2 frames before it is spoken and replaces the last one.",
+  "pacing": "Built segment by segment on the voiceover; dialogue stings slotted into natural pauses.",
+  "sound": "No sound effects (final note round)."
+ },
+ "lessons": [
+  "Note round 6: smoother transitions, an even year counter, fewer distractions; the name comes first, then the montage.",
+  "Note round 8: no sound effects.",
+  "A horizontal white light streak can wipe between beats; do not overuse it."
+ ],
+ "code": {
+  "branch": "claude/pattinson-v5-notes5",
+  "files": [
+   "pattinson-v5/PLAN_v5.md",
+   "pattinson/SPEC.md",
+   "pattinson/REVIEW.md",
+   "reference/f1-horner-reel-breakdown.md"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/pattinson-full-style.mp4",
+  "poster": "media/pattinson-full-style.jpg",
+  "final": "pattinson",
+  "in": 33.0,
+  "out": 40.0
+ },
+ "source": "seed"
+}

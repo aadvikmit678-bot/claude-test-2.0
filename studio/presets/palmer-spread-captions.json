@@ -1,0 +1,50 @@
+{
+ "id": "palmer-spread-captions",
+ "name": "Spread captions that cut in",
+ "category": "typography",
+ "status": "final",
+ "summary": "The caption line is laid out once across the frame with wide gaps between words. Each word then appears in its place on a single frame, at full strength, just before it is spoken. Nothing fades, slides or blurs.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "and he walks into the Pentagon",
+  "video": "palmer",
+  "in": 3.0,
+  "out": 4.35
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgrNN8aPHGM/",
+  "title": "GTA 6 leak reel (Prasoon Pandey, Metro Media House style), 24 fps",
+  "in": 3.4,
+  "out": 5.0,
+  "what": "Spread caption words that cut in at full brightness in one frame"
+ },
+ "recipe": {
+  "typography": "Helvetica Neue Medium 78 px, tracking -0.06 em, colour #F7F8F3 (measured 247, 248, 243), baseline y 568. No commas or full stops.",
+  "layout": "The whole line is centred across x 240-1680 with gaps of 110-340 px between words. Over footage the same type is used in white; on light grounds it turns dark. A bottom-edge variant sits on baseline y 1012.",
+  "motion": "Each word cuts in on one frame, 2 frames before it is said. No fade, no slide, no blur-in. The words do not move once placed.",
+  "pacing": "Word times come from forced alignment (tools/align.py), about 20 ms accurate. Whisper drifted 0.1-0.4 s here and was not used."
+ },
+ "lessons": [
+  "Every line must sit inside x 240-1680, including long ones ('dressed like he's headed to the beach' was fixed in v8).",
+  "v17: when only the picture under a line changes, the typography stays exactly as it was.",
+  "No GSAP set before time 0: a negative position shifted a whole scene 2 frames late (v8)."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/tools/scenes2.py (cap_line)",
+   "palmer-luckey-2.0/tools/align.py",
+   "palmer-luckey-2.0/SPEC.md (The look, as numbers)"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": {
+  "file": "media/palmer-spread-captions.mp4",
+  "poster": "media/palmer-spread-captions.jpg",
+  "final": "palmer",
+  "in": 3.0,
+  "out": 4.35
+ },
+ "source": "seed"
+}

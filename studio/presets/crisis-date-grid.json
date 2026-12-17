@@ -1,0 +1,48 @@
+{
+ "id": "crisis-date-grid",
+ "name": "Crisis date and grid",
+ "category": "motion-graphic",
+ "status": "final",
+ "summary": "Use it for a year that sets the scene, then a burst of footage, here \"When the 2008 crisis hit, the U.S. government called the one guy\".",
+ "project": "Larry Fink / BlackRock",
+ "usedAt": {
+  "line": "When the 2008 crisis hit, the U.S. government called the one guy",
+  "video": "fink",
+  "in": 45.9,
+  "out": 49.7
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/DgHoW0vhPvb/",
+  "title": "Chainsmokers reel 28.17-29.03 s, plus reel DelkyjLP4p_ 26.8-30.4 s",
+  "in": 28.17,
+  "out": 29.03,
+  "what": ""
+ },
+ "recipe": {},
+ "lessons": [
+  "\"In the 2008 financial crash time, I want the frame to be the 28th second of the Chainsmoker video, where he says the timeline...\"",
+  "\"https://www.instagram.com/reel/DelkyjLP4p_/ 28th second of this video... for our part ... 'when the 2008 crisis hit, the U.S. government called the one guy.'\"",
+  "On the year frame: \"this can be more animated... video can be played in side of it\". So the clock plays and pushes instead of being a still."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   ".claude/skills/edit-presets/presets/crisis-date-grid/PRESET.md",
+   ".claude/skills/edit-presets/presets/crisis-date-grid/recipe.py",
+   ".claude/skills/edit-presets/presets/crisis-date-grid/frames.jpg",
+   ".claude/skills/edit-presets/lib/"
+  ],
+  "snippet": ""
+ },
+ "doc": "# crisis-date-grid\n\nSay \"apply preset crisis-date-grid\". Use it for a year that sets the scene, then a burst of footage, here \"When the 2008 crisis hit, the U.S. government called the one guy\".\n\n![reference on top, ours below](frames.jpg)\n\n## References\n\n**A, the year frame.** Chainsmokers reel https://www.instagram.com/reel/DgHoW0vhPvb/ at 28.17–29.03 s.\n- A clock in a curved white frame.\n- The years count down (2026 → 2024 → 2023 → 2020) in white with a glow.\n- The first frame is a negative.\n\n**B, the grid.** https://www.instagram.com/reel/DelkyjLP4p_/ at 26.8–30.4 s (24 fps).\n- A glitch smear (datamosh) leads into a 5-tile grid that includes a green LED scoreboard tile (\"29\", \"30\").\n- A white light jumps from tile to tile.\n- A datamosh leads out into the trading floor shots.\n\n## In our film\n\nBlackRock v17 at 53.55–57.10 s:\n\n| Time | Part |\n|---|---|\n| 53.55–54.43 s | The year frame (\"When the 2008\") |\n| 54.43–55.27 s | The grid (\"crisis hit\") |\n| 55.27–57.10 s | The shots for \"the U.S. government called the one guy\" |\n\n## Frame by frame (60 fps)\n\n**The year frame (53 frames):**\n- **The picture:** 8 frames of a clock with moving gears, slowed across the whole span by blending between frames, and pushed 1.0 → 1.045.\n- **Grade:** sepia (×1.10 / 0.93 / 0.72 plus a little warmth). The centre is darkened by a soft ellipse so the year reads. Concave lens 0.20, blur 1.3, vignette 0.30, grain 4.\n- **Curved white frame:** white (244) above and below the picture, as the reel's frame does. The picture's top edge sits at 60 px at the sides and curves down to 87 px in the middle. Its bottom edge sits at 1023 px at the sides and curves up to 993 px in the middle.\n- **The year:** TeX Gyre Heros Bold 112 px, centred at y 545, with a white glow:\n\n  | Frames | Year |\n  |---|---|\n  | 0–3 | **2008** as a negative (inverted, blurred) |\n  | 4–9 | **2012** lifted grey |\n  | 10–13 | **2011** |\n  | 14–17 | **2009** |\n  | 18 on | **2008**, held |\n\n**The grid (50 frames):**\n- **In:** a 5-frame datamosh from the year frame's last frame. Bands of the two pictures are dragged sideways into streaks, with black gaps, and more and more of the new picture shows.\n- **Tiles** (gaps 4 px, black):\n\n  | Tile | Box (x0, y0, x1, y1) | Content |\n  |---|---|---|\n  | TL | 0, 0, 938, 548 | Footage |\n  | BL | 0, 552, 438, 1080 | Footage |\n  | LED | 442, 552, 938, 1080 | Scoreboard |\n  | C | 942, 0, 1458, 1080 | Footage at ×0.70 brightness (the caption sits over it) |\n  | R | 1462, 0, 1920, 1080 | Footage at ×0.82 brightness |\n\n- **LED tile:** green dot-matrix (pitch 12 px, dots 3.7 px) with glowing digits. It shows \"-153\", then \"-498\" at frame 9, then \"-777\" at frame 31.\n- **Swaps:** R changes shot at frame 40 and BL at 42.\n- **The white chase:** each tile goes white (250) for 5 frames, in the order TL (frame 9), BL (14), C (19), R (24), LED (29).\n- **Out:** a 6-frame datamosh into the next shot. Grain 4.\n\n**After the grid:** the film's own shots for the rest of the line, with the same datamosh over 6 frames at each of their cuts.\n\n**Captions:** the small serif captions (\"crisis hit\", \"the U.S. government\", \"called\", \"the one guy\") are the film's caption style, not part of this preset.\n\n## The user's notes that shaped it\n\n- \"In the 2008 financial crash time, I want the frame to be the 28th second of the Chainsmoker video, where he says the timeline...\"\n- \"https://www.instagram.com/reel/DelkyjLP4p_/ 28th second of this video... for our part ... 'when the 2008 crisis hit, the U.S. government called the one guy.'\"\n- On the year frame: \"this can be more animated... video can be played in side of it\". So the clock plays and pushes instead of being a still.\n\n## Build it\n\nRun `recipe.py`. Its steps are:\n\n1. `prep_v17.r_date2`: the year frame, written to `assets/clips/v17_date.mp4`.\n2. `prep_v17.r_grid2`, which runs `prep_v16.r_grid`: the grid, written to `assets/clips/v17_grid.mp4`.\n3. `prep_v16.r_gov`: the following shots with a datamosh at their cuts, written to `assets/clips/v16_gov.mp4`.\n4. `build.s_crisis`: places the three clips, written to `compositions/s_crisis.html`.\n\n## Inputs a new edit swaps\n\n**Year frame:** `S16[\"QC\"]` at 8.38 s (the clock), and the years and their frame counts in `r_date2()`.\n\n**Grid:** in `lib/prep_v16.py`:\n- `TILES`: the layout.\n- `GRID_SHOTS`: each tile's source, second, crop centre and zoom.\n- `GRID_SWAP`, `GRID_WHITE` (the chase order and frames) and `LED_VALUES`.\n- Sources come from the `S16` dict.\n\n**After:** the base cut `assets/clips/v6_rest2.mp4`. Its shots get the datamosh at the cuts `r_gov` finds.\n\n**Times:** rest-recording words 94 \"When\" (in), 97 \"crisis\" (the grid), 99 \"the\" of \"the U.S.\" (out of the grid) and 106 \"Wall\" (the next cut).\n",
+ "demo": {
+  "file": "media/crisis-date-grid.mp4",
+  "poster": "media/crisis-date-grid.jpg",
+  "final": "fink",
+  "in": 45.9,
+  "out": 49.7
+ },
+ "source": "seed",
+ "sheet": ".claude/skills/edit-presets/presets/crisis-date-grid/frames.jpg",
+ "madeFor": "BlackRock render v17"
+}

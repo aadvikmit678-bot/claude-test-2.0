@@ -1,0 +1,44 @@
+{
+ "id": "palmer-squares-whip",
+ "name": "Four squares with whip moves",
+ "category": "transition",
+ "status": "draft",
+ "summary": "A grid of four shots arrives as white panels, then washed, then clean. The camera pushes into one square, whips to the next and the next with a smear along the move, pulls back through a negative block, and leaves on a smeared glitch.",
+ "project": "Palmer Luckey",
+ "usedAt": {
+  "line": "he's headed to the beach (version 1 of 3, not the one published)",
+  "video": null,
+  "in": null,
+  "out": null
+ },
+ "ref": {
+  "url": "https://www.instagram.com/reel/Dc803cWhYln/",
+  "title": "Metro Media House reel, 24 fps",
+  "in": 5.67,
+  "out": 8.0,
+  "what": "The 2 x 2 grid with pushes and whip pans (its frames 136-192)"
+ },
+ "recipe": {
+  "motion": "38 frames at 24 fps. Scale and anchor per frame: 1.0, 1.0, 1.02, 1.08; push 1.30 then 1.45 into the top-left (smear 14 px, 3 px); hold 1.47-1.505; whip to the top-right over 3 frames at 1.515-1.52 (smear 20, 64, 10 px along x); hold 1.53-1.56; whip down to the bottom-right over 2 frames (smear 64, 10 px along y); hold 1.58-1.63 with a negative block on frame 26; pull back 1.28, 1.06 through a negative block; hold the whole grid 1.05-1.03; glitch out with smears of 36 and 90 px.",
+  "layout": "2 x 2 grid of 1536 x 864 shots, abutting, no gaps. The square being read fills about 75 % of the frame.",
+  "color": "Negative blocks are white rectangles in difference blend, set on the clip itself.",
+  "pacing": "Each square lands on its word."
+ },
+ "lessons": [
+  "The caption crossing the squares must stay readable: measured contrast of the type against the picture under every word on every frame, median at least 4.5:1. Squares were re-chosen and re-framed until it passed.",
+  "v17: the typography of the line stayed as in v16 in all three versions; only the picture changed.",
+  "This version was built alongside 'split' and 'clip'. The published video uses the user's own beach clip with the line in white at the centre."
+ ],
+ "code": {
+  "branch": "claude/palmer-luckey-session-2.0",
+  "files": [
+   "palmer-luckey-2.0/tools/scenes2.py:104-200 (beach_squares)",
+   "palmer-luckey-2.0/tools/prep10.py",
+   "palmer-luckey-2.0/SPEC.md (v17, squares)"
+  ],
+  "snippet": ""
+ },
+ "doc": null,
+ "demo": null,
+ "source": "seed"
+}

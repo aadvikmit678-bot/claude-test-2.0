@@ -24,3 +24,7 @@ dimon/assets/img/
 dimon/assets/audio/
 dimon/renders/
 dimon/assets/tex/
+
+# Raw Canvas Studio: scratch output
+studio/.build/
+studio-work/
