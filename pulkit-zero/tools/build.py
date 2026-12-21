@@ -47,7 +47,7 @@ FONTS = {"heros": ("texgyreheros-bold.otf", os.path.join(BROLL, "assets", "fonts
 CENTRE = dict(size=97.3, track=-0.07, base=579, centre=959.5)   # ascender top 507, baseline 579, ink centred
 CENTRE_WORDS = [  # word, first frame, end frame (exclusive), negative frame (black type over the inverted picture)
     ("if", 0, 5), ("i", 5, 9), ("lost", 9, 13), ("it", 13, 18), ("all", 18, 24), ("and i", 24, 28),
-    ("what", 47, 52), ("would i", 52, 57), ("do", 57, 61), ("do", 61, 62, True), ("to", 62, 63, True), ("to", 63, 67),
+    ("what", 47, 52), ("would i", 52, 57), ("do", 57, 62), ("to", 62, 67),
     ("become", 67, 76), ("my", 76, 79), ("best?", 79, 90), ("i\u2019m", 90, 95), ("working", 95, 102),
     ("everyday", 102, 114), ("of the", 114, 119), ("week", 119, 124), ("for the", 124, 129), ("past", 129, 134),
     ("few", 134, 140), ("days", 140, 146)]
@@ -183,7 +183,13 @@ def grade_for(look, tune, looks, extra):
     carry the reference shot's tone and colour; the look adds the black and white, its faint tint and the grain. A layer's
     extra makes a negative frame (the graded picture inverted, channel by channel) or a saturation dip (the end flicker)."""
     base, tune, extra = looks[look], tune or {}, extra or {}
-    if "curves" in tune:
+    if look == "natural":                                     # the house B-roll grade, balanced for this shot only
+        g = json.loads(json.dumps(base))
+        adj = g.setdefault("adjust", {})
+        for k in ("exposure", "highlights"):
+            if k in tune:
+                adj[k] = tune[k]
+    elif "curves" in tune:
         g = {"adjust": {}, "curves": json.loads(json.dumps(tune["curves"])), "details": dict(base.get("details", {}))}
         if look == "bw":
             g["adjust"]["saturation"] = -1

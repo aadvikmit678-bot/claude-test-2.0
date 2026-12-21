@@ -5,8 +5,8 @@
  "title": {
   "from": 0,
   "lines": [
-   "POV You\u2019re 27 and",
-   "Building A Global Agency"
+   "POV You’re 26 and",
+   "Building A Tech Media Agency"
   ],
   "segment": "airport-sits-down",
   "start": 0.0,
@@ -25,9 +25,9 @@
    "from": 158,
    "time": "7:15",
    "label": "Coffee First",
-   "segment": "desk-sip-to-call",
-   "start": 0.2,
-   "y": 75
+   "segment": "coffee-balcony-sip",
+   "start": 0.3,
+   "y": 15
   },
   {
    "from": 183,
@@ -119,6 +119,14 @@
   },
   {
    "from": 468,
+   "time": "9:05",
+   "label": "Monster",
+   "segment": "monster-fridge-pov",
+   "start": 1.0,
+   "y": 75
+  },
+  {
+   "from": 488,
    "time": "9:40",
    "label": "Plan Tomorrow",
    "segment": "desk-stress",
@@ -126,7 +134,7 @@
    "y": 70
   },
   {
-   "from": 488,
+   "from": 516,
    "time": "11:05",
    "label": "Night Drive",
    "segment": "night-drive-wheel",
@@ -134,20 +142,12 @@
    "y": 50
   },
   {
-   "from": 516,
+   "from": 542,
    "time": "1:20",
    "label": "Still Going",
    "segment": "night-bar-phone-close",
    "start": 4.0,
    "y": 62
-  },
-  {
-   "from": 542,
-   "time": "3:15",
-   "label": "Monster",
-   "segment": "night-bar-phone",
-   "start": 0.2,
-   "y": 60
   }
  ]
 }

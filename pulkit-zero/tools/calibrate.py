@@ -94,6 +94,8 @@ def match(sl, gr):
         tune = gr["shots"].setdefault(str(k), {})
         for key in ("exposure", "temperature", "tint"):
             tune.pop(key, None)
+        if s["look"] == "natural":
+            continue
         if s["look"] == "bw":
             lo = (ours[m] * [0.2126, 0.7152, 0.0722]).sum(1)
             lr = (ref[m] * [0.2126, 0.7152, 0.0722]).sum(1)
@@ -106,6 +108,27 @@ def match(sl, gr):
             sim = np.stack([apply_curve(ours[m][:, i], tune["curves"][c]) for i, c in enumerate(("red", "green", "blue"))], 1)
             print(f"{k:3d} {s['look']:5} rgb {np.round(ours[m].mean(0), 3)} -> {np.round(sim.mean(0), 3)} "
                   f"(ref {np.round(ref[m].mean(0), 3)})")
+
+
+def natural(sl, gr):
+    """The house B-roll grade's own balance (pulkit-broll make_video.shot_grade): exposure and highlights from the shot's
+    measured brightness. Shots of one locked-off take share one value, so its jump cuts match exactly."""
+    conf = json.load(open(os.path.join(HERE, ".cache", "conform.json")))
+    lum = {}
+    for k, (s, mid, t) in enumerate(shot_times(sl), 1):
+        if s["look"] != "natural":
+            continue
+        fr = frame_at(os.path.join(HERE, "assets", "clips", f"s{k:02d}.mp4"), conf[f"s{k:02d}"]["pre"] + (mid + 0.5 - s["from"]) / REF_FPS)
+        lum[k] = (s["seg"], float((fr * [0.2126, 0.7152, 0.0722]).sum(2).mean() * 255))
+    groups = {}
+    for k, (seg, l) in lum.items():
+        groups.setdefault(seg, []).append(l)
+    for k, (seg, l) in lum.items():
+        mean = sum(groups[seg]) / len(groups[seg]) if seg.startswith("kitchen-") else l
+        exp = max(-0.45, min(0.08, math.log2(100 / max(mean, 20)) * 0.55))
+        hl = -0.22 - 0.25 * max(0.0, min(1.0, (mean - 90) / 80))
+        gr["shots"][str(k)] = {"exposure": round(exp, 3), "highlights": round(hl, 3)}
+        print(f"{k:3d} {seg:26s} luma {l:6.1f}  (used {mean:6.1f})  exposure {exp:+.3f}  highlights {hl:+.3f}")
 
 
 def report(sl, gr, nudge):
@@ -140,9 +163,11 @@ def main():
     gr = json.load(open(gp))
     if "--match" in sys.argv:
         match(sl, gr)
+    if "--natural" in sys.argv:
+        natural(sl, gr)
     if "--report" in sys.argv or "--nudge" in sys.argv:
         report(sl, gr, "--nudge" in sys.argv)
-    if "--match" in sys.argv or "--nudge" in sys.argv:
+    if "--match" in sys.argv or "--nudge" in sys.argv or "--natural" in sys.argv:
         json.dump(gr, open(gp, "w"), indent=1)
         print("updated", gp)
 

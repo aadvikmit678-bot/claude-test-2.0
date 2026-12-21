@@ -1,6 +1,6 @@
 # Pulkit's B-roll: every usable moment
 
-69 moments from the Frame.io share *B roll + Text vid assets* (62 clips). Ids go to `tools/make_video.py --shots`. Times are seconds in the library clip. q = quality 1-5. **FOR SURE USE THIS** clips rank first. Flash = 1-2 s, montage only. Low-res = WhatsApp-size source (fine in a montage, soft on its own). See `catalog/segments.jpg` for one frame of each.
+73 moments from the Frame.io share *B roll + Text vid assets* (62 clips). Ids go to `tools/make_video.py --shots`. Times are seconds in the library clip. q = quality 1-5. **FOR SURE USE THIS** clips rank first. Flash = 1-2 s, montage only. Low-res = WhatsApp-size source (fine in a montage, soft on its own). See `catalog/segments.jpg` for one frame of each.
 
 ## Work: desk, laptop, planning
 
@@ -112,6 +112,10 @@
 
 | id | moment | in-out | q | notes |
 |---|---|---|---|---|
+| `coffee-balcony-sip` | Morning coffee on the balcony: sipping from a black mug, the city in the haze behind him | 0-5 s | 4 |  |
+| `monster-fridge-open` | At the office fridge, cracking open a white Monster Ultra | 1.6-4 s | 4 |  |
+| `monster-fridge-pov` | POV: takes a Monster Ultra out of the fridge, the can label clear in both hands | 8.6-11.6 s | 4 |  |
+| `coffee-espresso-machine` | The espresso machine pulling a shot into a glass cup on the granite counter | 4-15 s | 3 |  |
 | `terrace-can-open` | Morning on the terrace, cracking open a can, long shadows on the grass | 1-4.5 s | 3 |  |
 | `villa-stairs-day` | Following him and a friend down a white villa staircase, pool through the arches | 2-8 s | 3 |  |
 | `watch-drawer-pov` | Top-down POV choosing a watch from a dark drawer, getting ready | 3-11.5 s | 3 |  |

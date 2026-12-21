@@ -1,5 +1,5 @@
 {
- "about": "Usable moments in Pulkit's B-roll (Frame.io share 'B roll + Text vid assets', 62 clips). in/out are seconds in the library clip (assets/clips, SDR copies made by tools/build_library.py). quality 1-5; lowres = WhatsApp-size source; framed = landscape source shown whole in the middle of the frame; text_zone = where the words sit: top (above the subject, never lower than text_bottom px) or low (below the subject, inside 1000-1240 px); luma = measured mean brightness, used to balance the grade.",
+ "about": "Usable moments in Pulkit's B-roll (Frame.io share 'B roll + Text vid assets', 62 clips). in/out are seconds in the library clip (assets/clips, SDR copies made by tools/build_library.py). quality 1-5; lowres = WhatsApp-size source; framed = landscape source shown whole in the middle of the frame; text_zone = where the words sit: top (above the subject, never lower than text_bottom px) or low (below the subject, inside 1000-1240 px); luma = measured mean brightness, used to balance the grade. Segments with a `source` field come from the second share (https://f.io/izGlQw9R, 'Short form Content'); their library copies were made with tools/make_proxy.py from the original files named there.",
  "segments": [
   {
    "id": "night-bar-phone",
@@ -1954,6 +1954,140 @@
     "low": 24.1
    },
    "text_bottom": 800
+  },
+  {
+   "id": "coffee-balcony-sip",
+   "clip": "63_IMG_0966.mp4",
+   "in": 0.0,
+   "out": 5.0,
+   "quality": 4,
+   "tags": [
+    "home",
+    "coffee",
+    "morning"
+   ],
+   "text_zone": "top",
+   "text_bottom": 690,
+   "scene": "gurgaon-balcony",
+   "desc": "Morning coffee on the balcony: sipping from a black mug, the city in the haze behind him",
+   "source": {
+    "share": "https://f.io/izGlQw9R",
+    "folder": "Gurgaon Office/21st POV: Day in life",
+    "file": "IMG_0966.MOV"
+   },
+   "fps": 60.0,
+   "luma": 133.8,
+   "motion": 1.9,
+   "zone_luma": {
+    "top": 204.2,
+    "middle": 166.7,
+    "low": 126.1
+   },
+   "zone_busy": {
+    "top": 3.5,
+    "middle": 12.9,
+    "low": 18.9
+   }
+  },
+  {
+   "id": "monster-fridge-open",
+   "clip": "64_IMG_0084_office.mp4",
+   "in": 1.6,
+   "out": 4.0,
+   "quality": 4,
+   "tags": [
+    "home",
+    "monster"
+   ],
+   "text_zone": "top",
+   "text_bottom": 680,
+   "scene": "office-kitchen",
+   "desc": "At the office fridge, cracking open a white Monster Ultra",
+   "source": {
+    "share": "https://f.io/izGlQw9R",
+    "folder": "May Content/Day in my life - Gurgaon office",
+    "file": "IMG_0084.MOV"
+   },
+   "fps": 30.0,
+   "luma": 135.6,
+   "motion": 14.9,
+   "zone_luma": {
+    "top": 174.0,
+    "middle": 137.5,
+    "low": 107.8
+   },
+   "zone_busy": {
+    "top": 8.5,
+    "middle": 16.5,
+    "low": 16.5
+   }
+  },
+  {
+   "id": "monster-fridge-pov",
+   "clip": "65_6_kitchen.mp4",
+   "in": 8.6,
+   "out": 11.6,
+   "quality": 4,
+   "tags": [
+    "home",
+    "monster"
+   ],
+   "text_zone": "top",
+   "text_bottom": 900,
+   "scene": "kitchen-fridge",
+   "desc": "POV: takes a Monster Ultra out of the fridge, the can label clear in both hands",
+   "source": {
+    "share": "https://f.io/izGlQw9R",
+    "folder": "Delhi to Bangalore/Day In a Life",
+    "file": "6.MOV"
+   },
+   "fps": 30.0,
+   "luma": 110.2,
+   "motion": 38.5,
+   "zone_luma": {
+    "top": 74.5,
+    "middle": 93.7,
+    "low": 117.0
+   },
+   "zone_busy": {
+    "top": 19.3,
+    "middle": 23.9,
+    "low": 30.8
+   }
+  },
+  {
+   "id": "coffee-espresso-machine",
+   "clip": "66_video-1592.mp4",
+   "in": 4.0,
+   "out": 15.0,
+   "quality": 3,
+   "tags": [
+    "home",
+    "coffee",
+    "morning"
+   ],
+   "text_zone": "top",
+   "text_bottom": 640,
+   "scene": "kitchen-coffee",
+   "desc": "The espresso machine pulling a shot into a glass cup on the granite counter",
+   "source": {
+    "share": "https://f.io/izGlQw9R",
+    "folder": "Gurgaon Office/21st POV: Day in life",
+    "file": "video-1592_singular_display.MOV"
+   },
+   "fps": 30.0,
+   "luma": 120.8,
+   "motion": 11.2,
+   "zone_luma": {
+    "top": 145.2,
+    "middle": 90.2,
+    "low": 65.5
+   },
+   "zone_busy": {
+    "top": 25.6,
+    "middle": 39.1,
+    "low": 27.4
+   }
   }
  ],
  "skipped": [
