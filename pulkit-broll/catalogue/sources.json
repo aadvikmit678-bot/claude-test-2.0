@@ -1,0 +1,629 @@
+{
+ "share": "https://f.io/rcEbOQEn",
+ "share_page": "https://next.frame.io/share/dac1732e-1d9a-4505-adc9-ddbbea51d6ae/021f8bf4-b888-4236-8431-45ccac8c6389",
+ "share_id": "dac1732e-1d9a-4505-adc9-ddbbea51d6ae",
+ "folder_id": "021f8bf4-b888-4236-8431-45ccac8c6389",
+ "note": "Downloaded the h264_1080_best version of each file (the original where Frame.io made no 1080 copy).",
+ "sources": [
+  {
+   "key": "p01",
+   "name": "12.MOV",
+   "frameio_id": "650cde1a-516f-47a6-bbbb-d3a714c6e110",
+   "duration": 11.7,
+   "size": "1080x1436",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p02",
+   "name": "19.MOV",
+   "frameio_id": "6e81eade-d8f5-4caa-b745-b2d56006e864",
+   "duration": 37.4,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p03",
+   "name": "20260429_215536[1].mp4",
+   "frameio_id": "09b8d4fd-0a32-4770-b905-aaeeca8bbcc8",
+   "duration": 5.4,
+   "size": "1080x1920",
+   "fps": 29.97,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p04",
+   "name": "20260429_223310[1].mp4",
+   "frameio_id": "c06cc16f-6b56-4f3f-b895-58a944dd5404",
+   "duration": 4.5,
+   "size": "1080x1920",
+   "fps": 24.5,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p05",
+   "name": "20260429_223322[1] (1).mp4",
+   "frameio_id": "edb72361-fa38-4de8-942b-1eb172440b55",
+   "duration": 14.8,
+   "size": "1080x1920",
+   "fps": 27.82,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p06",
+   "name": "29.MOV",
+   "frameio_id": "3307d6ab-19eb-4850-9721-0b2823674782",
+   "duration": 180.0,
+   "size": "1080x1444",
+   "fps": 30.01,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p07",
+   "name": "34.MOV",
+   "frameio_id": "55bdbd5d-7c02-4da8-a4d5-2bc1db992a47",
+   "duration": 5.7,
+   "size": "1080x1448",
+   "fps": 29.97,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p08",
+   "name": "8.MOV",
+   "frameio_id": "02f8dd2d-9a19-49b5-b3b5-af370f601747",
+   "duration": 20.0,
+   "size": "1080x1444",
+   "fps": 30.01,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p09",
+   "name": "AECF0E6A-774E-4888-86CD-2069BCAE6210 (1).MP4",
+   "frameio_id": "4b76f657-500f-4b14-9ce4-87646665889a",
+   "duration": 10.5,
+   "size": "832x464",
+   "fps": 60.03,
+   "hdr_tag": false,
+   "audio": false
+  },
+  {
+   "key": "p10",
+   "name": "Claude and Creativity.mp4",
+   "frameio_id": "7a4bb980-61f5-4c63-8c96-6c36b225c38a",
+   "duration": 152.9,
+   "size": "1920x1080",
+   "fps": 30.01,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p11",
+   "name": "Everyone should do agency business.mp4",
+   "frameio_id": "638449c6-6ba7-4863-96d1-91c2b409e90d",
+   "duration": 192.4,
+   "size": "1080x1920",
+   "fps": 30.01,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p12",
+   "name": "FOR SURE USE THIS (2).MOV",
+   "frameio_id": "88e78e3e-385e-4070-ab66-cbd31013702e",
+   "duration": 23.4,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p13",
+   "name": "IMG_0082.MOV",
+   "frameio_id": "4c0ea95d-5fdd-4117-a4d6-26d299761611",
+   "duration": 8.1,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p14",
+   "name": "IMG_0084.MOV",
+   "frameio_id": "f9413675-f22d-426c-9bd5-966c0d295a62",
+   "duration": 7.7,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p15",
+   "name": "IMG_0087.MOV",
+   "frameio_id": "47fb1645-cf24-44ba-b868-5fba7018ea27",
+   "duration": 13.7,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p16",
+   "name": "IMG_0098.MOV",
+   "frameio_id": "53ec32db-67ba-4260-81a7-210c16f83777",
+   "duration": 7.5,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p17",
+   "name": "IMG_0126.MOV",
+   "frameio_id": "3e493b5f-df24-4451-b21f-61845dd03e2c",
+   "duration": 23.0,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p18",
+   "name": "IMG_0155.MOV",
+   "frameio_id": "16c2f4e7-3986-4d89-b784-17f1107abb64",
+   "duration": 10.5,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p19",
+   "name": "IMG_0161.MOV",
+   "frameio_id": "1409072c-9d30-476a-b905-cc49ea0c25da",
+   "duration": 10.8,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p20",
+   "name": "IMG_0169[1].MOV",
+   "frameio_id": "ca0647e3-63c1-433e-9acb-88fb4e454314",
+   "duration": 39.6,
+   "size": "1080x1920",
+   "fps": 59.97,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p21",
+   "name": "IMG_0171[1] (1).MOV",
+   "frameio_id": "ba1fec13-f22d-4de0-8ae5-389c0bb363cc",
+   "duration": 17.9,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p22",
+   "name": "IMG_0177[1].MOV",
+   "frameio_id": "b9cb2053-672b-469c-972b-362e3b95da24",
+   "duration": 3.5,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p23",
+   "name": "IMG_0854 (1).MOV",
+   "frameio_id": "8649ba46-85ee-48cb-9da8-5a75a0eb1171",
+   "duration": 6.7,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p24",
+   "name": "IMG_0932 (1).MOV",
+   "frameio_id": "257e5b5e-ef46-4113-b004-c7920faa2dda",
+   "duration": 10.4,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p25",
+   "name": "IMG_0933.MOV",
+   "frameio_id": "b74fe1e9-a846-438d-887c-4c22fcff55ab",
+   "duration": 4.7,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p26",
+   "name": "IMG_0937.MOV",
+   "frameio_id": "cf25bab5-28e3-4bfe-b853-fef5ec1362cb",
+   "duration": 11.2,
+   "size": "1080x1920",
+   "fps": 59.67,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p27",
+   "name": "IMG_0968.MOV",
+   "frameio_id": "8d95e0c3-40fe-4630-a5f0-612349653d69",
+   "duration": 7.2,
+   "size": "1080x1920",
+   "fps": 59.8,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p28",
+   "name": "IMG_1016.MOV",
+   "frameio_id": "3b2360f2-2d64-49a0-82fa-431b2d5230fc",
+   "duration": 12.1,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p29",
+   "name": "IMG_1033 2.MOV",
+   "frameio_id": "44e6a48d-6fc8-4105-8e2a-9bd481ceeca2",
+   "duration": 31.2,
+   "size": "1080x1920",
+   "fps": 59.88,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p30",
+   "name": "IMG_1036.MOV",
+   "frameio_id": "aad7c34a-a633-4a1e-8740-df186ff63576",
+   "duration": 10.9,
+   "size": "1080x1920",
+   "fps": 59.85,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p31",
+   "name": "IMG_1043.MOV",
+   "frameio_id": "992910c4-31e1-403b-b015-8a476f5c0e4a",
+   "duration": 24.3,
+   "size": "1080x1920",
+   "fps": 56.69,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p32",
+   "name": "IMG_1044.MOV",
+   "frameio_id": "1c551cb0-b66d-4bb5-a4c9-ba87b69682fc",
+   "duration": 2.4,
+   "size": "1080x1920",
+   "fps": 25.04,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p33",
+   "name": "IMG_1047.MOV",
+   "frameio_id": "ebb30388-7c4f-4687-bb87-abadc733bf66",
+   "duration": 6.3,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p34",
+   "name": "IMG_1064 (1).MOV",
+   "frameio_id": "742d9be0-0519-4e5a-bd5b-64562ade1892",
+   "duration": 17.7,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p35",
+   "name": "IMG_2811.MOV",
+   "frameio_id": "a8cfbe84-0dda-4333-bf96-ed205ff558a6",
+   "duration": 26.3,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p36",
+   "name": "IMG_2959.MOV",
+   "frameio_id": "e197382a-a1b1-4333-b700-710f2c9f959d",
+   "duration": 12.1,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p37",
+   "name": "IMG_2960.MOV",
+   "frameio_id": "39707861-cd31-4eac-a67c-df990de1d9fc",
+   "duration": 16.3,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p38",
+   "name": "IMG_2962.MOV",
+   "frameio_id": "3671f537-da5e-400d-b90f-c699eee8c7e6",
+   "duration": 7.0,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p39",
+   "name": "IMG_2981.MOV",
+   "frameio_id": "f50387fb-4971-4284-9afc-35d571c1107c",
+   "duration": 14.9,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p40",
+   "name": "IMG_3027.MOV",
+   "frameio_id": "d532bbd5-1858-47d3-b420-7c63a1e8f80e",
+   "duration": 8.2,
+   "size": "1080x1920",
+   "fps": 59.94,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p41",
+   "name": "IMG_7071 (1).MOV",
+   "frameio_id": "951116e3-5010-4404-b3c0-44c790f1cbde",
+   "duration": 45.3,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p42",
+   "name": "IMG_7116.MOV",
+   "frameio_id": "75fca1e3-9a78-45c1-8f54-229fc6edae3e",
+   "duration": 16.2,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p43",
+   "name": "IMG_7130.MOV",
+   "frameio_id": "d71f5045-4789-47b9-b311-d5a6aa21dd43",
+   "duration": 5.4,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p44",
+   "name": "IMG_8575 (1).MOV",
+   "frameio_id": "6ae1f45e-32f2-4c23-a113-c096c0280db5",
+   "duration": 7.3,
+   "size": "1080x1920",
+   "fps": 29.97,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p45",
+   "name": "IMG_8614 (1).MOV",
+   "frameio_id": "91a20b0e-5d84-409f-890f-8f2ee464e78c",
+   "duration": 12.8,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": true,
+   "audio": true
+  },
+  {
+   "key": "p46",
+   "name": "Stop fixing your worst client.mp4",
+   "frameio_id": "6b8eb483-339d-4e37-9706-7a8bf197fb8b",
+   "duration": 131.7,
+   "size": "1080x1920",
+   "fps": 29.84,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p47",
+   "name": "WE got TO work.MOV",
+   "frameio_id": "ec642f27-8ac9-49aa-9466-9b7d3ffd3f29",
+   "duration": 24.1,
+   "size": "1080x1920",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": false
+  },
+  {
+   "key": "p48",
+   "name": "WhatsApp Video 2026-12-07 at 19.14.37.mp4",
+   "frameio_id": "39eb9ac8-4134-4e88-8bd9-0bf508f203cc",
+   "duration": 17.8,
+   "size": "1024x576",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p49",
+   "name": "WhatsApp Video 2026-12-07 at 21.47.30 (1).mp4",
+   "frameio_id": "510214cb-06c3-4613-bc43-44703e4477e8",
+   "duration": 14.9,
+   "size": "1280x720",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p50",
+   "name": "WhatsApp Video 2026-12-07 at 21.47.30.mp4",
+   "frameio_id": "1301d879-2aae-418f-a42a-8884c5a1b731",
+   "duration": 14.9,
+   "size": "1280x720",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p51",
+   "name": "WhatsApp Video 2026-12-07 at 21.48.02.mp4",
+   "frameio_id": "e166327f-66ee-4499-8def-87239516da34",
+   "duration": 10.7,
+   "size": "478x850",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p52",
+   "name": "WhatsApp Video 2026-12-07 at 21.48.04.mp4",
+   "frameio_id": "31bebfb2-6d96-452a-9366-c217306f58e6",
+   "duration": 10.4,
+   "size": "1280x720",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p53",
+   "name": "WhatsApp Video 2026-12-07 at 21.48.07.mp4",
+   "frameio_id": "c9910eec-6457-4a8a-ad85-5211b75e7c78",
+   "duration": 4.1,
+   "size": "478x850",
+   "fps": 29.01,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p54",
+   "name": "WhatsApp Video 2026-12-07 at 21.48.09.mp4",
+   "frameio_id": "769ec838-e951-4281-b3b1-e5a8fea360f1",
+   "duration": 8.7,
+   "size": "478x850",
+   "fps": 29.52,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p55",
+   "name": "WhatsApp Video 2026-12-14 at 12.32.03.mp4",
+   "frameio_id": "23cb6f70-e766-4188-8ff1-45b246f86bda",
+   "duration": 33.6,
+   "size": "478x850",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p56",
+   "name": "Why ICP is important.mp4",
+   "frameio_id": "d8383378-cc5a-45b4-bc2e-250c0b4d9d8d",
+   "duration": 179.8,
+   "size": "1920x1080",
+   "fps": 30.01,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p57",
+   "name": "od_video-1101_singular_display.MOV",
+   "frameio_id": "24a8eb80-13ec-4e66-90be-66a15de91efe",
+   "duration": 28.6,
+   "size": "1080x1444",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p58",
+   "name": "video-1128_singular_display.MOV",
+   "frameio_id": "da47aac5-2aa0-43bf-afb2-e2f7d623be41",
+   "duration": 10.5,
+   "size": "1080x1444",
+   "fps": 29.92,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p59",
+   "name": "video-1601_singular_display (1).MOV",
+   "frameio_id": "91513732-92c3-40bb-939e-b3e3646965bd",
+   "duration": 12.6,
+   "size": "1080x1444",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p60",
+   "name": "video-966_singular_display.MOV",
+   "frameio_id": "8f7adea3-9544-49e9-95b4-ceb88baae706",
+   "duration": 4.6,
+   "size": "1080x1436",
+   "fps": 29.95,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p61",
+   "name": "video-968_singular_display.MOV",
+   "frameio_id": "8f69642a-e405-41c9-aca4-1cb5ad6fe3f9",
+   "duration": 8.9,
+   "size": "1080x1444",
+   "fps": 29.94,
+   "hdr_tag": false,
+   "audio": true
+  },
+  {
+   "key": "p62",
+   "name": "video-978_singular_display.MOV",
+   "frameio_id": "0108754f-486a-4621-8052-6df16db88376",
+   "duration": 21.5,
+   "size": "1080x1436",
+   "fps": 30.0,
+   "hdr_tag": false,
+   "audio": true
+  }
+ ]
+}

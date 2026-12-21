@@ -1,0 +1,23 @@
+<template>
+  <style>
+    @font-face { font-family: "Heros"; src: url("assets/fonts/TeXGyreHeros-Regular.woff2") format("woff2"); font-weight: 400; }
+    @font-face { font-family: "Heros"; src: url("assets/fonts/TeXGyreHeros-Bold.woff2") format("woff2"); font-weight: 700; }
+    #root { position: absolute; inset: 0; --ink: #ffffff; --font-text: "Heros", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+    #root .card { position: absolute; left: 0; top: 600px; width: 1080px; height: 600px; display: flex;
+                  align-items: center; justify-content: center; }
+    #root .card p { width: 720px; text-align: center; color: var(--ink); font-family: var(--font-text); font-weight: 400;
+                    line-height: 1.28; letter-spacing: -0.005em; }
+    #root .card .ln { display: block; text-wrap: balance; }
+  </style>
+  <div id="root" data-composition-id="text" data-width="1080" data-height="1920">
+    <div id="card1" class="clip card" data-start="0.0000" data-duration="5.9200" data-track-index="2">
+        <p id="card1-text" style="font-size:60px"><span class="ln">the clients that complain the most</span><span class="ln">are the ones you should fire</span></p>
+      </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+
+    tl.set({}, {}, 5.9333);
+    window.__timelines["text"] = tl;
+  </script>
+</template>

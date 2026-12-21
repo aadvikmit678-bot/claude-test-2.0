@@ -1,0 +1,8 @@
+# Rebuilt by tools/fetch.cjs and tools/prep_selects.py; too large for git
+assets/selects/
+work/
+renders/
+snapshots/
+.hyperframes/
+node_modules/
+__pycache__/

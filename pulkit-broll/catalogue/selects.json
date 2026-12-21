@@ -1,0 +1,1164 @@
+[
+ {
+  "id": "desk-arrive",
+  "src": "p14",
+  "in": 0.0,
+  "out": 7.6,
+  "rating": "A",
+  "tags": [
+   "work",
+   "desk",
+   "office",
+   "start",
+   "laptop",
+   "morning"
+  ],
+  "what": "Arrives at his desk, opens the laptop and starts typing. Office with green sofa and posters behind.",
+  "fps": 30,
+  "center_luma": 0.417,
+  "seconds": 7.6,
+  "band_luma": {
+   "560": 0.827,
+   "740": 0.793,
+   "900": 0.593,
+   "1060": 0.472
+  }
+ },
+ {
+  "id": "desk-stress",
+  "src": "p19",
+  "in": 0.0,
+  "out": 7.3,
+  "rating": "A",
+  "tags": [
+   "struggle",
+   "stress",
+   "thinking",
+   "work",
+   "desk",
+   "laptop",
+   "problem"
+  ],
+  "what": "At his MacBook with a hand on his head, stressed.",
+  "fps": 30,
+  "center_luma": 0.489,
+  "seconds": 7.3,
+  "band_luma": {
+   "560": 0.869,
+   "740": 0.845,
+   "900": 0.75,
+   "1060": 0.624
+  }
+ },
+ {
+  "id": "sofa-thinking",
+  "src": "p17",
+  "in": 4.0,
+  "out": 22.0,
+  "rating": "A-",
+  "tags": [
+   "thinking",
+   "work",
+   "laptop",
+   "calm",
+   "sofa",
+   "planning"
+  ],
+  "what": "On the green sofa with his laptop, hand on chin, thinking.",
+  "fps": 30,
+  "center_luma": 0.58,
+  "seconds": 18.0,
+  "band_luma": {
+   "560": 0.824,
+   "740": 0.826,
+   "900": 0.806,
+   "1060": 0.722
+  }
+ },
+ {
+  "id": "podcast-close",
+  "src": "p12",
+  "in": 0.0,
+  "out": 3.5,
+  "rating": "A",
+  "tags": [
+   "podcast",
+   "content",
+   "work",
+   "mic",
+   "focus"
+  ],
+  "what": "Close: headphones and podcast mic at the marble counter.",
+  "fps": 30,
+  "center_luma": 0.418,
+  "seconds": 3.5,
+  "band_luma": {
+   "560": 0.7,
+   "740": 0.66,
+   "900": 0.636,
+   "1060": 0.601
+  }
+ },
+ {
+  "id": "counter-wide",
+  "src": "p12",
+  "in": 18.2,
+  "out": 23.3,
+  "rating": "A-",
+  "tags": [
+   "podcast",
+   "work",
+   "home",
+   "laptop",
+   "mic"
+  ],
+  "what": "Wide: working at the marble kitchen counter with mic and headphones.",
+  "fps": 30,
+  "center_luma": 0.422,
+  "seconds": 5.1,
+  "band_luma": {
+   "560": 0.839,
+   "740": 0.666,
+   "900": 0.602,
+   "1060": 0.634
+  }
+ },
+ {
+  "id": "headphones-typing",
+  "src": "p23",
+  "in": 0.0,
+  "out": 6.6,
+  "rating": "A",
+  "tags": [
+   "work",
+   "focus",
+   "podcast",
+   "mic",
+   "typing",
+   "desk",
+   "grind"
+  ],
+  "what": "Headphones on, podcast mic, typing at his desk, coffee mug, warm light.",
+  "fps": 60,
+  "center_luma": 0.397,
+  "seconds": 6.6,
+  "band_luma": {
+   "560": 0.74,
+   "740": 0.731,
+   "900": 0.718,
+   "1060": 0.71
+  }
+ },
+ {
+  "id": "headphones-side",
+  "src": "p26",
+  "in": 0.0,
+  "out": 3.2,
+  "rating": "A-",
+  "tags": [
+   "focus",
+   "work",
+   "mic",
+   "typing"
+  ],
+  "what": "Side close-up: headphones and mic, typing on the laptop.",
+  "fps": 60,
+  "center_luma": 0.491,
+  "seconds": 3.2,
+  "band_luma": {
+   "560": 0.816,
+   "740": 0.726,
+   "900": 0.711,
+   "1060": 0.747
+  }
+ },
+ {
+  "id": "headphones-softbox",
+  "src": "p27",
+  "in": 0.0,
+  "out": 2.6,
+  "rating": "A-",
+  "tags": [
+   "work",
+   "podcast",
+   "mic",
+   "desk"
+  ],
+  "what": "At the desk with headphones and mic, softbox light above.",
+  "fps": 60,
+  "center_luma": 0.448,
+  "seconds": 2.6,
+  "band_luma": {
+   "560": 0.744,
+   "740": 0.731,
+   "900": 0.678,
+   "1060": 0.625
+  }
+ },
+ {
+  "id": "kitchen-setup",
+  "src": "p41",
+  "in": 0.0,
+  "out": 6.5,
+  "rating": "B+",
+  "tags": [
+   "start",
+   "work",
+   "home",
+   "laptop",
+   "setup"
+  ],
+  "what": "Sets up the laptop and mic on the kitchen counter.",
+  "fps": 30,
+  "center_luma": 0.447,
+  "seconds": 6.5,
+  "band_luma": {
+   "560": 0.816,
+   "740": 0.679,
+   "900": 0.567,
+   "1060": 0.631
+  }
+ },
+ {
+  "id": "kitchen-work",
+  "src": "p41",
+  "in": 9.0,
+  "out": 30.0,
+  "rating": "A-",
+  "tags": [
+   "work",
+   "home",
+   "grind",
+   "focus",
+   "laptop",
+   "headphones"
+  ],
+  "what": "Headphones on, working at the kitchen counter. Long static shot.",
+  "fps": 30,
+  "center_luma": 0.462,
+  "seconds": 21.0,
+  "band_luma": {
+   "560": 0.863,
+   "740": 0.739,
+   "900": 0.576,
+   "1060": 0.632
+  }
+ },
+ {
+  "id": "desk-studio-wide",
+  "src": "p21",
+  "in": 0.5,
+  "out": 17.5,
+  "rating": "B+",
+  "tags": [
+   "work",
+   "desk",
+   "mic",
+   "studio"
+  ],
+  "what": "Wide static: at a desk with podcast mic and laptop, wooden wall, softbox. Person to confirm.",
+  "check": "person",
+  "fps": 30,
+  "center_luma": 0.624,
+  "seconds": 17.0,
+  "band_luma": {
+   "560": 0.859,
+   "740": 0.866,
+   "900": 0.746,
+   "1060": 0.657
+  }
+ },
+ {
+  "id": "desk-pov",
+  "src": "p08",
+  "in": 3.0,
+  "out": 14.0,
+  "rating": "B+",
+  "tags": [
+   "work",
+   "pov",
+   "desk",
+   "typing",
+   "grind",
+   "setup"
+  ],
+  "what": "POV typing on a MacBook with two monitors.",
+  "source_format": "3:4",
+  "fps": 30,
+  "center_luma": 0.369,
+  "seconds": 11.0,
+  "band_luma": {
+   "560": 0.591,
+   "740": 0.595,
+   "900": 0.656,
+   "1060": 0.619
+  }
+ },
+ {
+  "id": "laptop-open-pov",
+  "src": "p61",
+  "in": 1.8,
+  "out": 8.9,
+  "rating": "A-",
+  "tags": [
+   "start",
+   "work",
+   "pov",
+   "laptop",
+   "morning"
+  ],
+  "what": "POV: arrives at the marble counter, opens the MacBook, starts working.",
+  "source_format": "3:4",
+  "fps": 30,
+  "center_luma": 0.432,
+  "seconds": 7.13,
+  "band_luma": {
+   "560": 0.723,
+   "740": 0.606,
+   "900": 0.678,
+   "1060": 0.701
+  }
+ },
+ {
+  "id": "teammate-explain",
+  "src": "p18",
+  "in": 0.0,
+  "out": 10.5,
+  "rating": "B+",
+  "tags": [
+   "team",
+   "work",
+   "desk",
+   "agency",
+   "mentor"
+  ],
+  "what": "Explaining something to a teammate over a laptop.",
+  "fps": 30,
+  "center_luma": 0.553,
+  "seconds": 10.5,
+  "band_luma": {
+   "560": 0.887,
+   "740": 0.89,
+   "900": 0.841,
+   "1060": 0.601
+  }
+ },
+ {
+  "id": "office-walkin",
+  "src": "p13",
+  "in": 2.5,
+  "out": 8.0,
+  "rating": "B",
+  "tags": [
+   "team",
+   "office",
+   "walk",
+   "agency"
+  ],
+  "what": "Walks into the bright office and leans over a teammate's screen.",
+  "fps": 30,
+  "center_luma": 0.712,
+  "seconds": 5.5,
+  "band_luma": {
+   "560": 0.916,
+   "740": 0.947,
+   "900": 0.944,
+   "1060": 0.856
+  }
+ },
+ {
+  "id": "whiteboard-wide",
+  "src": "p20",
+  "in": 0.0,
+  "out": 21.0,
+  "rating": "A",
+  "tags": [
+   "strategy",
+   "planning",
+   "team",
+   "whiteboard",
+   "agency",
+   "growth"
+  ],
+  "what": "Two of them planning at a whiteboard, wide.",
+  "fps": 60,
+  "center_luma": 0.44,
+  "seconds": 21.0,
+  "band_luma": {
+   "560": 0.893,
+   "740": 0.802,
+   "900": 0.696,
+   "1060": 0.626
+  }
+ },
+ {
+  "id": "whiteboard-close",
+  "src": "p20",
+  "in": 33.5,
+  "out": 39.5,
+  "rating": "A-",
+  "tags": [
+   "strategy",
+   "planning",
+   "whiteboard",
+   "growth",
+   "numbers"
+  ],
+  "what": "Close on the whiteboard diagrams (100K).",
+  "fps": 60,
+  "center_luma": 0.646,
+  "seconds": 6.0,
+  "band_luma": {
+   "560": 0.716,
+   "740": 0.737,
+   "900": 0.765,
+   "1060": 0.778
+  }
+ },
+ {
+  "id": "whiteboard-write",
+  "src": "p44",
+  "in": 0.0,
+  "out": 5.0,
+  "rating": "B+",
+  "tags": [
+   "strategy",
+   "planning",
+   "whiteboard",
+   "thinking"
+  ],
+  "what": "Writing on a whiteboard, from behind, close.",
+  "fps": 30,
+  "center_luma": 0.588,
+  "seconds": 5.0,
+  "band_luma": {
+   "560": 0.776,
+   "740": 0.859,
+   "900": 0.867,
+   "1060": 0.752
+  }
+ },
+ {
+  "id": "team-office-wide",
+  "src": "p47",
+  "in": 0.0,
+  "out": 20.0,
+  "rating": "B+",
+  "tags": [
+   "team",
+   "office",
+   "agency",
+   "work",
+   "establishing"
+  ],
+  "what": "Wide office, pendant lights, the team at their desks.",
+  "fps": 30,
+  "center_luma": 0.606,
+  "seconds": 20.0,
+  "band_luma": {
+   "560": 0.802,
+   "740": 0.778,
+   "900": 0.789,
+   "1060": 0.744
+  }
+ },
+ {
+  "id": "team-night-table",
+  "src": "p29",
+  "in": 0.0,
+  "out": 19.0,
+  "rating": "B",
+  "tags": [
+   "team",
+   "grind",
+   "night",
+   "work",
+   "agency"
+  ],
+  "what": "The team working at a long table at night.",
+  "fps": 60,
+  "center_luma": 0.5,
+  "seconds": 19.0,
+  "band_luma": {
+   "560": 0.688,
+   "740": 0.762,
+   "900": 0.79,
+   "1060": 0.69
+  }
+ },
+ {
+  "id": "balcony-call",
+  "src": "p42",
+  "in": 0.0,
+  "out": 16.0,
+  "rating": "B+",
+  "tags": [
+   "calls",
+   "sales",
+   "business",
+   "phone",
+   "clients"
+  ],
+  "what": "Pacing a balcony on a phone call.",
+  "fps": 30,
+  "center_luma": 0.446,
+  "seconds": 16.0,
+  "band_luma": {
+   "560": 0.81,
+   "740": 0.759,
+   "900": 0.667,
+   "1060": 0.756
+  }
+ },
+ {
+  "id": "sofa-redlight",
+  "src": "p22",
+  "in": 0.0,
+  "out": 3.4,
+  "rating": "B+",
+  "tags": [
+   "content",
+   "creator",
+   "filming"
+  ],
+  "what": "On the green sofa under red light, phone on a tripod, filming.",
+  "fps": 30,
+  "center_luma": 0.401,
+  "seconds": 3.4,
+  "band_luma": {
+   "560": 0.667,
+   "740": 0.617,
+   "900": 0.574,
+   "1060": 0.515
+  }
+ },
+ {
+  "id": "bts-tripod",
+  "src": "p45",
+  "in": 0.0,
+  "out": 8.5,
+  "rating": "B",
+  "tags": [
+   "content",
+   "creator",
+   "filming",
+   "bts"
+  ],
+  "what": "Behind the scenes: talking to camera on the sofa; the camera rig comes into frame.",
+  "fps": 30,
+  "center_luma": 0.459,
+  "seconds": 8.5,
+  "band_luma": {
+   "560": 0.861,
+   "740": 0.835,
+   "900": 0.832,
+   "1060": 0.824
+  }
+ },
+ {
+  "id": "sofa-interview",
+  "src": "p34",
+  "in": 5.0,
+  "out": 15.0,
+  "rating": "B+",
+  "tags": [
+   "content",
+   "talking",
+   "podcast",
+   "sofa"
+  ],
+  "what": "On the green sofa in a dark jacket, talking and gesturing (interview).",
+  "fps": 60,
+  "center_luma": 0.414,
+  "seconds": 10.02,
+  "band_luma": {
+   "560": 0.835,
+   "740": 0.87,
+   "900": 0.709,
+   "1060": 0.336
+  }
+ },
+ {
+  "id": "gym-curl",
+  "src": "p16",
+  "in": 0.0,
+  "out": 7.4,
+  "rating": "A",
+  "tags": [
+   "discipline",
+   "gym",
+   "health",
+   "consistency"
+  ],
+  "what": "Barbell curls under a STRONGER THAN YESTERDAY sign.",
+  "fps": 30,
+  "center_luma": 0.637,
+  "seconds": 7.4,
+  "band_luma": {
+   "560": 0.821,
+   "740": 0.856,
+   "900": 0.837,
+   "1060": 0.781
+  }
+ },
+ {
+  "id": "gym-preacher",
+  "src": "p31",
+  "in": 8.0,
+  "out": 19.5,
+  "rating": "A-",
+  "tags": [
+   "discipline",
+   "gym",
+   "health"
+  ],
+  "what": "Preacher curls with a trainer, orange wall.",
+  "fps": 60,
+  "center_luma": 0.403,
+  "seconds": 11.52,
+  "band_luma": {
+   "560": 0.672,
+   "740": 0.698,
+   "900": 0.736,
+   "1060": 0.618
+  }
+ },
+ {
+  "id": "japan-oldtown-walk",
+  "src": "p36",
+  "in": 0.0,
+  "out": 12.0,
+  "rating": "A",
+  "tags": [
+   "travel",
+   "japan",
+   "walk",
+   "freedom",
+   "lifestyle"
+  ],
+  "what": "Walking past old wooden houses in Japan, black hoodie and backpack, side tracking.",
+  "fps": 60,
+  "center_luma": 0.485,
+  "seconds": 12.02,
+  "band_luma": {
+   "560": 0.548,
+   "740": 0.551,
+   "900": 0.775,
+   "1060": 0.893
+  }
+ },
+ {
+  "id": "japan-street-walk",
+  "src": "p37",
+  "in": 0.0,
+  "out": 7.4,
+  "rating": "A-",
+  "tags": [
+   "travel",
+   "japan",
+   "walk",
+   "freedom"
+  ],
+  "what": "Walking down a Japanese shopping street.",
+  "fps": 60,
+  "center_luma": 0.384,
+  "seconds": 7.4,
+  "band_luma": {
+   "560": 0.643,
+   "740": 0.571,
+   "900": 0.632,
+   "1060": 0.829
+  }
+ },
+ {
+  "id": "japan-canal-walk",
+  "src": "p38",
+  "in": 0.0,
+  "out": 7.0,
+  "rating": "A",
+  "tags": [
+   "travel",
+   "japan",
+   "walk",
+   "phone",
+   "lifestyle"
+  ],
+  "what": "Walking toward camera on a canal path, on his phone.",
+  "fps": 60,
+  "center_luma": 0.626,
+  "seconds": 6.98,
+  "band_luma": {
+   "560": 0.725,
+   "740": 0.795,
+   "900": 0.813,
+   "1060": 0.806
+  }
+ },
+ {
+  "id": "ferry-rail",
+  "src": "p39",
+  "in": 0.0,
+  "out": 4.4,
+  "rating": "A-",
+  "tags": [
+   "travel",
+   "calm",
+   "reflection",
+   "sea"
+  ],
+  "what": "Leaning on a ferry rail, mountains and sea.",
+  "fps": 60,
+  "center_luma": 0.416,
+  "seconds": 4.4,
+  "band_luma": {
+   "560": 0.356,
+   "740": 0.709,
+   "900": 0.709,
+   "1060": 0.625
+  }
+ },
+ {
+  "id": "ferry-mountains",
+  "src": "p39",
+  "in": 5.6,
+  "out": 9.2,
+  "rating": "B+",
+  "tags": [
+   "travel",
+   "scenery",
+   "sea",
+   "calm"
+  ],
+  "what": "Mountains and sea from the ferry (no person).",
+  "fps": 60,
+  "center_luma": 0.574,
+  "seconds": 3.62,
+  "band_luma": {
+   "560": 0.373,
+   "740": 0.746,
+   "900": 0.734,
+   "1060": 0.689
+  }
+ },
+ {
+  "id": "ferry-rain-alone",
+  "src": "p40",
+  "in": 0.0,
+  "out": 8.1,
+  "rating": "A",
+  "tags": [
+   "reflection",
+   "alone",
+   "travel",
+   "rain",
+   "calm",
+   "patience"
+  ],
+  "what": "Alone at a ferry rail in the rain, facing a suspension bridge.",
+  "fps": 60,
+  "center_luma": 0.621,
+  "seconds": 8.1,
+  "band_luma": {
+   "560": 0.862,
+   "740": 0.809,
+   "900": 0.779,
+   "1060": 0.775
+  }
+ },
+ {
+  "id": "river-night-lights",
+  "src": "p35",
+  "in": 0.0,
+  "out": 9.0,
+  "rating": "A-",
+  "tags": [
+   "night",
+   "travel",
+   "scenery",
+   "calm",
+   "reflection"
+  ],
+  "what": "City lights on a river at night (no person).",
+  "fps": 30,
+  "center_luma": 0.21,
+  "seconds": 9.0,
+  "band_luma": {
+   "560": 0.493,
+   "740": 0.377,
+   "900": 0.155,
+   "1060": 0.285
+  }
+ },
+ {
+  "id": "river-night-phone",
+  "src": "p35",
+  "in": 9.5,
+  "out": 14.5,
+  "rating": "B+",
+  "tags": [
+   "night",
+   "reflection",
+   "phone",
+   "alone"
+  ],
+  "what": "Sitting on the river bank at night, on his phone.",
+  "fps": 30,
+  "center_luma": 0.183,
+  "seconds": 5.0,
+  "band_luma": {
+   "560": 0.59,
+   "740": 0.288,
+   "900": 0.253,
+   "1060": 0.242
+  }
+ },
+ {
+  "id": "staircase-pool",
+  "src": "p15",
+  "in": 0.0,
+  "out": 13.6,
+  "rating": "A-",
+  "tags": [
+   "walk",
+   "architecture",
+   "lifestyle",
+   "team"
+  ],
+  "what": "Walking down an outdoor spiral staircase past a pool.",
+  "fps": 30,
+  "center_luma": 0.613,
+  "seconds": 13.6,
+  "band_luma": {
+   "560": 0.84,
+   "740": 0.843,
+   "900": 0.841,
+   "1060": 0.784
+  }
+ },
+ {
+  "id": "staircase-night",
+  "src": "p30",
+  "in": 0.0,
+  "out": 8.0,
+  "rating": "B",
+  "tags": [
+   "night",
+   "walk",
+   "team"
+  ],
+  "what": "Following people down a spiral staircase at night.",
+  "fps": 60,
+  "center_luma": 0.546,
+  "seconds": 8.0,
+  "band_luma": {
+   "560": 0.7,
+   "740": 0.727,
+   "900": 0.727,
+   "1060": 0.675
+  }
+ },
+ {
+  "id": "terrace-morning",
+  "src": "p62",
+  "in": 5.5,
+  "out": 16.5,
+  "rating": "B+",
+  "tags": [
+   "morning",
+   "calm",
+   "home",
+   "scenery",
+   "start"
+  ],
+  "what": "Sunny morning terrace garden, flowers and hills (no person).",
+  "source_format": "3:4",
+  "fps": 30,
+  "center_luma": 0.536,
+  "seconds": 11.0,
+  "band_luma": {
+   "560": 0.736,
+   "740": 0.772,
+   "900": 0.696,
+   "1060": 0.583
+  }
+ },
+ {
+  "id": "car-gti-night",
+  "src": "p58",
+  "in": 3.0,
+  "out": 10.4,
+  "rating": "B+",
+  "tags": [
+   "car",
+   "night",
+   "lifestyle",
+   "drive"
+  ],
+  "what": "Night: in the VW GTI, steering wheel, headlights on the garden.",
+  "source_format": "3:4",
+  "fps": 30,
+  "center_luma": 0.135,
+  "seconds": 7.43,
+  "band_luma": {
+   "560": 0.155,
+   "740": 0.263,
+   "900": 0.267,
+   "1060": 0.105
+  }
+ },
+ {
+  "id": "car-wheel",
+  "src": "p43",
+  "in": 2.8,
+  "out": 5.4,
+  "rating": "B+",
+  "tags": [
+   "car",
+   "night",
+   "lifestyle"
+  ],
+  "what": "Close on the VW steering wheel at night.",
+  "fps": 30,
+  "center_luma": 0.329,
+  "seconds": 2.6,
+  "band_luma": {
+   "560": 0.206,
+   "740": 0.38,
+   "900": 0.559,
+   "1060": 0.607
+  }
+ },
+ {
+  "id": "night-drive",
+  "src": "p28",
+  "in": 0.0,
+  "out": 12.0,
+  "rating": "B",
+  "tags": [
+   "night",
+   "drive",
+   "car",
+   "grind"
+  ],
+  "what": "Night drive from the passenger seat, dark cabin.",
+  "fps": 60,
+  "center_luma": 0.268,
+  "seconds": 12.02,
+  "band_luma": {
+   "560": 0.267,
+   "740": 0.431,
+   "900": 0.526,
+   "1060": 0.463
+  }
+ },
+ {
+  "id": "car-dashboard-night",
+  "src": "p03",
+  "in": 0.0,
+  "out": 5.3,
+  "rating": "B",
+  "tags": [
+   "night",
+   "drive",
+   "city",
+   "car"
+  ],
+  "what": "Night drive, lit dashboard, city lights.",
+  "fps": 30,
+  "center_luma": 0.506,
+  "seconds": 5.3,
+  "band_luma": {
+   "560": 0.522,
+   "740": 0.736,
+   "900": 0.816,
+   "1060": 0.776
+  }
+ },
+ {
+  "id": "watch-drawer",
+  "src": "p01",
+  "in": 3.5,
+  "out": 11.6,
+  "rating": "B",
+  "tags": [
+   "luxury",
+   "watches",
+   "money",
+   "lifestyle"
+  ],
+  "what": "POV picking a watch from a drawer of watches, at night.",
+  "source_format": "3:4",
+  "fps": 30,
+  "center_luma": 0.141,
+  "seconds": 8.1,
+  "band_luma": {
+   "560": 0.247,
+   "740": 0.18,
+   "900": 0.148,
+   "1060": 0.372
+  }
+ },
+ {
+  "id": "lounge-laptop",
+  "src": "p02",
+  "in": 15.0,
+  "out": 29.0,
+  "rating": "B+",
+  "tags": [
+   "travel",
+   "work",
+   "airport",
+   "laptop"
+  ],
+  "what": "Working on a laptop in an airport lounge.",
+  "check": "person",
+  "fps": 30,
+  "center_luma": 0.625,
+  "seconds": 14.0,
+  "band_luma": {
+   "560": 0.86,
+   "740": 0.855,
+   "900": 0.835,
+   "1060": 0.766
+  }
+ },
+ {
+  "id": "lounge-sitdown",
+  "src": "p02",
+  "in": 3.0,
+  "out": 10.5,
+  "rating": "B",
+  "tags": [
+   "travel",
+   "airport",
+   "laptop"
+  ],
+  "what": "Sits down in the lounge with his laptop.",
+  "check": "person",
+  "fps": 30,
+  "center_luma": 0.682,
+  "seconds": 7.5,
+  "band_luma": {
+   "560": 0.842,
+   "740": 0.84,
+   "900": 0.843,
+   "1060": 0.812
+  }
+ },
+ {
+  "id": "restaurant-night",
+  "src": "p05",
+  "in": 3.0,
+  "out": 14.7,
+  "rating": "B-",
+  "tags": [
+   "night",
+   "social",
+   "phone"
+  ],
+  "what": "At a restaurant at night on his phone, coloured light.",
+  "fps": 30,
+  "center_luma": 0.146,
+  "seconds": 11.73,
+  "band_luma": {
+   "560": 0.134,
+   "740": 0.117,
+   "900": 0.151,
+   "1060": 0.285
+  }
+ },
+ {
+  "id": "tokyo-dior-walk",
+  "src": "p49",
+  "in": 0.0,
+  "out": 7.5,
+  "rating": "B-",
+  "tags": [
+   "travel",
+   "city",
+   "luxury",
+   "walk",
+   "lowres"
+  ],
+  "what": "Walking past a Dior window in Tokyo, from behind. Soft (720p source).",
+  "fps": 30,
+  "center_luma": 0.352,
+  "seconds": 7.5,
+  "band_luma": {
+   "560": 0.525,
+   "740": 0.533,
+   "900": 0.517,
+   "1060": 0.52
+  }
+ },
+ {
+  "id": "observation-coffee",
+  "src": "p51",
+  "in": 0.0,
+  "out": 10.6,
+  "rating": "B-",
+  "tags": [
+   "city",
+   "calm",
+   "coffee",
+   "reflection",
+   "lowres"
+  ],
+  "what": "Sitting at an observation deck over the city with a coffee. Very soft (478 px wide source).",
+  "fps": 30,
+  "center_luma": 0.359,
+  "seconds": 10.63,
+  "band_luma": {
+   "560": 0.854,
+   "740": 0.637,
+   "900": 0.57,
+   "1060": 0.436
+  }
+ },
+ {
+  "id": "ginkgo-path",
+  "src": "p53",
+  "in": 0.0,
+  "out": 4.0,
+  "rating": "B-",
+  "tags": [
+   "travel",
+   "autumn",
+   "walk",
+   "lowres"
+  ],
+  "what": "Walking down a yellow ginkgo path. Very soft source.",
+  "fps": 30,
+  "center_luma": 0.289,
+  "seconds": 4.0,
+  "band_luma": {
+   "560": 0.537,
+   "740": 0.487,
+   "900": 0.441,
+   "1060": 0.465
+  }
+ },
+ {
+  "id": "deer-miyajima",
+  "src": "p55",
+  "in": 0.0,
+  "out": 16.5,
+  "rating": "B-",
+  "tags": [
+   "travel",
+   "fun",
+   "japan",
+   "lowres"
+  ],
+  "what": "Petting a deer at Miyajima. Very soft source.",
+  "fps": 30,
+  "center_luma": 0.387,
+  "seconds": 16.53,
+  "band_luma": {
+   "560": 0.474,
+   "740": 0.567,
+   "900": 0.669,
+   "1060": 0.699
+  }
+ }
+]

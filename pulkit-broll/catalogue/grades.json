@@ -1,0 +1,55 @@
+{
+ "default": "moody-editorial",
+ "looks": {
+  "moody-editorial": {
+   "preset": "muted-editorial",
+   "intensity": 0.75,
+   "adjust": {
+    "exposure": -0.08,
+    "highlights": -0.2,
+    "contrast": 0.04,
+    "shadows": 0.02
+   },
+   "details": {
+    "vignette": 0.18,
+    "grain": 0.06,
+    "grainSize": 0.2,
+    "grainRoughness": 0.55
+   }
+  },
+  "editorial-soft": {
+   "preset": "muted-editorial",
+   "intensity": 0.7,
+   "adjust": {
+    "highlights": -0.08,
+    "shadows": 0.04
+   },
+   "details": {
+    "vignette": 0.12,
+    "grain": 0.06,
+    "grainSize": 0.2,
+    "grainRoughness": 0.55
+   }
+  },
+  "warm-memory": {
+   "preset": "vintage-wash",
+   "intensity": 0.55,
+   "details": {
+    "vignette": 0.12,
+    "grain": 0.1,
+    "grainSize": 0.2,
+    "grainRoughness": 0.6
+   }
+  }
+ },
+ "bright_fix": {
+  "from_luma": 0.6,
+  "full_at_luma": 0.9,
+  "adjust": {
+   "exposure": -0.18,
+   "highlights": -0.3,
+   "whites": -0.12
+  }
+ },
+ "note": "Applied with `hyperframes media-treatment` on each <video> by tools/make.py. bright_fix darkens a clip in proportion to how bright the band behind the text is (80th percentile of its brightness), from nothing at from_luma to the full amount at full_at_luma."
+}

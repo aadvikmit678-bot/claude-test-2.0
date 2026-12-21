@@ -1,0 +1,72 @@
+[
+ {
+  "slug": "01-one-clip-fire-clients",
+  "layout": "single",
+  "seconds": 5.933333333333334,
+  "grade": "moody-editorial",
+  "clips": [
+   "balcony-call"
+  ],
+  "text": [
+   "the clients that complain the most // are the ones you should fire"
+  ]
+ },
+ {
+  "slug": "01-one-clip-fire-clients-PLAIN-TEXT",
+  "layout": "single",
+  "seconds": 5.933333333333334,
+  "grade": "moody-editorial",
+  "clips": [
+   "balcony-call"
+  ],
+  "text": [
+   "the clients that complain the most // are the ones you should fire"
+  ]
+ },
+ {
+  "slug": "02-two-clips-agency",
+  "layout": "two",
+  "seconds": 10.333333333333334,
+  "grade": "moody-editorial",
+  "clips": [
+   "team-office-wide",
+   "desk-arrive"
+  ],
+  "text": [
+   "start a creative agency in your 20s",
+   "not because it's easy // because it puts you in front of every real business problem"
+  ]
+ },
+ {
+  "slug": "03-montage-best-clients",
+  "layout": "montage",
+  "seconds": 10.766666666666667,
+  "grade": "moody-editorial",
+  "clips": [
+   "whiteboard-wide",
+   "ferry-rail",
+   "desk-stress",
+   "river-night-lights",
+   "teammate-explain",
+   "staircase-night",
+   "team-night-table"
+  ],
+  "text": [
+   "your best clients already exist",
+   "they're already in your pipeline",
+   "they just need the attention // you've been giving the wrong people"
+  ]
+ },
+ {
+  "slug": "04-one-clip-creativity",
+  "layout": "single",
+  "seconds": 4.833333333333333,
+  "grade": "moody-editorial",
+  "clips": [
+   "headphones-typing"
+  ],
+  "text": [
+   "AI won't kill creativity // it'll make real creativity rare"
+  ]
+ }
+]
