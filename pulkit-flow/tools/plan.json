@@ -1,0 +1,85 @@
+{
+ "about": "Pulkit 'Flow State' (vertical 1080x1920, 60 fps). After @ethanjcoyne's 2026 recap reel (structure, tiles, type, cut) and @artzenmedia's (the editor at his desk ringed by clips). Times in seconds on our timeline. The music is the track both reels use (12.84 s); the reference cuts to its montage at 6.933 s (frame 208 at 30 fps), on the build of the music.",
+ "total": 12.84,
+ "cut": 6.9333,
+ "beat": 0.418,
+ "base": {
+  "seg": "kitchen-podcast-session",
+  "clip": "22_IMG_7071_1",
+  "t": 9.5,
+  "dur": 7.0,
+  "about": "IMG_7071: sits at the kitchen counter and puts his headphones on (9.5-12 s), then gets to work."
+ },
+ "open_text": "2026",
+ "end_text": [
+  "Entering 2027",
+  "with Flow State"
+ ],
+ "type": {
+  "font": "texgyreheros-bold.otf",
+  "size": 78,
+  "track": -0.06,
+  "line": 1.02,
+  "about": "Heavy Helvetica-style grotesque, tight tracking, white, dead centre, as in the reference (its '2026' and 'thank you' are 7% of the frame height)."
+ },
+ "montage_beats": 2,
+ "montage": [
+  {
+   "seg": "airport-sits-down",
+   "t": 5.5
+  },
+  {
+   "seg": "ferry-rainbow-bridge",
+   "t": 3.0
+  },
+  {
+   "seg": "whiteboard-strategy-wide",
+   "t": 6.0
+  },
+  {
+   "seg": "japan-village-walk-close",
+   "t": 9.2
+  },
+  {
+   "seg": "night-car-wheel",
+   "t": 4.2,
+   "z": 1.25,
+   "yc": 0.6
+  },
+  {
+   "seg": "team-office-night-wide",
+   "t": 1.0
+  },
+  {
+   "seg": "ferry-red-railing",
+   "t": 0.5,
+   "z": 1.15,
+   "yc": 0.5
+  }
+ ],
+ "tiles": {
+  "seed": 2027,
+  "count": 48,
+  "pop_from": 0.1,
+  "pop_to": 1.7,
+  "pop_dur": 0.1,
+  "fade_from": 2.4,
+  "fade_to": 6.55,
+  "fade_dur": 0.2,
+  "keep": 12,
+  "switch": 9,
+  "min_w": 72,
+  "max_w": 250,
+  "big_w": 330,
+  "big_share": 0.16,
+  "video_min_w": 130,
+  "about": "The reference: ~45 borderless clips fade in over 2-3 frames in the first 1.6 s, the field zooms toward the camera and settles into a slow drift, the bigger ones cross-fade to a new clip, and they thin out until about a dozen are left at the cut."
+ },
+ "zoom": {
+  "plate_to": 1.05,
+  "tiles_from": 0.9,
+  "tiles_settle": 0.45,
+  "tiles_drift": 0.012,
+  "about": "Plate and cutout: one very slow push (sine in-out). Tiles: a fast settle from 90% (time constant 0.45 s) plus a slow drift of 1.2% a second."
+ }
+}

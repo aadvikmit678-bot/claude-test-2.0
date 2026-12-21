@@ -1,0 +1,7 @@
+assets/
+renders/
+.cache/
+.hyperframes/
+snapshots/
+__pycache__/
+*.pyc
