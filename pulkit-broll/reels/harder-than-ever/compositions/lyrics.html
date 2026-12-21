@@ -1,0 +1,84 @@
+<template>
+  <style>
+    @font-face { font-family: "Inter Tight"; src: url("assets/fonts/InterTight.ttf") format("truetype"); font-weight: 100 900; }
+    @font-face { font-family: "Satisfy"; src: url("assets/fonts/Satisfy-Regular.ttf") format("truetype"); font-weight: 400; }
+    #root { position: absolute; inset: 0; }
+    .word { position: absolute; left: 0; width: 1920px; line-height: 1; text-align: center; white-space: nowrap; color: #fff; }
+    .word .ink { display: inline-block; }
+    .sans { font-family: "Inter Tight", sans-serif; font-weight: 700; letter-spacing: -0.035em; }
+    .script { font-family: "Satisfy", cursive; font-weight: 400; }
+    /* chrome-filled script words, as in the reel: the texture sits inside the letters */
+    .relax .ink, .wrong .ink, .countless .ink {
+      background-image: url("assets/tex/chrome.png"); background-size: 100% 100%; background-position: center;
+      -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 0.12em; }
+    .countless .ink { background-image: url("assets/tex/chrome-grey.png"); opacity: 0.88; }
+    .wrong .ink { background-position: 30% 50%; }
+    /* "can": white that thins out across the last letter */
+    .can .ink { background: linear-gradient(90deg, #fff 0%, #fff 56%, rgba(244, 222, 240, 0.62) 74%, rgba(236, 210, 232, 0.4) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 0.1em; }
+  </style>
+  <div id="root" data-composition-id="lyrics" data-width="1920" data-height="1080">
+    <div id="w01" class="clip word sans" data-start="0" data-duration="0.066666" style="top:499px;font-size:116px"><span class="ink">I’ve</span></div>
+    <div id="w02" class="clip word sans" data-start="0.066666" data-duration="0.2" style="top:499px;font-size:116px"><span class="ink">been</span></div>
+    <div id="w03" class="clip word sans" data-start="0.266666" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">going</span></div>
+    <div id="w04" class="clip word script harder" data-start="0.433333" data-duration="0.233333" style="top:482px;font-size:192px"><span class="ink">harder</span></div>
+    <div id="w05" class="clip word sans" data-start="0.666666" data-duration="0.2" style="top:499px;font-size:116px"><span class="ink">than</span></div>
+    <div id="w06" class="clip word sans" data-start="0.866666" data-duration="0.2" style="top:499px;font-size:116px"><span class="ink">ever</span></div>
+    <div id="w07" class="clip word sans" data-start="1.066666" data-duration="0.1" style="top:499px;font-size:116px"><span class="ink">I</span></div>
+    <div id="w08" class="clip word sans" data-start="1.166666" data-duration="0.266666" style="top:499px;font-size:116px"><span class="ink">don’t</span></div>
+    <div id="w09" class="clip word sans" data-start="1.433333" data-duration="0.266666" style="top:499px;font-size:116px"><span class="ink">have</span></div>
+    <div id="w10" class="clip word sans" data-start="1.7" data-duration="0.266666" style="top:499px;font-size:116px"><span class="ink">time</span></div>
+    <div id="w11" class="clip word sans" data-start="1.966666" data-duration="0.233333" style="top:499px;font-size:116px"><span class="ink">to</span></div>
+    <div id="w12" class="clip word sans" data-start="2.2" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">sit</span></div>
+    <div id="w13" class="clip word sans" data-start="2.333333" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">and</span></div>
+    <div id="w14" class="clip word script relax" data-start="2.466666" data-duration="0.666666" style="top:442px;font-size:233px"><span class="ink">relax</span></div>
+    <div id="w15" class="clip word sans" data-start="3.133333" data-duration="0.3" style="top:499px;font-size:116px"><span class="ink">I’ve</span></div>
+    <div id="w16" class="clip word sans" data-start="3.433333" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">been</span></div>
+    <div id="w17" class="clip word sans" data-start="3.6" data-duration="0.2" style="top:499px;font-size:116px"><span class="ink">putting</span></div>
+    <div id="w18" class="clip word sans" data-start="3.8" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">in</span></div>
+    <div id="w19" class="clip word script countless" data-start="3.933333" data-duration="0.566666" style="top:459px;font-size:251px"><span class="ink">countless</span></div>
+    <div id="w20" class="clip word sans" data-start="4.5" data-duration="0.3" style="top:499px;font-size:116px"><span class="ink">hours</span></div>
+    <div id="w21" class="clip word sans" data-start="4.8" data-duration="0.1" style="top:499px;font-size:116px"><span class="ink">I</span></div>
+    <div id="w22" class="clip word sans" data-start="4.9" data-duration="0.2" style="top:499px;font-size:116px"><span class="ink">still</span></div>
+    <div id="w23" class="clip word sans" data-start="5.1" data-duration="0.2" style="top:499px;font-size:116px"><span class="ink">not</span></div>
+    <div id="w24" class="clip word sans" data-start="5.3" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">near</span></div>
+    <div id="w25" class="clip word sans" data-start="5.466666" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">where</span></div>
+    <div id="w26" class="clip word sans" data-start="5.6" data-duration="0.1" style="top:499px;font-size:116px"><span class="ink">I</span></div>
+    <div id="w27" class="clip word sans" data-start="5.7" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">wanna</span></div>
+    <div id="w28" class="clip word sans" data-start="5.866666" data-duration="0.2" style="top:499px;font-size:116px"><span class="ink">be</span></div>
+    <div id="w29" class="clip word sans" data-start="6.066666" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">at</span></div>
+    <div id="w30" class="clip word sans" data-start="6.766666" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">this</span></div>
+    <div id="w31" class="clip word sans" data-start="6.9" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">year</span></div>
+    <div id="w32" class="clip word sans" data-start="7.033333" data-duration="0.266666" style="top:499px;font-size:116px"><span class="ink">I’ma</span></div>
+    <div id="w33" class="clip word sans" data-start="7.3" data-duration="0.233333" style="top:499px;font-size:116px"><span class="ink">prove</span></div>
+    <div id="w34" class="clip word sans" data-start="7.533333" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">them</span></div>
+    <div id="w35" class="clip word script wrong" data-start="7.7" data-duration="0.366666" style="top:356px;font-size:332px"><span class="ink">wrong</span></div>
+    <div id="w36" class="clip word sans" data-start="8.066666" data-duration="0.1" style="top:499px;font-size:116px"><span class="ink">they</span></div>
+    <div id="w37" class="clip word sans" data-start="8.166666" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">said</span></div>
+    <div id="w38" class="clip word sans" data-start="8.333333" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">that</span></div>
+    <div id="w39" class="clip word sans" data-start="8.5" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">I</span></div>
+    <div id="w40" class="clip word sans" data-start="8.633333" data-duration="0.333333" style="top:499px;font-size:116px"><span class="ink">can’t</span></div>
+    <div id="w41" class="clip word sans" data-start="8.966666" data-duration="0.1" style="top:499px;font-size:116px"><span class="ink">but</span></div>
+    <div id="w42" class="clip word sans" data-start="9.066666" data-duration="0.066666" style="top:499px;font-size:116px"><span class="ink">I</span></div>
+    <div id="w43" class="clip word sans" data-start="9.133333" data-duration="0.166666" style="top:499px;font-size:116px"><span class="ink">know</span></div>
+    <div id="w44" class="clip word sans" data-start="9.3" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">that</span></div>
+    <div id="w45" class="clip word sans" data-start="9.433333" data-duration="0.133333" style="top:499px;font-size:116px"><span class="ink">I</span></div>
+    <div id="w46" class="clip word script can" data-start="9.566666" data-duration="0.433333" style="top:331px;font-size:395px"><span class="ink">can</span></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#w14 .ink", { opacity: 0 }, 2.6);
+    tl.set("#w14 .ink", { opacity: 1 }, 2.666666);
+    tl.set("#w19 .ink", { opacity: 0 }, 4.033333);
+    tl.set("#w19 .ink", { opacity: 1 }, 4.066666);
+    tl.set("#w19 .ink", { opacity: 0 }, 4.166666);
+    tl.set("#w19 .ink", { opacity: 1 }, 4.2);
+    tl.set("#w19 .ink", { opacity: 0 }, 4.233333);
+    tl.set("#w19 .ink", { opacity: 1 }, 4.3);
+    tl.set("#w35 .ink", { opacity: 0 }, 7.766666);
+    tl.set("#w35 .ink", { opacity: 1 }, 7.8);
+    tl.set("#w35 .ink", { opacity: 0 }, 7.833333);
+    tl.set("#w35 .ink", { opacity: 1 }, 7.866666);
+    window.__timelines["lyrics"] = tl;
+  </script>
+</template>

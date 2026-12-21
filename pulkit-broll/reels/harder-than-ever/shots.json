@@ -1,0 +1,141 @@
+{
+ "_note": "Horizontal remake of an Instagram lyric reel with Pulkit's B-roll. Times in seconds. w/cx/cy as in tools/reframe.py. dur = slot length + a few frames.",
+ "out": "reels/harder-than-ever/assets/clips",
+ "shots": [
+  {
+   "id": "s01-desk",
+   "src": "raw4k/FOR_SURE_USE_THIS_2",
+   "t": 21.8,
+   "dur": 1.2,
+   "w": 0.75,
+   "cx": 0.4,
+   "cy": 0.37
+  },
+  {
+   "id": "s02-lounge",
+   "src": "raw4k/19",
+   "t": 4.6,
+   "dur": 1.5,
+   "w": 0.6,
+   "cx": 0.7,
+   "cy": 0.645
+  },
+  {
+   "id": "s03-ferry",
+   "src": "raw4k/IMG_2981",
+   "t": 1.0,
+   "dur": 0.8,
+   "w": 0.75,
+   "cx": 0.625,
+   "cy": 0.37
+  },
+  {
+   "id": "s04-focus",
+   "src": "raw/IMG_0161",
+   "t": 0.3,
+   "dur": 1.1,
+   "w": 1.0,
+   "cx": 0.5,
+   "cy": 0.55
+  },
+  {
+   "id": "s05a-screen",
+   "src": "raw4k/FOR_SURE_USE_THIS_2",
+   "t": 10.5,
+   "dur": 0.2,
+   "w": 0.7,
+   "cx": 0.6,
+   "cy": 0.45
+  },
+  {
+   "id": "s05b-mic",
+   "src": "raw/IMG_0854_1",
+   "t": 3.5,
+   "dur": 0.2,
+   "w": 1.0,
+   "cx": 0.5,
+   "cy": 0.47
+  },
+  {
+   "id": "s05c-typing",
+   "src": "raw/8",
+   "t": 9.0,
+   "dur": 0.2,
+   "w": 1.0,
+   "cx": 0.5,
+   "cy": 0.72
+  },
+  {
+   "id": "s05d-pov",
+   "src": "raw/34",
+   "t": 5.0,
+   "dur": 0.2,
+   "w": 1.0,
+   "cx": 0.5,
+   "cy": 0.55
+  },
+  {
+   "id": "s06-office",
+   "src": "raw/WE_got_TO_work",
+   "t": 3.3,
+   "dur": 0.95,
+   "w": 1.0,
+   "cx": 0.5,
+   "cy": 0.5
+  },
+  {
+   "id": "s07-deck",
+   "src": "raw4k/IMG_3027",
+   "t": 2.0,
+   "dur": 1.0,
+   "w": 0.75,
+   "cx": 0.56,
+   "cy": 0.34
+  },
+  {
+   "id": "s08-drive",
+   "src": "raw/20260429_215536_1",
+   "t": 0.3,
+   "dur": 0.65,
+   "w": 1.0,
+   "cx": 0.5,
+   "cy": 0.47
+  },
+  {
+   "id": "s09-neon",
+   "src": "raw/20260429_223322_1_1",
+   "t": 4.0,
+   "dur": 1.05,
+   "w": 1.0,
+   "cx": 0.5,
+   "cy": 0.45
+  },
+  {
+   "id": "s10-wheel",
+   "src": "raw4k/IMG_7130",
+   "t": 4.2,
+   "dur": 0.5,
+   "w": 0.75,
+   "cx": 0.5,
+   "cy": 0.5
+  },
+  {
+   "id": "s11-stand",
+   "src": "raw4k/IMG_7071_1",
+   "t": 2.0,
+   "dur": 0.9,
+   "w": 1.0,
+   "cx": 0.5,
+   "cy": 0.29
+  },
+  {
+   "id": "s12-seated",
+   "src": "raw4k/IMG_7071_1",
+   "t": 8.5,
+   "dur": 1.25,
+   "w": 0.62,
+   "cx": 0.69,
+   "cy": 0.395
+  }
+ ]
+}

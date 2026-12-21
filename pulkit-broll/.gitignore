@@ -3,3 +3,7 @@ videos/*/assets/clips/
 videos/*/renders/
 videos/*/snap/
 renders/
+reels/*/assets/clips/
+reels/*/assets/reference.mp4
+reels/*/renders/
+reels/*/snap*/
