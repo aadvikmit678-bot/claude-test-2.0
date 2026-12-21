@@ -1,0 +1,12 @@
+# Pulkit B-roll text videos. Footage never goes in git: tools/build_library.py rebuilds assets/clips from the
+# Frame.io share. Each video's editable project (videos/) and its MP4 (renders/) are made by tools/make_video.py.
+assets/clips/
+videos/
+renders/
+.cache/
+.hyperframes/
+snapshots/
+catalog/segments.jpg
+catalog/usage.json
+__pycache__/
+*.pyc

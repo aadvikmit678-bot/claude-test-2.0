@@ -1,0 +1,39 @@
+{
+  "about": "House look for Pulkit's B-roll text videos. grade is the HyperFrames media-treatment payload shared by every shot; make_video.py adds each shot's own exposure and highlights (balanced from its measured brightness toward target_luma) before applying it with `hyperframes media-treatment`. Text: plain white TeX Gyre Heros (free Helvetica clone), centred, no box or outline.",
+  "target_luma": 100,
+  "grade": {
+    "adjust": {
+      "contrast": 0.12,
+      "whites": -0.1,
+      "blacks": -0.04,
+      "temperature": 0.05,
+      "saturation": -0.15,
+      "vibrance": 0.05
+    },
+    "wheels": {
+      "shadows": {
+        "hue": 200,
+        "amount": 0.08,
+        "level": 0
+      },
+      "highlights": {
+        "hue": 35,
+        "amount": 0.07,
+        "level": 0
+      }
+    },
+    "details": {
+      "vignette": 0.22,
+      "grain": 0.1,
+      "grainSize": 0.2,
+      "grainRoughness": 0.55
+    }
+  },
+  "text": {
+    "font": "TeX Gyre Heros Regular (assets/fonts/texgyreheros-regular.otf, GUST Font License)",
+    "size": 58,
+    "long_text_size": 54,
+    "column_px": 690,
+    "placement": "Above the subject: centred near y 560, bottom never lower than the shot's text_bottom (catalog/segments.json); shots marked text_zone low put the words below the subject, inside y 1000-1240. Steps down to 54/50 px only when a long text cannot fit above him."
+  }
+}
