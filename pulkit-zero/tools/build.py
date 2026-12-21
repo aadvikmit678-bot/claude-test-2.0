@@ -245,6 +245,7 @@ def main():
     for fname, fpath in FONTS.values():
         shutil.copyfile(fpath, os.path.join(HERE, "assets", "fonts", fname))
     music = os.path.join(HERE, "assets", "audio", "zero-ref.m4a")
+    soundtrack = "zero-ref-sfx.m4a" if os.path.exists(os.path.join(HERE, "assets", "audio", "zero-ref-sfx.m4a")) else "zero-ref.m4a"
     if not os.path.exists(music):
         ref = os.path.join(HERE, ".cache", "ref.mp4")
         if not os.path.exists(ref):
@@ -350,7 +351,7 @@ def main():
     <div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL:.4f}" data-width="{W}" data-height="{H}" data-fps="{FPS}">
 {vids}
 {chr(10).join(words)}
-      <audio id="music" src="assets/audio/zero-ref.m4a" data-start="0" data-duration="{TOTAL:.4f}" data-track-index="3" data-volume="1"></audio>
+      <audio id="music" src="assets/audio/{soundtrack}" data-start="0" data-duration="{TOTAL:.4f}" data-track-index="3" data-volume="1"></audio>
     </div>
     <script>
       window.__timelines = window.__timelines || {{}};

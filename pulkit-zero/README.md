@@ -18,3 +18,7 @@ python3 tools/calibrate.py --report # snapshot every shot next to the reference 
   `../pulkit-broll/.cache/originals`); nothing under `assets/` is in git.
 - Fonts: TeX Gyre Heros Bold (house bold Helvetica, in `../pulkit-broll/assets/fonts`), Pinyon Script and Great Vibes
   (`fonts/`, SIL Open Font License, licence files beside them).
+
+## Shutter clicks
+
+A camera-shutter click sits under each flash pop that lands on a hit of the music (11 clicks; the frame-57 flash is the only one off the beat and stays silent). Real recordings from Epidemic Sound (Nikon F4 shutter, three takes in turn like one camera firing a burst), placed and mastered with the real-sfx skill; the recipe is `tools/sfx_cues.json` (times, gains, Epidemic ids). The mixed soundtrack is `assets/audio/zero-ref-sfx.m4a`, which `tools/build.py` uses when it exists; the clicks alone are `renders/pulkit-zero_sfx_track.wav`.
