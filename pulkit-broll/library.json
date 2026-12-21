@@ -1,0 +1,858 @@
+{
+ "_note": "Usable B-roll moments from the Frame.io share 'B roll + Text vid assets' (https://f.io/rcEbOQEn). src = file key in footage/raw (the Frame.io name with non-alphanumerics as _). in/out in seconds of the source. q: A = best, B = good, C = usable filler. lowres = 360-540p source, soft when full-screen. person = Pulkit visible.",
+ "clips": [
+  {
+   "id": "desk-podcast-mic",
+   "src": "FOR_SURE_USE_THIS_2",
+   "in": 0.0,
+   "out": 3.3,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "work",
+    "creator",
+    "podcast"
+   ],
+   "desc": "Headphones on, talking into a podcast mic at a marble desk"
+  },
+  {
+   "id": "laptop-own-video",
+   "src": "FOR_SURE_USE_THIS_2",
+   "in": 5.0,
+   "out": 16.0,
+   "q": "A",
+   "person": false,
+   "tags": [
+    "work",
+    "creator",
+    "editing"
+   ],
+   "desc": "Close on the laptop: his own talking-head video plays on screen"
+  },
+  {
+   "id": "desk-wide-typing",
+   "src": "FOR_SURE_USE_THIS_2",
+   "in": 18.6,
+   "out": 23.3,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "work",
+    "creator"
+   ],
+   "desc": "Wide: at the desk with mic and laptop, typing"
+  },
+  {
+   "id": "sits-opens-laptop",
+   "src": "IMG_0084",
+   "in": 0.3,
+   "out": 7.6,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "work",
+    "start",
+    "office"
+   ],
+   "desc": "Walks to the desk, sits, opens the MacBook; MINDSET/HUSTLE posters behind"
+  },
+  {
+   "id": "sofa-phone-call",
+   "src": "IMG_0126",
+   "in": 1.0,
+   "out": 21.0,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "calls",
+    "business",
+    "clients"
+   ],
+   "desc": "On a phone call on the green sofa, laptop on lap"
+  },
+  {
+   "id": "two-at-desk",
+   "src": "IMG_0155",
+   "in": 0.0,
+   "out": 10.5,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "team",
+    "work"
+   ],
+   "desc": "Two at a desk going through something on the laptop"
+  },
+  {
+   "id": "focus-laptop",
+   "src": "IMG_0161",
+   "in": 0.0,
+   "out": 6.0,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "work",
+    "thinking",
+    "focus"
+   ],
+   "desc": "Close: at the laptop, hand on head, thinking"
+  },
+  {
+   "id": "whiteboard-wide",
+   "src": "IMG_0169_1",
+   "in": 0.0,
+   "out": 20.5,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "strategy",
+    "team",
+    "planning"
+   ],
+   "desc": "Wide: two people planning at a whiteboard"
+  },
+  {
+   "id": "whiteboard-close",
+   "src": "IMG_0169_1",
+   "in": 22.0,
+   "out": 34.5,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "strategy",
+    "team",
+    "planning"
+   ],
+   "desc": "Closer: talking it through at the whiteboard"
+  },
+  {
+   "id": "whiteboard-100k",
+   "src": "IMG_0169_1",
+   "in": 35.0,
+   "out": 39.5,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "strategy",
+    "numbers",
+    "goals"
+   ],
+   "desc": "Close on the board: '100K' circled and a flow diagram"
+  },
+  {
+   "id": "godox-desk",
+   "src": "IMG_0171_1_1",
+   "in": 0.0,
+   "out": 17.8,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "work",
+    "office"
+   ],
+   "desc": "At a black desk, wood wall, Godox light; working on the laptop"
+  },
+  {
+   "id": "red-light-studio",
+   "src": "IMG_0177_1",
+   "in": 0.0,
+   "out": 3.4,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "creator",
+    "moody",
+    "studio"
+   ],
+   "desc": "Red-lit studio corner, sitting on the green sofa, mic stand"
+  },
+  {
+   "id": "headphones-mic-warm",
+   "src": "IMG_0854_1",
+   "in": 0.0,
+   "out": 6.6,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "podcast",
+    "creator",
+    "calls"
+   ],
+   "desc": "Warm light: headphones on, mic, laptop, coffee"
+  },
+  {
+   "id": "call-monitor",
+   "src": "IMG_0932_1",
+   "in": 2.8,
+   "out": 10.3,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "calls",
+    "clients"
+   ],
+   "desc": "Close on a video call on the monitor"
+  },
+  {
+   "id": "client-call-mic",
+   "src": "IMG_0937",
+   "in": 0.0,
+   "out": 11.1,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "calls",
+    "clients",
+    "sales"
+   ],
+   "desc": "Headphones and mic on a client call, then the call on the monitor"
+  },
+  {
+   "id": "softbox-call",
+   "src": "IMG_0968",
+   "in": 0.0,
+   "out": 7.1,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "calls",
+    "clients"
+   ],
+   "desc": "On a call under a softbox, monitor with the call"
+  },
+  {
+   "id": "team-night-table",
+   "src": "IMG_1033_2",
+   "in": 0.0,
+   "out": 19.0,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "team",
+    "late-night",
+    "grind"
+   ],
+   "desc": "Evening: the team working round a big table"
+  },
+  {
+   "id": "night-stairs-office",
+   "src": "IMG_1036",
+   "in": 0.0,
+   "out": 10.8,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "late-night",
+    "grind",
+    "team"
+   ],
+   "desc": "Night: walking down the spiral stairs into the lit office"
+  },
+  {
+   "id": "sofa-interview",
+   "src": "IMG_1064_1",
+   "in": 4.0,
+   "out": 15.0,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "podcast",
+    "talking"
+   ],
+   "desc": "Sitting on the green sofa under the posters, talking (interview setup)"
+  },
+  {
+   "id": "kitchen-laptop",
+   "src": "IMG_7071_1",
+   "in": 5.0,
+   "out": 45.0,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "work",
+    "home"
+   ],
+   "desc": "At a marble kitchen counter working on the laptop, long take"
+  },
+  {
+   "id": "balcony-phone",
+   "src": "IMG_7116",
+   "in": 0.0,
+   "out": 16.0,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "calls",
+    "business"
+   ],
+   "desc": "Pacing on a balcony on a phone call"
+  },
+  {
+   "id": "whiteboard-writing",
+   "src": "IMG_8575_1",
+   "in": 0.0,
+   "out": 7.3,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "strategy",
+    "planning"
+   ],
+   "desc": "Over-the-shoulder: writing on a whiteboard"
+  },
+  {
+   "id": "shoot-bts",
+   "src": "IMG_8614_1",
+   "in": 0.0,
+   "out": 11.5,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "creator",
+    "bts",
+    "content"
+   ],
+   "desc": "Behind the scenes: filming on the sofa, camera on tripod in the foreground"
+  },
+  {
+   "id": "office-wide-team",
+   "src": "WE_got_TO_work",
+   "in": 0.0,
+   "out": 24.0,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "team",
+    "office",
+    "hq"
+   ],
+   "desc": "Wide office with big windows, the team at their desks (locked-off)"
+  },
+  {
+   "id": "pov-typing-monitors",
+   "src": "8",
+   "in": 3.0,
+   "out": 20.0,
+   "q": "A",
+   "person": false,
+   "tags": [
+    "work",
+    "pov",
+    "setup"
+   ],
+   "desc": "POV typing at a laptop with two monitors"
+  },
+  {
+   "id": "pov-laptop-office",
+   "src": "34",
+   "in": 0.0,
+   "out": 5.6,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "work",
+    "pov"
+   ],
+   "desc": "POV typing on a laptop, a teammate across the table"
+  },
+  {
+   "id": "walks-in-office",
+   "src": "IMG_0082",
+   "in": 0.0,
+   "out": 8.1,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "leadership",
+    "team",
+    "office"
+   ],
+   "desc": "Walks into the office and checks a teammate's screen"
+  },
+  {
+   "id": "airport-lounge",
+   "src": "19",
+   "in": 2.5,
+   "out": 31.5,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "travel",
+    "work",
+    "lounge"
+   ],
+   "desc": "Airport lounge: working on the laptop, legs crossed; stands up with it"
+  },
+  {
+   "id": "guest-convo",
+   "src": "od_video_1101_singular_display",
+   "in": 0.0,
+   "out": 11.0,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "meetings",
+    "talking"
+   ],
+   "desc": "A guest talking across the table (not Pulkit)"
+  },
+  {
+   "id": "laptop-pov-window",
+   "src": "od_video_1101_singular_display",
+   "in": 11.5,
+   "out": 25.0,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "work",
+    "pov"
+   ],
+   "desc": "POV laptop by big windows"
+  },
+  {
+   "id": "call-setup-wide",
+   "src": "video_1601_singular_display_1",
+   "in": 0.0,
+   "out": 12.5,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "calls",
+    "setup"
+   ],
+   "desc": "Wide monitor with a group call, home office"
+  },
+  {
+   "id": "open-laptop-pov",
+   "src": "video_968_singular_display",
+   "in": 1.5,
+   "out": 8.8,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "work",
+    "start",
+    "pov"
+   ],
+   "desc": "POV: sits down and opens the MacBook on a marble table"
+  },
+  {
+   "id": "laptop-mic-marble",
+   "src": "video_966_singular_display",
+   "in": 0.0,
+   "out": 4.5,
+   "q": "C",
+   "person": false,
+   "tags": [
+    "work",
+    "setup"
+   ],
+   "desc": "Laptop and mic on a marble table"
+  },
+  {
+   "id": "watch-drawer",
+   "src": "12",
+   "in": 2.5,
+   "out": 11.6,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "lifestyle",
+    "luxury"
+   ],
+   "desc": "POV opening a drawer of watches, picking one"
+  },
+  {
+   "id": "spiral-stairs-pool",
+   "src": "IMG_0087",
+   "in": 0.0,
+   "out": 13.6,
+   "q": "A",
+   "person": false,
+   "tags": [
+    "lifestyle",
+    "office"
+   ],
+   "desc": "Walking down white spiral stairs past a pool (a teammate, not Pulkit)"
+  },
+  {
+   "id": "gym-curl",
+   "src": "IMG_0098",
+   "in": 0.0,
+   "out": 7.3,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "gym",
+    "discipline"
+   ],
+   "desc": "Gym: curling a plate"
+  },
+  {
+   "id": "gym-preacher",
+   "src": "IMG_1043",
+   "in": 4.0,
+   "out": 19.0,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "gym",
+    "discipline"
+   ],
+   "desc": "Gym: preacher curls, spotter, warm gym light"
+  },
+  {
+   "id": "gym-mirror",
+   "src": "IMG_1047",
+   "in": 0.0,
+   "out": 6.2,
+   "q": "C",
+   "person": true,
+   "tags": [
+    "gym"
+   ],
+   "desc": "Gym mirror, lifting with a friend (mostly a friend in frame)"
+  },
+  {
+   "id": "night-drive",
+   "src": "20260429_215536_1",
+   "in": 0.0,
+   "out": 5.3,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "night",
+    "drive"
+   ],
+   "desc": "Night drive, dashboard glow, city lights"
+  },
+  {
+   "id": "fog-drive",
+   "src": "IMG_1016",
+   "in": 0.0,
+   "out": 5.5,
+   "q": "C",
+   "person": true,
+   "tags": [
+    "drive",
+    "moody"
+   ],
+   "desc": "Driving in fog, dark interior"
+  },
+  {
+   "id": "gti-wheel-night",
+   "src": "video_1128_singular_display",
+   "in": 3.5,
+   "out": 10.4,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "car",
+    "night"
+   ],
+   "desc": "GTI steering wheel, red dash, headlights on trees"
+  },
+  {
+   "id": "vw-wheel",
+   "src": "IMG_7130",
+   "in": 3.6,
+   "out": 5.3,
+   "q": "C",
+   "person": false,
+   "tags": [
+    "car"
+   ],
+   "desc": "VW steering wheel close-up"
+  },
+  {
+   "id": "bar-laptop-neon",
+   "src": "20260429_223322_1_1",
+   "in": 2.0,
+   "out": 14.7,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "late-night",
+    "work",
+    "grind"
+   ],
+   "desc": "Working on the laptop at a bar, neon light"
+  },
+  {
+   "id": "dinner-phone",
+   "src": "20260429_223310_1",
+   "in": 0.0,
+   "out": 4.5,
+   "q": "C",
+   "person": true,
+   "tags": [
+    "night"
+   ],
+   "desc": "At dinner, looking at the phone"
+  },
+  {
+   "id": "garden-view",
+   "src": "video_978_singular_display",
+   "in": 4.5,
+   "out": 21.4,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "calm",
+    "nature"
+   ],
+   "desc": "Sunny lawn and hills, pans to a house"
+  },
+  {
+   "id": "japan-oldtown-walk",
+   "src": "IMG_2959",
+   "in": 0.0,
+   "out": 12.0,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "travel",
+    "japan",
+    "walk"
+   ],
+   "desc": "Japan: walking past old wooden houses, backpack"
+  },
+  {
+   "id": "japan-walk-backpack",
+   "src": "IMG_2960",
+   "in": 0.0,
+   "out": 6.5,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "travel",
+    "japan",
+    "walk"
+   ],
+   "desc": "Japan: walking down a shopping street, from behind"
+  },
+  {
+   "id": "japan-walk-toward",
+   "src": "IMG_2962",
+   "in": 0.0,
+   "out": 6.9,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "travel",
+    "japan",
+    "walk"
+   ],
+   "desc": "Japan: walks toward camera on a stone path, on his phone"
+  },
+  {
+   "id": "ferry-rail-mountains",
+   "src": "IMG_2981",
+   "in": 0.0,
+   "out": 6.0,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "travel",
+    "japan",
+    "calm"
+   ],
+   "desc": "Ferry: leaning on the rail, mountains and sea"
+  },
+  {
+   "id": "deck-bridge-fog",
+   "src": "IMG_3027",
+   "in": 0.0,
+   "out": 8.1,
+   "q": "A",
+   "person": true,
+   "tags": [
+    "travel",
+    "calm",
+    "cinematic",
+    "alone"
+   ],
+   "desc": "Standing alone at a wet ship deck rail, suspension bridge in fog"
+  },
+  {
+   "id": "river-night-phone",
+   "src": "IMG_2811",
+   "in": 8.5,
+   "out": 16.5,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "night",
+    "travel",
+    "alone"
+   ],
+   "desc": "Night by a river, sitting on rocks, on his phone"
+  },
+  {
+   "id": "river-night-lights",
+   "src": "IMG_2811",
+   "in": 0.0,
+   "out": 7.5,
+   "q": "B",
+   "person": false,
+   "tags": [
+    "night",
+    "travel",
+    "calm"
+   ],
+   "desc": "Night river, town lights on the water"
+  },
+  {
+   "id": "city-dior-walk",
+   "src": "WhatsApp_Video_2026_12_07_at_21_47_30",
+   "in": 0.0,
+   "out": 5.0,
+   "q": "B",
+   "person": true,
+   "lowres": true,
+   "tags": [
+    "travel",
+    "city",
+    "walk"
+   ],
+   "desc": "City walk past luxury storefronts, autumn leaves (720p)"
+  },
+  {
+   "id": "city-view-tower",
+   "src": "WhatsApp_Video_2026_12_07_at_21_48_02",
+   "in": 0.0,
+   "out": 10.6,
+   "q": "B",
+   "person": true,
+   "lowres": true,
+   "tags": [
+    "travel",
+    "city",
+    "calm"
+   ],
+   "desc": "From behind, looking over the city from a high window (360p)"
+  },
+  {
+   "id": "ginkgo-walk",
+   "src": "WhatsApp_Video_2026_12_07_at_21_48_07",
+   "in": 0.0,
+   "out": 4.1,
+   "q": "B",
+   "person": true,
+   "lowres": true,
+   "tags": [
+    "travel",
+    "autumn",
+    "walk"
+   ],
+   "desc": "Walking under yellow ginkgo trees (360p)"
+  },
+  {
+   "id": "ginkgo-street",
+   "src": "WhatsApp_Video_2026_12_07_at_21_48_09",
+   "in": 0.0,
+   "out": 8.6,
+   "q": "B",
+   "person": true,
+   "lowres": true,
+   "tags": [
+    "travel",
+    "autumn",
+    "walk"
+   ],
+   "desc": "Ginkgo street, walking toward camera (360p)"
+  },
+  {
+   "id": "deer",
+   "src": "WhatsApp_Video_2026_12_14_at_12_32_03",
+   "in": 0.0,
+   "out": 17.0,
+   "q": "B",
+   "person": true,
+   "lowres": true,
+   "tags": [
+    "travel",
+    "japan",
+    "fun"
+   ],
+   "desc": "Petting a deer in a temple square (360p)"
+  },
+  {
+   "id": "city-streets-pov",
+   "src": "WhatsApp_Video_2026_12_07_at_19_14_37",
+   "in": 0.0,
+   "out": 10.0,
+   "q": "C",
+   "person": false,
+   "lowres": true,
+   "tags": [
+    "travel",
+    "city"
+   ],
+   "desc": "Handheld city streets, towers and autumn trees (540p)"
+  },
+  {
+   "id": "posters-sofa-talk",
+   "src": "Everyone_should_do_agency_business",
+   "in": 4.0,
+   "out": 24.0,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "talking",
+    "creator",
+    "on-camera"
+   ],
+   "desc": "Sitting cross-legged on the green sofa under SUCCESS/MINDSET/HUSTLE posters, talking"
+  },
+  {
+   "id": "pink-desk-talk",
+   "src": "Stop_fixing_your_worst_client",
+   "in": 2.0,
+   "out": 22.0,
+   "q": "B",
+   "person": true,
+   "tags": [
+    "talking",
+    "moody",
+    "on-camera"
+   ],
+   "desc": "Pink-lit room, at a wooden desk talking, pen in hand"
+  },
+  {
+   "id": "sofa-talk-landscape",
+   "src": "Claude_and_Creativity",
+   "in": 0.0,
+   "out": 20.0,
+   "q": "C",
+   "person": true,
+   "tags": [
+    "talking",
+    "on-camera"
+   ],
+   "desc": "Landscape talking head on a sofa (centre-cropped to vertical)"
+  },
+  {
+   "id": "desk-talk-landscape",
+   "src": "Why_ICP_is_important",
+   "in": 0.0,
+   "out": 10.0,
+   "q": "C",
+   "person": true,
+   "tags": [
+    "talking",
+    "on-camera"
+   ],
+   "desc": "Landscape talking head at a desk (centre-cropped to vertical)"
+  }
+ ],
+ "rejected": {
+  "AECF0E6A_774E_4888_86CD_2069BCAE6210_1": "640x356 landscape, too small",
+  "IMG_1044": "2.4 s, ends on black",
+  "29": "3-minute house tour, mostly empty rooms and other people",
+  "WhatsApp_Video_2026_12_07_at_21_47_30_1": "duplicate of 21_47_30",
+  "IMG_0933": "covered by IMG_0937",
+  "WhatsApp_Video_2026_12_07_at_21_48_04": "mostly other people",
+  "20260429_223310_1 / IMG_1016 / IMG_7130": "kept as C only"
+ }
+}

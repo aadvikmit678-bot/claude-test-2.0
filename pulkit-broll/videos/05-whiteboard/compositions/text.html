@@ -1,0 +1,46 @@
+<template>
+  <style>
+    #root {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      /* The block's bottom stays at y = 820: above TikTok's widening action rail (840) and the caption area. */
+      padding-bottom: 1100px;
+    }
+    /* Soft dimming behind the words, no visible edge: keeps white text readable on sky and white walls. */
+    #text-scrim {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 64% 18% at 50% 37%, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0.24) 48%, rgba(0, 0, 0, 0) 100%);
+    }
+    #text-line {
+      position: relative;
+      width: 690px;
+      margin: 0;
+      color: #ffffff;
+      font-family: "Inter", sans-serif;
+      font-weight: 500;
+      font-size: 56px;
+      line-height: 1.28;
+      letter-spacing: -0.012em;
+      text-align: center;
+      white-space: pre-line;
+      text-wrap: balance;
+      /* No outline or box: a very soft, wide shadow keeps white legible on bright footage. */
+      text-shadow: 0 0 34px rgba(0, 0, 0, 0.5), 0 0 12px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+  <div id="root" data-composition-id="text" data-width="1080" data-height="1920">
+    <div id="text-scrim" class="clip" data-start="0" data-duration="6.0"></div>
+    <p id="text-line" class="clip" data-start="0" data-duration="6.0" data-var-text="text">Write the number down.
+Then work backwards.</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#text-line", { opacity: 1 }, 0);
+    window.__timelines["text"] = tl;
+  </script>
+</template>

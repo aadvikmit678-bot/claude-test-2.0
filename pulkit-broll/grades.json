@@ -1,0 +1,5 @@
+{
+  "aesthetic": {"preset": "vintage-wash", "intensity": 0.6, "details": {"vignette": 0.12, "grain": 0.12, "grainSize": 0.2, "grainRoughness": 0.6}},
+  "muted": {"preset": "muted-editorial", "intensity": 1},
+  "none": {"preset": "neutral", "intensity": 0}
+}
