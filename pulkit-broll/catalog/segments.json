@@ -2088,6 +2088,40 @@
     "middle": 39.1,
     "low": 27.4
    }
+  },
+  {
+   "id": "bed-doze-off",
+   "clip": "67_IMG_8549.mp4",
+   "in": 8.5,
+   "out": 16.5,
+   "quality": 4,
+   "tags": [
+    "home",
+    "night"
+   ],
+   "text_zone": "top",
+   "text_bottom": 760,
+   "scene": "bedroom",
+   "exposure_trim": -0.4,
+   "desc": "In bed under the blanket, hands over his face, dozing off (locked off)",
+   "source": {
+    "share": "https://f.io/izGlQw9R",
+    "folder": "Gurgaon Office/21st POV: Day in life",
+    "file": "IMG_8549.MOV"
+   },
+   "fps": 30.0,
+   "luma": 114.4,
+   "motion": 1.0,
+   "zone_luma": {
+    "top": 204.7,
+    "middle": 129.7,
+    "low": 90.9
+   },
+   "zone_busy": {
+    "top": 2.6,
+    "middle": 18.0,
+    "low": 25.4
+   }
   }
  ],
  "skipped": [

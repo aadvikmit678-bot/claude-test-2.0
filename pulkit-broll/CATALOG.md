@@ -1,6 +1,6 @@
 # Pulkit's B-roll: every usable moment
 
-73 moments from the Frame.io share *B roll + Text vid assets* (62 clips). Ids go to `tools/make_video.py --shots`. Times are seconds in the library clip. q = quality 1-5. **FOR SURE USE THIS** clips rank first. Flash = 1-2 s, montage only. Low-res = WhatsApp-size source (fine in a montage, soft on its own). See `catalog/segments.jpg` for one frame of each.
+74 moments from the Frame.io share *B roll + Text vid assets* (62 clips). Ids go to `tools/make_video.py --shots`. Times are seconds in the library clip. q = quality 1-5. **FOR SURE USE THIS** clips rank first. Flash = 1-2 s, montage only. Low-res = WhatsApp-size source (fine in a montage, soft on its own). See `catalog/segments.jpg` for one frame of each.
 
 ## Work: desk, laptop, planning
 
@@ -112,6 +112,7 @@
 
 | id | moment | in-out | q | notes |
 |---|---|---|---|---|
+| `bed-doze-off` | In bed under the blanket, hands over his face, dozing off (locked off) | 8.5-16.5 s | 4 |  |
 | `coffee-balcony-sip` | Morning coffee on the balcony: sipping from a black mug, the city in the haze behind him | 0-5 s | 4 |  |
 | `monster-fridge-open` | At the office fridge, cracking open a white Monster Ultra | 1.6-4 s | 4 |  |
 | `monster-fridge-pov` | POV: takes a Monster Ultra out of the fridge, the can label clear in both hands | 8.6-11.6 s | 4 |  |

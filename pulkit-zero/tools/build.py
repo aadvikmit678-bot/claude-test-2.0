@@ -47,7 +47,7 @@ FONTS = {"heros": ("texgyreheros-bold.otf", os.path.join(BROLL, "assets", "fonts
 CENTRE = dict(size=97.3, track=-0.07, base=579, centre=959.5)   # ascender top 507, baseline 579, ink centred
 CENTRE_WORDS = [  # word, first frame, end frame (exclusive), negative frame (black type over the inverted picture)
     ("if", 0, 5), ("i", 5, 9), ("lost", 9, 13), ("it", 13, 18), ("all", 18, 24), ("and i", 24, 28),
-    ("what", 47, 52), ("would i", 52, 57), ("do", 57, 62), ("to", 62, 67),
+    ("what", 47, 52), ("would i", 52, 57), ("do", 57, 61), ("do", 61, 62, True), ("to", 62, 63, True), ("to", 63, 67),
     ("become", 67, 76), ("my", 76, 79), ("best?", 79, 90), ("i\u2019m", 90, 95), ("working", 95, 102),
     ("everyday", 102, 114), ("of the", 114, 119), ("week", 119, 124), ("for the", 124, 129), ("past", 129, 134),
     ("few", 134, 140), ("days", 140, 146)]
@@ -267,8 +267,12 @@ def main():
         for j, (a, b, extra) in enumerate(pieces):
             t0 = ft(a)
             t1 = TOTAL if (k == len(shots) and j == len(pieces) - 1) else ft(b)
-            layers.append(dict(id=f"v{k:02d}{'abcdefgh'[j]}", shot=k, s=s, t0=t0, dur=t1 - t0,
-                               ms=s["pre"] + (a - s["from"]) / REF_FPS, extra=extra))
+            tune = dict(gr["shots"].get(str(k), {}))
+            if s.get("exp"):                                       # the darker beats of the kitchen strobe
+                tune["exposure"] = round(tune.get("exposure", 0.0) + s["exp"], 3)
+            layers.append(dict(id=f"v{k:02d}{'abcdefgh'[j]}", shot=k, s=s, t0=t0, dur=t1 - t0, a=a, b=b,
+                               ms=s["pre"] + (a - s["from"]) / REF_FPS, extra=extra,
+                               grade=grade_for(s["look"], tune, gr["looks"], extra)))
     vids = "\n".join(
         f'      <video id="{L["id"]}" class="clip shot" src="assets/clips/{L["s"]["file"]}" data-start="{L["t0"]:.6f}" '
         f'data-duration="{L["dur"]:.6f}" data-media-start="{L["ms"]:.6f}" data-track-index="0" muted playsinline></video>'
@@ -307,6 +311,16 @@ def main():
         tl.append(f'      tl.set("#{p["id"]}-t", {{ opacity: {ramp[0][1]} }}, 0);')
         for (fa, va), (fb, vb) in zip(ramp, ramp[1:]):
             tl.append(f'      tl.to("#{p["id"]}-t", {{ opacity: {vb}, duration: {(fb - fa) / REF_FPS:.6f}, ease: "none" }}, {fa / REF_FPS:.6f});')
+    # camera-flash pops on the music's hits (shotlist `flash`): the media treatment's own animatable exposure
+    for L in layers:
+        hits = [f for f in L["s"].get("flash", []) if L["a"] <= f < L["b"]]
+        if not hits:
+            continue
+        base = L["grade"].get("adjust", {}).get("exposure", 0.0)
+        tl.append(f'      tl.set("#{L["id"]}", {{ "--hf-color-grading-exposure": {base} }}, 0);')
+        for f in hits:
+            tl.append(f'      tl.fromTo("#{L["id"]}", {{ "--hf-color-grading-exposure": 2 }}, {{ "--hf-color-grading-exposure": {base}, '
+                      f'duration: 0.1, ease: "power2.out", immediateRender: false }}, {ft(f):.6f});')
     # the end group's settle lives in a CSS variable on #root, so the script words keep blending with the footage
     tl.append(f'      tl.set("#root", {{ "--gs": {group_scale(146):.5f} }}, 0);')
     for f in range(146, 176):
@@ -354,7 +368,7 @@ def main():
     # --- grade every layer (HyperFrames media treatment)
     hf = mv.hf_cmd()
     for L in layers:
-        g = grade_for(L["s"]["look"], gr["shots"].get(str(L["shot"]), {}), gr["looks"], L["extra"])
+        g = L["grade"]
         r = mv.run(hf + ["media-treatment", "--selector", f"#{L['id']}", "--grading", json.dumps(g), "--apply", "--json"], cwd=HERE)
         if r.returncode:
             sys.exit(f"grading {L['id']} failed:\n{r.stdout[-800:]}{r.stderr[-800:]}")
