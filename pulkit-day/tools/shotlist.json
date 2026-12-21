@@ -1,0 +1,153 @@
+{
+ "about": "Pulkit's day, cut on the reference reel's own frames (https://www.instagram.com/reel/Dg0wv-dRKNz/, 30 fps). Each step: the frame it cuts in on, the time stamp, the label, the catalogue segment (pulkit-broll/catalog/segments.json) and where in it to start; y = vertical framing of the shot inside the card (object-position, %).",
+ "fps": 30,
+ "end_frame": 580,
+ "title": {
+  "from": 0,
+  "lines": [
+   "POV You\u2019re 27 and",
+   "Building A Global Agency"
+  ],
+  "segment": "airport-sits-down",
+  "start": 0.0,
+  "y": 100
+ },
+ "steps": [
+  {
+   "from": 131,
+   "time": "7:02",
+   "label": "Wake Up",
+   "segment": "watch-drawer-pov",
+   "start": 1.0,
+   "y": 40
+  },
+  {
+   "from": 158,
+   "time": "7:15",
+   "label": "Coffee First",
+   "segment": "desk-sip-to-call",
+   "start": 0.2,
+   "y": 75
+  },
+  {
+   "from": 183,
+   "time": "7:40",
+   "label": "Plan The Day",
+   "segment": "desk-pov-open-laptop",
+   "start": 1.6,
+   "y": 60
+  },
+  {
+   "from": 208,
+   "time": "9:30",
+   "label": "Sales Call",
+   "segment": "kitchen-podcast-listen",
+   "start": 0.4,
+   "y": 35
+  },
+  {
+   "from": 235,
+   "time": "9:46",
+   "label": "Pitching",
+   "segment": "kitchen-call-laptop",
+   "start": 1.5,
+   "y": 60
+  },
+  {
+   "from": 261,
+   "time": "11:10",
+   "label": "Team Strategy",
+   "segment": "whiteboard-strategy-wide",
+   "start": 3.0,
+   "y": 45
+  },
+  {
+   "from": 286,
+   "time": "11:12",
+   "label": "Mapping It Out",
+   "segment": "whiteboard-planning",
+   "start": 1.5,
+   "y": 50
+  },
+  {
+   "from": 312,
+   "time": "12:40",
+   "label": "Another Call",
+   "segment": "balcony-phone-call",
+   "start": 1.0,
+   "y": 35
+  },
+  {
+   "from": 335,
+   "time": "1:15",
+   "label": "Team Check In",
+   "segment": "team-laptop-huddle",
+   "start": 2.0,
+   "y": 62
+  },
+  {
+   "from": 365,
+   "time": "3:20",
+   "label": "Client Call",
+   "segment": "podcast-mic-profile",
+   "start": 2.5,
+   "y": 42
+  },
+  {
+   "from": 387,
+   "time": "6:30",
+   "label": "Gym",
+   "segment": "gym-preacher-curl",
+   "start": 1.0,
+   "y": 48
+  },
+  {
+   "from": 417,
+   "time": "6:52",
+   "label": "Last Set",
+   "segment": "gym-barbell-curls",
+   "start": 2.0,
+   "y": 60
+  },
+  {
+   "from": 441,
+   "time": "8:15",
+   "label": "Back At It",
+   "segment": "office-opens-laptop",
+   "start": 3.4,
+   "y": 65
+  },
+  {
+   "from": 468,
+   "time": "9:40",
+   "label": "Plan Tomorrow",
+   "segment": "desk-stress",
+   "start": 1.0,
+   "y": 70
+  },
+  {
+   "from": 488,
+   "time": "11:05",
+   "label": "Night Drive",
+   "segment": "night-drive-wheel",
+   "start": 0.5,
+   "y": 50
+  },
+  {
+   "from": 516,
+   "time": "1:20",
+   "label": "Still Going",
+   "segment": "night-bar-phone-close",
+   "start": 4.0,
+   "y": 62
+  },
+  {
+   "from": 542,
+   "time": "3:15",
+   "label": "Monster",
+   "segment": "night-bar-phone",
+   "start": 0.2,
+   "y": 60
+  }
+ ]
+}

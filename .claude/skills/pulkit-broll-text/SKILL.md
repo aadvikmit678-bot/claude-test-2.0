@@ -12,9 +12,12 @@ finished 1080x1920 MP4: `python3 tools/make_video.py "<text>"`.
 
 - **Muted.** No voice, no original sound, no music. They put the trending audio on in Instagram. Never add audio.
 - **Plain text.** White, Helvetica-style (TeX Gyre Heros), centred, no box, outline or animation. Use their words
-  exactly: case, punctuation, emoji, line breaks.
+  exactly (case, emoji, line breaks), except that commas and full stops are dropped: a house rule from the Cut room
+  board (abbreviation dots like U.S. and ? ! stay; `--keep-punctuation` turns it off for one video).
 - **Aesthetic grade.** The house look in `catalog/style.json`, applied per shot through `hyperframes
-  media-treatment` by the generator. Do not swap it for CSS filters or LUTs.
+  media-treatment` by the generator. Do not swap it for CSS filters or LUTs, and never add a vignette (house rule).
+- **Other house rules** (Cut room board): videos, not photos; no zoom pushes, pans or zoom-blur whips on B-roll; no
+  money B-roll; no equal-length montages.
 - **His footage only.** The 69 moments in `catalog/segments.json` / `CATALOG.md`. Shots where he talks to camera
   are left out on purpose (muted, they look wrong).
 - When they send an idea, make the video straight away; no need to ask which clips unless they want to choose.

@@ -1,0 +1,16 @@
+<template>
+  <style>
+    @font-face { font-family: "Inter Display Day"; src: url("assets/fonts/InterDisplay-SemiBold.otf") format("opentype"); font-weight: 600; font-style: normal; }
+    #root { position: absolute; inset: 0; }
+    #title-l1 { position: absolute; left: 0; width: 1080px; top: 857px; text-align: center; color: #fff; font-family: 'Inter Display Day', 'Inter', sans-serif; font-weight: 600; font-size: 56px; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; text-shadow: 0 0 14px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.28); }
+    #title-l2 { position: absolute; left: 0; width: 1080px; top: 912px; text-align: center; color: #fff; font-family: 'Inter Display Day', 'Inter', sans-serif; font-weight: 600; font-size: 56px; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; text-shadow: 0 0 14px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.28); }
+  </style>
+  <div id="root" data-composition-id="title" data-width="1080" data-height="1920">
+    <div id="title-l1">POV You’re 27 and</div>
+    <div id="title-l2">Building A Global Agency</div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["title"] = gsap.timeline({ paused: true });
+  </script>
+</template>

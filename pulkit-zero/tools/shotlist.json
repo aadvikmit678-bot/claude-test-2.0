@@ -1,0 +1,289 @@
+{
+ "about": "Pulkit 'Zero' reel after https://www.instagram.com/reel/DgmZsFRs7nX/ (1916x1078, 24 fps, 177 frames). Each shot starts on the reference's own cut frame (`from`, 24 fps frames). seg = catalogue id (pulkit-broll/catalog/segments.json); t = source second where the shot starts; yc = centre of the 16:9 slice as a fraction of the portrait frame height; z = zoom inside the slice (1 = full width); px = horizontal position of the slice (0.5 = centred); look = grade family. neg_tail/neg_head: frames shown as a negative (the reference's 2-frame flash across do/to). flicker: [frame, saturation change] steps of the reference's last-shot flicker.",
+ "fps_ref": 24,
+ "end_frame": 177,
+ "shots": [
+  {
+   "from": 0,
+   "word": "if",
+   "seg": "ferry-rainbow-bridge",
+   "t": 6.0,
+   "yc": 0.45,
+   "look": "bw"
+  },
+  {
+   "from": 5,
+   "word": "i",
+   "seg": "watch-drawer-pov",
+   "t": 9.6,
+   "yc": 0.8,
+   "look": "bw"
+  },
+  {
+   "from": 9,
+   "word": "lost",
+   "seg": "desk-stress",
+   "t": 2.8,
+   "yc": 0.46,
+   "look": "bw"
+  },
+  {
+   "from": 13,
+   "word": "it",
+   "seg": "podcast-mic-hoodie",
+   "t": 0.6,
+   "yc": 0.46,
+   "look": "bw"
+  },
+  {
+   "from": 18,
+   "word": "all",
+   "seg": "night-bar-phone",
+   "t": 1.5,
+   "yc": 0.47,
+   "look": "bw"
+  },
+  {
+   "from": 24,
+   "word": "and i",
+   "seg": "whiteboard-planning",
+   "t": 3.3,
+   "yc": 0.6,
+   "look": "bw"
+  },
+  {
+   "from": 28,
+   "word": "started",
+   "seg": "night-drive-wheel",
+   "t": 2.6,
+   "yc": 0.45,
+   "look": "bw"
+  },
+  {
+   "from": 32,
+   "word": "started at",
+   "seg": "desk-pov-open-laptop",
+   "t": 3.0,
+   "yc": 0.63,
+   "look": "bw"
+  },
+  {
+   "from": 36,
+   "word": "Zero",
+   "seg": "desk-pov-open-laptop",
+   "t": 6.0,
+   "yc": 0.63,
+   "look": "night",
+   "z": 1.15,
+   "px": 0.0
+  },
+  {
+   "from": 47,
+   "word": "what would i",
+   "seg": "kitchen-podcast-session",
+   "t": 24.0,
+   "yc": 0.4,
+   "look": "day"
+  },
+  {
+   "from": 57,
+   "word": "do",
+   "seg": "kitchen-podcast-session",
+   "t": 28.0,
+   "yc": 0.4,
+   "look": "blue",
+   "neg_tail": 1
+  },
+  {
+   "from": 62,
+   "word": "to",
+   "seg": "kitchen-podcast-session",
+   "t": 31.0,
+   "yc": 0.4,
+   "look": "day",
+   "neg_head": 1
+  },
+  {
+   "from": 67,
+   "word": "become",
+   "seg": "kitchen-podcast-session",
+   "t": 34.0,
+   "yc": 0.4,
+   "look": "blue"
+  },
+  {
+   "from": 70,
+   "word": "become",
+   "seg": "kitchen-podcast-session",
+   "t": 37.0,
+   "yc": 0.4,
+   "look": "day"
+  },
+  {
+   "from": 73,
+   "word": "become",
+   "seg": "kitchen-podcast-session",
+   "t": 41.0,
+   "yc": 0.4,
+   "look": "red"
+  },
+  {
+   "from": 76,
+   "word": "my",
+   "seg": "kitchen-podcast-listen",
+   "t": 1.2,
+   "yc": 0.22,
+   "look": "red"
+  },
+  {
+   "from": 79,
+   "word": "best?",
+   "seg": "kitchen-podcast-wide",
+   "t": 20.3,
+   "yc": 0.42,
+   "look": "dark"
+  },
+  {
+   "from": 82,
+   "word": "best?",
+   "seg": "kitchen-podcast-wide",
+   "t": 21.5,
+   "yc": 0.42,
+   "look": "day"
+  },
+  {
+   "from": 85,
+   "word": "best?",
+   "seg": "kitchen-podcast-wide",
+   "t": 22.6,
+   "yc": 0.42,
+   "look": "dark"
+  },
+  {
+   "from": 90,
+   "word": "i'm",
+   "seg": "ferry-red-railing",
+   "t": 2.0,
+   "yc": 0.4,
+   "look": "teal"
+  },
+  {
+   "from": 95,
+   "word": "working",
+   "seg": "airport-lounge-laptop",
+   "t": 20.0,
+   "yc": 0.55,
+   "look": "teal"
+  },
+  {
+   "from": 102,
+   "word": "everyday",
+   "seg": "office-opens-laptop",
+   "t": 4.5,
+   "yc": 0.5,
+   "look": "teal"
+  },
+  {
+   "from": 108,
+   "word": "everyday",
+   "seg": "whiteboard-strategy-wide",
+   "t": 9.0,
+   "yc": 0.45,
+   "look": "teal"
+  },
+  {
+   "from": 114,
+   "word": "of the",
+   "seg": "night-car-dusk",
+   "t": 7.5,
+   "yc": 0.3,
+   "look": "teal"
+  },
+  {
+   "from": 119,
+   "word": "week",
+   "seg": "podcast-mic-profile",
+   "t": 3.0,
+   "yc": 0.5,
+   "look": "teal"
+  },
+  {
+   "from": 124,
+   "word": "for the",
+   "seg": "team-office-night-wide",
+   "t": 5.0,
+   "yc": 0.6,
+   "look": "teal"
+  },
+  {
+   "from": 129,
+   "word": "past",
+   "seg": "team-living-room-wide",
+   "t": 12.0,
+   "yc": 0.58,
+   "look": "teal"
+  },
+  {
+   "from": 134,
+   "word": "few",
+   "seg": "japan-village-walk",
+   "t": 3.0,
+   "yc": 0.35,
+   "look": "teal"
+  },
+  {
+   "from": 140,
+   "word": "days",
+   "seg": "kyoto-river-alone",
+   "t": 24.0,
+   "yc": 0.48,
+   "look": "teal"
+  },
+  {
+   "from": 146,
+   "word": "I aint",
+   "seg": "studio-red-sofa",
+   "t": 1.0,
+   "yc": 0.45,
+   "look": "teal"
+  },
+  {
+   "from": 150,
+   "word": "I aint even",
+   "seg": "kyoto-river-lights",
+   "t": 5.0,
+   "yc": 0.45,
+   "look": "teal"
+  },
+  {
+   "from": 154,
+   "word": "even Slept",
+   "seg": "night-bar-phone-close",
+   "t": 6.0,
+   "yc": 0.5,
+   "look": "teal"
+  },
+  {
+   "from": 158,
+   "word": "Slept",
+   "seg": "kyoto-river-phone",
+   "t": 10.1,
+   "yc": 0.42,
+   "look": "teal",
+   "flicker": [
+    [
+     166,
+     -0.06
+    ],
+    [
+     171,
+     -0.15
+    ],
+    [
+     174,
+     -0.07
+    ]
+   ]
+  }
+ ]
+}

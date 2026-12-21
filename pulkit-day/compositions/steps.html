@@ -1,0 +1,65 @@
+<template>
+  <style>
+    @font-face { font-family: "Inter Display Day"; src: url("assets/fonts/InterDisplay-SemiBold.otf") format("opentype"); font-weight: 600; font-style: normal; }
+    #root { position: absolute; inset: 0; }
+    .step-time { position: absolute; left: 0; width: 1080px; top: 889px; text-align: center; color: #fff; font-family: 'Inter Display Day', 'Inter', sans-serif; font-weight: 600; font-size: 47px; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; text-shadow: 0 0 14px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.28); }
+    .step-label { position: absolute; left: 0; width: 1080px; top: 940px; text-align: center; color: #fff; font-family: 'Inter Display Day', 'Inter', sans-serif; font-weight: 600; font-size: 60px; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; text-shadow: 0 0 14px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.28); }
+  </style>
+  <div id="root" data-composition-id="steps" data-width="1080" data-height="1920">
+    <div id="step-1" class="clip" data-start="0.000000" data-duration="0.900000">
+      <div class="step-time">7:02</div><div class="step-label">Wake Up</div>
+    </div>
+    <div id="step-2" class="clip" data-start="0.900000" data-duration="0.833333">
+      <div class="step-time">7:15</div><div class="step-label">Coffee First</div>
+    </div>
+    <div id="step-3" class="clip" data-start="1.733333" data-duration="0.833333">
+      <div class="step-time">7:40</div><div class="step-label">Plan The Day</div>
+    </div>
+    <div id="step-4" class="clip" data-start="2.566666" data-duration="0.900000">
+      <div class="step-time">9:30</div><div class="step-label">Sales Call</div>
+    </div>
+    <div id="step-5" class="clip" data-start="3.466666" data-duration="0.866667">
+      <div class="step-time">9:46</div><div class="step-label">Pitching</div>
+    </div>
+    <div id="step-6" class="clip" data-start="4.333333" data-duration="0.833333">
+      <div class="step-time">11:10</div><div class="step-label">Team Strategy</div>
+    </div>
+    <div id="step-7" class="clip" data-start="5.166666" data-duration="0.866667">
+      <div class="step-time">11:12</div><div class="step-label">Mapping It Out</div>
+    </div>
+    <div id="step-8" class="clip" data-start="6.033333" data-duration="0.766667">
+      <div class="step-time">12:40</div><div class="step-label">Another Call</div>
+    </div>
+    <div id="step-9" class="clip" data-start="6.800000" data-duration="1.000000">
+      <div class="step-time">1:15</div><div class="step-label">Team Check In</div>
+    </div>
+    <div id="step-10" class="clip" data-start="7.800000" data-duration="0.733333">
+      <div class="step-time">3:20</div><div class="step-label">Client Call</div>
+    </div>
+    <div id="step-11" class="clip" data-start="8.533333" data-duration="1.000000">
+      <div class="step-time">6:30</div><div class="step-label">Gym</div>
+    </div>
+    <div id="step-12" class="clip" data-start="9.533333" data-duration="0.800000">
+      <div class="step-time">6:52</div><div class="step-label">Last Set</div>
+    </div>
+    <div id="step-13" class="clip" data-start="10.333333" data-duration="0.900000">
+      <div class="step-time">8:15</div><div class="step-label">Back At It</div>
+    </div>
+    <div id="step-14" class="clip" data-start="11.233333" data-duration="0.666667">
+      <div class="step-time">9:40</div><div class="step-label">Plan Tomorrow</div>
+    </div>
+    <div id="step-15" class="clip" data-start="11.900000" data-duration="0.933333">
+      <div class="step-time">11:05</div><div class="step-label">Night Drive</div>
+    </div>
+    <div id="step-16" class="clip" data-start="12.833333" data-duration="0.866667">
+      <div class="step-time">1:20</div><div class="step-label">Still Going</div>
+    </div>
+    <div id="step-17" class="clip" data-start="13.700000" data-duration="1.266666">
+      <div class="step-time">3:15</div><div class="step-label">Monster</div>
+    </div>
+  </div>
+  <script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["steps"] = gsap.timeline({ paused: true });
+  </script>
+</template>

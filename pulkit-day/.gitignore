@@ -1,0 +1,7 @@
+# Pulkit's day edit: clips are hard links into ../pulkit-broll/assets/clips, the font is copied from the system
+# (Inter Display, OFL), the music comes from the reference reel; all rebuilt by tools/build.py.
+assets/
+renders/
+.cache/
+.hyperframes/
+snapshots/

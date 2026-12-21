@@ -58,6 +58,21 @@ def slugify(s, n=5):
 
 
 # ---------------------------------------------------------------- text
+def house_punctuation(text):
+    """House rule: no commas or full stops in captions. Abbreviation dots (U.S., e.g.) stay; ? ! and ... stay."""
+    keep = {}
+
+    def protect(m):
+        keep[f"\u0000{len(keep)}\u0000"] = m.group(0)
+        return f"\u0000{len(keep) - 1}\u0000"
+    t = re.sub(r"\b(?:[A-Za-z]\.){2,}|\.{3}|\u2026", protect, text)
+    t = re.sub(r",", "", t)
+    t = re.sub(r"\.(?=\s|$)", "", t)
+    for k, v in keep.items():
+        t = t.replace(k, v)
+    return t
+
+
 def split_beats(text):
     beats = [b.strip() for b in re.split(r"\s*\|\|\s*", text.strip()) if b.strip()]
     return beats or [text.strip()]
@@ -363,6 +378,8 @@ def main():
     ap.add_argument("--id", help="Folder/file name (default: date + first words)")
     ap.add_argument("--no-render", action="store_true", help="Write the project only")
     ap.add_argument("--draft", action="store_true", help="Faster, lower-quality render")
+    ap.add_argument("--keep-punctuation", action="store_true",
+                    help="Keep commas and full stops (the house rule drops them from captions)")
     a = ap.parse_args()
     spec = load_json(a.spec, {}) if a.spec else {}
     for k, v in vars(a).items():
@@ -372,6 +389,8 @@ def main():
     if not text:
         ap.error("give the text")
     text = text.replace("\\n", "\n").strip()
+    if not spec.get("keep_punctuation"):
+        text = house_punctuation(text)
 
     style = load_json(os.path.join(CAT, "style.json"))
     segs = load_json(os.path.join(CAT, "segments.json"))["segments"]
@@ -411,8 +430,15 @@ def main():
             acc += dur * max(3, words(b)) / wsum
             cuts.append(round(acc * FPS) / FPS)
         cuts.append(dur)
-    else:
-        cuts = [round(dur * k / n * FPS) / FPS for k in range(n)] + [dur]
+    else:                                                      # montage: uneven cuts (house rule), 0.7x-1.3x
+        import random
+        rnd = random.Random(int(hashlib.sha1(text.encode()).hexdigest()[:8], 16))
+        w = [rnd.uniform(0.7, 1.3) for _ in range(n)]
+        cuts, acc = [0.0], 0.0
+        for x in w[:-1]:
+            acc += dur * x / sum(w)
+            cuts.append(round(acc * FPS) / FPS)
+        cuts.append(dur)
 
     # beats over time (text changes at the cut nearest each beat boundary)
     if len(beats) == 1:

@@ -23,7 +23,7 @@
       }
     },
     "details": {
-      "vignette": 0.22,
+      "vignette": 0.0,
       "grain": 0.1,
       "grainSize": 0.2,
       "grainRoughness": 0.55
@@ -35,5 +35,6 @@
     "long_text_size": 54,
     "column_px": 690,
     "placement": "Above the subject: centred near y 560, bottom never lower than the shot's text_bottom (catalog/segments.json); shots marked text_zone low put the words below the subject, inside y 1000-1240. Steps down to 54/50 px only when a long text cannot fit above him."
-  }
+  },
+  "house_rules": "From the Cut room board: no vignettes; no commas or full stops in captions (abbreviation dots like U.S. stay); videos, not photos; no zoom pushes, pans or zoom-blur whips on B-roll."
 }

@@ -36,7 +36,7 @@ words to the clips' tags, prefers higher-quality and calmer shots, avoids shots 
 
 * Footage: iPhone HDR tone-mapped to SDR once (`tools/make_proxy.py`), then the house grade from
   `catalog/style.json` applied per shot with `hyperframes media-treatment`: highlights pulled down, a little
-  contrast, warm highlights and teal shadows, -15% saturation, a soft vignette and fine grain. Each shot's
+  contrast, warm highlights and teal shadows, -15% saturation, and fine grain (no vignette: house rule). Each shot's
   exposure is balanced from its measured brightness, so white-walled rooms and night streets come out alike.
 * Text: TeX Gyre Heros Regular (free Helvetica clone, GUST Font License), 58 px, white, centred, no box or
   outline. Where the footage behind the words is bright or busy, a faint dark gradient sits under them, never a
