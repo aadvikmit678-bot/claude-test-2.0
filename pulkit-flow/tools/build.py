@@ -8,9 +8,9 @@
 
 Opening (0 - 6.93 s): IMG_7071 from 20.5 s (headphones on, typing at the counter) as a 16:9 slice of the 4K portrait
 frame. Fourteen clip rectangles from his year sit in fixed slots around him (tools/plan.json `slots`, laid out after the
-desk reel: 200-420 px wide, plain or with a film-gate frame, one in front of him); each pops in over 0.1 s, then swaps
+desk reel: 200-420 px wide, clean rectangles with no outline or shadow, one in front of him); each pops in over 0.1 s, then swaps
 to another clip every 1.5-2.4 s with a quick cross-fade. Pulkit is cut out (`hyperframes remove-background`) so the
-slots behind him stay behind him. One very slow push moves plate, clips and cutout together. "2026" across the middle.
+slots behind him stay behind him. One very slow push moves plate, clips and cutout together. "2026" dead centre.
 On the music's build (6.93 s, the reference's own cut) it cuts to a montage, one clip a beat (0.42 s), under
 "entering 2027 flow state" with "flow state" in italics. No colour grading: the footage as shot, with fine grain (and a
 faint film texture on the opening) from the HyperFrames media treatment. Render-time motion blur is on.
@@ -221,9 +221,8 @@ def main():
             if j:
                 tl.append(f'      tl.fromTo("#{s["id"]}w{j}", {{ opacity: 0 }}, {{ opacity: 1, duration: {T["swap_fade"]}, ease: "none", '
                           f'immediateRender: true }}, {c["start"]:.4f});')
-        gate = '<div class="gate"></div>' if s["style"] == "gate" else ""
-        html = (f'        <div id="{s["id"]}" class="tile {s["style"]}" style="left:{s["x"]}px; top:{s["y"]}px; width:{s["w"]}px; '
-                f'height:{s["h"]}px;">{"".join(media)}{gate}</div>')
+        html = (f'        <div id="{s["id"]}" class="tile" style="left:{s["x"]}px; top:{s["y"]}px; width:{s["w"]}px; '
+                f'height:{s["h"]}px;">{"".join(media)}</div>')
         (front if s.get("front") else back).append(html)
         tl.append(f'      tl.fromTo("#{s["id"]}", {{ opacity: 0, scale: 0.92 }}, {{ opacity: 1, scale: 1, duration: {T["pop_dur"]}, '
                   f'ease: "power2.out", immediateRender: true }}, {s["pop"]:.4f});')
@@ -252,11 +251,7 @@ def main():
       #back {{ position: absolute; inset: 0; z-index: 2; }}
       #cutout {{ z-index: 3; }}
       #front {{ position: absolute; inset: 0; z-index: 4; }}
-      .tile {{ position: absolute; overflow: hidden; box-shadow: 0 10px 26px rgba(0,0,0,0.38), 0 2px 6px rgba(0,0,0,0.3); }}
-      .tile.plain {{ outline: 1px solid rgba(0,0,0,0.35); }}
-      .tile.gate {{ border-radius: 12px; }}
-      .tile .gate {{ position: absolute; inset: 0; border-radius: 12px; pointer-events: none;
-                     box-shadow: inset 0 0 0 4px rgba(8,8,8,0.92), inset 0 0 26px rgba(0,0,0,0.55); }}
+      .tile {{ position: absolute; overflow: hidden; }}
       .swap {{ position: absolute; inset: 0; }}
       .tile-media {{ position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }}
       #montage {{ position: absolute; inset: 0; z-index: 5; }}
@@ -282,7 +277,7 @@ def main():
 {chr(10).join(front)}
         </div>
       </div>
-      <div id="open-text" class="clip word" data-start="0" data-duration="{CUT:.4f}"><span style="top:{ot['y']}px">{ot['text']}</span></div>
+      <div id="open-text" class="clip word" data-start="0" data-duration="{CUT:.4f}"><span style="top:{ot['y']}px; font-size:{ot.get('size', ty['size'])}px">{ot['text']}</span></div>
       <div id="montage">
 {mont}
       </div>

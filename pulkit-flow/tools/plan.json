@@ -1,5 +1,5 @@
 {
- "about": "Pulkit 'Flow State' v2 (horizontal 1920x1080, 60 fps). Layout after @artzenmedia's reel (the editor at his desk with clip rectangles aligned around him: sizes, places, plain and film-gate frames, a slow push, clips swapping in their slots); the pop-in, the type and the cut to a montage after @ethanjcoyne's. No colour grading: the footage as shot, with fine grain (and faint film texture on the opening). Times in seconds on our timeline; the music is the track both reels use (12.84 s); the montage starts where the reference cuts (6.933 s, the music's build).",
+ "about": "Pulkit 'Flow State' v2 (horizontal 1920x1080, 60 fps). Layout after @artzenmedia's reel (the editor at his desk with clip rectangles aligned around him: sizes, places, a slow push, clips swapping in their slots); the pop-in, the type and the cut to a montage after @ethanjcoyne's. No colour grading: the footage as shot, with fine grain (and faint film texture on the opening). Times in seconds on our timeline; the music is the track both reels use (12.84 s); the montage starts where the reference cuts (6.933 s, the music's build). Clip rectangles are clean: no outlines, frames or shadows (the client asked for them gone; the rooftop reel has none).",
  "size": [
   1920,
   1080
@@ -11,13 +11,14 @@
   "clip": "22_IMG_7071_1",
   "t": 20.5,
   "dur": 7.0,
-  "yc": 0.39,
-  "about": "IMG_7071 from 20.5 s: headphones already on, typing and talking at the counter (no hand to his hair or headphones until 29 s). 16:9 slice of the 4K portrait frame with headroom above his hair."
+  "yc": 0.41,
+  "about": "IMG_7071 from 20.5 s: headphones already on, typing and talking at the counter (no hand to his hair or headphones until 29 s). 16:9 slice of the 4K portrait frame, set so the middle of the frame falls just under his beard."
  },
  "open_text": {
   "text": "2026",
-  "y": 632,
-  "about": "Dead centre across, 92 px below the middle so it sits on his dark shoulder instead of his beard (the reference's title also sits below the editor's face)."
+  "y": 540,
+  "size": 100,
+  "about": "Dead centre, a little bigger than the end title (the client asked for it bigger, in the centre); the framing puts the centre just under his beard."
  },
  "end_text": {
   "plain": "entering 2027 ",
@@ -60,7 +61,7 @@
    "y": 28,
    "w": 420,
    "h": 236,
-   "style": "gate"
+   "style": "plain"
   },
   {
    "id": "s2",
@@ -84,7 +85,7 @@
    "y": 222,
    "w": 420,
    "h": 236,
-   "style": "gate"
+   "style": "plain"
   },
   {
    "id": "s5",
@@ -108,7 +109,7 @@
    "y": 800,
    "w": 420,
    "h": 236,
-   "style": "gate"
+   "style": "plain"
   },
   {
    "id": "s8",
@@ -140,7 +141,7 @@
    "y": 248,
    "w": 400,
    "h": 225,
-   "style": "gate"
+   "style": "plain"
   },
   {
    "id": "s12",
