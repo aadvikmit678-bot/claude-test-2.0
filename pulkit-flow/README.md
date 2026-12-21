@@ -18,14 +18,15 @@ python3 tools/build.py --no-render  # everything but the render
 - **The clips.** There are 14 rectangles in fixed slots around him (`slots` in `tools/plan.json`), laid out after the
   desk reel.
   - Each is 200 to 420 px wide.
-  - Each is either plain, with a soft shadow, or has a film-gate frame: rounded, a dark edge, a burnt-in corner.
+  - Each is a clean rectangle, with no outline, frame or shadow; the client asked for them gone.
   - One sits in front of him.
   - Each pops in over 0.1 s, as in the rooftop reel, between 0.15 and 1.3 s.
   - Each then swaps to another clip every 1.5 to 2.4 s with a quick cross-fade, as in the desk reel.
   - In all, 54 clips from his year play, with no repeats.
 - **The cut-out.** Pulkit is cut out with `hyperframes remove-background`, so the slots behind him stay behind him.
 - **The push.** One very slow push (7%) moves the plate, the clips and the cut-out together.
-- **The title.** "2026" sits across the middle, on his dark shoulder.
+- **The title.** "2026" is 100 px, a little bigger than the end title, and sits dead centre. The IMG_7071 slice is set
+  (yc 0.41) so the centre of the frame falls just under his beard.
 
 ## Montage (6.93 s to the end)
 
