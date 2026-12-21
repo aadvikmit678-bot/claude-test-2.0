@@ -48,7 +48,8 @@ reel cuts every 0.1 s; the first version of this reel cut every 0.84 s, and the 
 12. the airport sit-down
 
 The title over them is "entering 2027 *flow state*", with "flow state" in TeX Gyre Heros Bold Italic. Each shot is
-framed so the title stays off faces.
+framed around its subject: the head is about 8% from the top and the body centred below, measured from a person cut-out
+of the shot's own frames (`yc` in `tools/plan.json`). The centred title lands on the chest, not the face.
 
 ## Type, look and plan
 

@@ -174,27 +174,27 @@
   {
    "seg": "airport-lounge-laptop",
    "t": 20.0,
-   "yc": 0.61
+   "yc": 0.625
   },
   {
    "seg": "japan-village-walk",
    "t": 2.0,
-   "yc": 0.2
+   "yc": 0.227
   },
   {
    "seg": "desk-typing-wood",
    "t": 9.0,
-   "yc": 0.593
+   "yc": 0.59
   },
   {
    "seg": "ferry-rainbow-bridge",
    "t": 2.0,
-   "yc": 0.45
+   "yc": 0.482
   },
   {
    "seg": "team-laptop-huddle",
    "t": 4.0,
-   "yc": 0.4
+   "yc": 0.565
   },
   {
    "seg": "night-car-wheel",
@@ -204,37 +204,38 @@
   {
    "seg": "balcony-phone-call",
    "t": 6.0,
-   "yc": 0.43
+   "yc": 0.428
   },
   {
    "seg": "studio-red-sofa",
    "t": 1.0,
-   "yc": 0.4
+   "yc": 0.568
   },
   {
    "seg": "japan-canal-walk",
    "t": 1.0,
-   "yc": 0.2
+   "yc": 0.224
   },
   {
    "seg": "team-office-night-wide",
    "t": 5.0,
-   "yc": 0.5
+   "yc": 0.639
   },
   {
    "seg": "kyoto-river-alone",
    "t": 23.0,
-   "yc": 0.48
+   "yc": 0.53
   },
   {
    "seg": "airport-sits-down",
    "t": 5.0,
-   "yc": 0.55
+   "yc": 0.709
   },
   {
    "seg": "terrace-mountain-pan",
    "t": 10.0,
    "yc": 0.55
   }
- ]
+ ],
+ "montage_about": "Each montage crop puts its subject where a camera operator would: the head about 8% from the top with the body centred below (measured from a person cut-out of each shot's frames), so the centred title lands on the chest. Shots with no person (the night drive, the terrace) keep their framing."
 }
