@@ -80,115 +80,41 @@
   {
    "look": "natural",
    "from": 47,
-   "word": "what would i",
+   "word": "what would i do",
    "seg": "kitchen-podcast-session",
    "t": 24.0,
-   "yc": 0.38,
-   "flash": [
-    55
-   ]
-  },
-  {
-   "look": "natural",
-   "from": 57,
-   "word": "do",
-   "seg": "kitchen-podcast-session",
-   "t": 28.0,
-   "yc": 0.38,
-   "exp": -1.0,
-   "flash": [
-    57
-   ],
+   "yc": 0.41,
    "neg_tail": 1
   },
   {
    "look": "natural",
    "from": 62,
    "word": "to",
-   "seg": "kitchen-podcast-session",
-   "t": 31.0,
-   "yc": 0.38,
+   "seg": "coffee-espresso-machine",
+   "t": 7.0,
+   "yc": 0.5,
    "neg_head": 1
   },
   {
    "look": "natural",
    "from": 67,
    "word": "become",
-   "seg": "kitchen-podcast-session",
-   "t": 34.0,
-   "yc": 0.38,
-   "exp": -1.0,
+   "seg": "office-opens-laptop",
+   "t": 3.8,
+   "yc": 0.515,
    "flash": [
     67
    ]
   },
   {
    "look": "natural",
-   "from": 70,
-   "word": "become",
-   "seg": "kitchen-podcast-session",
-   "t": 37.0,
-   "yc": 0.38,
-   "flash": [
-    70
-   ]
-  },
-  {
-   "look": "natural",
-   "from": 73,
-   "word": "become",
-   "seg": "kitchen-podcast-session",
-   "t": 41.0,
-   "yc": 0.38,
-   "exp": -1.0,
-   "flash": [
-    74
-   ]
-  },
-  {
-   "look": "natural",
    "from": 76,
-   "word": "my",
-   "seg": "kitchen-call-laptop",
-   "t": 9.5,
+   "word": "my best?",
+   "seg": "gym-barbell-curls",
+   "t": 0.1,
    "yc": 0.55,
    "flash": [
     76
-   ]
-  },
-  {
-   "look": "natural",
-   "from": 79,
-   "word": "best?",
-   "seg": "kitchen-podcast-wide",
-   "t": 20.3,
-   "yc": 0.4,
-   "exp": -1.0,
-   "flash": [
-    79
-   ]
-  },
-  {
-   "look": "natural",
-   "from": 82,
-   "word": "best?",
-   "seg": "kitchen-podcast-wide",
-   "t": 21.5,
-   "yc": 0.4,
-   "flash": [
-    82
-   ]
-  },
-  {
-   "look": "natural",
-   "from": 85,
-   "word": "best?",
-   "seg": "kitchen-podcast-wide",
-   "t": 22.6,
-   "yc": 0.4,
-   "exp": -1.0,
-   "flash": [
-    85
    ]
   },
   {
@@ -224,10 +150,7 @@
    "word": "week for the past",
    "seg": "team-office-night-wide",
    "t": 5.0,
-   "yc": 0.6,
-   "flash": [
-    119
-   ]
+   "yc": 0.6
   },
   {
    "look": "natural",
@@ -243,10 +166,7 @@
    "word": "days I aint",
    "seg": "studio-red-sofa",
    "t": 1.0,
-   "yc": 0.45,
-   "flash": [
-    140
-   ]
+   "yc": 0.45
   },
   {
    "look": "natural",

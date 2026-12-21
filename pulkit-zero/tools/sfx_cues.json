@@ -1,124 +1,40 @@
 {
- "about": "Camera-shutter clicks under the flash pops, mixed over the music with the real-sfx skill (.claude/skills/real-sfx: mix.py --no-match-layer --target-lufs -14.2) into assets/audio/zero-ref-sfx.m4a, which build.py uses as the soundtrack when it exists. Sounds: Epidemic Sound 'Communications, Camera, Shutter Release, Nikon F4 01/02/03' (ids below; licensed through the account, kept out of git in assets/sfx/). The click on the frame-57 flash is left out on purpose: it is the only flash that is not on a hit of the music.",
+ "about": "Three camera-shutter clicks, one under each flash pop (frames 67 'become', 76 'my best?' and 90, the cut into 'i'm working'), mixed over the music with the real-sfx skill (.claude/skills/real-sfx: mix.py --no-match-layer --target-lufs -14.2) into assets/audio/zero-ref-sfx.m4a, which build.py uses as the soundtrack when it exists. Gains are 3 dB under the first click pass (the client asked for fewer, quieter clicks). Sounds: Epidemic Sound 'Communications, Camera, Shutter Release, Nikon F4 01/02/03' (ids below; licensed through the account, kept out of git in assets/sfx/).",
  "video": "renders/pulkit-zero.mp4",
  "keep_audio": "yes",
  "cues": [
-  {
-   "t": 2.3077,
-   "label": "shutter f55",
-   "role": "click",
-   "anchor": "start",
-   "gain_db": 13.0,
-   "max_dur": 0.103,
-   "fade_out": 0.03,
-   "file": "assets/sfx/ES_Shutter Release Nikon F4 01.wav",
-   "epidemic_id": "c65951a5-5846-4953-bbcd-32ac4116d331"
-  },
   {
    "t": 2.7917,
    "label": "shutter f67",
    "role": "click",
    "anchor": "start",
-   "gain_db": 13.0,
-   "max_dur": 0.145,
-   "fade_out": 0.03,
+   "gain_db": 10.0,
+   "max_dur": 0.3,
+   "fade_out": 0.05,
    "file": "assets/sfx/ES_Shutter Release Nikon F4 02.wav",
    "epidemic_id": "3a908c02-63fb-4c58-afd4-7a41389747cf"
-  },
-  {
-   "t": 2.9167,
-   "label": "shutter f70",
-   "role": "click",
-   "anchor": "start",
-   "gain_db": 13.0,
-   "max_dur": 0.187,
-   "fade_out": 0.03,
-   "file": "assets/sfx/ES_Shutter Release Nikon F4 03.wav",
-   "epidemic_id": "2c51b8ea-7497-43e9-96f5-7f53a675dd89"
-  },
-  {
-   "t": 3.0833,
-   "label": "shutter f74",
-   "role": "click",
-   "anchor": "start",
-   "gain_db": 13.0,
-   "max_dur": 0.075,
-   "fade_out": 0.02,
-   "file": "assets/sfx/ES_Shutter Release Nikon F4 01.wav",
-   "epidemic_id": "c65951a5-5846-4953-bbcd-32ac4116d331"
   },
   {
    "t": 3.1667,
    "label": "shutter f76",
    "role": "click",
    "anchor": "start",
-   "gain_db": 13.0,
-   "max_dur": 0.145,
-   "fade_out": 0.03,
-   "file": "assets/sfx/ES_Shutter Release Nikon F4 02.wav",
-   "epidemic_id": "3a908c02-63fb-4c58-afd4-7a41389747cf"
-  },
-  {
-   "t": 3.2917,
-   "label": "shutter f79",
-   "role": "click",
-   "anchor": "start",
-   "gain_db": 13.0,
-   "max_dur": 0.145,
-   "fade_out": 0.03,
+   "gain_db": 10.0,
+   "max_dur": 0.3,
+   "fade_out": 0.05,
    "file": "assets/sfx/ES_Shutter Release Nikon F4 03.wav",
    "epidemic_id": "2c51b8ea-7497-43e9-96f5-7f53a675dd89"
-  },
-  {
-   "t": 3.4167,
-   "label": "shutter f82",
-   "role": "click",
-   "anchor": "start",
-   "gain_db": 13.0,
-   "max_dur": 0.145,
-   "fade_out": 0.03,
-   "file": "assets/sfx/ES_Shutter Release Nikon F4 01.wav",
-   "epidemic_id": "c65951a5-5846-4953-bbcd-32ac4116d331"
-  },
-  {
-   "t": 3.5417,
-   "label": "shutter f85",
-   "role": "click",
-   "anchor": "start",
-   "gain_db": 13.0,
-   "max_dur": 0.3,
-   "file": "assets/sfx/ES_Shutter Release Nikon F4 02.wav",
-   "epidemic_id": "3a908c02-63fb-4c58-afd4-7a41389747cf"
   },
   {
    "t": 3.75,
    "label": "shutter f90",
    "role": "click",
    "anchor": "start",
-   "gain_db": 14.0,
+   "gain_db": 11.0,
    "max_dur": 0.3,
-   "file": "assets/sfx/ES_Shutter Release Nikon F4 03.wav",
-   "epidemic_id": "2c51b8ea-7497-43e9-96f5-7f53a675dd89"
-  },
-  {
-   "t": 4.9583,
-   "label": "shutter f119",
-   "role": "click",
-   "anchor": "start",
-   "gain_db": 14.0,
-   "max_dur": 0.3,
+   "fade_out": 0.05,
    "file": "assets/sfx/ES_Shutter Release Nikon F4 01.wav",
    "epidemic_id": "c65951a5-5846-4953-bbcd-32ac4116d331"
-  },
-  {
-   "t": 5.8333,
-   "label": "shutter f140",
-   "role": "click",
-   "anchor": "start",
-   "gain_db": 14.0,
-   "max_dur": 0.3,
-   "file": "assets/sfx/ES_Shutter Release Nikon F4 02.wav",
-   "epidemic_id": "3a908c02-63fb-4c58-afd4-7a41389747cf"
   }
  ]
 }

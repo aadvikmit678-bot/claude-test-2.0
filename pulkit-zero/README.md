@@ -12,8 +12,11 @@ python3 tools/calibrate.py --report # snapshot every shot next to the reference 
 
 - `tools/shotlist.json`: which B-roll moment plays under each reference shot, and where the 16:9 slice sits in the
   vertical frame.
-- `tools/grades.json`: the looks (black and white open; day, blue, red and dark versions for the kitchen strobe; teal
-  for the second half) and each shot's fitted curves.
+- `tools/grades.json`: the looks (black and white open with fitted curves per shot; the natural house grade for
+  everything from "Zero" on, with per-shot exposure from `calibrate.py --natural`).
+- The middle ("what would i do to become my best?") is four different B-rolls cut on hits of the music: kitchen
+  podcast, espresso machine, office desk, gym. The one negative frame each side of the first cut comes from the
+  reference; a flash pop opens "become", "my best?" and the cut into "i'm working".
 - Footage comes from `../pulkit-broll` (catalogue) and the original downloads (`$PULKIT_RAW` or
   `../pulkit-broll/.cache/originals`); nothing under `assets/` is in git.
 - Fonts: TeX Gyre Heros Bold (house bold Helvetica, in `../pulkit-broll/assets/fonts`), Pinyon Script and Great Vibes
@@ -21,4 +24,4 @@ python3 tools/calibrate.py --report # snapshot every shot next to the reference 
 
 ## Shutter clicks
 
-A camera-shutter click sits under each flash pop that lands on a hit of the music (11 clicks; the frame-57 flash is the only one off the beat and stays silent). Real recordings from Epidemic Sound (Nikon F4 shutter, three takes in turn like one camera firing a burst), placed and mastered with the real-sfx skill; the recipe is `tools/sfx_cues.json` (times, gains, Epidemic ids). The mixed soundtrack is `assets/audio/zero-ref-sfx.m4a`, which `tools/build.py` uses when it exists; the clicks alone are `renders/pulkit-zero_sfx_track.wav`.
+Three camera-shutter clicks, one under each flash pop (frames 67, 76 and 90), 3 dB under the first click pass. The client asked for fewer, quieter clicks after a version with 11. Real recordings from Epidemic Sound (Nikon F4 shutter, a different take each time), placed and mastered with the real-sfx skill; the recipe is `tools/sfx_cues.json` (times, gains, Epidemic ids). The mixed soundtrack is `assets/audio/zero-ref-sfx.m4a`, which `tools/build.py` uses when it exists; the clicks alone are `renders/pulkit-zero_sfx_track.wav`.
