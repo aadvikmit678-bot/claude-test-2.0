@@ -4,6 +4,7 @@
     python3 tools/calibrate.py --match    fit tone curves per shot (ungraded clip -> reference shot), write tools/grades.json
     python3 tools/calibrate.py --report   snapshot every shot next to the reference and print brightness / colour
     python3 tools/calibrate.py --nudge    like --report, then add a damped exposure nudge per shot
+    python3 tools/calibrate.py --intro    fit the --long intro shots to the reference's black and white open (pooled)
 
 --match: for every shot, the ungraded conformed frame at the shot's middle reference frame and that reference frame
 (both with the type areas masked) are compared quantile by quantile: per colour channel for colour shots (this carries
@@ -23,6 +24,7 @@ REF_FPS = 24
 REF = os.path.join(HERE, ".cache", "ref.mp4")
 Q = [0.02, 0.1, 0.25, 0.5, 0.75, 0.9, 0.98]
 ALPHA = 0.85
+INTRO_ALPHA, INTRO_MAX_SLOPE = 0.8, 1.5                    # --intro: a little lighter than the open, no steep steps
 ALPHA_LOOK = {"blue": 1.0, "red": 1.0, "dark": 1.0, "day": 0.9, "bw": 0.9, "night": 0.9}   # the strobe goes all the way
 
 
@@ -131,6 +133,34 @@ def natural(sl, gr):
         print(f"{k:3d} {seg:26s} luma {l:6.1f}  (used {mean:6.1f})  exposure {exp:+.3f}  highlights {hl:+.3f}")
 
 
+def intro(sl, gr):
+    """The --long intro shots have no reference shot of their own: each black and white one is fitted (luma, as in --match)
+    to the pooled tone of the reference's black and white open, so the intro cuts into "if" in the same look. Stored in
+    grades.json under "i1", "i2", ... (build.py looks the intro shots up by those keys). Build with --long first."""
+    conf = json.load(open(os.path.join(HERE, ".cache", "conform.json")))
+    w = [0.2126, 0.7152, 0.0722]
+    pooled = []
+    for s, mid, t in shot_times(sl):
+        if s["look"] == "bw":
+            ref = frame_at(REF, t)
+            pooled.append((ref[mask(ref.shape)] * w).sum(1))
+    pooled = np.concatenate(pooled)
+    shots = sl.get("intro", {}).get("shots", [])
+    ends = [s["from"] for s in shots[1:]] + [0]
+    for j, (s, e) in enumerate(zip(shots, ends), 1):
+        name = f"si{j}"
+        if s["look"] != "bw" or name not in conf:
+            continue
+        mid = (s["from"] + e - 1) // 2
+        ours = frame_at(os.path.join(HERE, "assets", "clips", name + ".mp4"), conf[name]["pre"] + (mid + 0.5 - s["from"]) / REF_FPS)
+        lo = (ours[mask(ours.shape)] * w).sum(1)
+        curve = fit_curve(lo, pooled, INTRO_ALPHA)
+        for i in range(1, len(curve)):                            # gentle: a steep step would turn a bright wall blotchy
+            curve[i][1] = round(min(curve[i][1], curve[i - 1][1] + INTRO_MAX_SLOPE * (curve[i][0] - curve[i - 1][0])), 4)
+        gr["shots"][f"i{j}"] = {"curves": {"master": curve}}
+        print(f" i{j} bw    luma {lo.mean():.3f} -> {apply_curve(lo, curve).mean():.3f} (reference open {pooled.mean():.3f})")
+
+
 def report(sl, gr, nudge):
     times = shot_times(sl)
     out = os.path.join(HERE, "snapshots", "calibrate")
@@ -165,9 +195,11 @@ def main():
         match(sl, gr)
     if "--natural" in sys.argv:
         natural(sl, gr)
+    if "--intro" in sys.argv:
+        intro(sl, gr)
     if "--report" in sys.argv or "--nudge" in sys.argv:
         report(sl, gr, "--nudge" in sys.argv)
-    if "--match" in sys.argv or "--nudge" in sys.argv or "--natural" in sys.argv:
+    if any(a in sys.argv for a in ("--match", "--nudge", "--natural", "--intro")):
         json.dump(gr, open(gp, "w"), indent=1)
         print("updated", gp)
 

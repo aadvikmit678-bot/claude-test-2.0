@@ -5,50 +5,26 @@
  "shots": [
   {
    "from": 0,
-   "word": "if",
+   "word": "if i",
    "seg": "ferry-rainbow-bridge",
    "t": 6.0,
    "yc": 0.45,
    "look": "bw"
   },
   {
-   "from": 5,
-   "word": "i",
-   "seg": "watch-drawer-pov",
-   "t": 9.6,
-   "yc": 0.8,
-   "look": "bw"
-  },
-  {
    "from": 9,
-   "word": "lost",
+   "word": "lost it",
    "seg": "desk-typing-wood",
    "t": 9.0,
    "yc": 0.593,
    "look": "bw"
   },
   {
-   "from": 13,
-   "word": "it",
-   "seg": "balcony-phone-call",
-   "t": 5.0,
-   "yc": 0.43,
-   "look": "bw"
-  },
-  {
    "from": 18,
-   "word": "all",
+   "word": "all and i",
    "seg": "japan-canal-walk",
    "t": 3.0,
-   "yc": 0.33,
-   "look": "bw"
-  },
-  {
-   "from": 24,
-   "word": "and i",
-   "seg": "whiteboard-planning",
-   "t": 3.3,
-   "yc": 0.63,
+   "yc": 0.27,
    "look": "bw"
   },
   {
@@ -198,5 +174,32 @@
     ]
    ]
   }
- ]
+ ],
+ "intro": {
+  "about": "build.py --long: one bar (79 reference frames, 3.29 s) of the song's own intro before the reel's frame 0, so the film runs 10.7 s with the same words. One held black and white shot under the quiet bed and the two 'yeah' ad-libs (stuck at the laptop, hand on his forehead), cut to 'if' on the hook. No words in the intro.",
+  "frames": 79,
+  "total": 10.7,
+  "song": {
+   "title": "NOT DONE YET",
+   "artist": "Tkandz",
+   "itunes_id": 6843153535,
+   "hook_at": 3.5873,
+   "gain_db": -5.7,
+   "fade_out": [
+    6.5,
+    0.87
+   ],
+   "about": "The reel's audio is the track's public 30 s preview from hook_at s (cross-correlation 0.94-0.98, no speed change), 5.7 dB lower, with a linear fade from 6.50 s over 0.87 s (reel time)."
+  },
+  "shots": [
+   {
+    "from": -79,
+    "word": "(intro: bed, 'yeah yeah')",
+    "seg": "desk-stress",
+    "t": 0.3,
+    "yc": 0.45,
+    "look": "bw"
+   }
+  ]
+ }
 }

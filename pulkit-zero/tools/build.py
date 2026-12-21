@@ -3,6 +3,7 @@
 
     python3 tools/build.py               conform clips, write the project, grade, check, render renders/pulkit-zero.mp4 (+ muted)
     python3 tools/build.py --no-render   everything but the render
+    python3 tools/build.py --long        the 10.7 s cut: one bar of the song's own intro before "if" (renders/pulkit-zero-10s.mp4)
 
 Reference: https://www.instagram.com/reel/DgmZsFRs7nX/ (1916x1078, 24 fps, 177 frames). Every cut and every word lands on
 the reference's own frame (tools/shotlist.json, `from` in 24 fps frames). The film renders at 1920x1080, 60 fps (house spec).
@@ -11,12 +12,17 @@ Footage: Pulkit's vertical B-roll (../pulkit-broll catalogue). Each shot is a 16
 ORIGINAL file (4K HLG where there is one, tone-mapped to SDR the same way as the library) so the slice stays sharp.
 Originals are looked up in $PULKIT_RAW or ../pulkit-broll/.cache/originals (never in git).
 
-Look (measured on the reference, shot by shot; tools/grades.json): black and white until "Zero", colour after it. "what
-would i do to become my best?" is one locked-off kitchen take cut on the beat in day, blue and red light, like the
-reference's desk strobe, with a 2-frame negative across "do"/"to". Type: TeX Gyre Heros Bold (the house bold Helvetica)
-for the sans words, Pinyon Script ("Zero", "Slept") and Great Vibes ("I") for the script words, which sit in difference
-blend so they cut black through the sans where they cross, as in the reference. The end group settles from 110% to 100%
-about the frame centre on the reference's own curve. No sound effects; the music is the reference reel's.
+Look (tools/grades.json): black and white until "Zero" (curves fitted to the reference shot by shot), the natural house
+grade after it. "what would i do to become my best?" is four different B-rolls cut on hits of the music, with the
+reference's 2-frame negative across "do"/"to" and a camera-flash pop on "become", "my best?" and the cut into "i'm". Type:
+TeX Gyre Heros Bold (the house bold Helvetica) for the sans words, Pinyon Script ("Zero", "Slept") and Great Vibes ("I")
+for the script words, which sit in difference blend so they cut black through the sans where they cross, as in the
+reference. The end group settles from 110% to 100% about the frame centre on the reference's own curve.
+
+Music: the reference reel's audio is the opening of "NOT DONE YET" by Tkandz. The 7.4 s cut uses the reel's own audio. The
+--long cut (shotlist `intro`) plays the song from one bar earlier, from Apple's public 30 s preview of the track, at the
+reel's level and with the reel's fade-out, and puts two black and white intro shots under that bar. Shutter clicks:
+tools/sfx_cues.json, mixed into assets/audio/zero-ref-sfx.m4a (zero-long-sfx.m4a for --long) when that file exists.
 """
 import json, math, os, shutil, subprocess, sys
 
@@ -33,11 +39,19 @@ RAW = os.environ.get("PULKIT_RAW", os.path.join(BROLL, ".cache", "originals"))
 TOTAL = 7.40                                                # the reference's music runs 7.41 s; its last frame holds
 SX, SY = W / 1916, H / 1078                                 # reference pixels -> ours
 NEG = {"negative": True}                                    # a negative frame: the graded picture, inverted by its curves
+LONG = "--long" in sys.argv                                 # the 10.7 s cut with the song's intro bar in front
+OFF = 0                                                     # reference frames of intro before the reel's frame 0 (--long)
+SONG_LOOKUP = "https://itunes.apple.com/lookup?id={}"       # public track lookup: its previewUrl is the 30 s preview
 
 
 def ft(frame):
-    """Reference frame -> seconds, rounded DOWN to the microsecond, so nothing starts a hair after its frame."""
-    return math.floor(frame / REF_FPS * 1e6) / 1e6
+    """Reference frame -> seconds on our timeline, rounded DOWN to the microsecond, so nothing starts a hair after its frame."""
+    return math.floor((frame + OFF) / REF_FPS * 1e6) / 1e6
+
+
+def fs(frame):
+    """Reference frame -> seconds on our timeline, exact (tween positions)."""
+    return (frame + OFF) / REF_FPS
 
 
 # ---------------------------------------------------------------- type (measured on the reference, in its 1916x1078 pixels)
@@ -213,11 +227,37 @@ def grade_for(look, tune, looks, extra):
     return g
 
 
+def song_intro_audio(song, out):
+    """The --long soundtrack: the song from `OFF` reference frames before the reel's first frame, cut from the track's
+    public 30 s preview (the reel's audio is that preview from song["hook_at"] s), at the reel's level and with its fade."""
+    prev = os.path.join(HERE, ".cache", "song-preview.m4a")
+    if not os.path.exists(prev):
+        import urllib.request
+        meta = json.load(urllib.request.urlopen(SONG_LOOKUP.format(song["itunes_id"])))
+        urllib.request.urlretrieve(meta["results"][0]["previewUrl"], prev)
+    start = song["hook_at"] - OFF / REF_FPS
+    fade_st, fade_d = song["fade_out"]
+    # trimmed by SAMPLE count (re-stamped from 0 first): the decoded preview's timestamps run ~36 ms ahead of its samples
+    # (AAC priming), so a time-based seek or trim lands the hook 36 ms late against the picture
+    af = (f"asetpts=N/SR/TB,atrim=start={start:.5f}:duration={TOTAL:.4f},asetpts=PTS-STARTPTS,volume={song['gain_db']}dB,"
+          f"afade=t=in:st=0:d=0.005,afade=t=out:st={fade_st + OFF / REF_FPS:.4f}:d={fade_d}:curve=tri")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", prev, "-af", af, "-c:a", "aac", "-b:a", "256k", out], check=True)
+
+
 def main():
+    global OFF, TOTAL
     sl = json.load(open(os.path.join(HERE, "tools", "shotlist.json")))
     gr = json.load(open(os.path.join(HERE, "tools", "grades.json")))
     segs = {s["id"]: s for s in json.load(open(os.path.join(BROLL, "catalog", "segments.json")))["segments"]}
-    shots = sl["shots"]
+    main_shots, intro = sl["shots"], sl.get("intro", {})
+    for k, s in enumerate(main_shots, 1):                  # the reel's shots keep their numbers (grades.json keys)
+        s["key"], s["name"], s["lid"] = str(k), f"s{k:02d}", f"v{k:02d}"
+    intro_shots = intro.get("shots", []) if LONG else []
+    for j, s in enumerate(intro_shots, 1):                 # intro shots: `from` in frames before the reel's frame 0
+        s["key"], s["name"], s["lid"] = f"i{j}", f"si{j}", f"vi{j}"
+    if LONG:
+        OFF, TOTAL = intro["frames"], intro["total"]
+    shots = intro_shots + main_shots
     ends = [s["from"] for s in shots[1:]] + [sl["end_frame"]]
     for sub in ("assets/clips", "assets/fonts", "assets/audio", "renders", ".cache"):
         os.makedirs(os.path.join(HERE, sub), exist_ok=True)
@@ -228,12 +268,12 @@ def main():
     for k, (s, e) in enumerate(zip(shots, ends), 1):
         seg = segs[s["seg"]]
         s["clip"], s["end"] = seg["clip"], e
-        s["dur"] = (e - s["from"]) / REF_FPS + (TOTAL - sl["end_frame"] / REF_FPS if k == len(shots) else 0)
+        s["dur"] = (e - s["from"]) / REF_FPS                # the last shot's hold to TOTAL plays from the 0.3 s tail handle
         if s["t"] < seg["in"] - 0.05 or s["t"] + s["dur"] > seg["out"] + 0.05:
-            print(f"  note: shot {k} ({s['seg']}) uses {s['t']:.2f}-{s['t'] + s['dur']:.2f} s; catalogue moment "
+            print(f"  note: shot {s['key']} ({s['seg']}) uses {s['t']:.2f}-{s['t'] + s['dur']:.2f} s; catalogue moment "
                   f"{seg['in']}-{seg['out']} s")
         key = json.dumps([s["clip"], s["t"], round(s["dur"], 4), s["yc"], s.get("z", 1), s.get("px", 0.5)])
-        name = f"s{k:02d}"
+        name = s["name"]
         out = os.path.join(HERE, "assets", "clips", name + ".mp4")
         if conf.get(name, {}).get("key") != key or not os.path.exists(out):
             conf[name] = dict(key=key, **conform(s, out))
@@ -241,12 +281,15 @@ def main():
             print(f"  conformed {name}  {s['seg']:26s} x{conf[name]['upscale']}  {conf[name]['fps']} fps")
         s["file"], s["pre"] = name + ".mp4", conf[name]["pre"]
 
-    # --- fonts and the reference's music
+    # --- fonts and the music (the reference reel's audio; --long: the song from one bar earlier)
     for fname, fpath in FONTS.values():
         shutil.copyfile(fpath, os.path.join(HERE, "assets", "fonts", fname))
-    music = os.path.join(HERE, "assets", "audio", "zero-ref.m4a")
-    soundtrack = "zero-ref-sfx.m4a" if os.path.exists(os.path.join(HERE, "assets", "audio", "zero-ref-sfx.m4a")) else "zero-ref.m4a"
-    if not os.path.exists(music):
+    base = "zero-long" if LONG else "zero-ref"
+    music = os.path.join(HERE, "assets", "audio", base + ".m4a")
+    soundtrack = base + "-sfx.m4a" if os.path.exists(os.path.join(HERE, "assets", "audio", base + "-sfx.m4a")) else base + ".m4a"
+    if LONG:
+        song_intro_audio(intro["song"], music)
+    elif not os.path.exists(music):
         ref = os.path.join(HERE, ".cache", "ref.mp4")
         if not os.path.exists(ref):
             subprocess.run(["yt-dlp", "-q", "-o", ref, "-f", "bv*[ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b",
@@ -268,10 +311,10 @@ def main():
         for j, (a, b, extra) in enumerate(pieces):
             t0 = ft(a)
             t1 = TOTAL if (k == len(shots) and j == len(pieces) - 1) else ft(b)
-            tune = dict(gr["shots"].get(str(k), {}))
-            if s.get("exp"):                                       # the darker beats of the kitchen strobe
+            tune = dict(s.get("tune") or gr["shots"].get(s["key"], {}))   # intro shots carry their own tune
+            if s.get("exp"):                                       # an exposure offset for this shot only
                 tune["exposure"] = round(tune.get("exposure", 0.0) + s["exp"], 3)
-            layers.append(dict(id=f"v{k:02d}{'abcdefgh'[j]}", shot=k, s=s, t0=t0, dur=t1 - t0, a=a, b=b,
+            layers.append(dict(id=f"{s['lid']}{'abcdefgh'[j]}", shot=k, s=s, t0=t0, dur=t1 - t0, a=a, b=b,
                                ms=s["pre"] + (a - s["from"]) / REF_FPS, extra=extra,
                                grade=grade_for(s["look"], tune, gr["looks"], extra)))
     vids = "\n".join(
@@ -311,7 +354,7 @@ def main():
         ramp = p["ramp"]
         tl.append(f'      tl.set("#{p["id"]}-t", {{ opacity: {ramp[0][1]} }}, 0);')
         for (fa, va), (fb, vb) in zip(ramp, ramp[1:]):
-            tl.append(f'      tl.to("#{p["id"]}-t", {{ opacity: {vb}, duration: {(fb - fa) / REF_FPS:.6f}, ease: "none" }}, {fa / REF_FPS:.6f});')
+            tl.append(f'      tl.to("#{p["id"]}-t", {{ opacity: {vb}, duration: {(fb - fa) / REF_FPS:.6f}, ease: "none" }}, {fs(fa):.6f});')
     # camera-flash pops on the music's hits (shotlist `flash`): the media treatment's own animatable exposure
     for L in layers:
         hits = [f for f in L["s"].get("flash", []) if L["a"] <= f < L["b"]]
@@ -325,7 +368,7 @@ def main():
     # the end group's settle lives in a CSS variable on #root, so the script words keep blending with the footage
     tl.append(f'      tl.set("#root", {{ "--gs": {group_scale(146):.5f} }}, 0);')
     for f in range(146, 176):
-        tl.append(f'      tl.to("#root", {{ "--gs": {group_scale(f + 1):.5f}, duration: {1 / REF_FPS:.6f}, ease: "none" }}, {f / REF_FPS:.6f});')
+        tl.append(f'      tl.to("#root", {{ "--gs": {group_scale(f + 1):.5f}, duration: {1 / REF_FPS:.6f}, ease: "none" }}, {fs(f):.6f});')
 
     fface = "\n".join(f'      @font-face {{ font-family: "{k}"; src: url("assets/fonts/{f}"); }}' for k, (f, _) in FONTS.items())
     index = f"""<!doctype html>
@@ -346,8 +389,8 @@ def main():
     </style>
   </head>
   <body>
-    <!-- Pulkit "Zero", after https://www.instagram.com/reel/DgmZsFRs7nX/ (written by tools/build.py from tools/shotlist.json).
-         1920x1080, 60 fps, {TOTAL:.2f} s. Every cut and word on the reference's own 24 fps frame. -->
+    <!-- Pulkit "Zero", after https://www.instagram.com/reel/DgmZsFRs7nX/ (written by tools/build.py{" --long" if LONG else ""} from tools/shotlist.json).
+         1920x1080, 60 fps, {TOTAL:.2f} s. Every cut and word on the reference's own 24 fps frame{f", {OFF} frames after the song's intro bar" if LONG else ""}. -->
     <div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL:.4f}" data-width="{W}" data-height="{H}" data-fps="{FPS}">
 {vids}
 {chr(10).join(words)}
@@ -384,11 +427,12 @@ def main():
 
     if "--no-render" in sys.argv:
         return
-    out = os.path.join(HERE, "renders", "pulkit-zero.mp4")
+    name = "pulkit-zero-10s" if LONG else "pulkit-zero"
+    out = os.path.join(HERE, "renders", name + ".mp4")
     r = mv.run(hf + ["render", "--quality", "looks", "-o", out], cwd=HERE)
     if r.returncode or not os.path.exists(out):
         sys.exit("render failed:\n" + r.stdout[-2000:] + r.stderr[-1000:])
-    muted = os.path.join(HERE, "renders", "pulkit-zero-muted.mp4")
+    muted = os.path.join(HERE, "renders", name + "-muted.mp4")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-an", "-c:v", "copy", muted], check=True)
     print("rendered", out, "and", muted)
 

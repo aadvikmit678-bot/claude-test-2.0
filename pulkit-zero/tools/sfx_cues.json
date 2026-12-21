@@ -36,5 +36,11 @@
    "file": "assets/sfx/ES_Shutter Release Nikon F4 01.wav",
    "epidemic_id": "c65951a5-5846-4953-bbcd-32ac4116d331"
   }
- ]
+ ],
+ "long": {
+  "about": "build.py --long: the same three clicks, every time shifted by the intro bar (79 reference frames), mixed the same way over renders/pulkit-zero-10s.mp4 into assets/audio/zero-long-sfx.m4a.",
+  "video": "renders/pulkit-zero-10s.mp4",
+  "offset_s": 3.291667,
+  "soundtrack": "assets/audio/zero-long-sfx.m4a"
+ }
 }
