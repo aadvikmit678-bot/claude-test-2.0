@@ -1,85 +1,239 @@
 {
- "about": "Pulkit 'Flow State' (vertical 1080x1920, 60 fps). After @ethanjcoyne's 2026 recap reel (structure, tiles, type, cut) and @artzenmedia's (the editor at his desk ringed by clips). Times in seconds on our timeline. The music is the track both reels use (12.84 s); the reference cuts to its montage at 6.933 s (frame 208 at 30 fps), on the build of the music.",
+ "about": "Pulkit 'Flow State' v2 (horizontal 1920x1080, 60 fps). Layout after @artzenmedia's reel (the editor at his desk with clip rectangles aligned around him: sizes, places, plain and film-gate frames, a slow push, clips swapping in their slots); the pop-in, the type and the cut to a montage after @ethanjcoyne's. No colour grading: the footage as shot, with fine grain (and faint film texture on the opening). Times in seconds on our timeline; the music is the track both reels use (12.84 s); the montage starts where the reference cuts (6.933 s, the music's build).",
+ "size": [
+  1920,
+  1080
+ ],
  "total": 12.84,
  "cut": 6.9333,
  "beat": 0.418,
  "base": {
-  "seg": "kitchen-podcast-session",
   "clip": "22_IMG_7071_1",
-  "t": 9.5,
+  "t": 20.5,
   "dur": 7.0,
-  "about": "IMG_7071: sits at the kitchen counter and puts his headphones on (9.5-12 s), then gets to work."
+  "yc": 0.39,
+  "about": "IMG_7071 from 20.5 s: headphones already on, typing and talking at the counter (no hand to his hair or headphones until 29 s). 16:9 slice of the 4K portrait frame with headroom above his hair."
  },
- "open_text": "2026",
- "end_text": [
-  "Entering 2027",
-  "with Flow State"
- ],
+ "open_text": {
+  "text": "2026",
+  "y": 632,
+  "about": "Dead centre across, 92 px below the middle so it sits on his dark shoulder instead of his beard (the reference's title also sits below the editor's face)."
+ },
+ "end_text": {
+  "plain": "entering 2027 ",
+  "italic": "flow state",
+  "y": 540
+ },
  "type": {
   "font": "texgyreheros-bold.otf",
-  "size": 78,
+  "italic_font": "texgyreheros-bolditalic.otf",
+  "size": 77,
   "track": -0.06,
-  "line": 1.02,
-  "about": "Heavy Helvetica-style grotesque, tight tracking, white, dead centre, as in the reference (its '2026' and 'thank you' are 7% of the frame height)."
+  "about": "Heavy Helvetica-style grotesque, tight tracking, white, as in the references (7% of the frame height)."
  },
- "montage_beats": 2,
+ "zoom": {
+  "to": 1.07,
+  "origin": [
+   0.55,
+   0.45
+  ],
+  "about": "One very slow push on plate, clips and cutout together (sine in-out), as in the desk reel."
+ },
+ "tiles": {
+  "seed": 2027,
+  "pop_from": 0.15,
+  "pop_to": 1.3,
+  "pop_dur": 0.1,
+  "swap_every": [
+   1.5,
+   2.4
+  ],
+  "swap_fade": 0.08,
+  "first_swap": 1.6,
+  "grain_scale": 1.5,
+  "about": "Each slot pops in over 0.1 s (the rooftop reel), then swaps to another clip every 1.5-2.4 s with a 0.08 s cross-fade (the desk reel)."
+ },
+ "slots": [
+  {
+   "id": "s1",
+   "x": 36,
+   "y": 28,
+   "w": 420,
+   "h": 236,
+   "style": "gate"
+  },
+  {
+   "id": "s2",
+   "x": 488,
+   "y": 14,
+   "w": 300,
+   "h": 169,
+   "style": "plain"
+  },
+  {
+   "id": "s3",
+   "x": 20,
+   "y": 296,
+   "w": 360,
+   "h": 203,
+   "style": "plain"
+  },
+  {
+   "id": "s4",
+   "x": 408,
+   "y": 222,
+   "w": 420,
+   "h": 236,
+   "style": "gate"
+  },
+  {
+   "id": "s5",
+   "x": 0,
+   "y": 532,
+   "w": 300,
+   "h": 225,
+   "style": "plain"
+  },
+  {
+   "id": "s6",
+   "x": 330,
+   "y": 498,
+   "w": 340,
+   "h": 191,
+   "style": "plain"
+  },
+  {
+   "id": "s7",
+   "x": 30,
+   "y": 800,
+   "w": 420,
+   "h": 236,
+   "style": "gate"
+  },
+  {
+   "id": "s8",
+   "x": 480,
+   "y": 748,
+   "w": 300,
+   "h": 169,
+   "style": "plain"
+  },
+  {
+   "id": "s9",
+   "x": 1370,
+   "y": 30,
+   "w": 330,
+   "h": 186,
+   "style": "plain"
+  },
+  {
+   "id": "s10",
+   "x": 1722,
+   "y": 12,
+   "w": 198,
+   "h": 264,
+   "style": "plain"
+  },
+  {
+   "id": "s11",
+   "x": 1500,
+   "y": 248,
+   "w": 400,
+   "h": 225,
+   "style": "gate"
+  },
+  {
+   "id": "s12",
+   "x": 1690,
+   "y": 500,
+   "w": 230,
+   "h": 306,
+   "style": "plain"
+  },
+  {
+   "id": "s13",
+   "x": 1560,
+   "y": 822,
+   "w": 360,
+   "h": 203,
+   "style": "plain"
+  },
+  {
+   "id": "s14",
+   "x": 1250,
+   "y": 806,
+   "w": 256,
+   "h": 144,
+   "style": "plain",
+   "front": true
+  }
+ ],
+ "montage_beats": 1,
  "montage": [
   {
-   "seg": "airport-sits-down",
-   "t": 5.5
+   "seg": "airport-lounge-laptop",
+   "t": 20.0,
+   "yc": 0.61
+  },
+  {
+   "seg": "japan-village-walk",
+   "t": 2.0,
+   "yc": 0.2
+  },
+  {
+   "seg": "desk-typing-wood",
+   "t": 9.0,
+   "yc": 0.593
   },
   {
    "seg": "ferry-rainbow-bridge",
-   "t": 3.0
+   "t": 2.0,
+   "yc": 0.45
   },
   {
-   "seg": "whiteboard-strategy-wide",
-   "t": 6.0
-  },
-  {
-   "seg": "japan-village-walk-close",
-   "t": 9.2
+   "seg": "team-laptop-huddle",
+   "t": 4.0,
+   "yc": 0.4
   },
   {
    "seg": "night-car-wheel",
-   "t": 4.2,
-   "z": 1.25,
-   "yc": 0.6
+   "t": 4.3,
+   "yc": 0.42
+  },
+  {
+   "seg": "balcony-phone-call",
+   "t": 6.0,
+   "yc": 0.43
+  },
+  {
+   "seg": "studio-red-sofa",
+   "t": 1.0,
+   "yc": 0.4
+  },
+  {
+   "seg": "japan-canal-walk",
+   "t": 1.0,
+   "yc": 0.2
   },
   {
    "seg": "team-office-night-wide",
-   "t": 1.0
+   "t": 5.0,
+   "yc": 0.5
   },
   {
-   "seg": "ferry-red-railing",
-   "t": 0.5,
-   "z": 1.15,
-   "yc": 0.5
+   "seg": "kyoto-river-alone",
+   "t": 23.0,
+   "yc": 0.48
+  },
+  {
+   "seg": "airport-sits-down",
+   "t": 5.0,
+   "yc": 0.55
+  },
+  {
+   "seg": "terrace-mountain-pan",
+   "t": 10.0,
+   "yc": 0.55
   }
- ],
- "tiles": {
-  "seed": 2027,
-  "count": 48,
-  "pop_from": 0.1,
-  "pop_to": 1.7,
-  "pop_dur": 0.1,
-  "fade_from": 2.4,
-  "fade_to": 6.55,
-  "fade_dur": 0.2,
-  "keep": 12,
-  "switch": 9,
-  "min_w": 72,
-  "max_w": 250,
-  "big_w": 330,
-  "big_share": 0.16,
-  "video_min_w": 130,
-  "about": "The reference: ~45 borderless clips fade in over 2-3 frames in the first 1.6 s, the field zooms toward the camera and settles into a slow drift, the bigger ones cross-fade to a new clip, and they thin out until about a dozen are left at the cut."
- },
- "zoom": {
-  "plate_to": 1.05,
-  "tiles_from": 0.9,
-  "tiles_settle": 0.45,
-  "tiles_drift": 0.012,
-  "about": "Plate and cutout: one very slow push (sine in-out). Tiles: a fast settle from 90% (time constant 0.45 s) plus a slow drift of 1.2% a second."
- }
+ ]
 }
