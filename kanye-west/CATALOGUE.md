@@ -243,7 +243,7 @@ In the order it matters for the edit:
 | 97:01.1 | His 2020 campaign ad: looking up, flag behind (small print at the bottom, 3.3 s) |
 | 97:06.4 | The 2020 rally, in tears, "SECURITY" vest (Guardian tag) |
 | 98:57.4 | Joe Rogan, lavender hoodie |
-| 99:39.5–100:52 | Donda in Atlanta, 2021: one red figure on a huge white floor, full stands |
+| 99:39.5–100:52 | Donda in Atlanta, 2021: one red figure on a huge white floor, full stands (tweet cards cover it 99:56–100:09) |
 | 101:04.2 | The same at night: **one red figure in a small spotlight, phone lights all around** (6.4 s) |
 | 101:18.0 | **A man on fire in a chair** (Donda film, Apple Music bug, 5.6 s) |
 | 101:23.6 | Kim in a wedding veil (Apple Music bug) |
