@@ -112,6 +112,10 @@ When the project has clips or a `vo`, a built line or section goes on its timeli
 4. **A later version of a clip** changes only the media: append to `versions` and set `ver`, `video`, `poster`, `strip`, `dur`, `fps`, `w`, `h`. Keep `at`, `in`, `out` and `track`: the user may have moved or trimmed it.
 5. A new voiceover: `ingest.py <audio> --voice --id vo-<project> --out <dir>` makes the MP4 and prints `dur`, `rate` and `peaks` for `vo`. Time the lines from a word-level transcript and check words the transcriber gave no length.
 
+**A finished clip the user hands you for the timeline** goes on as it is: `by: "user"`, the original kept in the project's folder. If it has the voiceover mixed in, find where it starts by lining its sound up with the project's voiceover (to the sample, not by ear), and give the board its effects without the voice (`kanye-west/edit-350s/scripts/effects_350s.py`), or the voice is heard twice.
+
+**Two parts that touch**: step over the join frame by frame. Lengths rounded to a frame can leave one black frame; make your own part a frame longer, never the user's.
+
 Never move, trim or delete the user's own clips (`by` is not `claude`).
 
 ### Fix notes (`fix_notes`)

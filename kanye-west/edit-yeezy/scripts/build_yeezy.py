@@ -1,11 +1,11 @@
 """The picture for "So he walked to Adidas and Yeezy went nuclear", rebuilt from the opening of the reel DeubjvURpH8 (0 - 2.2 s).
-1920x1080, 30 fps, 92 frames; frame 0 is 31.70 s on the voiceover. The reel runs at 25 fps: r below is always its own frame number,
+1920x1080, 30 fps, 93 frames; frame 0 is 31.70 s on the voiceover. The reel runs at 25 fps: r below is always its own frame number,
 and every table is its own measurement on 1916x1078.   python3 build_yeezy.py PREP_DIR FONTS_DIR OUT_DIR first last [step]"""
 import sys, os, numpy as np, cv2
 from PIL import Image, ImageDraw, ImageFont
 from functools import lru_cache
 D, FD, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-W, H, N = 1920, 1080, 92; U = W / 600.                                                   # U: the 600-wide grid the objects were measured on
+W, H, N = 1920, 1080, 93; U = W / 600.                                                   # U: the 600-wide grid the objects were measured on
 lin = lambda a: np.power(np.asarray(a, np.float32) / 255, 2.2)
 srgb = lambda a: np.power(np.clip(a, 0, 1), 1 / 2.2) * 255
 Xn, Yn = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))

@@ -2,7 +2,7 @@
 burst, pops as the pieces fly in, a hit on the mark.   usage: python3 sound_yeezy.py EARSHOT_DIR"""
 import os, subprocess, sys, wave
 import numpy as np
-E = sys.argv[1]; S = "/root/.claude/skills/sound-effects/sfx/"; G = "/root/.claude/skills/ghost-editor/library/sfx/"; SR = 48000; N = int(92 / 30 * SR); HERE = os.path.dirname(os.path.abspath(__file__)); cache = {}
+E = sys.argv[1]; S = "/root/.claude/skills/sound-effects/sfx/"; G = "/root/.claude/skills/ghost-editor/library/sfx/"; SR = 48000; N = int(93 / 30 * SR); HERE = os.path.dirname(os.path.abspath(__file__)); cache = {}
 
 
 def load(p, rate=1.0, lp=None):

@@ -1,11 +1,11 @@
 <template id="yeezy-template">
-  <div id="root" data-composition-id="yeezy" data-width="1920" data-height="1080" data-start="0" data-duration="3.0666">
+  <div id="root" data-composition-id="yeezy" data-width="1920" data-height="1080" data-start="0" data-duration="3.1000">
     <style>
       #root { position: relative; width: 1920px; height: 1080px; background: #000; overflow: hidden; }
       #picture { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
     </style>
     <!-- the whole picture, type included, baked frame by frame by scripts/build_yeezy.py -->
-    <video id="picture" class="clip" src="assets/video/yeezy.mp4" muted playsinline data-start="0" data-duration="3.0666" data-track-index="0"></video>
+    <video id="picture" class="clip" src="assets/video/yeezy.mp4" muted playsinline data-start="0" data-duration="3.1000" data-track-index="0"></video>
     <script>
       window.__timelines = window.__timelines || {};
       window.__timelines["yeezy"] = gsap.timeline({ paused: true });
