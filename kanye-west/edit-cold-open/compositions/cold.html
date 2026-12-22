@@ -1,0 +1,14 @@
+<template id="cold-template">
+  <div id="root" data-composition-id="cold" data-width="1920" data-height="1080" data-start="0" data-duration="13.2000">
+    <style>
+      #root { position: relative; width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+      #picture { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    </style>
+    <!-- the whole picture, type included, baked frame by frame by scripts/build_cold.py -->
+    <video id="picture" class="clip" src="assets/video/cold.mp4" muted playsinline data-start="0" data-duration="13.2000" data-track-index="0"></video>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["cold"] = gsap.timeline({ paused: true });
+    </script>
+  </div>
+</template>

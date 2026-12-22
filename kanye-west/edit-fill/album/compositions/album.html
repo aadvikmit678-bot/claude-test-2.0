@@ -1,0 +1,14 @@
+<template id="album-template">
+  <div id="root" data-composition-id="album" data-width="1920" data-height="1080" data-start="0" data-duration="0.9333">
+    <style>
+      #root { position: relative; width: 1920px; height: 1080px; background: #000; overflow: hidden; }
+      #picture { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+    </style>
+    <!-- the whole picture, type included, baked frame by frame by scripts/build_album.py -->
+    <video id="picture" class="clip" src="assets/video/album.mp4" muted playsinline data-start="0" data-duration="0.9333" data-track-index="0"></video>
+    <script>
+      window.__timelines = window.__timelines || {};
+      window.__timelines["album"] = gsap.timeline({ paused: true });
+    </script>
+  </div>
+</template>
