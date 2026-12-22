@@ -108,3 +108,6 @@ out/
 
 # Palmer Luckey edit: the Drive folder "Palmer Lucky" downloaded raw (about 3 GB) stays local
 palmer-src/
+
+# Kanye West edit: raw Drive download and working files stay local
+kanye-src/

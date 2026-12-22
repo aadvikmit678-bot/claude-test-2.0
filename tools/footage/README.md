@@ -9,6 +9,7 @@ They need `ffmpeg`/`ffprobe`, `curl`, Python 3 with `numpy` and `Pillow`, and `w
 | `drive_walk.py FOLDER_ID OUT_DIR` | Walks a public Google Drive folder and its subfolders. Writes `OUT_DIR/tree.tsv` (path, kind, id, name). |
 | `drive_get.sh TREE_TSV OUT_DIR [PARALLEL]` | Downloads every file in `tree.tsv`, 4 at a time. Skips finished files and retries failures. |
 | `shots.py VIDEO OUT_DIR KEY [THRESHOLD]` | Finds the cuts (ffmpeg scene score, default 0.30) and makes contact sheets with one labelled thumbnail per shot. Folds repeats of the same interview angle together. Also writes `KEY.json` with the shot list. |
+| `motion.py VIDEO SHOTS.json` | Marks each shot in a `shots.py` list as moving footage or a photo with a slow zoom. Needs OpenCV. A locked-off shot can read as a photo, so look before ruling one out. |
 | `grid.py VIDEO OUT_PREFIX STEP [T0] [T1]` | Takes a frame every STEP seconds and lays them out as labelled 8×6 sheets. Use it for long interviews, and for dark films where scene detection misses cuts. |
 | `imgsheet.py DIR OUT_PREFIX` | Makes contact sheets of a folder of photos, each labelled with its file name and size. |
 | `transcribe.sh OUT_DIR FILE...` | Writes a Whisper JSON for each file: base.en up to 7 minutes, tiny.en for longer files. Runs one file at a time on every core. |
