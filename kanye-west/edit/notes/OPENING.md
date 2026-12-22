@@ -1,16 +1,29 @@
 # Part 1: the opening ("From rapping with his jaw wired shut ... Kanye West had it all until 2022")
-1920x1080, 30 fps, 10.0 s, voiceover 0-10 s. Final: `renders/open-v5.mp4`. (The vertical 1080x1920 one, v4, is in git at `6a26fb6`.)
+1920x1080, 30 fps, 10.0 s, voiceover 0-10 s. Final: `renders/open-v6.mp4`. (The vertical 1080x1920 one, v4, is in git at `6a26fb6`.)
 
 | Ours | Line | Reel it copies |
 | --- | --- | --- |
-| 0-57 | From rapping with his jaw wired shut to | DhJdkIovDLi 0-3.75 s: pull-out, yellow words, polaroid, label, whip |
-| 58-110 | beating Jay-Z for a Grammy | same reel 3.8-4.6 s: the player card tipping up |
+| 0-61 | From rapping with his jaw wired shut to | DhJdkIovDLi 0-3.75 s: pull-out, yellow words, polaroid, label, way out, whip |
+| 62-110 | beating Jay-Z for a Grammy | same reel 3.8-4.6 s: the player card tipping up |
 | 111-194 | a $1.7 billion sneaker line | same reel 4.67-6.5 s: pixel grid, counter, whip |
 | 195-259 | Kanye West had it all | DdbFAtAqZXX 0-1.33 s: portraits in a red square, burn. Portraits from Df2x9SEMlzt's fast montage |
 | 260-299 | until 2022 | DdbFAtAqZXX's serif words on black |
 
 Rebuild: `prep_open.py`, `prep_collage.py`, `card.py`, then `bear_matte.py WORK` fill a work folder; `build_open.py WORK scripts/data/cam.txt PORTRAITS OUT` bakes the frames
 (copy `scripts/data/faces.txt` into WORK to skip the face pass); `sound_open.py` makes the effects.
+
+v6, the first shot again. The user: ours "is moving a lot", the reel has "subtle movement", "maybe at a bit low frame rate"; "exactly like the reference".
+The reel gives this shot 3.75 s, we have 2.03 s of voice; v5 squeezed it, so everything ran too fast. Now every move runs at the reel's own speed and the quiet middle is left out.
+`scripts/data/shot1.json` holds what was measured off the reel frame by frame (n = the reel's frame, 23.976 a second, t = n / 23.976) and `build_open.py` plays it back:
+- Room: a still collage. Only the camera moves (pull-out, then a slow drift). He and the bear are held on one frame; no motion blur after the pull-out.
+- Yellow words: each line starts close to the lens and settles around one shared point on its own curve; line 2 starts 7 frames after line 1. Letters come up in steps, 8 a second, while the
+  colour runs cream to yellow on every frame.
+- Polaroid: shoots up for 2 frames, then glides for over a second, out of focus until the focus runs over it from left to right while the left of the picture goes soft.
+  The last letter of "Rapping" sits on its edge, like the k of "Dobrik".
+- Label: each word lights up in place on its spoken word, dark orange, yellow, white; its height steps 10 times a second. The arrow grows 8 times a second. Then it fades.
+- Way out: straight up and smaller, on every second reel frame; the room one frame after the words and the photo. The drift comes to rest just before (`calm`). Whip on 61, black on 62.
+- What had to give: the polaroid starts 5 reel frames earlier, the focus 9 earlier, and the way out overlaps the end of the label. The card enters 4 frames later than in v5; from 93 on it is the same.
+Checked by tracking both films: room, words and photo move at the reel's speeds (photo settling 137 px a second against 139; way out 237-287 against 259-299).
 
 v5, the wide one: re-laid for 1920x1080, not cropped. Every event is on the same frame as in v4, and the moves, words and timing are the same.
 - Booth: the picture strip fills the height (x1.44), with 127 more px of it on each side. Kanye, the monitor, the keys and "From Rapping" sit 60 px further left,

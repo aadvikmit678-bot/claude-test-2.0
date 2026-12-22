@@ -1,14 +1,14 @@
 """The opening's picture, frames 0-299 at 30 fps, 1920x1080 (0-10 s of the voiceover).
 usage: python3 build_open.py WORK CAM_TXT PORTRAITS_DIR OUT_DIR [first last]   writes OUT_DIR/%04d.png
-A 0-57    "From rapping with his jaw wired shut to"  reel DhJdkIovDLi 0-3.75 s: pull-out, yellow words, polaroid, label, whip
-B 58-110  "beating Jay-Z for a Grammy"               same reel 3.8-4.6 s: the player card swinging up on near-black
+A 0-61    "From rapping with his jaw wired shut to"  reel DhJdkIovDLi 0-3.75 s: pull-out, yellow words, polaroid, label, whip
+B 62-110  "beating Jay-Z for a Grammy"               same reel 3.8-4.6 s: the player card swinging up on near-black
 C 111-194 "to a $1.7 billion sneaker line"           same reel 4.67-6.5 s: footage behind a pixel grid, the counter, the whip
 D 195-259 "Kanye West had it all"                    reel DdbFAtAqZXX 0-1.33 s: portraits in a red square, burn to black
 (the words of D and "until 2022" are HTML, in compositions/open.html)
 Every shot is laid out in the reel's own frame, a 1080x750 strip (1080x640 for the counter), and drawn straight at 1920x1080: VA, VB, VC
 and ZD take strip pixels to the wide frame. At the strip's full height 127 px more of the scene shows on each side; what stood at the sides
 moves out with them (LEFT, RIGHT, XW). The vertical cut (open-v4) is at commit 6a26fb6."""
-import glob, os, sys
+import glob, json, os, sys
 from functools import lru_cache
 from multiprocessing import Pool
 import cv2
@@ -17,10 +17,10 @@ from PIL import Image, ImageDraw, ImageFont
 cv2.setNumThreads(1)
 WORK, CAM, POR, OUT = sys.argv[1:5]
 RNG = [int(x) for x in sys.argv[5:7]] or [0, 299]
-FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/fonts/")
+HERE = os.path.dirname(os.path.abspath(__file__)); FONT = os.path.join(HERE, "../assets/fonts/")
 W, H, SW, SH, FPS = 1920, 1080, 1080, 750, 30
 P0 = np.array([540., 375.])
-YEL, CREAM = np.array([41, 214, 238.]), np.array([222, 236, 243.])                 # BGR, measured off the reel
+YEL = np.array([42, 219, 240.])                                                    # BGR, measured off the reel
 lin = lambda x: np.power(np.clip(np.asarray(x, np.float32), 0, 255) / 255, 2.2).astype(np.float32)
 srgb = lambda x: np.power(np.clip(x, 0, 1), 1 / 2.2) * 255
 clamp = lambda x, a=0., b=1.: min(max(x, a), b)
@@ -66,6 +66,11 @@ def glyphs(text, fn, size, track):
 
 
 # ---------------------------------------------------------------- A: the booth
+# Every move here is the reel's own, measured frame by frame (data/shot1.json) and played at the reel's own speed; n counts its frames, 23.976 a second.
+# Its shot lasts 3.75 s and our voice gives 2.03 s, so nothing is sped up: the long quiet drift in its middle is left out. The polaroid comes EARLY
+# frames sooner, the focus goes over to it RACK frames sooner, and the way out lies over the end of the settling, LEAVE frames ahead of our count.
+MOVE = json.load(open(HERE + "/data/shot1.json")); RF = 24000 / 1001; CUT = 61                                     # CUT: the smeared frame, on "beating"
+EARLY, RACK, LEAVE = 5, 9, 90 - CUT / FPS * RF
 rows = [eval(l) for l in open(CAM) if l.strip()]; rows = [r for r in rows if len(r) > 3]
 U = np.array([r[0] for r in rows], float); sm = lambda v: np.convolve(np.pad(v, 2, "edge"), np.ones(5) / 5, "valid")
 Sr, Rr, Cx, Cy = (np.array([r[k] for r in rows], float) for k in (1, 2, 3, 4))
@@ -75,23 +80,35 @@ FOC = np.array([P0 + np.linalg.inv(s * rot(r)) @ (P0 - np.array([x, y])) for s, 
 ZA = H / SH; VA = view(ZA, 375)
 LEFT, RIGHT = np.array([-60., 0.]), np.array([60., 0.])                             # wide: he, the wall and the yellow words go out to the left, the bear, the polaroid and its label to the right
 XC = np.array([300., 184.]) + LEFT                                                    # the X-ray on the studio monitor: where the shot starts
-TK = np.array([[0, 0], [.0333, .8], [.3, 7.2], [.6, 14.4], [.95, 23], [1.2, 33], [1.42, 54], [1.58, 74], [1.72, 83], [1.8667, 89], [1.90, 90.2]])
-
-
 def pchip(x, X, Y):
     d = np.diff(Y) / np.diff(X); m = np.r_[d[0], [0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in zip(d[:-1], d[1:])], d[-1]]
     i = int(np.clip(np.searchsorted(X, x, "right") - 1, 0, len(X) - 2)); h = X[i + 1] - X[i]; t = (x - X[i]) / h
     return (2 * t ** 3 - 3 * t * t + 1) * Y[i] + (t ** 3 - 2 * t * t + t) * h * m[i] + (3 * t * t - 2 * t ** 3) * Y[i + 1] + (t ** 3 - t * t) * h * m[i + 1]
 
 
-def cam(t):
-    u = pchip(max(t, 0), TK[:, 0], TK[:, 1])
-    if u < 1: s, r, F = np.exp(np.interp(u, [0, 1], [np.log(6.4), np.log(Sr[0])])), 6.4 - .5 * u, XC + (1 - u) * np.array([-21., -8.])
+def calm(n):
+    """The clock the drift runs on: the reel's own until its frame 27, then it eases to a stop by 41, so that all of it stands still when it lifts off, as in the reel (which has 25 frames more for that)."""
+    a, b = 27., 41.; u = clamp((n - a) / (b - a)); return n if n <= a else a + (b - a) * (u - u ** 3 + u ** 4 / 2)
+
+
+def cam(t, own=True):
+    """The camera at time t, and the reel's frame it stands on. `own`: ours starts in the X-ray, the reel's in the window; what is laid over it follows the reel's."""
+    u = calm(max(t, 0) * RF)
+    if u < 1: s, r, F = np.exp(np.interp(u, [0, 1], [np.log(9.6), np.log(Sr[0])])), 6.4 - .5 * u, XC + (1 - u) * np.array([-76., -20.])
     else:
         s, r = np.interp(u, U, Sr), np.interp(u, U, Rr); F = np.array([np.interp(u, U, FOC[:, 0]), np.interp(u, U, FOC[:, 1])])
-        F = F + clamp((s - 1) / (Sr[0] - 1)) ** 1.15 * (XC - FOC[0])
-    if u > 89: F = F + np.array([0, 430 * (u - 89) ** 1.7])
+        if own: F = F + clamp((s - 1) / (Sr[0] - 1)) ** 1.15 * (XC - FOC[0])
     A = s * rot(r); return u, np.c_[A, P0 - A @ F]
+
+
+def at(tab, x): return float(np.interp(x, [v[0] for v in tab], [v[1] for v in tab]))
+
+
+def leave(name, m):
+    """The way out at the reel's frame m. It moves on every second frame only: words and polaroid on the even ones, the room one frame behind them."""
+    d = MOVE["leave_" + name]; k = [i for i in sorted(map(int, d["steps"])) if i <= m + 1e-6]
+    if not k: return np.eye(3)
+    s, dx, dy = d["steps"][str(k[-1])]; x, y = d["at"]; return np.array([[s, 0, x + dx - s * x], [0, s, y + dy - s * y], [0, 0, 1.]])
 
 
 PAD = 800
@@ -147,19 +164,35 @@ def keys():
     a = np.radians(-19); A = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]) * 1.02; return L, np.c_[A, np.array([128., 566.]) + LEFT - A @ np.array([392 * 2., 526 * 2.])]
 
 
-def collage(t):
-    """Wall, bear and Kanye at time t, each graded and focused on its own: he is sharp first, then the focus goes to the right."""
-    foc = smooth((t - .95) / .5); wall, scr = room(); wall = cv2.GaussianBlur(wall, (0, 0), 2.6 + 4.5 * foc)
-    im, m = between("bear", clamp(t * 20, 0, 38.9), "w"); x = levels(im, .05, .76, .95, 1.22) * np.float32([.98, .90, 1.04]); h, w = m.shape
+@lru_cache(None)
+def bear_still():
+    """The bear, held on one frame: in the reel nothing in the room moves by itself."""
+    im, m = between("bear", 12, "w"); x = levels(im, .05, .76, .95, 1.22) * np.float32([.98, .90, 1.04]); h, w = m.shape
     m = m * np.interp(np.arange(h), [0, 430, 690], [1, 1, 0])[:, None].astype(np.float32); m = np.clip((m - .12) / .8, 0, 1); x = x * np.interp(np.arange(h), [0, 330, 690], [1, .92, .25])[:, None, None]
-    bear = cv2.GaussianBlur(premul(np.clip(x, 0, 1) * 255, m), (0, 0), .8 + 6.5 * (1 - foc) + .01)
-    im, m = between("ptr", clamp(t * 21, 0, 40.9)); P = im[940:1032, 616:834]; k = np.zeros((92, 218), np.float32); k[10:-10, 10:-10] = 1; k = cv2.GaussianBlur(k, (0, 0), 6)[..., None]; im[940:1032, 616:834] = P * (1 - k) + cv2.GaussianBlur(P, (0, 0), 13) * k
+    return premul(np.clip(x, 0, 1) * 255, m)
+
+
+@lru_cache(None)
+def him_still():
+    """Him, held on one frame like the reel's cut-outs, with a clean edge: loose flecks off, the pale rim of the old background trimmed and recoloured from inside."""
+    im, m = between("ptr", 16); k, lab, st, _ = cv2.connectedComponentsWithStats((cv2.GaussianBlur(m, (0, 0), 2.2) > .5).astype(np.uint8), connectivity=4); body = (lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8)
+    ell = lambda d: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d, d)); pad = lambda a: cv2.copyMakeBorder(a, 12, 12, 12, 12, cv2.BORDER_REPLICATE); cutb = lambda a: a[12:-12, 12:-12]
+    body = cutb(cv2.erode(cv2.morphologyEx(pad(body), cv2.MORPH_OPEN, ell(9)), ell(5))); inner = cutb(cv2.erode(pad(body), ell(11))).astype(np.float32); w = cv2.GaussianBlur(inner, (0, 0), 4)[..., None]
+    rim = np.clip(1 - cv2.GaussianBlur(inner, (0, 0), 1.6), 0, 1)[..., None]; im = im * (1 - rim * .8) + cv2.GaussianBlur(im * inner[..., None], (0, 0), 4) / np.maximum(w, 1e-3) * rim * .8
+    return im.astype(np.float32), np.minimum(cv2.GaussianBlur(body.astype(np.float32), (0, 0), 1.3), 1)
+
+
+def collage(t):
+    """Wall, bear and Kanye at time t, each graded and focused on its own: he is sharp first, then the focus goes to the right, as in the reel."""
+    n = max(t, 0) * RF + RACK; near, far = at(MOVE["focus"]["scene_left"], n), at(MOVE["focus"]["scene_right"], n)      # how soft the left and the right are, in px of the strip
+    wall, scr = room(); wall = cv2.GaussianBlur(wall, (0, 0), 2.6 + 1.3 * near); bear = cv2.GaussianBlur(bear_still(), (0, 0), .8 + far / BS / np.sqrt(np.linalg.det(cam(t)[1][:, :2])))
+    im, m = him_still(); im = im.copy(); P = im[940:1032, 616:834]; k = np.zeros((92, 218), np.float32); k[10:-10, 10:-10] = 1; k = cv2.GaussianBlur(k, (0, 0), 6)[..., None]; im[940:1032, 616:834] = P * (1 - k) + cv2.GaussianBlur(P, (0, 0), 13) * k
     im = im + (im - cv2.GaussianBlur(im, (0, 0), 3.2)) * .85; x = levels(im, .09, .95, 1.10, 1.03); h, w = m.shape; gx, gy = np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)
     x = x * (np.interp(gx, [0, 960, 1200, 1400], [1, 1, .72, .30])[None] * np.interp(gy, [0, 700, 930, 1070], [1, 1, .62, .12])[:, None])[..., None].astype(np.float32) * np.float32([1.06, 1.01, .95])
     m = np.clip((m - .10) / .82, 0, 1) * (np.interp(gx, [1290, 1400], [1, 0])[None] * np.interp(gy, [960, 1075], [1, 0])[:, None]).astype(np.float32); him = premul(np.clip(x, 0, 1) * 255, m)
-    if foc > .02: b = cv2.GaussianBlur(him, (0, 0), 7.5 * foc); q = np.interp(gx, [300, 760, 1100], [1, .30, .12])[None, :, None].astype(np.float32); him = him * (1 - q) + b * q
+    if near > .05: b = cv2.GaussianBlur(him, (0, 0), near / KS); q = np.interp(gx, [300, 640, 860], [1, .45, 0])[None, :, None].astype(np.float32); him = him * (1 - q) + b * q
     sh = lambda a, sd: cv2.GaussianBlur(cv2.resize(a[..., 3], None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), sd / 4)
-    return wall, scr, bear, him, np.dstack([np.zeros((bear.shape[0] // 4, bear.shape[1] // 4, 3), np.float32), sh(bear, 34) * .55]), np.dstack([np.zeros((h // 4, w // 4, 3), np.float32), sh(him, 30) * .60])
+    return wall, scr, bear, him, np.dstack([np.zeros((bear.shape[0] // 4, bear.shape[1] // 4, 3), np.float32), sh(bear, 34) * .55]), np.dstack([np.zeros((h // 4, w // 4, 3), np.float32), sh(him, 30) * .60]), near
 
 
 def tone_xray(im):
@@ -170,27 +203,49 @@ def tone_xray(im):
 
 
 SS = 1.6 * ZA                                                                       # type is drawn 1.6x its final size and scaled down
+#        words, size, where its left end stands on the base line, how it was measured. As big in our frame as the reel's are in its own.
+LINES = (("From", 163, (-14., 490.), "david"), ("Rapping", 196, (58., 600.), "dobrik")); PV = np.array([160., 284.]); TRK = -.06
 
 
-def line_tex(text, fn, size, track, t, starts, dur=.20, rise=.95, blur=None, sharp=None):
-    """A yellow line. Every letter rises into place and turns from cream to yellow, then glows; blur = (left, right) in px."""
-    sz = round(size * SS); gl, wd = glyphs(text, fn, sz, track); pad = round(90 * SS); hh, ww = round(sz * 1.55) + 2 * pad, round(wd) + 2 * pad
-    rgb, al = np.zeros((hh, ww, 3), np.float32), np.zeros((hh, ww), np.float32); glow = np.zeros((hh, ww), np.float32); f = font(fn, sz)
-    for (c, x), t0 in zip(gl, starts):
-        if c == " " or t < t0: continue
-        p = (t - t0) / dur; e = ease(p); y = pad + (1 - e) * rise * sz
+def size_of(who, n): a, p, tp, q, tq = MOVE["size_" + who]; return 1 + p * np.exp(-(n - a) / tp) + q * np.exp(-(n - a) / tq)
+
+
+def soft(T, sd):
+    """Lens blur that changes across the width: column x gets the blur sd[x]."""
+    lv = [0.] + [v for v in (.8, 1.6, 3.2, 6.4, 12.8, 25.6) if v / 2 < sd.max()]
+    if len(lv) == 1: return T
+    st = [T] + [cv2.GaussianBlur(T, (0, 0), v) for v in lv[1:]]; x = np.interp(sd, lv, np.arange(len(lv))); o = np.zeros_like(T)
+    for j, q in enumerate(st): o += q * np.clip(1 - np.abs(x - j), 0, 1).astype(np.float32)[None, :, None]
+    return o
+
+
+def line_tex(i, n, ss):
+    """One yellow line at the reel's frame n. Letters stand below their place and come up in steps, 8 a second; each turns from cream to yellow on its own
+    time, on every frame. The left end is in focus first, then the right end."""
+    text, size, _, who = LINES[i]; L = MOVE["letters"]; w = L[who]; sz = round(size * ss); fn = "InterDisplay-ExtraBold.otf"; gl, wd = glyphs(text, fn, sz, TRK); f = font(fn, sz)
+    pad = round(90 * ss); hh, ww = round(sz * 1.75) + 2 * pad, round(wd) + 2 * pad; rgb, al, glow = np.zeros((hh, ww, 3), np.float32), np.zeros((hh, ww), np.float32), np.zeros((hh, ww), np.float32)
+    held = 3 * np.floor(n / 3 + 1e-6); last = len({"david": "David", "dobrik": "Dobrik"}[who]) - 1; seen = False
+    for j, (c, x) in enumerate(gl):
+        low = at(L["below"], held - w["due"] - j * w["apart"] * last / (len(gl) - 1))
+        if low > 1.05: continue
+        q = n - w["yellow"] - j * L["yellow_apart"]; col = np.array([np.interp(q, [v[0] for v in L["rgb"]], [v[1][k] for v in L["rgb"]]) for k in (2, 1, 0)]); y = pad + low * sz; seen = True
         im = Image.new("L", (ww, hh), 0); ImageDraw.Draw(im).text((pad + x, y), c, font=f, fill=255); m = np.asarray(im, np.float32) / 255
         if y - int(y): m = cv2.warpAffine(m, np.float32([[1, 0, 0], [0, 1, y - int(y)]]), (ww, hh))
-        m *= clamp(p * 5 + .35); q = smooth((p - .25) / .75); col = lin(CREAM + (YEL - CREAM) * q)
-        rgb = rgb * (1 - m[..., None]) + col * m[..., None]; al = al * (1 - m) + m; glow = np.maximum(glow, m * q)
-    if al.max() == 0: return None
-    s1 = cv2.GaussianBlur(cv2.resize(glow, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), 4.2 * SS / 1.6); s2 = cv2.GaussianBlur(s1, (0, 0), 9 * ZA)
-    g = cv2.resize(s1 * .08 + s2 * .17, (ww, hh)); dk = cv2.resize(cv2.GaussianBlur(cv2.resize(al, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), 7 * ZA), (ww, hh)) * .22
-    T = np.dstack([rgb, al])
-    if blur and max(blur) > .3:
-        b = cv2.GaussianBlur(T, (0, 0), max(blur) * SS); r = np.linspace(blur[0], blur[1], ww, dtype=np.float32) / max(blur); T = T * (1 - r[None, :, None]) + b * r[None, :, None]
+        rgb = rgb * (1 - m[..., None]) + lin(col) * m[..., None]; al = al * (1 - m) + m; glow = np.maximum(glow, m * clamp((206 - col[0]) / 164))
+    if not seen: return None
+    r_ = lambda a, sd: cv2.resize(cv2.GaussianBlur(cv2.resize(a, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), sd * ss / SS), (ww, hh))
+    g = r_(glow, 4.2 * SS / 1.6) * .08 + r_(glow, 9.8 * ZA) * .17; dk = r_(al, 7 * ZA) * .22; T = np.dstack([rgb, al])
+    lo, hi = at(MOVE["focus"]["words_left"][who], n + RACK), at(MOVE["focus"]["words_right"][who], n + RACK * smooth((n - 12) / 14)); xs = np.linspace(0, 1, ww, dtype=np.float32)
+    near = size_of(who, calm(n)) * np.sqrt(np.linalg.det(cam(n / RF, own=False)[1][:, :2]))   # measured as it is on screen, so a line that is still close to the lens gets less of it
+    T = soft(T, (lo * np.clip((.66 - xs) / .42, 0, 1) + hi * np.clip((xs - .34) / .42, 0, 1)) * ss / near); g *= np.interp(n, [4, 12, 20, 28], [.25, .45, .8, 1])
     G = np.dstack([lin(YEL * np.array([.5, .84, 1.]))[None, None] * g[..., None], np.zeros_like(g)]).astype(np.float32); base = np.dstack([np.zeros_like(rgb), dk]); base = base * (1 - g[..., None] * .2) + G
-    return base * (1 - T[..., 3:]) + T
+    return base * (1 - T[..., 3:]) + T, pad
+
+
+def line_at(i, n, ss, pad):
+    """Where that line stands, in the camera's space: close to the lens first, then back to its place around the point PV both lines share."""
+    _, size, (x, y), who = LINES[i]; k = size_of(who, n); up = font("InterDisplay-ExtraBold.otf", round(size * ss)).getmetrics()[0]
+    return np.array([[k, 0, PV[0] * (1 - k)], [0, k, PV[1] * (1 - k)], [0, 0, 1]]) @ np.array([[1 / ss, 0, x - pad / ss], [0, 1 / ss, y - (pad + up) / ss], [0, 0, 1]])
 
 
 @lru_cache(None)
@@ -205,30 +260,46 @@ def polaroid():
     q = o[pad:-pad, pad:-pad]; q *= 1 - T[..., 3:]; q += T; return o, pad, w, h
 
 
-PQ = np.float32([(707, 243), (965, 213), (1010, 594), (704, 577)]) + np.float32(RIGHT)   # the polaroid's corners in the reel, moved out
+def polaroid_quad(n):
+    """Its corners on the reel's photo frame n, in the camera's space: it shoots up for two frames, then glides back into its place for almost two seconds."""
+    d = MOVE["photo"]; mv = np.array(d["moved"]); k = np.arange(len(mv)) + d["from"]; q = np.array(d["rest"]) + np.array([[np.interp(n, k, mv[:, c, a]) * (1.25, 1)[a] for a in (0, 1)] for c in range(4)]); z = d["shoots_in"]
+    q = q[0] + (q - q[0]) @ rot(np.interp(n, z["n"], z["turn"], right=0)).T; q[:, 1] += np.interp(n, z["n"], z["down"], right=0); return q + [9, 0]
+
+
+@lru_cache(8)
+def polaroid_soft(l, r):
+    """It comes in out of focus; the focus then runs over it from its left edge to its right."""
+    T, pad, w, h = polaroid(); x = np.clip((np.arange(T.shape[1]) - pad) / w, 0, 1); return (soft(T, l + (r - l) * x) if max(l, r) > .3 else T), pad, w, h
+
+
+LAB = np.array([508., 207.]); LSZ, LFN = 66, "InterDisplay-SemiBold.otf"; SAID = (("jaw", .77), ("wired", 1.03), ("shut", 1.30)); DRAW, FADE = 1.04, 1.65        # base line of 'jaw wired shut', and when: on the words
 
 
 def label(t):
-    """'jaw wired shut', then the arrow to his jaw. Drawn at twice its size."""
-    q2 = 2; T = np.zeros((700 * q2, 1000 * q2, 4), np.float32); fs = 58 * q2; f = font("InterDisplay-Medium.otf", fs)
-    out = 1 - smooth((t - 1.63) / .13); x = 40. * q2
-    for word, t0 in (("jaw", .80), ("wired", 1.05), ("shut", 1.32)):
-        gl, wd = glyphs(word, "InterDisplay-Medium.otf", fs, -.045)
+    """'jaw wired shut' and its arrow, twice its size. A word lights up where it is, dark orange, yellow, white, on every frame, while its height changes only ten
+    times a second; the arrow grows eight times a second; then all of it fades."""
+    q2 = 2; ox, oy = 40, 150; T = np.zeros((420 * q2, 520 * q2, 4), np.float32); fs = LSZ * q2; f = font(LFN, fs); up = f.getmetrics()[0]; d = MOVE["label"]; x = float(ox * q2)
+    gone = float(np.interp((t - FADE) * RF * 1.3, np.arange(len(d["gone"])), d["gone"])) if t > FADE else 1.
+    for word, t0 in SAID:
+        gl, wd = glyphs(word, LFN, fs, -.06)
         if t >= t0:
-            p = (t - t0) / .17; e = ease(p); im = Image.new("L", (1000 * q2, 700 * q2), 0)
-            for c, dx in gl: ImageDraw.Draw(im).text((x + dx, (40 + (1 - e) * 30) * q2), c, font=f, fill=255)
-            m = np.asarray(im, np.float32) / 255 * clamp(.45 + p * .8); q = smooth(p); col = lin(np.array([40, 120, 190.]) * (1 - q) + np.array([238, 240, 242.]) * q)
-            sh = cv2.GaussianBlur(m, (0, 0), 13 * q2) * .8; T *= 1 - sh[..., None]; T[..., 3] += sh; T *= 1 - m[..., None]; T += np.dstack([col[None, None] * m[..., None], m])
-        x += wd + 14 * q2
-    a = smooth((t - 1.26) / .30)
-    if a > 0:
-        s = np.linspace(0, 1, 60)[:, None]; P = ((1 - s) ** 3 * np.array([214, 134]) + 3 * (1 - s) ** 2 * s * np.array([160, 236]) + 3 * (1 - s) * s * s * np.array([204, 354]) + s ** 3 * np.array([312, 352])) * q2; n = max(2, int(60 * clamp(a / .82)))
-        m = np.zeros(T.shape[:2], np.uint8); dr = lambda q: cv2.polylines(m, [np.round(np.float32(q) * 16).astype(np.int32)], False, 255, 9 * q2, cv2.LINE_AA, 4); dr(P[:n]); cv2.circle(m, tuple(int(v) for v in P[0]), 4 * q2, 255, -1, cv2.LINE_AA)
-        if a > .8:
-            h = clamp((a - .8) / .2) * q2; tip = P[-1]
-            for d in (np.array([-24, -22]), np.array([-25, 20])): dr([tip, tip + d * h])
-        m = cv2.GaussianBlur(m, (0, 0), .8 * q2).astype(np.float32) / 255 * .95; T *= 1 - m[..., None]; T += np.dstack([lin(np.array([240, 242, 243.]))[None, None] * m[..., None], m])
-    return T * out
+            k = (t - t0) * RF; low = float(np.interp((np.floor(t * d["rise"]["steps_a_second"] + 1e-6) / d["rise"]["steps_a_second"] - t0) * RF, d["rise"]["x"], d["rise"]["px"])) * LSZ / d["type_px"]
+            y = (oy + low) * q2 - up; im = Image.new("L", T.shape[1::-1], 0)
+            for c, dx in gl: ImageDraw.Draw(im).text((x + dx, y), c, font=f, fill=255)
+            m = np.asarray(im, np.float32) / 255 * np.interp(k, np.arange(len(d["alpha"])), d["alpha"]); col = lin(np.array([np.interp(k, np.arange(len(d["rgb"])), [v[c] for v in d["rgb"]]) for c in (2, 1, 0)]))
+            sh = cv2.GaussianBlur(m, (0, 0), 11 * q2) * .7; T *= 1 - sh[..., None]; T[..., 3] += sh; T *= 1 - m[..., None]; T += np.dstack([col[None, None] * m[..., None], m])
+        x += wd + 15 * q2
+    a = int(np.floor((t - DRAW) * 8 + 1e-6))
+    if a >= 0:
+        s = np.linspace(0, 1, 90)[:, None]; P = ((1 - s) ** 3 * np.array([0, 0]) + 3 * (1 - s) ** 2 * s * np.array([10, 48]) + 3 * (1 - s) * s * s * np.array([56, 86]) + s ** 3 * np.array([146, 85]) + ARROW + [ox, oy]) * q2
+        n = max(2, round(90 * (.03, .18, .42, .70, .93, 1)[min(a, 5)])); h = (0, 0, 0, 0, .5, 1)[min(a, 5)] * q2
+        m = np.zeros(T.shape[:2], np.uint8); dr = lambda q: cv2.polylines(m, [np.round(np.float32(q) * 16).astype(np.int32)], False, 255, round(8.5 * q2), cv2.LINE_AA, 4); dr(P[:n]); cv2.circle(m, tuple(int(v) for v in P[0]), 4 * q2, 255, -1, cv2.LINE_AA)
+        if h: [dr([P[-1], P[-1] + np.array(v) * h]) for v in ((-17, -15), (-18, 16))]
+        m = cv2.GaussianBlur(m, (0, 0), .8 * q2).astype(np.float32) / 255; T *= 1 - m[..., None]; T += np.dstack([lin(np.array([240, 242, 243.]))[None, None] * m[..., None], m])
+    return T * gone
+
+
+ARROW = np.array([126., 34.])                                                        # its start, from the start of the label's base line
 
 
 def whip(q):
@@ -237,41 +308,45 @@ def whip(q):
         c = a.mean(0, keepdims=True); c = cv2.GaussianBlur(c, (0, 0), 9 * ZA) * .55 + cv2.GaussianBlur(c, (0, 0), 46 * ZA) * .45; g = (c @ np.float32([.114, .587, .299]))[..., None]; g2 = np.power(g / g.mean(), .62) * lum; c = np.maximum(g2 * (1 + (c / g - 1) * sat), 0)
         r = np.random.default_rng(seed); n = cv2.GaussianBlur(r.normal(0, 1, (5, W)).astype(np.float32), (0, 0), 6 * ZA, sigmaY=.6); m = cv2.GaussianBlur(r.normal(0, 1, (1, W)).astype(np.float32), (0, 0), 2.2 * ZA); n = cv2.resize(n / n.std(), (W, a.shape[0]), interpolation=cv2.INTER_CUBIC) * .07 + m / m.std() * .03
         return c * (1 + n)[..., None]
-    o = np.empty_like(q); s = 700; o[:s] = streak(np.concatenate([q[:475], q[:475]])[:s], .30, .38, 5); o[s:] = streak(np.concatenate([q[360:547], q[864:]])[:H - s], .115, .95, 6); return o
+    o = np.empty_like(q); s = 700; o[:s] = streak(np.concatenate([q[:475], q[:475]])[:s], .217, .38, 5); o[s:] = streak(np.concatenate([q[190:377], q[864:]])[:H - s], .094, .95, 6); return o
 
 
 @lru_cache(1)
-def acc_still(): return lin(shot_a(56))
+def acc_still(): return lin(shot_a(CUT - 1))
 
 
 def shot_a(f):
-    t = f / FPS; u, _ = cam(t); wall, scr, bear, him, bsh, hsh = collage(t); foc = smooth((t - .95) / .5)
-    rel = lambda t0, n, d: [t0 + d * i for i in range(n)]; ratio = 1 + .19 * np.exp(-max(u - 18, 0) / 9.) if u > 18 else 1.19
-    one = line_tex("From", "InterDisplay-ExtraBold.otf", 138, -.055, t, rel(.03, 4, .025), blur=(6.5 * foc, 2.4 * foc)); two = line_tex("Rapping", "InterDisplay-ExtraBold.otf", 163, -.055, t, rel(.18, 7, .028), blur=(3.4 * foc, 0))
-    lab = label(t) if .78 < t < 1.8 else None; tau = (t - .655) * 24; pol = None
-    if tau > 0:
-        off = np.array([205 * np.exp(-tau / 7.5), 420 * np.exp(-tau / 5.4)]); pq = PQ + off; c = pq.mean(0); pq = c + (pq - c) @ rot(-7 * np.exp(-tau / 5)).T * (1 + .22 * np.exp(-tau / 6)); T, pad, pw, ph = polaroid()
-        pol = (T, cv2.getPerspectiveTransform(np.float32([(pad, pad), (pad + pw, pad), (pad + pw, pad + ph), (pad, pad + ph)]), np.float32(pq)))
-    px, py = 420 + LEFT[0], 520                                                           # the type's own zoom runs around the block's centre
-    ln = lambda x, y, k: np.float32([[k / SS, 0, px + (x - px) * k - 90 * k], [0, k / SS, py + (y - py) * k - 90 * k]])
+    if f == CUT: return grain(srgb(whip(acc_still())), f, 1.6)
+    t = f / FPS; n = t * RF; c = calm(n); wall, scr, bear, him, bsh, hsh, near = collage(t); m = n + LEAVE
     TW, TB, TK_ = m33(aff(RS, RO - RS * PAD)), m33(aff(BS, BO)), m33(aff(KS, KO)); q4 = np.diag([4., 4, 1]); mv = lambda x, y: np.array([[1, 0, x], [0, 1, y], [0, 0, 1.]])
-    # shutter: half a frame, more samples when the camera is fast
-    a, b = cam(max(t - .55 / FPS, 0))[1], cam(t)[1]; pt = np.array([[-127, 0, 1], [1207, 750, 1], [1207, 0, 1.]]).T
-    v = np.abs((a - b) @ pt).max() * ZA; n = 1 if f == 0 else int(np.clip(v / 3.6, 5, 140)); acc = np.zeros((H, W, 3), np.float32); sc = premul(scr[0], np.ones(scr[0].shape[:2], np.float32))
-    for i in range(n):
-        M = cam(max(t - .55 / FPS * i / n, 0) if n > 1 else t)[1]; B = VA @ m33(M); z = np.sqrt(abs(np.linalg.det(M[:, :2])))
-        near = lambda k, c: np.array([[1 + k * (z - 1), 0, -c[0] * k * (z - 1)], [0, 1 + k * (z - 1), -c[1] * k * (z - 1)], [0, 0, 1]])   # nearer layers grow a little more
+    # shutter: only the pull-out at the start is blurred, as in the reel; from there on every frame is crisp
+    sh = .55 / FPS * clamp((.30 - t) / .12); a, b = cam(max(t - sh, 0))[1], cam(t)[1]; pt = np.array([[-127, 0, 1], [1207, 750, 1], [1207, 0, 1.]]).T
+    v = np.abs((a - b) @ pt).max() * ZA; k_ = 1 if f == 0 or sh <= 0 else int(np.clip(v / 3.6, 5, 140)); acc = np.zeros((H, W, 3), np.float32); sc = premul(scr[0], np.ones(scr[0].shape[:2], np.float32)); out = leave("scene", m)
+    for i in range(k_):
+        M = cam(max(t - sh * i / k_, 0) if k_ > 1 else t)[1]; B = VA @ out @ m33(M); z = np.sqrt(abs(np.linalg.det(M[:, :2])))
+        near_ = lambda k, c: np.array([[1 + k * (z - 1), 0, -c[0] * k * (z - 1)], [0, 1 + k * (z - 1), -c[1] * k * (z - 1)], [0, 0, 1]])   # nearer layers grow a little more
         d = cv2.warpAffine(wall, np.float32((B @ TW)[:2]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        over(d, sc if foc < .02 else cv2.GaussianBlur(sc, (0, 0), 14 * foc), B @ TW @ scr[1], True)
-        N = B @ near(.05, (760 + RIGHT[0], 150)); over(d, bsh, (N @ mv(-16, 14) @ TB @ q4)[:2]); over(d, bear, (N @ TB)[:2])
-        N = B @ near(.07, (470 + LEFT[0], 330)); over(d, hsh, (N @ mv(-10, 12) @ TK_ @ q4)[:2]); over(d, him, (N @ TK_)[:2])
-        N = B @ near(.12, (470 + LEFT[0], 700)); over(d, keys()[0], (N @ m33(keys()[1]))[:2])
-        if one is not None: over(d, one, (B @ m33(ln(108 + LEFT[0], 388, ratio)))[:2])
-        if pol: over(d, pol[0], B @ pol[1], True)
-        if two is not None: over(d, two, (B @ m33(ln(152 + LEFT[0], 470, ratio)))[:2])
-        if lab is not None: over(d, lab, (B @ m33(np.float32([[.5, 0, 446 + RIGHT[0]], [0, .5, 16]])))[:2])
-        acc += d / n
-    if f == 57: acc = whip(acc_still())
+        over(d, sc if near < .1 else cv2.GaussianBlur(sc, (0, 0), 1.6 * near), B @ TW @ scr[1], True)
+        N = B @ near_(.05, (760 + RIGHT[0], 150)); over(d, bsh, (N @ mv(-16, 14) @ TB @ q4)[:2]); over(d, bear, (N @ TB)[:2])
+        N = B @ near_(.07, (470 + LEFT[0], 330)); over(d, hsh, (N @ mv(-10, 12) @ TK_ @ q4)[:2]); over(d, him, (N @ TK_)[:2])
+        N = B @ near_(.12, (470 + LEFT[0], 700)); over(d, keys()[0], (N @ m33(keys()[1]))[:2])
+        acc += d / k_
+    if at(MOVE["focus"]["scene_leaving"], m) > .1: acc = cv2.GaussianBlur(acc, (0, 0), at(MOVE["focus"]["scene_leaving"], m) * ZA)
+    # what lies over the picture: each on its own curve, in the reel's camera
+    C = m33(cam(t, own=False)[1]); ss = [SS * clamp(np.ceil(size_of(l[3], c) * np.sqrt(np.linalg.det(C[:2, :2])) / 1.3 * 4) / 4, 1, 2.25) if n > 2.5 else 0 for l in LINES]
+    def line(i):
+        T = line_tex(i, n, ss[i]) if n >= (3, 9)[i] else None
+        if not T: return
+        M = VA @ leave(LINES[i][3], m) @ C @ line_at(i, c, ss[i], T[1]); hh, ww = T[0].shape[:2]; x = M[0, 0] * np.arange(ww) + M[0, 1] * hh / 2 + M[0, 2]; y = M[1, 1] * hh / 2 + M[1, 2]
+        T[0][..., :3] *= lin(255 * (1 - .09 * np.clip(((x - 940) / 800) ** 2 + ((y - 600) / 640) ** 2, 0, 1)))[None, :, None]; over(acc, T[0], M[:2])
+    line(0)
+    if n + EARLY > 13:
+        q = polaroid_quad(c + EARLY); Q = (VA @ leave("photo", m) @ C @ np.c_[q, np.ones(4)].T).T[:, :2]; w = np.hypot(*(Q[1] - Q[0])) / ZA; sd = [round(at(MOVE["focus"][e], n + RACK) * 800 / w * 4) / 4 for e in ("photo_left", "photo_right")]
+        T, pad, pw, ph = polaroid_soft(*sd); over(acc, T, cv2.getPerspectiveTransform(np.float32([(pad, pad), (pad + pw, pad), (pad + pw, pad + ph), (pad, pad + ph)]), np.float32(Q)), True)
+    line(1)
+    if t >= SAID[0][1]:
+        up = float(np.interp(m, sorted(map(int, MOVE["leave_label"])), [MOVE["leave_label"][k] for k in sorted(MOVE["leave_label"], key=int)]))   # the label leaves on every frame
+        over(acc, label(t), (VA @ mv(0, up) @ C @ np.array([[.5, 0, LAB[0] - 40], [0, .5, LAB[1] - 150], [0, 0, 1]]))[:2])
     return grain(srgb(acc), f, 1.6)
 
 
@@ -286,16 +361,16 @@ VB = view(1.36, 950)                                                            
 
 
 def card_quad(f):
-    n = (f - 58.75) * 23.976 / FPS; c = [pchip(clamp(n, 0, 16), np.arange(17.), CARD[:, k]) for k in range(5)]; q = max(n - 16, 0); up = .18 * ((c[0] + c[1]) / 2 - 969); c[0] -= up; c[1] -= up   # it rises a little less far: the frame is lower
+    n = (f - CUT - 1.75) * 23.976 / FPS; c = [pchip(clamp(n, 0, 16), np.arange(17.), CARD[:, k]) for k in range(5)]; q = max(n - 16, 0); up = .18 * ((c[0] + c[1]) / 2 - 969); c[0] -= up; c[1] -= up   # it rises a little less far: the frame is lower
     if q: d = 14 * (1 - np.exp(-q / 9)) + .30 * q; c[0] -= d; c[1] -= d * .72; c[2] -= 1.2 * (1 - np.exp(-q / 9)); c[3] -= 3.5 * (1 - np.exp(-q / 9))
     g = pchip(clamp((f - (END - 3.4)) * 23.976 / FPS, 0, 3), PUNCH[:, 0], PUNCH[:, 1]); k = 1 + g / 452; cy = (c[0] + c[1]) / 2; T, B = cy + (c[0] - cy) * k, cy + (c[1] - cy) * k; a, b = c[2] * k, c[3] * k; x = c[4]
     return np.float32([(x - a, T), (x + a, T), (x + b, B), (x - b, B)])
 
 
 def shot_b(f):
-    if f < 59: return np.full((H, W, 3), 15, np.float32)
+    if f < CUT + 2: return np.full((H, W, 3), 15, np.float32)
     win = f >= 93; j = f - 93; k = 1.5; tw, th = 1560, 1170; ui = cv2.imread(WORK + ("/card_b.png" if win else "/card_a.png"), -1).astype(np.float32); T = np.full((th, tw, 3), 15, np.float32)
-    v = (rd("gram_%02d.jpg" % min(j, 29)) if win else rd("jay_%02d.jpg" % min(f - 59, 39))).astype(np.float32); x0, y0, x1, y1 = (round(z * k) for z in (28, 135, 972, 666)); v = cv2.resize(v, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
+    v = (rd("gram_%02d.jpg" % min(j, 29)) if win else rd("jay_%02d.jpg" % min(f - CUT - 2, 39))).astype(np.float32); x0, y0, x1, y1 = (round(z * k) for z in (28, 135, 972, 666)); v = cv2.resize(v, (x1 - x0, y1 - y0), interpolation=cv2.INTER_CUBIC)
     v = v + (v - cv2.GaussianBlur(v, (0, 0), 2.6)) * .7; v = levels(v, .05, .90 if win else .80, .94, 1.08 if win else .92) * (np.float32([1, 1, 1]) if win else np.float32([1.12, 1.03, .95])); v = np.clip(v, 0, 1) * 255
     py = v.shape[0] - round(20 * k); pr = .215 + .0021 * (f - 59); X = lambda p: int(16 * k + p * (v.shape[1] - 32 * k)); lay = v.copy(); cv2.line(lay, (X(0), py), (X(1), py), (200, 200, 200), 9, cv2.LINE_AA); v = v * .62 + lay * .38; cv2.line(v, (X(0), py), (X(pr), py), (38, 20, 238), 11, cv2.LINE_AA)
     m = np.zeros(v.shape[:2], np.uint8); r = round(14 * k); cv2.rectangle(m, (r, 0), (m.shape[1] - r - 1, m.shape[0]), 255, -1); cv2.rectangle(m, (0, r), (m.shape[1], m.shape[0] - r - 1), 255, -1)
@@ -445,7 +520,7 @@ FACE = faces() if RNG[1] >= D0 else {}
 
 
 def frame(f):
-    x = shot_a(f) if f < 58 else shot_b(f) if f < 111 else shot_c(f) if f < 195 else shot_d(f) if f < 260 else np.zeros((H, W, 3), np.float32)
+    x = shot_a(f) if f <= CUT else shot_b(f) if f < 111 else shot_c(f) if f < 195 else shot_d(f) if f < 260 else np.zeros((H, W, 3), np.float32)
     cv2.imwrite("%s/%04d.png" % (OUT, f), np.clip(x + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 1]); return f
 
 

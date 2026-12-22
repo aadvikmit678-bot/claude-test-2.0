@@ -32,13 +32,13 @@ swoosh, wsh, low = S + "transition/fs-786514-swoosh-v2.ogg", S + "transition/fs-
 soft, boom, hit = S + "impact/kenney-impact-impactsoft-heavy-000.ogg", G + "cc0-deep-boom.wav", S + "impact/fs524817.ogg"
 # A: the pull-out, the words, the polaroid, the arrow, the whip
 put(load(wsh, 1.15), .10, -11); put(load(soft), .13, -9); put(load(boom, 1.2, lp=220), .30, -13, dur=1.2)
-for t in (.52, .69, .82): put(load(S + "tick/fs528561.ogg", .8), t, -24, pan=.3)
-put(load(G + "cc0-paper-flip.wav"), .74, -15, pan=.35); put(load(soft, 1.25), .82, -17, pan=.3)
-put(load(E + "/pencil.wav", 1.1, a=2.3, b=2.95), 1.28, -17, peak=False, pan=.25, dur=.30)
+for t in (.40, .50, .63): put(load(S + "tick/fs528561.ogg", .8), t, -25)                                      # "Rapping" coming up, a step at a time
+put(load(G + "cc0-paper-flip.wav"), .53, -15, pan=.35); put(load(soft, 1.25), .60, -17, pan=.3)
+put(load(E + "/pencil.wav", 1.1, a=2.3, b=2.95), 1.05, -17, peak=False, pan=.25, dur=.62, fade=.08)
 for t, d in ((.82, -16), (1.08, -13), (1.34, -9.5)): put(load(soft, 1.1), t, d)
-put(load(low, 1.35), 1.90, -8, dur=1.5); put(load(swoosh, .95), 1.93, -10)
+put(load(low, 1.35), 2.03, -8, dur=1.5); put(load(swoosh, .95), 2.06, -10)
 # B: the card lands; Kanye wins it
-put(load(soft, .9), 2.12, -12); put(load(E + "/shutter.wav"), 3.11, -14); put(load(hit), 3.12, -11); put(load(S + "ding/fs-349504-triangle-open-04.ogg", .75), 3.12, -30, dur=1.4, fade=.6)
+put(load(soft, .9), 2.25, -12); put(load(E + "/shutter.wav"), 3.11, -14); put(load(hit), 3.12, -11); put(load(S + "ding/fs-349504-triangle-open-04.ogg", .75), 3.12, -30, dur=1.4, fade=.6)
 # C: the counter
 for i in range(34):
     p = i / 33; put(load(S + "tick/fs%s.ogg" % ("721514" if i % 2 else "528561"), 1 + .35 * p), 3.74 + 1.12 * p, -25 + 5 * p, pan=(-1) ** i * .15)

@@ -1,7 +1,15 @@
 # Kanye West edit
 
-Footage review for the 81.6 s voiceover "From rapping with his jaw wired shut…". Nothing is built yet: this is the material for
-the plan.
+The 81.6 s voiceover "From rapping with his jaw wired shut…", 1920x1080. Its timeline is in Cut room; everything between the parts is still black.
+
+| Part | Voiceover | Folder |
+|---|---|---|
+| Opening, "From rapping…" to "until 2022" | 0-10 s | `edit/` |
+| The College Dropout, to "he came back bigger" | 21.98-30.11 s | `edit-dropout/` |
+| "So he walked to Adidas and Yeezy went nuclear" | 31.70-34.80 s | `edit-yeezy/` |
+| "The 350s, the 700s … was Yeezy" (the user's own clip) | 34.80-42.72 s | `edit-350s/` |
+
+The rest of this page is the footage review the plan was made from.
 
 | Path | What it is |
 |---|---|
