@@ -1,0 +1,6 @@
+# "But while the whole world stopped believing … when he doesn't win" (the user's own clip)
+`assets/video/kanye_comeback_1080p60.mp4`, 1920x1080, 16.667 s, 1000 frames at 60 fps, kept as it is with their mix. Do not re-edit, trim or move it. It starts at 63.7500 s of the voiceover (found to the sample).
+
+It overlaps the end of "And he does" by .117 s, so it sits a layer above it (Video 3). "I guess now we know" after it is `edit-fill/know`.
+
+The voice is mixed into the file, so the board gets its effects without it: `assets/audio/sfx-comeback.wav`, made with `edit-350s/scripts/effects_350s.py`; no words are left in it. Board: `clips/comeback`, `by: "user"`.
