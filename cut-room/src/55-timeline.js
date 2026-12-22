@@ -1,26 +1,32 @@
 /* Cut room: the timeline. One project on one timeline: the voiceover runs the whole length, finished parts and uploaded
    clips sit over it where they belong, and wherever there is no clip the picture is plain black. Clips move, trim, split
    and stack; every change is saved as it is made and can be undone. Notes left here follow the clip they were left on.
-     projects/{pid}.vo              { video, dur, rate, peaks[], vol, muted, name }   the sound, stored in an MP4
+     projects/{pid}.vo              { video, dur, rate, peaks[], vol, muted, name, at }   the sound, stored in an MP4; `at`: where on the
+                                    timeline it starts (0 when missing), later than 0 when something plays before the script does
+     projects/{pid}.layers          { "1": { off } }   a whole track switched off, by its number
      projects/{pid}/clips/{id}      name, video, poster, strip, dur (the file's), fps, w, h, at, in, out (seconds), track (0 is the
-                                    lowest; a higher one covers it), sound (its own sound on), vol, fit ("fit"|"fill"),
-                                    ver, versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by, addedAt */
+                                    lowest; a higher one covers it), off (switched off: not seen, not heard), sound (its own
+                                    sound on; a covered clip is silent), vol, fit ("fit"|"fill"), ver, versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by, addedAt */
 const TRACK_MAX = 4;
 const LANE_H = 56;
 const SEC_H = 30;
 const lenOf = (c) => Math.max(0, c.out - c.in);
 const endOf = (c) => c.at + lenOf(c);
 const r4 = (x) => Math.round(x * 10000) / 10000;
+const voAt = (vo) => (vo && isNum(vo.at) ? Math.max(0, vo.at) : 0);
 const activeAt = (c, t) => t >= c.at - 1e-4 && t < endOf(c) - 1e-4;
-/* What shows at a moment: the clip on the highest track, else nothing (black). */
-const topAt = (clips, t) => clips.reduce((best, c) => (activeAt(c, t) && (!best || c.track > best.track || (c.track === best.track && c.at > best.at)) ? c : best), null);
+/* Is this clip in the film: not switched off itself, and not on a track that is. The clips a page works with carry the answer as `hid`. */
+const layerOff = (layers, k) => !!(layers && layers[k] && layers[k].off);
+const withHid = (clips, layers) => clips.map((c) => (!!c.hid === !!(c.off || layerOff(layers, c.track)) ? c : Object.assign({}, c, { hid: !c.hid })));
+/* What shows at a moment: the clip on the highest track that is switched on, else nothing (black). */
+const topAt = (clips, t) => clips.reduce((best, c) => (!c.hid && activeAt(c, t) && (!best || c.track > best.track || (c.track === best.track && c.at > best.at)) ? c : best), null);
 const ratioOf = (f) => {
   const m = String(f || "16:9").split(":");
   return [parseFloat(m[0]) || 16, parseFloat(m[1]) || 9];
 };
 /* The stretches with a picture, merged, to say how much is still black. */
 function covered(clips) {
-  const xs = clips.map((c) => [c.at, endOf(c)]).sort((a, b) => a[0] - b[0]);
+  const xs = clips.filter((c) => !c.hid).map((c) => [c.at, endOf(c)]).sort((a, b) => a[0] - b[0]);
   const out = [];
   xs.forEach((x) => {
     const l = out[out.length - 1];
@@ -171,9 +177,10 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
       if (!el) return;
       const rel = t - c.at;
       const is = activeAt(c, t);
-      const vis = top && top.id === c.id ? "visible" : "hidden";
+      const seen = !!top && top.id === c.id;
+      const vis = seen ? "visible" : "hidden";
       if (el.style.visibility !== vis) el.style.visibility = vis;
-      const mute = !is || !c.sound || !!el._quiet;
+      const mute = !seen || !c.sound || !!el._quiet; // you hear the clip you see: two versions of a part never sound together
       if (el.muted !== mute) el.muted = mute;
       const vol = clamp(isNum(c.vol) ? c.vol : 1, 0, 1);
       if (Math.abs(el.volume - vol) > 0.001) el.volume = vol;
@@ -222,7 +229,8 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
     const dt = Math.min(0.25, Math.max(0, (ts - s.last) / 1000)) * s.speed;
     s.last = ts;
     const v = voice.current;
-    const talk = !!(v && vd && !v.error && s.t < vd.dur - 0.06);
+    const said = s.t - voAt(vd); // where in the recording this moment is; below 0 the voice has not started yet
+    const talk = !!(v && vd && !v.error && said > -1e-3 && said < vd.dur - 0.06);
     const top = topAt(cs, s.t);
     const el = top && els.current[top.id];
     const slow = (top && (!el || (!el.error && el.readyState < 2))) || (talk && v.readyState < 3 && !v.seeking);
@@ -242,13 +250,13 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
     let nt = s.t + dt;
     if (talk) {
       if (v.paused) {
-        if (Math.abs(v.currentTime - s.t) > 0.03 && !v.seeking) v.currentTime = s.t;
+        if (Math.abs(v.currentTime - said) > 0.03 && !v.seeking) v.currentTime = Math.max(0, said);
         playEl(v);
         if (!v._ran) nt = s.t; // the first start waits for the voice rather than running ahead of it
       } else if (!v.seeking) {
         v._ran = true;
-        const d = v.currentTime - nt;
-        nt = Math.abs(d) > 0.25 ? v.currentTime : nt + d * 0.12;
+        const d = v.currentTime + voAt(vd) - nt;
+        nt = Math.abs(d) > 0.25 ? v.currentTime + voAt(vd) : nt + d * 0.12;
       }
     } else if (v && !v.paused) v.pause();
     if (nt >= (s.until || total) - 1e-3) {
@@ -277,10 +285,11 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
     setPlaying(true);
     live.current.onState && live.current.onState(true);
     const v = voice.current;
-    if (v && live.current.vo && s.t < live.current.vo.dur - 0.06) {
-      if (Math.abs(v.currentTime - s.t) > 0.03) v.currentTime = s.t;
-      v._ran = false;
-      playEl(v); // inside the click, so the browser allows the sound
+    const said = s.t - voAt(live.current.vo);
+    if (v && live.current.vo && said < live.current.vo.dur - 0.06) {
+      if (Math.abs(v.currentTime - Math.max(0, said)) > 0.03) v.currentTime = Math.max(0, said);
+      v._ran = said < 0; // before its start the film does not wait for it
+      playEl(v); // inside the click, so the browser allows the sound; if its time has not come, the next tick stops it again and it joins in later
     }
     apply();
     s.raf = requestAnimationFrame(tick);
@@ -292,7 +301,7 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
     s.t = clamp(x, 0, total);
     if (!s.playing) s.t = clamp(Math.floor(s.t * f + 1e-3) / f, 0, total);
     const v = voice.current;
-    if (v && vd) seekEl(v, Math.min(s.t, vd.dur));
+    if (v && vd) seekEl(v, clamp(s.t - voAt(vd), 0, vd.dur));
     apply();
     show(s.t);
     const nb = Math.floor(s.t / 2);
@@ -437,20 +446,20 @@ const ClipBar = React.memo(function ClipBar({ c, pps, sel, onDown, onFocus, drag
     cells.push(html`<i key=${i} style=${{ width: cell, backgroundImage: "url(" + (c.localStrip || blobUrl(c.strip)) + ")", backgroundSize: cell * 16 + "px 100%", backgroundPosition: -k * cell + "px 0" }}></i>`);
   }
   return html`<div
-    className=${cx("tl-clip", sel && "sel", dragging && "drag", c.pending && "pending", w < 46 && "thin")}
+    className=${cx("tl-clip", sel && "sel", dragging && "drag", c.pending && "pending", c.hid && "hid", w < 46 && "thin")}
     style=${{ left: c.at * pps, width: Math.max(3, w) }}
     data-clip=${c.id}
     tabIndex="0"
     role="button"
     aria-pressed=${sel}
-    aria-label=${(c.name || "Clip") + ", " + fmtRange(c.at, endOf(c)) + ", track " + (c.track + 1)}
-    title=${(c.name || "Clip") + " \u00b7 " + fmtRange(c.at, endOf(c))}
+    aria-label=${(c.name || "Clip") + ", " + fmtRange(c.at, endOf(c)) + ", track " + (c.track + 1) + (c.hid ? ", switched off" : "")}
+    title=${(c.name || "Clip") + " \u00b7 " + fmtRange(c.at, endOf(c)) + (c.off ? " \u00b7 off (V switches it on)" : c.hid ? " \u00b7 its layer is off" : "")}
     onPointerDown=${(e) => onDown(e, c, "move")}
     onFocus=${() => onFocus(c.id)}
   >
     <span className="cells">${cells}</span>
     <span className="nm">${c.pending ? "Uploading\u2026 " : ""}${c.name || "Clip"}${c.ver && (c.versions || []).length > 1 ? html`<small>${c.ver}</small>` : null}</span>
-    ${!c.sound && w > 70 && html`<span className="off"><${Icon} name="mute" size="12" /></span>`}
+    ${c.hid && w > 24 ? html`<span className="off"><${Icon} name="eyeoff" size="12" /></span>` : !c.sound && w > 70 && html`<span className="off"><${Icon} name="mute" size="12" /></span>`}
     <span className="edge l" onPointerDown=${(e) => onDown(e, c, "in")}></span>
     <span className="edge r" onPointerDown=${(e) => onDown(e, c, "out")}></span>
   </div>`;

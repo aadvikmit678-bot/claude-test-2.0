@@ -2411,6 +2411,29 @@ details > summary {
 .tl-clip.pending {
   opacity: 0.6;
 }
+/* switched off: still there to cut and move, but not in the film */
+.tl-clip.hid .cells {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+.tl-clip.hid .nm {
+  color: var(--muted);
+}
+.tl-clip.hid::after {
+  border-style: dashed;
+}
+.tl-row .lane.dark {
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(255, 255, 255, 0.035) 7px 8px);
+}
+.tl-row.video > .lab {
+  gap: 0;
+  padding-right: 2px;
+  white-space: nowrap;
+}
+.tl-row.video > .lab .tbtn {
+  min-width: 26px;
+  padding: 0 5px;
+}
 .tl .edge {
   position: absolute;
   top: 0;
@@ -3986,6 +4009,8 @@ const ICONS = {
   dots: ["M6 12a.8.8 0 100-.01M12 12a.8.8 0 100-.01M18 12a.8.8 0 100-.01"],
   vol: ["M4.5 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9a4.5 4.5 0 010 6M18.5 6.5a8 8 0 010 11"],
   mute: ["M4.5 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.5l5 5M21 9.5l-5 5"],
+  eye: ["M2.8 12S6.2 6 12 6s9.2 6 9.2 6-3.4 6-9.2 6-9.2-6-9.2-6zM12 14.6a2.6 2.6 0 100-5.2 2.6 2.6 0 000 5.2z"],
+  eyeoff: ["M4 4l16 16M9.6 6.3A9.7 9.7 0 0112 6c5.8 0 9.2 6 9.2 6a16 16 0 01-3.1 3.7M6 8.1A15.6 15.6 0 002.8 12S6.2 18 12 18c1.5 0 2.8-.4 4-1M10.1 10.2a2.6 2.6 0 003.7 3.7"],
   pin: ["M9 4h6l-1 6 3.5 3.5h-11L10 10zM12 13.5V20"],
   save: ["M6 4h9l4 4v12H6zM9 4v5h6M9 20v-6h6v6"],
   upload: ["M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"],
@@ -6520,26 +6545,32 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, reel, setReel
 /* Cut room: the timeline. One project on one timeline: the voiceover runs the whole length, finished parts and uploaded
    clips sit over it where they belong, and wherever there is no clip the picture is plain black. Clips move, trim, split
    and stack; every change is saved as it is made and can be undone. Notes left here follow the clip they were left on.
-     projects/{pid}.vo              { video, dur, rate, peaks[], vol, muted, name }   the sound, stored in an MP4
+     projects/{pid}.vo              { video, dur, rate, peaks[], vol, muted, name, at }   the sound, stored in an MP4; `at`: where on the
+                                    timeline it starts (0 when missing), later than 0 when something plays before the script does
+     projects/{pid}.layers          { "1": { off } }   a whole track switched off, by its number
      projects/{pid}/clips/{id}      name, video, poster, strip, dur (the file's), fps, w, h, at, in, out (seconds), track (0 is the
-                                    lowest; a higher one covers it), sound (its own sound on), vol, fit ("fit"|"fill"),
-                                    ver, versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by, addedAt */
+                                    lowest; a higher one covers it), off (switched off: not seen, not heard), sound (its own
+                                    sound on; a covered clip is silent), vol, fit ("fit"|"fill"), ver, versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by, addedAt */
 const TRACK_MAX = 4;
 const LANE_H = 56;
 const SEC_H = 30;
 const lenOf = (c) => Math.max(0, c.out - c.in);
 const endOf = (c) => c.at + lenOf(c);
 const r4 = (x) => Math.round(x * 10000) / 10000;
+const voAt = (vo) => (vo && isNum(vo.at) ? Math.max(0, vo.at) : 0);
 const activeAt = (c, t) => t >= c.at - 1e-4 && t < endOf(c) - 1e-4;
-/* What shows at a moment: the clip on the highest track, else nothing (black). */
-const topAt = (clips, t) => clips.reduce((best, c) => (activeAt(c, t) && (!best || c.track > best.track || (c.track === best.track && c.at > best.at)) ? c : best), null);
+/* Is this clip in the film: not switched off itself, and not on a track that is. The clips a page works with carry the answer as `hid`. */
+const layerOff = (layers, k) => !!(layers && layers[k] && layers[k].off);
+const withHid = (clips, layers) => clips.map((c) => (!!c.hid === !!(c.off || layerOff(layers, c.track)) ? c : Object.assign({}, c, { hid: !c.hid })));
+/* What shows at a moment: the clip on the highest track that is switched on, else nothing (black). */
+const topAt = (clips, t) => clips.reduce((best, c) => (!c.hid && activeAt(c, t) && (!best || c.track > best.track || (c.track === best.track && c.at > best.at)) ? c : best), null);
 const ratioOf = (f) => {
   const m = String(f || "16:9").split(":");
   return [parseFloat(m[0]) || 16, parseFloat(m[1]) || 9];
 };
 /* The stretches with a picture, merged, to say how much is still black. */
 function covered(clips) {
-  const xs = clips.map((c) => [c.at, endOf(c)]).sort((a, b) => a[0] - b[0]);
+  const xs = clips.filter((c) => !c.hid).map((c) => [c.at, endOf(c)]).sort((a, b) => a[0] - b[0]);
   const out = [];
   xs.forEach((x) => {
     const l = out[out.length - 1];
@@ -6690,9 +6721,10 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
       if (!el) return;
       const rel = t - c.at;
       const is = activeAt(c, t);
-      const vis = top && top.id === c.id ? "visible" : "hidden";
+      const seen = !!top && top.id === c.id;
+      const vis = seen ? "visible" : "hidden";
       if (el.style.visibility !== vis) el.style.visibility = vis;
-      const mute = !is || !c.sound || !!el._quiet;
+      const mute = !seen || !c.sound || !!el._quiet; // you hear the clip you see: two versions of a part never sound together
       if (el.muted !== mute) el.muted = mute;
       const vol = clamp(isNum(c.vol) ? c.vol : 1, 0, 1);
       if (Math.abs(el.volume - vol) > 0.001) el.volume = vol;
@@ -6741,7 +6773,8 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
     const dt = Math.min(0.25, Math.max(0, (ts - s.last) / 1000)) * s.speed;
     s.last = ts;
     const v = voice.current;
-    const talk = !!(v && vd && !v.error && s.t < vd.dur - 0.06);
+    const said = s.t - voAt(vd); // where in the recording this moment is; below 0 the voice has not started yet
+    const talk = !!(v && vd && !v.error && said > -1e-3 && said < vd.dur - 0.06);
     const top = topAt(cs, s.t);
     const el = top && els.current[top.id];
     const slow = (top && (!el || (!el.error && el.readyState < 2))) || (talk && v.readyState < 3 && !v.seeking);
@@ -6761,13 +6794,13 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
     let nt = s.t + dt;
     if (talk) {
       if (v.paused) {
-        if (Math.abs(v.currentTime - s.t) > 0.03 && !v.seeking) v.currentTime = s.t;
+        if (Math.abs(v.currentTime - said) > 0.03 && !v.seeking) v.currentTime = Math.max(0, said);
         playEl(v);
         if (!v._ran) nt = s.t; // the first start waits for the voice rather than running ahead of it
       } else if (!v.seeking) {
         v._ran = true;
-        const d = v.currentTime - nt;
-        nt = Math.abs(d) > 0.25 ? v.currentTime : nt + d * 0.12;
+        const d = v.currentTime + voAt(vd) - nt;
+        nt = Math.abs(d) > 0.25 ? v.currentTime + voAt(vd) : nt + d * 0.12;
       }
     } else if (v && !v.paused) v.pause();
     if (nt >= (s.until || total) - 1e-3) {
@@ -6796,10 +6829,11 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
     setPlaying(true);
     live.current.onState && live.current.onState(true);
     const v = voice.current;
-    if (v && live.current.vo && s.t < live.current.vo.dur - 0.06) {
-      if (Math.abs(v.currentTime - s.t) > 0.03) v.currentTime = s.t;
-      v._ran = false;
-      playEl(v); // inside the click, so the browser allows the sound
+    const said = s.t - voAt(live.current.vo);
+    if (v && live.current.vo && said < live.current.vo.dur - 0.06) {
+      if (Math.abs(v.currentTime - Math.max(0, said)) > 0.03) v.currentTime = Math.max(0, said);
+      v._ran = said < 0; // before its start the film does not wait for it
+      playEl(v); // inside the click, so the browser allows the sound; if its time has not come, the next tick stops it again and it joins in later
     }
     apply();
     s.raf = requestAnimationFrame(tick);
@@ -6811,7 +6845,7 @@ function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }
     s.t = clamp(x, 0, total);
     if (!s.playing) s.t = clamp(Math.floor(s.t * f + 1e-3) / f, 0, total);
     const v = voice.current;
-    if (v && vd) seekEl(v, Math.min(s.t, vd.dur));
+    if (v && vd) seekEl(v, clamp(s.t - voAt(vd), 0, vd.dur));
     apply();
     show(s.t);
     const nb = Math.floor(s.t / 2);
@@ -6956,20 +6990,20 @@ const ClipBar = React.memo(function ClipBar({ c, pps, sel, onDown, onFocus, drag
     cells.push(html`<i key=${i} style=${{ width: cell, backgroundImage: "url(" + (c.localStrip || blobUrl(c.strip)) + ")", backgroundSize: cell * 16 + "px 100%", backgroundPosition: -k * cell + "px 0" }}></i>`);
   }
   return html`<div
-    className=${cx("tl-clip", sel && "sel", dragging && "drag", c.pending && "pending", w < 46 && "thin")}
+    className=${cx("tl-clip", sel && "sel", dragging && "drag", c.pending && "pending", c.hid && "hid", w < 46 && "thin")}
     style=${{ left: c.at * pps, width: Math.max(3, w) }}
     data-clip=${c.id}
     tabIndex="0"
     role="button"
     aria-pressed=${sel}
-    aria-label=${(c.name || "Clip") + ", " + fmtRange(c.at, endOf(c)) + ", track " + (c.track + 1)}
-    title=${(c.name || "Clip") + " \u00b7 " + fmtRange(c.at, endOf(c))}
+    aria-label=${(c.name || "Clip") + ", " + fmtRange(c.at, endOf(c)) + ", track " + (c.track + 1) + (c.hid ? ", switched off" : "")}
+    title=${(c.name || "Clip") + " \u00b7 " + fmtRange(c.at, endOf(c)) + (c.off ? " \u00b7 off (V switches it on)" : c.hid ? " \u00b7 its layer is off" : "")}
     onPointerDown=${(e) => onDown(e, c, "move")}
     onFocus=${() => onFocus(c.id)}
   >
     <span className="cells">${cells}</span>
     <span className="nm">${c.pending ? "Uploading\u2026 " : ""}${c.name || "Clip"}${c.ver && (c.versions || []).length > 1 ? html`<small>${c.ver}</small>` : null}</span>
-    ${!c.sound && w > 70 && html`<span className="off"><${Icon} name="mute" size="12" /></span>`}
+    ${c.hid && w > 24 ? html`<span className="off"><${Icon} name="eyeoff" size="12" /></span>` : !c.sound && w > 70 && html`<span className="off"><${Icon} name="mute" size="12" /></span>`}
     <span className="edge l" onPointerDown=${(e) => onDown(e, c, "in")}></span>
     <span className="edge r" onPointerDown=${(e) => onDown(e, c, "out")}></span>
   </div>`;
@@ -7146,7 +7180,8 @@ function TimelineView({ pid, ui }) {
 
   // ---- what is on the timeline
   const baseClips = useMemo(() => savedClips.filter((c) => isNum(c.at) && isNum(c.in) && isNum(c.out)).map((c) => Object.assign({ track: 0, dur: c.out }, c)), [savedClips]);
-  const clips = useMemo(() => baseClips.filter((c) => !pend.some((x) => x.id === c.id)).concat(pend), [baseClips, pend]);
+  const layers = (p && p.layers) || null;
+  const clips = useMemo(() => withHid(baseClips.filter((c) => !pend.some((x) => x.id === c.id)).concat(pend), layers), [baseClips, pend, layers]);
   const allLines = linesOf(pid);
   const lines = useMemo(() => allLines.filter((l) => isNum(l.t0) && isNum(l.t1) && l.t1 > l.t0), [allLines]);
   const secs = useMemo(() => sectionsOf(savedSecs), [savedSecs]);
@@ -7163,7 +7198,7 @@ function TimelineView({ pid, ui }) {
     m.rows = Math.max(1, ends.length);
     return m;
   }, [allLines, secs]);
-  const dur = Math.max(vo ? vo.dur : 0, clips.reduce((m, c) => Math.max(m, endOf(c)), 0), lines.reduce((m, l) => Math.max(m, l.t1), 0), 5);
+  const dur = Math.max(vo ? voAt(vo) + vo.dur : 0, clips.reduce((m, c) => Math.max(m, endOf(c)), 0), lines.reduce((m, l) => Math.max(m, l.t1), 0), 5);
   const cur = (sel && sel.k === "clip" && clips.find((c) => c.id === sel.id)) || null;
   const dir = (sel && sel.k !== "clip" && (sel.k === "line" ? lines : secs).find((d) => d.id === sel.id)) || null;
   const dirLabel = dir ? names[dir.id].label : "";
@@ -7301,7 +7336,7 @@ function TimelineView({ pid, ui }) {
   const redo = () => shift("redo", "undo", "fwd");
   const plain = (c) => {
     const d = Object.assign({}, c);
-    ["id", "local", "localStrip", "pending"].forEach((k) => delete d[k]);
+    ["id", "local", "localStrip", "pending", "hid"].forEach((k) => delete d[k]);
     return d;
   };
   const change = (c, data) => {
@@ -7775,6 +7810,51 @@ function TimelineView({ pid, ui }) {
     if (playing && cutApi.current) cutApi.current.pause(); // one thing plays at a time
   }, [playing]);
 
+  // ---- layers: a whole track, or one clip, switched off is still there but neither seen nor heard, so what lies under it shows
+  const flipLayer = (k) => {
+    const off = !layerOff(layers, k);
+    actions.patchProject(pid, { layers: Object.assign({}, layers, { [k]: { off } }) });
+  };
+  const flipClip = (c) => {
+    if (!c || c.pending) return toast("Pick a clip first, then V switches it off or on.");
+    change(c, { off: !c.off });
+    if (c.off && layerOff(layers, c.track)) toast("The clip is on, but its layer is off. The eye beside Video " + (c.track + 1) + " switches the layer on.");
+  };
+
+  // ---- what plays before the voice (a cold open): when it gets shorter or longer, the whole film behind it can follow
+  const restOf = (c) => {
+    if (!c || c.pending || !vo) return null;
+    const e = endOf(c);
+    const v = voAt(vo);
+    const half = 0.5 / fps;
+    if (v > c.at + half && v < e - half) return { from: v, by: r4(e - v) };
+    if (v < e + half || clips.some((x) => x.id !== c.id && activeAt(x, e + half))) return null;
+    const next = Math.min.apply(null, clips.filter((x) => x.id !== c.id && x.at > e + half).map((x) => x.at).concat(v));
+    return { from: next, by: r4(e - next) };
+  };
+  const moveRest = (c) => {
+    const r = restOf(c);
+    if (!r) return;
+    const from = r.from - 1e-3;
+    const by = (x) => r4(x + r.by);
+    const fwd = [];
+    const back = [];
+    const set = (base, id, now2, was) => {
+      fwd.push({ k: "set", base, id, data: now2 });
+      back.push({ k: "set", base, id, data: was });
+    };
+    clips.filter((x) => x.id !== c.id && !x.pending && x.at >= from).forEach((x) => set(clipPath, x.id, { at: by(x.at) }, { at: x.at }));
+    allLines.filter((l) => isNum(l.t0) && l.t0 >= from).forEach((l) => {
+      const wt = Array.isArray(l.wt) && { wt: l.wt.map((x) => (isNum(x) ? by(x) : x)) };
+      set(linePath, l.id, Object.assign({ t0: by(l.t0), t1: by(l.t1) }, wt), Object.assign({ t0: l.t0, t1: l.t1 }, wt && { wt: l.wt }));
+    });
+    secs.filter((s) => s.t0 >= from).forEach((s) => set(secPath, s.id, { t0: by(s.t0), t1: by(s.t1) }, { t0: s.t0, t1: s.t1 }));
+    set("projects", pid, { vo: Object.assign({}, p.vo, { at: by(voAt(vo)) }) }, { vo: Object.assign({}, p.vo, { at: voAt(vo) }) });
+    act(fwd, back);
+    toast("The voice, the script and " + plural(fwd.filter((o) => o.base === clipPath).length, "clip") + " moved " + Math.abs(r.by).toFixed(2) + " s " + (r.by < 0 ? "earlier" : "later") + " together. Undo puts them back.");
+  };
+  const rest = restOf(cur);
+
   // ---- the edits to clips with a button or a key
   const splitAt = () => {
     const t = snapF(head());
@@ -7946,6 +8026,7 @@ function TimelineView({ pid, ui }) {
     if (k === "i") return go(setIn);
     if (k === "o") return go(setOut);
     if (k === "n") return go(noteHere);
+    if (k === "v") return go(() => flipClip(cur));
     if (k === "Delete" || k === "Backspace") {
       if (cur) return go(() => remove(cur));
       if (dir) return go(() => (sel.k === "sec" ? dropSection(dir) : dropLine(dir)));
@@ -8027,7 +8108,9 @@ function TimelineView({ pid, ui }) {
           <h1 className="page-title">${p.name || "Timeline"}</h1>
           <p className="page-sub">
             ${clips.length
-              ? plural(clips.length, "clip") + " cover " + fmtDur(seen) + " of " + fmtDur(dur) + ". The rest is black" + (vo ? " under the voiceover." : ".")
+              ? dur - seen < 0.1
+                ? plural(clips.length, "clip") + ", " + fmtDur(dur) + ". Every moment has a picture."
+                : plural(clips.length, "clip") + " cover " + fmtDur(seen) + " of " + fmtDur(dur) + ". The rest is black" + (vo ? " under the voiceover." : ".")
               : vo
                 ? "The voiceover plays over black until you or Claude add a part."
                 : "Add clips and place them where they belong. Give Claude the voiceover in the chat and it goes under them."}
@@ -8156,8 +8239,11 @@ function TimelineView({ pid, ui }) {
               ${Array.from({ length: nLanes }, (_, i) => nLanes - 1 - i).map(
                 (k) =>
                   html`<div className="tl-row video" key=${k} style=${{ height: LANE_H }}>
-                    <span className="lab" style=${{ width: label }}>${label > 60 ? "Video " + (k + 1) : "V" + (k + 1)}</span>
-                    <div className="lane">
+                    <span className="lab" style=${{ width: label }}>
+                      ${label > 60 ? "Video " + (k + 1) : clips.some((c) => c.track === k) ? "" : "V" + (k + 1)}
+                      ${clips.some((c) => c.track === k) && html`<button className=${cx("tbtn", !layerOff(layers, k) && "on")} onClick=${() => flipLayer(k)} aria-pressed=${!layerOff(layers, k)} aria-label=${"Layer Video " + (k + 1)} title=${layerOff(layers, k) ? "Video " + (k + 1) + " is off. Click to show it again." : "Click to switch Video " + (k + 1) + " off and see what is under it"}><${Icon} name=${layerOff(layers, k) ? "eyeoff" : "eye"} size="15" /></button>`}
+                    </span>
+                    <div className=${cx("lane", layerOff(layers, k) && "dark")}>
                       ${clips.filter((c) => c.track === k).map((c) => html`<${ClipBar} key=${c.id} c=${c} pps=${pps} sel=${!!sel && sel.id === c.id} dragging=${drag === c.id} onDown=${onItemDown} onFocus=${onClipFocus} />`)}
                       ${k === 0 && !clips.length && !busy && html`<span className="empty-lane">Drop a video here, or use Add clips</span>`}
                     </div>
@@ -8170,7 +8256,7 @@ function TimelineView({ pid, ui }) {
                 ${label > 60 ? "Voice" : ""}
                 <button className=${cx("tbtn", !vo.muted && "on")} onClick=${() => voSet({ muted: !vo.muted })} aria-pressed=${!vo.muted} aria-label=${vo.muted ? "Turn the voiceover on" : "Turn the voiceover off"}><${Icon} name=${vo.muted ? "mute" : "vol"} size="14" /></button>
               </span>
-              <div className="lane"><div style=${{ width: vo.dur * pps, height: "100%" }}><${Wave} vo=${vo} /></div></div>
+              <div className="lane"><div style=${{ marginLeft: voAt(vo) * pps, width: vo.dur * pps, height: "100%" }}><${Wave} vo=${vo} /></div></div>
             </div>`}
             <span className="tl-head" style=${{ left: label }}><span ref=${headEl}></span></span>
             ${snapX !== null && html`<span className="tl-snap" style=${{ left: label + snapX * pps }}></span>`}
@@ -8183,15 +8269,17 @@ function TimelineView({ pid, ui }) {
               <${Sec} id="c-in" label="From" value=${cur.in} onCommit=${(x) => change(cur, { in: r4(clamp(x, 0, cur.out - 1 / fps)) })} />
               <${Sec} id="c-out" label="To" value=${cur.out} onCommit=${(x) => change(cur, { out: r4(clamp(x, cur.in + 1 / fps, cur.dur || x)) })} />
               <span className="len">${lenOf(cur).toFixed(2)} s</span>
+              ${!cur.pending && html`<button className=${cx("tbtn", !cur.off && "on")} aria-pressed=${!cur.off} onClick=${() => flipClip(cur)} title="Switch this clip off to see what is under it, and on again (V)"><${Icon} name=${cur.off ? "eyeoff" : "eye"} size="14" />${cur.off ? "Clip off" : "Clip on"}</button>`}
               <button className=${cx("tbtn", cur.sound && "on")} aria-pressed=${!!cur.sound} onClick=${() => change(cur, { sound: !cur.sound })}><${Icon} name=${cur.sound ? "vol" : "mute"} size="14" />${cur.sound ? "Clip sound on" : "Clip sound off"}</button>
               ${cur.sound && html`<input type="range" min="0" max="100" value=${Math.round((isNum(cur.vol) ? cur.vol : 1) * 100)} aria-label="Clip volume" onChange=${(e) => showDrag({ kind: "move", id: cur.id, c: cur }, { vol: e.target.value / 100 })} onPointerUp=${(e) => change(cur, { vol: e.target.value / 100 })} onKeyUp=${(e) => change(cur, { vol: e.target.value / 100 })} />`}
               <button className="tbtn" onClick=${() => change(cur, { fit: cur.fit === "fill" ? "fit" : "fill" })} title="Fit shows the whole clip. Fill crops it to the frame.">${cur.fit === "fill" ? "Filling the frame" : "Whole clip shown"}</button>
               ${(cur.versions || []).length > 1 && html`<select value=${cur.ver} aria-label="Version" onChange=${(e) => showVersion(cur, e.target.value)}>${cur.versions.map((v) => html`<option key=${v.ver} value=${v.ver}>${v.ver}</option>`)}</select>`}
+              ${rest && html`<button className="tbtn on" onClick=${() => moveRest(cur)} title=${rest.by < 0 ? "Pull the voice, the script and every clip after it up to its end" : "Push the voice, the script and every clip after it to its end"}><${Icon} name=${rest.by < 0 ? "back" : "godown"} size="14" />${rest.by < 0 ? "Close the gap" : "Make room"} (${Math.abs(rest.by).toFixed(2)} s)</button>`}
               <span className="sp"></span>
               ${!cur.pending && html`<${FileButton} className="tbtn" accept=${vidTypes} onFiles=${(fs) => replaceWith(cur, fs[0])} disabled=${!S.assets}><${Icon} name="upload" size="14" />Replace<//>`}
               ${!cur.pending && html`<button className="tbtn" onClick=${() => copyClip(cur)} title="Duplicate" aria-label="Duplicate this clip"><${Icon} name="copy" size="14" /></button>`}
             </div>`
-          : html`<div className="tl-clipbar hint">${dir && sel.k === "line" ? (w < 560 ? "Tap in the words below to edit this line. Enter there puts the rest on a line of its own." : "Double-click the block to edit its words. S splits it at the playhead, dragging its edge moves words to the line beside it, and Delete takes it out.") : w < 560 ? "Tap a clip to pick it, then drag it to move it, or its edges to trim it. Tap a line to direct it." : "Drag a clip to move it, or its edges to trim it. Space plays, the arrow keys step a frame, S splits, I and O mark a section, N leaves a note, and Ctrl or Cmd with the scroll wheel zooms."}</div>`}
+          : html`<div className="tl-clipbar hint">${dir && sel.k === "line" ? (w < 560 ? "Tap in the words below to edit this line. Enter there puts the rest on a line of its own." : "Double-click the block to edit its words. S splits it at the playhead, dragging its edge moves words to the line beside it, and Delete takes it out.") : w < 560 ? "Tap a clip to pick it, then drag it to move it, or its edges to trim it. Tap a line to direct it." : "Drag a clip to move it, or its edges to trim it. Space plays, the arrow keys step a frame, S splits, V switches a clip off or on, I and O mark a section, N leaves a note, and Ctrl or Cmd with the scroll wheel zooms. The eye beside a track switches the whole layer."}</div>`}
       </section>
     </div>
 

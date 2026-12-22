@@ -48,7 +48,8 @@ function TimelineView({ pid, ui }) {
 
   // ---- what is on the timeline
   const baseClips = useMemo(() => savedClips.filter((c) => isNum(c.at) && isNum(c.in) && isNum(c.out)).map((c) => Object.assign({ track: 0, dur: c.out }, c)), [savedClips]);
-  const clips = useMemo(() => baseClips.filter((c) => !pend.some((x) => x.id === c.id)).concat(pend), [baseClips, pend]);
+  const layers = (p && p.layers) || null;
+  const clips = useMemo(() => withHid(baseClips.filter((c) => !pend.some((x) => x.id === c.id)).concat(pend), layers), [baseClips, pend, layers]);
   const allLines = linesOf(pid);
   const lines = useMemo(() => allLines.filter((l) => isNum(l.t0) && isNum(l.t1) && l.t1 > l.t0), [allLines]);
   const secs = useMemo(() => sectionsOf(savedSecs), [savedSecs]);
@@ -65,7 +66,7 @@ function TimelineView({ pid, ui }) {
     m.rows = Math.max(1, ends.length);
     return m;
   }, [allLines, secs]);
-  const dur = Math.max(vo ? vo.dur : 0, clips.reduce((m, c) => Math.max(m, endOf(c)), 0), lines.reduce((m, l) => Math.max(m, l.t1), 0), 5);
+  const dur = Math.max(vo ? voAt(vo) + vo.dur : 0, clips.reduce((m, c) => Math.max(m, endOf(c)), 0), lines.reduce((m, l) => Math.max(m, l.t1), 0), 5);
   const cur = (sel && sel.k === "clip" && clips.find((c) => c.id === sel.id)) || null;
   const dir = (sel && sel.k !== "clip" && (sel.k === "line" ? lines : secs).find((d) => d.id === sel.id)) || null;
   const dirLabel = dir ? names[dir.id].label : "";
@@ -203,7 +204,7 @@ function TimelineView({ pid, ui }) {
   const redo = () => shift("redo", "undo", "fwd");
   const plain = (c) => {
     const d = Object.assign({}, c);
-    ["id", "local", "localStrip", "pending"].forEach((k) => delete d[k]);
+    ["id", "local", "localStrip", "pending", "hid"].forEach((k) => delete d[k]);
     return d;
   };
   const change = (c, data) => {
@@ -677,6 +678,51 @@ function TimelineView({ pid, ui }) {
     if (playing && cutApi.current) cutApi.current.pause(); // one thing plays at a time
   }, [playing]);
 
+  // ---- layers: a whole track, or one clip, switched off is still there but neither seen nor heard, so what lies under it shows
+  const flipLayer = (k) => {
+    const off = !layerOff(layers, k);
+    actions.patchProject(pid, { layers: Object.assign({}, layers, { [k]: { off } }) });
+  };
+  const flipClip = (c) => {
+    if (!c || c.pending) return toast("Pick a clip first, then V switches it off or on.");
+    change(c, { off: !c.off });
+    if (c.off && layerOff(layers, c.track)) toast("The clip is on, but its layer is off. The eye beside Video " + (c.track + 1) + " switches the layer on.");
+  };
+
+  // ---- what plays before the voice (a cold open): when it gets shorter or longer, the whole film behind it can follow
+  const restOf = (c) => {
+    if (!c || c.pending || !vo) return null;
+    const e = endOf(c);
+    const v = voAt(vo);
+    const half = 0.5 / fps;
+    if (v > c.at + half && v < e - half) return { from: v, by: r4(e - v) };
+    if (v < e + half || clips.some((x) => x.id !== c.id && activeAt(x, e + half))) return null;
+    const next = Math.min.apply(null, clips.filter((x) => x.id !== c.id && x.at > e + half).map((x) => x.at).concat(v));
+    return { from: next, by: r4(e - next) };
+  };
+  const moveRest = (c) => {
+    const r = restOf(c);
+    if (!r) return;
+    const from = r.from - 1e-3;
+    const by = (x) => r4(x + r.by);
+    const fwd = [];
+    const back = [];
+    const set = (base, id, now2, was) => {
+      fwd.push({ k: "set", base, id, data: now2 });
+      back.push({ k: "set", base, id, data: was });
+    };
+    clips.filter((x) => x.id !== c.id && !x.pending && x.at >= from).forEach((x) => set(clipPath, x.id, { at: by(x.at) }, { at: x.at }));
+    allLines.filter((l) => isNum(l.t0) && l.t0 >= from).forEach((l) => {
+      const wt = Array.isArray(l.wt) && { wt: l.wt.map((x) => (isNum(x) ? by(x) : x)) };
+      set(linePath, l.id, Object.assign({ t0: by(l.t0), t1: by(l.t1) }, wt), Object.assign({ t0: l.t0, t1: l.t1 }, wt && { wt: l.wt }));
+    });
+    secs.filter((s) => s.t0 >= from).forEach((s) => set(secPath, s.id, { t0: by(s.t0), t1: by(s.t1) }, { t0: s.t0, t1: s.t1 }));
+    set("projects", pid, { vo: Object.assign({}, p.vo, { at: by(voAt(vo)) }) }, { vo: Object.assign({}, p.vo, { at: voAt(vo) }) });
+    act(fwd, back);
+    toast("The voice, the script and " + plural(fwd.filter((o) => o.base === clipPath).length, "clip") + " moved " + Math.abs(r.by).toFixed(2) + " s " + (r.by < 0 ? "earlier" : "later") + " together. Undo puts them back.");
+  };
+  const rest = restOf(cur);
+
   // ---- the edits to clips with a button or a key
   const splitAt = () => {
     const t = snapF(head());
@@ -848,6 +894,7 @@ function TimelineView({ pid, ui }) {
     if (k === "i") return go(setIn);
     if (k === "o") return go(setOut);
     if (k === "n") return go(noteHere);
+    if (k === "v") return go(() => flipClip(cur));
     if (k === "Delete" || k === "Backspace") {
       if (cur) return go(() => remove(cur));
       if (dir) return go(() => (sel.k === "sec" ? dropSection(dir) : dropLine(dir)));
@@ -929,7 +976,9 @@ function TimelineView({ pid, ui }) {
           <h1 className="page-title">${p.name || "Timeline"}</h1>
           <p className="page-sub">
             ${clips.length
-              ? plural(clips.length, "clip") + " cover " + fmtDur(seen) + " of " + fmtDur(dur) + ". The rest is black" + (vo ? " under the voiceover." : ".")
+              ? dur - seen < 0.1
+                ? plural(clips.length, "clip") + ", " + fmtDur(dur) + ". Every moment has a picture."
+                : plural(clips.length, "clip") + " cover " + fmtDur(seen) + " of " + fmtDur(dur) + ". The rest is black" + (vo ? " under the voiceover." : ".")
               : vo
                 ? "The voiceover plays over black until you or Claude add a part."
                 : "Add clips and place them where they belong. Give Claude the voiceover in the chat and it goes under them."}
@@ -1058,8 +1107,11 @@ function TimelineView({ pid, ui }) {
               ${Array.from({ length: nLanes }, (_, i) => nLanes - 1 - i).map(
                 (k) =>
                   html`<div className="tl-row video" key=${k} style=${{ height: LANE_H }}>
-                    <span className="lab" style=${{ width: label }}>${label > 60 ? "Video " + (k + 1) : "V" + (k + 1)}</span>
-                    <div className="lane">
+                    <span className="lab" style=${{ width: label }}>
+                      ${label > 60 ? "Video " + (k + 1) : clips.some((c) => c.track === k) ? "" : "V" + (k + 1)}
+                      ${clips.some((c) => c.track === k) && html`<button className=${cx("tbtn", !layerOff(layers, k) && "on")} onClick=${() => flipLayer(k)} aria-pressed=${!layerOff(layers, k)} aria-label=${"Layer Video " + (k + 1)} title=${layerOff(layers, k) ? "Video " + (k + 1) + " is off. Click to show it again." : "Click to switch Video " + (k + 1) + " off and see what is under it"}><${Icon} name=${layerOff(layers, k) ? "eyeoff" : "eye"} size="15" /></button>`}
+                    </span>
+                    <div className=${cx("lane", layerOff(layers, k) && "dark")}>
                       ${clips.filter((c) => c.track === k).map((c) => html`<${ClipBar} key=${c.id} c=${c} pps=${pps} sel=${!!sel && sel.id === c.id} dragging=${drag === c.id} onDown=${onItemDown} onFocus=${onClipFocus} />`)}
                       ${k === 0 && !clips.length && !busy && html`<span className="empty-lane">Drop a video here, or use Add clips</span>`}
                     </div>
@@ -1072,7 +1124,7 @@ function TimelineView({ pid, ui }) {
                 ${label > 60 ? "Voice" : ""}
                 <button className=${cx("tbtn", !vo.muted && "on")} onClick=${() => voSet({ muted: !vo.muted })} aria-pressed=${!vo.muted} aria-label=${vo.muted ? "Turn the voiceover on" : "Turn the voiceover off"}><${Icon} name=${vo.muted ? "mute" : "vol"} size="14" /></button>
               </span>
-              <div className="lane"><div style=${{ width: vo.dur * pps, height: "100%" }}><${Wave} vo=${vo} /></div></div>
+              <div className="lane"><div style=${{ marginLeft: voAt(vo) * pps, width: vo.dur * pps, height: "100%" }}><${Wave} vo=${vo} /></div></div>
             </div>`}
             <span className="tl-head" style=${{ left: label }}><span ref=${headEl}></span></span>
             ${snapX !== null && html`<span className="tl-snap" style=${{ left: label + snapX * pps }}></span>`}
@@ -1085,15 +1137,17 @@ function TimelineView({ pid, ui }) {
               <${Sec} id="c-in" label="From" value=${cur.in} onCommit=${(x) => change(cur, { in: r4(clamp(x, 0, cur.out - 1 / fps)) })} />
               <${Sec} id="c-out" label="To" value=${cur.out} onCommit=${(x) => change(cur, { out: r4(clamp(x, cur.in + 1 / fps, cur.dur || x)) })} />
               <span className="len">${lenOf(cur).toFixed(2)} s</span>
+              ${!cur.pending && html`<button className=${cx("tbtn", !cur.off && "on")} aria-pressed=${!cur.off} onClick=${() => flipClip(cur)} title="Switch this clip off to see what is under it, and on again (V)"><${Icon} name=${cur.off ? "eyeoff" : "eye"} size="14" />${cur.off ? "Clip off" : "Clip on"}</button>`}
               <button className=${cx("tbtn", cur.sound && "on")} aria-pressed=${!!cur.sound} onClick=${() => change(cur, { sound: !cur.sound })}><${Icon} name=${cur.sound ? "vol" : "mute"} size="14" />${cur.sound ? "Clip sound on" : "Clip sound off"}</button>
               ${cur.sound && html`<input type="range" min="0" max="100" value=${Math.round((isNum(cur.vol) ? cur.vol : 1) * 100)} aria-label="Clip volume" onChange=${(e) => showDrag({ kind: "move", id: cur.id, c: cur }, { vol: e.target.value / 100 })} onPointerUp=${(e) => change(cur, { vol: e.target.value / 100 })} onKeyUp=${(e) => change(cur, { vol: e.target.value / 100 })} />`}
               <button className="tbtn" onClick=${() => change(cur, { fit: cur.fit === "fill" ? "fit" : "fill" })} title="Fit shows the whole clip. Fill crops it to the frame.">${cur.fit === "fill" ? "Filling the frame" : "Whole clip shown"}</button>
               ${(cur.versions || []).length > 1 && html`<select value=${cur.ver} aria-label="Version" onChange=${(e) => showVersion(cur, e.target.value)}>${cur.versions.map((v) => html`<option key=${v.ver} value=${v.ver}>${v.ver}</option>`)}</select>`}
+              ${rest && html`<button className="tbtn on" onClick=${() => moveRest(cur)} title=${rest.by < 0 ? "Pull the voice, the script and every clip after it up to its end" : "Push the voice, the script and every clip after it to its end"}><${Icon} name=${rest.by < 0 ? "back" : "godown"} size="14" />${rest.by < 0 ? "Close the gap" : "Make room"} (${Math.abs(rest.by).toFixed(2)} s)</button>`}
               <span className="sp"></span>
               ${!cur.pending && html`<${FileButton} className="tbtn" accept=${vidTypes} onFiles=${(fs) => replaceWith(cur, fs[0])} disabled=${!S.assets}><${Icon} name="upload" size="14" />Replace<//>`}
               ${!cur.pending && html`<button className="tbtn" onClick=${() => copyClip(cur)} title="Duplicate" aria-label="Duplicate this clip"><${Icon} name="copy" size="14" /></button>`}
             </div>`
-          : html`<div className="tl-clipbar hint">${dir && sel.k === "line" ? (w < 560 ? "Tap in the words below to edit this line. Enter there puts the rest on a line of its own." : "Double-click the block to edit its words. S splits it at the playhead, dragging its edge moves words to the line beside it, and Delete takes it out.") : w < 560 ? "Tap a clip to pick it, then drag it to move it, or its edges to trim it. Tap a line to direct it." : "Drag a clip to move it, or its edges to trim it. Space plays, the arrow keys step a frame, S splits, I and O mark a section, N leaves a note, and Ctrl or Cmd with the scroll wheel zooms."}</div>`}
+          : html`<div className="tl-clipbar hint">${dir && sel.k === "line" ? (w < 560 ? "Tap in the words below to edit this line. Enter there puts the rest on a line of its own." : "Double-click the block to edit its words. S splits it at the playhead, dragging its edge moves words to the line beside it, and Delete takes it out.") : w < 560 ? "Tap a clip to pick it, then drag it to move it, or its edges to trim it. Tap a line to direct it." : "Drag a clip to move it, or its edges to trim it. Space plays, the arrow keys step a frame, S splits, V switches a clip off or on, I and O mark a section, N leaves a note, and Ctrl or Cmd with the scroll wheel zooms. The eye beside a track switches the whole layer."}</div>`}
       </section>
     </div>
 

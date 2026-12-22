@@ -2406,6 +2406,29 @@ details > summary {
 .tl-clip.pending {
   opacity: 0.6;
 }
+/* switched off: still there to cut and move, but not in the film */
+.tl-clip.hid .cells {
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+.tl-clip.hid .nm {
+  color: var(--muted);
+}
+.tl-clip.hid::after {
+  border-style: dashed;
+}
+.tl-row .lane.dark {
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(255, 255, 255, 0.035) 7px 8px);
+}
+.tl-row.video > .lab {
+  gap: 0;
+  padding-right: 2px;
+  white-space: nowrap;
+}
+.tl-row.video > .lab .tbtn {
+  min-width: 26px;
+  padding: 0 5px;
+}
 .tl .edge {
   position: absolute;
   top: 0;

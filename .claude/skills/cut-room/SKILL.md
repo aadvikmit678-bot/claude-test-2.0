@@ -26,9 +26,11 @@ The loop it serves, in the user's words: "for this part of my script I want it a
 ```
 projects/{pid}               name, format ("9:16"|"16:9"|"1:1"), fps, status, drive, repo, updatedAt,
                              look { preset, note, slots { type[], motion[], texture[], sound[] } }   each slot is a list of pins
-                             vo { video (an MP4 that holds the voiceover), dur, rate, peaks[] (0-1, `rate` a second), vol, muted, name }
+                             vo { video (an MP4 that holds the voiceover), dur, rate, peaks[] (0-1, `rate` a second), vol, muted, name,
+                             at (where on the timeline it starts, 0 when missing: later when something plays before the script) }
+                             layers { "1": { off } }   a whole track switched off, by its number
 projects/{pid}/clips/{cid}   name, video, poster, strip, dur, fps, w, h, at (start on the timeline), in, out (inside the file), track (0 lowest,
-                             to 3), sound, vol, fit ("fit"|"fill"), ver ("v2"), versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by
+                             to 3), off (switched off: not seen, not heard), sound, vol, fit ("fit"|"fill"), ver ("v2"), versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by
 projects/{pid}/sections/{sid} t0, t1, note, pins[], images[], status, built, createdAt, by
 projects/{pid}/lines/{lid}   n (order; a line added between two others gets a number between theirs), text, note (their direction),
                              pins[], images[], t0, t1 (seconds in the cut),
@@ -113,6 +115,10 @@ When the project has clips or a `vo`, a built line or section goes on its timeli
 5. A new voiceover: `ingest.py <audio> --voice --id vo-<project> --out <dir>` makes the MP4 and prints `dur`, `rate` and `peaks` for `vo`. Time the lines from a word-level transcript and check words the transcriber gave no length.
 
 **A finished clip the user hands you for the timeline** goes on as it is: `by: "user"`, the original kept in the project's folder. If it has the voiceover mixed in, find where it starts by lining its sound up with the project's voiceover (to the sample, not by ear), and give the board its effects without the voice (`kanye-west/edit-350s/scripts/effects_350s.py`), or the voice is heard twice.
+
+**Two versions of the same stretch** (theirs and ours) go on two tracks, theirs above. The highest track that is switched on shows and is heard; the eye beside a track switches the whole layer, V one clip, so they can cut the top one and let the other show through. Keep a version that is an alternative on a track of its own, apart from clips that are the only picture of their stretch. When you work out what the film shows, leave out clips with `off` and tracks with `layers[track].off`.
+
+**Something before the script** (a cold open) goes at 0, and the voice starts after it: set `vo.at`, and shift every clip's `at`, every line's `t0`, `t1` and `wt`, and every section by the same amount, in one batch. All times on the board are film times; a time in the recording is film time minus `vo.at`. The page has a button for later: with the clip before the voice picked, "Close the gap" or "Make room" moves the voice, the script and all clips behind it together. `kanye-west/film/assemble.py` joins the film exactly as the board plays it and lists any moment without a picture.
 
 **Two parts that touch**: step over the join frame by frame. Lengths rounded to a frame can leave one black frame; make your own part a frame longer, never the user's.
 
