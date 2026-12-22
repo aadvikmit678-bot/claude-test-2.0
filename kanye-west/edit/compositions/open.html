@@ -1,18 +1,18 @@
 <template id="open-template">
-  <div id="root" data-composition-id="open" data-width="1080" data-height="1920" data-start="0" data-duration="10">
+  <div id="root" data-composition-id="open" data-width="1920" data-height="1080" data-start="0" data-duration="10">
     <style>
       @font-face { font-family: "Nimbus Sans KW"; src: url("assets/fonts/NimbusSans-Regular.otf"); }
       @font-face { font-family: "Nimbus Roman KW"; src: url("assets/fonts/NimbusRoman-Regular.otf"); }
-      #root { position: relative; width: 1080px; height: 1920px; background: #000; overflow: hidden; }
+      #root { position: relative; width: 1920px; height: 1080px; background: #000; overflow: hidden; }
       #root .clip { position: absolute; }
-      #picture { left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; z-index: 1; }
-      #had-it-all { left: 0; top: 0; width: 1080px; height: 1920px; z-index: 2; }
-      /* the three groups grow with the red square, around its centre (540, 977) */
-      #grow { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 977px; }
-      #grow .clip { top: 948px; height: 58px; line-height: 58px; width: 320px; text-align: center; white-space: nowrap; font-family: "Nimbus Sans KW"; font-size: 35px; letter-spacing: -0.045em; word-spacing: 0.1em; color: #fff; }
-      #w-kanye { left: 118px; } #w-west { left: 118px; } #w-had { left: 380px; } #w-it { left: 642px; } #w-all { left: 642px; }
+      #picture { left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; z-index: 1; }
+      #had-it-all { left: 0; top: 0; width: 1920px; height: 1080px; z-index: 2; }
+      /* the three groups grow with the red square, around its centre (960, 564.5) */
+      #grow { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 564.5px; }
+      #grow .clip { top: 523px; height: 83px; line-height: 83px; width: 460px; text-align: center; white-space: nowrap; font-family: "Nimbus Sans KW"; font-size: 50.4px; letter-spacing: -0.045em; word-spacing: 0.1em; color: #fff; }
+      #w-kanye { left: 353px; } #w-west { left: 353px; } #w-had { left: 730px; } #w-it { left: 1107px; } #w-all { left: 1107px; }
       #w-kanye .r, #w-it .r { visibility: hidden; } #w-west .l, #w-all .l { visibility: hidden; }
-      .serif { left: 0; top: 860px; width: 1080px; height: 200px; line-height: 200px; text-align: center; font-family: "Nimbus Roman KW"; font-size: 150px; letter-spacing: -0.035em; color: #fff; z-index: 3; }
+      .serif { left: 0; top: 396px; width: 1920px; height: 288px; line-height: 288px; text-align: center; font-family: "Nimbus Roman KW"; font-size: 216px; letter-spacing: -0.035em; color: #fff; z-index: 3; }
       #until-cut { clip-path: polygon(0 34%, 100% 34%, 100% 39%, 0 39%, 0 47%, 100% 47%, 100% 53%, 0 53%, 0 60%, 100% 60%, 100% 71%, 0 71%); transform: scaleY(0.55); }
     </style>
 
