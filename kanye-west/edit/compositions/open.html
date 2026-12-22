@@ -1,0 +1,45 @@
+<template id="open-template">
+  <div id="root" data-composition-id="open" data-width="1080" data-height="1920" data-start="0" data-duration="10">
+    <style>
+      @font-face { font-family: "Nimbus Sans KW"; src: url("assets/fonts/NimbusSans-Regular.otf"); }
+      @font-face { font-family: "Nimbus Roman KW"; src: url("assets/fonts/NimbusRoman-Regular.otf"); }
+      #root { position: relative; width: 1080px; height: 1920px; background: #000; overflow: hidden; }
+      #root .clip { position: absolute; }
+      #picture { left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; z-index: 1; }
+      #had-it-all { left: 0; top: 0; width: 1080px; height: 1920px; z-index: 2; }
+      /* the three groups grow with the red square, around its centre (540, 977) */
+      #grow { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; transform-origin: 540px 977px; }
+      #grow .clip { top: 948px; height: 58px; line-height: 58px; width: 320px; text-align: center; white-space: nowrap; font-family: "Nimbus Sans KW"; font-size: 35px; letter-spacing: -0.045em; word-spacing: 0.1em; color: #fff; }
+      #w-kanye { left: 118px; } #w-west { left: 118px; } #w-had { left: 380px; } #w-it { left: 642px; } #w-all { left: 642px; }
+      #w-kanye .r, #w-it .r { visibility: hidden; } #w-west .l, #w-all .l { visibility: hidden; }
+      .serif { left: 0; top: 860px; width: 1080px; height: 200px; line-height: 200px; text-align: center; font-family: "Nimbus Roman KW"; font-size: 150px; letter-spacing: -0.035em; color: #fff; z-index: 3; }
+      #until-cut { clip-path: polygon(0 34%, 100% 34%, 100% 39%, 0 39%, 0 47%, 100% 47%, 100% 53%, 0 53%, 0 60%, 100% 60%, 100% 71%, 0 71%); transform: scaleY(0.55); }
+    </style>
+
+    <!-- 0-8.67 s, baked by scripts/build_open.py: the booth, the Grammy card, the counter, the portraits -->
+    <video id="picture" class="clip" src="assets/video/open.mp4" muted playsinline data-start="0" data-duration="10" data-track-index="0"></video>
+
+    <!-- "Kanye West had it all", each word on its spoken word -->
+    <div id="had-it-all" class="clip" data-start="6.5" data-duration="2.1" data-track-index="1" data-layout-allow-overlap>
+      <div id="grow">
+        <div id="w-kanye" class="clip" data-start="6.8333" data-duration="1.7667" data-track-index="2" data-layout-allow-overlap><span class="l">Kanye</span> <span class="r">West</span></div>
+        <div id="w-west" class="clip" data-start="7.0667" data-duration="1.5333" data-track-index="3" data-layout-allow-overlap><span class="l">Kanye</span> <span class="r">West</span></div>
+        <div id="w-had" class="clip" data-start="7.3" data-duration="1.3" data-track-index="4">had</div>
+        <div id="w-it" class="clip" data-start="7.6333" data-duration="0.9667" data-track-index="5" data-layout-allow-overlap><span class="l">it</span> <span class="r">all</span></div>
+        <div id="w-all" class="clip" data-start="7.8" data-duration="0.8" data-track-index="6" data-layout-allow-overlap><span class="l">it</span> <span class="r">all</span></div>
+      </div>
+    </div>
+
+    <!-- the reel's next beat: serif words on black -->
+    <div id="until-cut" class="clip serif" data-start="8.6333" data-duration="0.0333" data-track-index="7">until</div>
+    <div id="until" class="clip serif" data-start="8.6667" data-duration="0.2667" data-track-index="7">until</div>
+    <div id="year" class="clip serif" data-start="8.9333" data-duration="0.9333" data-track-index="7">2022</div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#grow", { scale: 1 }, { scale: 1.3172, duration: 2.0333, ease: "none" }, 6.5);
+      window.__timelines["open"] = tl;
+    </script>
+  </div>
+</template>
