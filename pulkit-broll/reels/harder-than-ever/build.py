@@ -10,9 +10,11 @@ def t(f): return f"{int(f * 1_000_000 / FPS) / 1_000_000:.6f}".rstrip("0").rstri
 # shots: (id, clip file, first frame, last frame inclusive, media start s, grade)
 SHOTS = [
     ("v01a", "s01-desk",    0,   8,   0.0,      "red"),
-    ("v01b", "s01-desk",    9,   15,  0.3,      "grey"),
-    ("v01c", "s01-desk",    16,  23,  0.533333, "red"),
-    ("v01d", "s01-desk",    24,  31,  0.8,      "grey"),
+    ("v01b", "s01-desk",    9,   12,  0.3,      "grey"),
+    # "harder than ever": cut to the gym on the word "harder"; the reel's red/grey flicker keeps its frames (16, 24)
+    ("v01c", "s01b-gym",    13,  15,  0.0,      "grey"),
+    ("v01d", "s01b-gym",    16,  23,  0.1,      "red"),
+    ("v01e", "s01b-gym",    24,  31,  0.366666, "grey"),
     ("v02",  "s02-lounge",  32,  73,  0.0, "cine"),
     ("v03",  "s03-ferry",   74,  93,  0.0, "cine"),
     ("v04",  "s04-focus",   94,  123, 0.0, "cine"),
