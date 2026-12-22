@@ -42,8 +42,9 @@ function ReferencesView({ ui }) {
     <div className="page-head">
       <div className="grow">
         <h1 className="page-title">References</h1>
-        <p className="page-sub">Reels and videos you want an edit to look like. Paste their links, mark the part you mean on the timeline, then pin that part to a line or save it as a preset.</p>
+        <p className="page-sub">Reels and videos you want an edit to look like. Paste their links, mark the part you mean, then put it on a line or a section of your edit, or save it as a preset.</p>
       </div>
+      ${ui.project && html`<button className="btn" onClick=${() => ui.toTimeline("refs")} title=${"Open the timeline of " + (ui.project.name || "this edit") + " with every reference beside it"}><${Icon} name="film" />Place on the timeline</button>`}
     </div>
     <div className="addref">
       <textarea
@@ -122,11 +123,13 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
     setNote("");
     toast("Cut saved.");
   };
-  const pinTo = (pinData, what) =>
-    ui.choose({
-      what,
-      onChoose: (dest) => ui.pinTo(dest, Object.assign({ id: uid(), take: ["all"], match: "exact", note: "" }, pinData)),
-    });
+  const asRef = (pinData) => Object.assign({ id: uid(), take: ["all"], match: "exact", note: "" }, pinData);
+  const pinTo = (pinData, what) => ui.choose({ what, onChoose: (dest) => ui.pinTo(dest, asRef(pinData)) });
+  // opened from the timeline with a line or a section picked: the part can go straight on it
+  const marked = () => {
+    const c = cutAt(r, range);
+    return Object.assign({ kind: "ref", refId: rid, in: range.in, out: range.out, name: name.trim() || (c && c.name) || "" }, c && { cutId: c.id });
+  };
   const attachFile = async (files) => {
     toast("Uploading " + files[0].name + "\u2026");
     try {
@@ -142,7 +145,7 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
     <div className="split">
       <div>
         ${r.status === "ready" && r.video
-          ? html`<${TrimPane} refDoc=${r} range=${range} setRange=${setRange} apiRef=${papi} />`
+          ? html`<${TrimPane} refDoc=${r} range=${range} setRange=${setRange} apiRef=${papi} noCuts />`
           : html`<div className="notice warn">
               <span className="grow">
                 ${r.status === "failed"
@@ -165,7 +168,7 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
           <span className=${cx("pill", r.status === "ready" ? "ready" : "link")}>${r.status === "ready" ? "Ready to trim" : refState(r)}</span>
           ${httpsOnly(r.url) && html`<a className="btn small quiet" href=${r.url} target="_blank" rel="noopener">${SOURCE_NAME[r.source] || "Open"} <${Icon} name="ext" size="13" /></a>`}
           <label className="label" htmlFor="ref-fps">Frame rate</label>
-          <select id="ref-fps" className="select" style=${{ height: 28 }} value=${String(r.fps || 30)} onChange=${(e) => actions.patchRef(rid, { fps: parseInt(e.target.value, 10) })}>
+          <select id="ref-fps" className="select" style=${{ height: 28 }} value=${String(r.fps || 30)} onChange=${(e) => actions.patchRef(rid, { fps: parseFloat(e.target.value) })}>
             ${(fpsOpts.includes(r.fps || 30) ? fpsOpts : fpsOpts.concat(r.fps)).map((f) => html`<option key=${f} value=${String(f)}>${f}</option>`)}
           </select>
         </div>
@@ -178,8 +181,19 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
           <input className="input" id="cut-name" placeholder="Name this part: \u201Cname lands behind him\u201D" aria-label="Name of the cut" value=${name} onChange=${(e) => setName(e.target.value)} />
           <input className="input" id="cut-note" placeholder="What you like here" aria-label="Note on the cut" value=${note} onChange=${(e) => setNote(e.target.value)} />
           <div className="row wrapping">
-            <button className="btn primary small" disabled=${!range} onClick=${() => pinTo({ kind: "ref", refId: rid, in: range.in, out: range.out, name: name.trim() }, fmtRange(range.in, range.out))}><${Icon} name="pin" size="14" />Pin to a line\u2026</button>
-            <button className="btn small" disabled=${!range} onClick=${() => ui.savePreset({ refId: rid, in: range.in, out: range.out, name: name.trim(), note: note.trim() })}><${Icon} name="book" size="14" />Save as a preset</button>
+            ${ui.target &&
+            html`<button
+              className="btn primary small"
+              disabled=${!range}
+              onClick=${() => {
+                ui.pinTo(ui.target, asRef(marked()));
+                onClose();
+              }}
+            >
+              <${Icon} name="pin" size="14" />Put on ${ui.target.label}
+            </button>`}
+            <button className=${cx("btn small", !ui.target && "primary")} disabled=${!range} onClick=${() => pinTo(marked(), fmtRange(range.in, range.out))}>${!ui.target && html`<${Icon} name="pin" size="14" />`}${ui.target ? "Pin somewhere else\u2026" : "Pin to a line\u2026"}</button>
+            <button className="btn small" disabled=${!range} onClick=${() => ui.savePreset({ refId: rid, in: range.in, out: range.out, name: marked().name, note: note.trim() || (cutAt(r, range) || {}).note || "" })}><${Icon} name="book" size="14" />Save as a preset</button>
             <button className="btn small quiet" disabled=${!range} onClick=${saveCut}>Save as a cut</button>
           </div>
           <div className="hint">A preset is a style you can reuse on any line: \u201Cthis is how I want this part\u201D. A cut is just a named part of this reel.</div>
@@ -189,20 +203,21 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
         <div className="rowlist" style=${{ marginTop: 6, borderTop: cuts.length ? undefined : 0 }}>
           ${cuts.map(
             (c) =>
-              html`<div className="rowitem" key=${c.id}>
-                <div className="grow">
-                  <div style=${{ fontWeight: 500 }}>${c.name || "Cut"}</div>
-                  <div className="mono muted" style=${{ fontSize: 12 }}>${fmtRange(c.in, c.out)} \u00b7 ${plural(Math.max(1, Math.round((c.out - c.in) * (r.fps || 30))), "frame")}</div>
-                  ${c.note && html`<div className="muted" style=${{ fontSize: 13 }}>${c.note}</div>`}
-                </div>
+              html`<div className="rowitem cutrow" key=${c.id}>
                 <button
-                  className="btn small quiet"
+                  className="show"
+                  title="Mark this part on the video"
                   onClick=${() => {
                     setRange({ in: c.in, out: c.out });
                     papi.current && papi.current.seek(c.in);
                   }}
                 >
-                  Show
+                  <${PinThumb} pin=${{ kind: "ref", refId: rid, in: c.in, out: c.out }} />
+                  <span>
+                    <b>${c.name || "Cut"}</b>
+                    <span className="mono muted">${fmtRange(c.in, c.out)} \u00b7 ${plural(Math.max(1, Math.round((c.out - c.in) * (r.fps || 30))), "frame")}</span>
+                    ${c.note && html`<span className="muted">${c.note}</span>`}
+                  </span>
                 </button>
                 <button className="btn small" onClick=${() => pinTo({ kind: "ref", refId: rid, cutId: c.id, in: c.in, out: c.out, name: c.name || "" }, c.name || fmtRange(c.in, c.out))}>Pin</button>
                 <button className="btn small quiet" onClick=${() => ui.savePreset({ refId: rid, in: c.in, out: c.out, name: c.name || "", note: c.note || "" })}>Preset</button>
@@ -246,6 +261,7 @@ function SavePreset({ seed, ui, onClose }) {
   const [match, setMatch] = useState(seed.match === "feel" ? "feel" : "exact");
   const [busy, setBusy] = useState(false);
   const has = isNum(seed.in) && isNum(seed.out);
+  const onTarget = ui.target && kind !== "look"; // a line or section is picked on the timeline
   const make = (thenPin) => {
     const t = title.trim();
     if (!t || busy) return;
@@ -269,7 +285,8 @@ function SavePreset({ seed, ui, onClose }) {
       .then(
         (id) => {
           onClose();
-          if (thenPin) ui.choose({ what: t, onChoose: (dest) => (dest.slot && kind === "look" ? ui.setLook(id) : ui.pinTo(dest, { id: uid(), kind: "preset", presetId: id, take: ["all"], note: "" })) });
+          if (thenPin && onTarget) ui.pinTo(ui.target, { id: uid(), kind: "preset", presetId: id, take: ["all"], note: "" });
+          else if (thenPin) ui.choose({ what: t, onChoose: (dest) => (dest.slot && kind === "look" ? ui.setLook(id) : ui.pinTo(dest, { id: uid(), kind: "preset", presetId: id, take: ["all"], note: "" })) });
           else toast("Preset saved. Pin it to any line from Presets.");
         },
         () => setBusy(false),
@@ -306,7 +323,7 @@ function SavePreset({ seed, ui, onClose }) {
       <span className="muted" style=${{ fontSize: 13 }}>${match === "exact" ? "Matched frame by frame, every value measured." : "The vibe of it, with your direction on top."}</span>
     </div>
     <div className="row wrapping" style=${{ marginTop: 20 }}>
-      <button className="btn primary" disabled=${!title.trim() || busy} onClick=${() => make(true)}><${Icon} name="pin" />Save and pin to a line\u2026</button>
+      <button className="btn primary" disabled=${!title.trim() || busy} onClick=${() => make(true)}><${Icon} name="pin" />${onTarget ? "Save and put on " + ui.target.label : "Save and pin to a line\u2026"}</button>
       <button className="btn" disabled=${!title.trim() || busy} onClick=${() => make(false)}>Save only</button>
       <span className="sp"></span>
       <button className="btn quiet" onClick=${onClose}>Cancel</button>
@@ -337,6 +354,7 @@ function PresetsView({ ui }) {
         <h1 className="page-title">Presets</h1>
         <p className="page-sub">Finished moments and whole-video looks from your edits. Each keeps its demo, the reel it came from, how it was built, and the notes that shaped it, so the next edit starts from what the last one learned.</p>
       </div>
+      ${ui.project && html`<button className="btn" onClick=${() => ui.toTimeline("presets")} title=${"Open the timeline of " + (ui.project.name || "this edit") + " with every preset beside it"}><${Icon} name="film" />Place on the timeline</button>`}
       <button className="btn" onClick=${fresh}><${Icon} name="plus" />New preset</button>
     </div>
     <div className="filters" role="group" aria-label="Filter presets">
@@ -590,7 +608,18 @@ function PresetDetail({ id, ui, startEdit, onClose }) {
           <code>${say}</code>
           <button className="btn small quiet" onClick=${() => copyText(say, "Copied. Say it to Claude, with the line it is for.")} aria-label="Copy the phrase"><${Icon} name="copy" size="14" /></button>
         </div>
-        <button className="btn primary" onClick=${() => ui.choose({ what: presetTitle(p), onChoose: (dest) => (dest.slot && p.kind === "look" ? ui.setLook(p.id) : ui.pinTo(dest, { id: uid(), kind: "preset", presetId: p.id, take: ["all"], note: "" })) })}><${Icon} name="pin" />Pin to a line\u2026</button>
+        ${ui.target &&
+        p.kind !== "look" &&
+        html`<button
+          className="btn primary"
+          onClick=${() => {
+            ui.pinTo(ui.target, { id: uid(), kind: "preset", presetId: p.id, take: ["all"], note: "" });
+            onClose();
+          }}
+        >
+          <${Icon} name="pin" />Put on ${ui.target.label}
+        </button>`}
+        <button className=${cx("btn", !(ui.target && p.kind !== "look") && "primary")} onClick=${() => ui.choose({ what: presetTitle(p), onChoose: (dest) => (dest.slot && p.kind === "look" ? ui.setLook(p.id) : ui.pinTo(dest, { id: uid(), kind: "preset", presetId: p.id, take: ["all"], note: "" })) })}><${Icon} name="pin" />Pin to a line\u2026</button>
         <button className="btn" onClick=${() => setEditing(true)}><${Icon} name="note" />Edit</button>
         ${httpsOnly(p.chat) && html`<a className="btn quiet" href=${p.chat} target="_blank" rel="noopener">The chat that made it <${Icon} name="ext" size="14" /></a>`}
       </div>

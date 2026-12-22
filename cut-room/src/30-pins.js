@@ -1,6 +1,6 @@
 /* Cut room: pins. A pin attaches a trimmed reference or a saved preset to a script line, a look slot or a review note,
    and says what to take from it. */
-function PinCard({ pin, onChange, onRemove, onOpen, onSave, stack }) {
+function PinCard({ pin, onChange, onRemove, onOpen, onSave, onTrim, stack }) {
   useStore();
   const info = pinInfo(pin);
   const take = pin.take && pin.take.length ? pin.take : ["all"];
@@ -48,7 +48,13 @@ function PinCard({ pin, onChange, onRemove, onOpen, onSave, stack }) {
           ariaLabel="Note on this pin"
           onCommit=${(v) => onChange(Object.assign({}, pin, { note: v }))}
         />
-        ${onSave && pin.kind === "ref" && !info.missing && html`<button className="linkish" onClick=${onSave}><${Icon} name="save" size="13" />Save as a preset</button>`}`}
+        ${pin.kind === "ref" &&
+        !info.missing &&
+        (onTrim || onSave) &&
+        html`<div className="row wrapping" style=${{ gap: 14 }}>
+          ${onTrim && html`<button className="linkish" onClick=${onTrim}><${Icon} name="cut" size="13" />Change the part</button>`}
+          ${onSave && html`<button className="linkish" onClick=${onSave}><${Icon} name="save" size="13" />Save as a preset</button>`}
+        </div>`}`}
       ${!onChange && pin.note && html`<div className="muted" style=${{ fontSize: 13, marginTop: 4 }}>${pin.note}</div>`}
     </div>
   </div>`;
@@ -62,26 +68,28 @@ function MiniPin({ pin, onOpen, onRemove }) {
   </span>`;
 }
 
-/* The player with a reference's saved cuts above it. */
-function TrimPane({ refDoc, range, setRange, apiRef }) {
-  const cuts = refDoc.cuts || [];
+/* The saved cut of a reference that a marked range is, if it is one: its name then goes with the pin. */
+const cutAt = (r, range) => (range && r && (r.cuts || []).find((c) => Math.abs(range.in - c.in) < 0.005 && Math.abs(range.out - c.out) < 0.005)) || null;
+/* The player for one reference, with its saved cuts in a row above it (unless the page around it lists them already). */
+function TrimPane({ refDoc, range, setRange, apiRef, noCuts }) {
+  const cuts = noCuts ? [] : refDoc.cuts || [];
   const tall = refDoc.w && refDoc.h && refDoc.h > refDoc.w;
   return html`<div>
     ${cuts.length > 0 &&
-    html`<div className="row wrapping" style=${{ marginBottom: 10 }}>
-      <span className="label">Saved cuts</span>
+    html`<div className="cutstrip" role="group" aria-label="Saved cuts">
       ${cuts.map(
         (c) =>
           html`<button
             key=${c.id}
-            className="chip"
-            aria-pressed=${!!range && Math.abs(range.in - c.in) < 0.005 && Math.abs(range.out - c.out) < 0.005}
+            aria-pressed=${cutAt({ cuts: [c] }, range) === c}
             onClick=${() => {
               setRange({ in: c.in, out: c.out });
               apiRef && apiRef.current && apiRef.current.seek(c.in);
             }}
           >
-            ${c.name || "Cut"} <span className="mono">${fmtRange(c.in, c.out)}</span>
+            <${PinThumb} pin=${{ kind: "ref", refId: refDoc.id, in: c.in, out: c.out }} />
+            <span className="nm">${c.name || "Cut"}</span>
+            <span className="mono">${fmtRange(c.in, c.out)}</span>
           </button>`,
       )}
     </div>`}
@@ -93,12 +101,12 @@ function TrimPane({ refDoc, range, setRange, apiRef }) {
 }
 
 /* Choose what to pin: a range of a reference, a whole reference, or a preset. */
-function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly }) {
+function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, changing, startRef, startRange }) {
   useStore();
   const [tab, setTab] = useState(tab0 || "refs");
   const [q, setQ] = useState("");
-  const [rid, setRid] = useState(null);
-  const [range, setRange] = useState(null);
+  const [rid, setRid] = useState(startRef || null);
+  const [range, setRange] = useState(startRange || null);
   const [link, setLink] = useState("");
   const [manual, setManual] = useState({ in: "", out: "" });
   const papi = useRef(null);
@@ -145,6 +153,8 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly }) {
 
   let body;
   if (cur) {
+    const cut = cutAt(cur, range);
+    const named = cut ? { cutId: cut.id, name: cut.name || "" } : null;
     const mIn = parseFloat(manual.in);
     const mOut = parseFloat(manual.out);
     const manualOk = isFinite(mIn) && isFinite(mOut) && mOut > mIn;
@@ -152,10 +162,10 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly }) {
       cur.status === "ready" && cur.video
         ? html`<${TrimPane} refDoc=${cur} range=${range} setRange=${setRange} apiRef=${papi} />
             <div className="row wrapping" style=${{ marginTop: 14 }}>
-              <button className="btn primary" disabled=${!range} onClick=${() => onPick({ kind: "ref", refId: cur.id, in: range.in, out: range.out })}>
-                <${Icon} name="pin" />${range ? "Pin " + fmtRange(range.in, range.out) + " to " + target : "Mark a range to pin it"}
+              <button className="btn primary" disabled=${!range} onClick=${() => onPick(Object.assign({ kind: "ref", refId: cur.id, in: range.in, out: range.out }, named))}>
+                <${Icon} name="pin" />${!range ? "Mark a range to pin it" : changing ? "Use " + fmtRange(range.in, range.out) + " on " + target : "Pin " + fmtRange(range.in, range.out) + " to " + target}
               </button>
-              <button className="btn" onClick=${() => onPick({ kind: "ref", refId: cur.id })}>Pin the whole video</button>
+              <button className="btn" onClick=${() => onPick({ kind: "ref", refId: cur.id })}>${changing ? "Use the whole video" : "Pin the whole video"}</button>
             </div>`
         : html`<div className="notice warn" style=${{ marginBottom: 14 }}>
               <span className="grow">This reference is a link only, so there is no preview to trim yet. Type the part you mean, or pin the whole reel. Claude fetches the video when it builds.</span>
@@ -237,6 +247,7 @@ function LineChooser({ pid, what, onChoose, onClose }) {
   const lines = col("projects/" + pid + "/lines")
     .slice()
     .sort(byN);
+  const secs = sectionsOf(col("projects/" + pid + "/sections"));
   return html`<${Overlay} title=${"Pin " + what + " to\u2026"} onClose=${onClose} narrow>
     ${!p
       ? html`<p className="muted">Open or create a project on the Board first.</p>`
@@ -255,6 +266,18 @@ function LineChooser({ pid, what, onChoose, onClose }) {
                   ${(l.pins || []).length > 0 && html`<span className="faint mono">${plural(l.pins.length, "pin")}</span>`}
                 </button>`,
             )}
-          </div>`}
+          </div>
+          ${secs.length > 0 &&
+          html`<div className="label" style=${{ margin: "18px 0 2px" }}>A section marked on the timeline</div>
+            <div className="rowlist">
+              ${secs.map(
+                (s, i) =>
+                  html`<button key=${s.id} className="rowitem" style=${{ width: "100%", background: "transparent", border: 0, borderBottom: "1px solid var(--line)", textAlign: "left", color: "inherit" }} onClick=${() => onChoose({ section: s.id, label: secLabel(i) })}>
+                    <span className="mono muted">${secLabel(i)}</span>
+                    <span className="grow">${saidIn(lines, s.t0, s.t1) || s.note || html`<span className="faint">No words here</span>`}</span>
+                    <span className="faint mono">${fmtRange(s.t0, s.t1)}</span>
+                  </button>`,
+              )}
+            </div>`}`}
   <//>`;
 }

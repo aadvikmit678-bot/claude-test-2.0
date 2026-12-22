@@ -1,9 +1,10 @@
-/* Cut room: the shell. The bar, the five views, and the overlays they share. */
-const VIEWS = ["board", "review", "references", "presets", "rules"];
+/* Cut room: the shell. The bar, the six views, and the overlays they share. */
+const VIEWS = ["board", "timeline", "review", "references", "presets", "rules"];
+const OF_PROJECT = ["board", "timeline", "review"]; // the views that belong to one project
 function parseHash() {
   const h = (location.hash || "").replace(/^#/, "");
   let m;
-  if ((m = h.match(/^(board|review)-([A-Za-z0-9_-]+)$/))) return { view: m[1], pid: m[2] };
+  if ((m = h.match(/^(board|timeline|review)-([A-Za-z0-9_-]+)$/))) return { view: m[1], pid: m[2] };
   if ((m = h.match(/^preset-([A-Za-z0-9_-]+)$/))) return { view: "presets", preset: m[1] };
   if (VIEWS.includes(h)) return { view: h };
   return { view: "board" };
@@ -49,6 +50,7 @@ function App() {
   const [compare, setCompare] = useState(null);
   const [copy, setCopy] = useState(null);
   const [naming, setNaming] = useState(false);
+  const [target, setTarget] = useState(null); // the line or section picked on the timeline
 
   useEffect(() => {
     copyFallback = (text) => setCopy(text);
@@ -79,7 +81,7 @@ function App() {
   }, [S.v]);
   useEffect(() => {
     if (!S.db || !project) return;
-    const paths = ["lines", "cuts", "notes"].map((s) => "projects/" + project.id + "/" + s);
+    const paths = ["lines", "sections", "clips", "cuts", "notes"].map((s) => "projects/" + project.id + "/" + s);
     paths.forEach(watch);
     remember("cutroom.pid", project.id);
     return () => paths.forEach(unwatch);
@@ -95,14 +97,15 @@ function App() {
     } catch (e) {}
   }, [route.view]);
   const go = (view) => {
-    location.hash = view === "board" || view === "review" ? (project ? view + "-" + project.id : view) : view;
+    location.hash = OF_PROJECT.includes(view) && project ? view + "-" + project.id : view;
   };
   const pinTo = (dest, pin) => {
     if (!project) return;
-    if (dest.line) {
-      const l = byId("projects/" + project.id + "/lines", dest.line);
-      if (!l) return;
-      actions.patchLine(project.id, l.id, { pins: (l.pins || []).concat(pin) });
+    if (dest.line || dest.section) {
+      const path = "projects/" + project.id + (dest.line ? "/lines" : "/sections");
+      const d = byId(path, dest.line || dest.section);
+      if (!d) return;
+      api.patch(path + "/" + d.id, { pins: (d.pins || []).concat(pin) });
     } else if (dest.slot) {
       const cur = ((project.look || {}).slots || {})[dest.slot];
       actions.patchProject(project.id, { look: { slots: { [dest.slot]: (Array.isArray(cur) ? cur : []).concat(pin) } } });
@@ -114,9 +117,19 @@ function App() {
     project,
     setProject: (id) => {
       setPid(id);
-      if (id && (route.view === "board" || route.view === "review")) location.hash = route.view + "-" + id;
+      if (id && OF_PROJECT.includes(route.view)) location.hash = route.view + "-" + id;
+    },
+    go,
+    target,
+    setTarget,
+    // the timeline, with the presets or the references already open beside it
+    toTimeline: (tab) => {
+      S.shelf = tab;
+      go("timeline");
     },
     pick: (opts) => setPicker(opts),
+    // the part of the reel a pin points at, marked again on that reel
+    trimPin: (pin, label, onPick) => setPicker({ target: label, refsOnly: true, changing: true, startRef: pin.refId, startRange: isNum(pin.in) && isNum(pin.out) ? { in: pin.in, out: pin.out } : null, onPick }),
     openRef: (rid, range) => setRefOpen({ rid, range: range || null }),
     openPreset: (id, edit) => {
       setPresetEdit(!!edit);
@@ -136,6 +149,7 @@ function App() {
 
   const nav = [
     ["board", "Board"],
+    ["timeline", "Timeline"],
     ["review", "Review"],
     ["references", "References", col("refs").length],
     ["presets", "Presets", col("presets").filter((p) => p.status !== "in-progress" && p.status !== "archived").length],
@@ -199,10 +213,11 @@ function App() {
         ui.setProject(id);
       }}
     />`;
+  else if (route.view === "timeline") body = html`<${TimelineView} key=${project.id} pid=${project.id} ui=${ui} />`;
   else if (route.view === "review") body = html`<${ReviewView} key=${project.id} pid=${project.id} ui=${ui} />`;
   else body = html`<${BoardView} key=${project.id} pid=${project.id} ui=${ui} />`;
 
-  return html`<div>
+  return html`<div className=${route.view === "timeline" && project ? "wide" : undefined}>
     ${bar}
     ${S.slow && S.phase === "ready" && html`<div className="wrap" style=${{ paddingTop: 12 }}><div className="notice warn">Can\u2019t reach the board\u2019s data yet. Anything shown may be out of date; it updates by itself when the connection is back.</div></div>`}
     ${body}
@@ -212,6 +227,9 @@ function App() {
       tab=${picker.tab}
       looksFirst=${picker.looksFirst}
       refsOnly=${picker.refsOnly}
+      changing=${picker.changing}
+      startRef=${picker.startRef}
+      startRange=${picker.startRange}
       onClose=${() => setPicker(null)}
       onPick=${(pin) => {
         const f = picker.onPick;

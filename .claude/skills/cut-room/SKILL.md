@@ -17,18 +17,25 @@ The loop it serves, in the user's words: "for this part of my script I want it a
 2. **Board.** They paste the script; each sentence is a line. On a line they pin a trimmed part of a reference (Exact or Feel) or a preset, tick what to take from it, and write a direction. "The whole video" holds the look: typography, motion, texture, sound.
 3. **Send to Claude.** A button hands you a small JSON pointer. You read the rest from the database and build.
 4. **Review.** You upload each cut. They pause, write a note at that moment, draw on the frame, pin a reference or a picture, and send the notes back. You fix, upload the next version and answer under each note.
-5. **Presets.** A finished moment is saved as a preset with its reference, how it was built, the numbers and their notes. They can also save a trimmed reference part straight to a preset ("this is the style I want for this part"), edit any preset, archive it or delete it.
+5. **Timeline.** One project, one film: the voiceover runs the whole length, the parts you have built sit where they belong, and everything else is black. They add their own clips, move, trim and split them, drag a preset or a reference onto a line or onto a section they mark (any moment to any other), write a direction, and leave notes. The lines and sections are the same documents the Board shows.
+6. **Presets.** A finished moment is saved as a preset with its reference, how it was built, the numbers and their notes. They can also save a trimmed reference part straight to a preset ("this is the style I want for this part"), edit any preset, archive it or delete it.
 
 ## The database
 
 ```
 projects/{pid}               name, format ("9:16"|"16:9"|"1:1"), fps, status, drive, repo, updatedAt,
                              look { preset, note, slots { type[], motion[], texture[], sound[] } }   each slot is a list of pins
+                             vo { video (an MP4 that holds the voiceover), dur, rate, peaks[] (0-1, `rate` a second), vol, muted, name }
+projects/{pid}/clips/{cid}   name, video, poster, strip, dur, fps, w, h, at (start on the timeline), in, out (inside the file), track (0 lowest,
+                             to 3), sound, vol, fit ("fit"|"fill"), ver ("v2"), versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by
+projects/{pid}/sections/{sid} t0, t1, note, pins[], images[], status, built, createdAt, by
 projects/{pid}/lines/{lid}   n (order), text, note (their direction), pins[], images[], t0, t1 (seconds in the cut),
+                             wt [start0, end0, start1, end1, ...] (each word of `text`, same count, film seconds),
                              status (""|built|changes|approved), built { version, note }
 projects/{pid}/cuts/{cid}    label ("v3"), video, poster, strip, dur, fps, w, h, note, addedAt, by
 projects/{pid}/notes/{nid}   cut, t, t1, text, pins[], images[], draw[{ p: [x0,y0,x1,y1,...] }] (0-1 of the frame),
-                             status (open|done), reply, createdAt, by
+                             status (open|done), reply, createdAt, by; a timeline note has cut "timeline" and, when a clip was under it,
+                             clip, clipT (seconds inside that clip's file) and ver
 refs/{rid}                   title, url, source, status (link|fetching|ready|failed), error, video, poster, strip,
                              dur, fps, w, h, cuts[{ id, name, in, out, note }], analysis, addedAt
 presets/{id}                 title, kind (moment|look), category, status (ready|in-progress|archived), built (false = saved
@@ -48,13 +55,13 @@ Writing: `update` merges objects and replaces lists whole, so send a full list w
 
 ## The hand-off
 
-A click on the board sends `{ "board": "cut-room", "action": ..., "project", "line", "cut", "ref", "refs", "preset", "label" }`, or the same request in words when the chat was not beside the page. Read what it points to, then do the job.
+A click on the board sends `{ "board": "cut-room", "action": ..., "project", "line", "section", "cut", "ref", "refs", "preset", "label" }`, or the same request in words when the chat was not beside the page. Read what it points to, then do the job.
 
 | Action | Job |
 |---|---|
 | `fetch_refs` | Download the references in `refs` and put their videos on the board |
 | `analyse_ref` | Watch one reference frame by frame and write its breakdown |
-| `build`, `build_open`, `build_line` | Build the whole edit, the lines not built yet, or one line |
+| `build`, `build_open`, `build_line`, `build_section` | Build the whole edit, the directed lines and sections not built yet, one line, or one section |
 | `fix_notes` | Fix the open notes on a cut and upload the next version |
 | `save_preset` | Write up a built line, or an in-progress preset, as a preset |
 
@@ -90,7 +97,21 @@ Use the `watch-video` skill on the file (download the board's proxy with `Artifa
 6. Upload the cut for review: `ingest.py <render> --id cut-<label> --out <dir> --quality review`, upload the three files, then set `projects/<pid>/cuts/<label>` with `label`, `video`, `poster`, `strip`, `dur`, `fps`, `w`, `h`, `note` (what changed in this version), `addedAt` and `by: "claude"`.
 7. Finish the job and show one result: the cut on the board and the file in the chat, with what you checked and what you could not.
 
+### Put a part on the timeline
+
+When the project has clips or a `vo`, a built line or section goes on its timeline, not (only) in Review.
+
+1. Render without the voiceover if you can; the board plays it from `vo`, and a clip's own sound is off (`sound: false`) unless it carries effects the user should hear.
+2. `ingest.py <render> --id <name>-v1 --out <dir> --quality clip`; add `--sound FILE,GAIN` to give a silent render its effects. Upload the three files.
+3. Set `clips/<id>`: `at` = where the part starts in the film, `in: 0`, `out: dur`, `track: 0` (a free one if that is taken), `ver: "v1"`, `versions: [that same version]`, `by: "claude"`.
+4. **A later version of a clip** changes only the media: append to `versions` and set `ver`, `video`, `poster`, `strip`, `dur`, `fps`, `w`, `h`. Keep `at`, `in`, `out` and `track`: the user may have moved or trimmed it.
+5. A new voiceover: `ingest.py <audio> --voice --id vo-<project> --out <dir>` makes the MP4 and prints `dur`, `rate` and `peaks` for `vo`. Time the lines from a word-level transcript and check words the transcriber gave no length.
+
+Never move, trim or delete the user's own clips (`by` is not `claude`).
+
 ### Fix notes (`fix_notes`)
+
+With `cut: "timeline"` the notes are on the timeline. `clip` and `clipT` say which part and which moment in it (the clip may have moved since, so do not go by `t`), `ver` which version they saw. A note with no clip is about a black stretch: it asks for something there. Fix the part, put it back as the clip's next version (above), then reply.
 
 Read the open notes on the cut. Each has its moment `t` (or `t` to `t1`), the words, strokes drawn on the frame (`draw`, as fractions of the frame), pictures and pins. A pin on a note means "like this".
 
@@ -126,7 +147,7 @@ A rule is written only when the user says it is one ("law: captions are always l
 
 | Tool | Use |
 |---|---|
-| `tools/ingest.py` | A video to the board's three files: proxy, poster, filmstrip. `--trim a,b` for a part, `--quality review` for our own cuts, `--strip-only` to remake a strip |
+| `tools/ingest.py` | A video to the board's three files: proxy, poster, filmstrip. `--trim a,b` for a part, `--quality review` for our own cuts, `--quality clip` for a timeline part, `--sound FILE,GAIN` to add effects, `--voice` for a voiceover, `--strip-only` to remake a strip |
 | `tools/compare.py` | A reference part beside our cut, as a video and as a sheet of frames |
 | `tools/preset_doc.py` | A preset folder to the document the board stores |
 

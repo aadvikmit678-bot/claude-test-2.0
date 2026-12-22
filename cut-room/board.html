@@ -325,6 +325,7 @@ button.chip:hover {
   border-color: var(--line-strong);
 }
 .chip[aria-pressed="true"],
+button.chip[aria-pressed="true"]:hover,
 .chip.on {
   background: var(--fg);
   color: var(--bg);
@@ -1103,6 +1104,90 @@ button.chip:hover {
   border-bottom: 1px solid var(--line);
 }
 
+.cutrow {
+  gap: 6px;
+  align-items: center;
+}
+.cutrow .show {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  color: inherit;
+}
+.cutrow .show > span {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  font-size: 13px;
+}
+.cutrow .show b {
+  font-weight: 500;
+  font-size: 14px;
+}
+.cutrow .show .mono {
+  font-size: 12px;
+}
+.cutrow .show:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cutrow .pth {
+  width: 72px;
+  height: 46px;
+  border-radius: 7px;
+}
+.cutstrip {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.cutstrip button {
+  flex: 0 0 132px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.cutstrip .pth {
+  width: 100%;
+  height: 74px;
+  border-radius: 8px;
+  margin-bottom: 4px;
+}
+.cutstrip .nm {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-weight: 500;
+}
+.cutstrip .mono {
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.cutstrip button:hover,
+.cutstrip button[aria-pressed="true"] {
+  color: var(--fg);
+}
+.cutstrip button[aria-pressed="true"] .pth {
+  box-shadow: inset 0 0 0 2px #f0c541;
+}
 /* ---------- overlays */
 .scrim {
   position: fixed;
@@ -1113,14 +1198,15 @@ button.chip:hover {
   justify-content: center;
   align-items: flex-start;
   overflow-y: auto;
-  padding: calc(env(safe-area-inset-top, 0px) + 28px) max(14px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 28px)
-    max(14px, env(safe-area-inset-left, 0px));
+  padding: 0 max(14px, env(safe-area-inset-right, 0px)) 0 max(14px, env(safe-area-inset-left, 0px));
 }
 .sheet {
   background: var(--bg);
   border: 1px solid var(--line-strong);
   border-radius: 18px;
   width: min(1120px, 100%);
+  /* the space around it is a margin, not padding on the scrim, so its header sticks to the very top */
+  margin-block: calc(env(safe-area-inset-top, 0px) + 28px) calc(env(safe-area-inset-bottom, 0px) + 28px);
   box-shadow: var(--shadow);
   position: relative;
 }
@@ -1827,22 +1913,1062 @@ details > summary {
   border-color: var(--bad);
 }
 
+/* ---------- timeline: the picture, the script line by line, the sections, the clips and the voice, with the shelf beside them */
+.wide .wrap {
+  max-width: 1720px;
+}
+.tl-page {
+  padding-block: 18px 72px;
+}
+.tl-page .page-head {
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 14px;
+}
+.tl-page .page-title {
+  font-size: 28px;
+  line-height: 1.1;
+}
+.tl-page .page-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  max-width: 80ch;
+}
+.tl-main {
+  min-width: 0;
+}
+@media (min-width: 1080px) {
+  .tl-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(348px, 25vw, 424px);
+    gap: 24px;
+    align-items: start;
+    padding-bottom: 20px;
+  }
+  .tl-side {
+    position: sticky;
+    top: 74px;
+    height: calc(100vh - 92px);
+    height: calc(100dvh - 92px);
+    min-height: 420px;
+  }
+}
+.tl-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.tl-player {
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  border-bottom: 0;
+}
+.tl-stage {
+  display: flex;
+  justify-content: center;
+  background: #08090a;
+}
+.tl-frame {
+  position: relative;
+  background: #000;
+  overflow: hidden;
+  cursor: pointer;
+}
+.tl-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+.tl-frame .draw {
+  z-index: 20;
+}
+.tl-play,
+.tl-wait {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  pointer-events: none;
+}
+.tl-play span {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+  display: grid;
+  place-items: center;
+  padding-left: 3px;
+}
+.tl-wait {
+  inset: auto 0 12px;
+  font-size: 12.5px;
+  color: var(--well-muted);
+}
+.tl-player .transport {
+  padding-bottom: 8px;
+}
+
+/* the timeline is a dark surface in both themes, like the picture above it */
+.tl {
+  --fg: #f1f1ef;
+  --muted: rgba(241, 241, 239, 0.62);
+  --faint: rgba(241, 241, 239, 0.42);
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.2);
+  --mark: #f0c541;
+  --mark-soft: rgba(240, 197, 65, 0.16);
+  --ok: #5ec38e;
+  --warn: #e7a443;
+  --bad: #ef6f64;
+  --info: #74aaf6;
+  --lane: #0f1114;
+  color-scheme: dark;
+  color: var(--fg);
+  background: var(--lane);
+  border: 1px solid rgba(127, 127, 127, 0.18);
+  border-radius: 0 0 var(--r-l) var(--r-l);
+  overflow: hidden;
+}
+.tl-tools,
+.tl-clipbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.tl .tbtn {
+  height: 28px;
+  min-width: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.tl .tbtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.tl .tbtn.on {
+  color: var(--mark);
+}
+.tl .tbtn[disabled] {
+  opacity: 0.38;
+  cursor: default;
+  pointer-events: none;
+}
+.tl .tbtn svg {
+  flex: none;
+}
+.tl-tools .div {
+  width: 1px;
+  height: 16px;
+  margin: 0 6px;
+  background: var(--line-strong);
+}
+.tl input[type="range"] {
+  width: 104px;
+  height: 20px;
+  margin: 0 2px;
+  accent-color: #d9d9d6;
+}
+.tl-scroll {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-block: 1px solid var(--line);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.24) transparent;
+}
+.tl-scroll.dropping {
+  box-shadow: inset 0 0 0 2px var(--mark);
+}
+.tl-body {
+  position: relative;
+  min-width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tl-row {
+  position: relative;
+  display: flex;
+}
+.tl-row + .tl-row,
+.tl-lanes {
+  border-top: 1px solid var(--line);
+}
+.tl-row > .lab {
+  position: sticky;
+  left: 0;
+  z-index: 8;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 4px 0 11px;
+  font-size: 11.5px;
+  color: var(--muted);
+  background: var(--lane);
+  border-right: 1px solid var(--line);
+}
+.tl-row > .lane {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.tl-row.ruler {
+  height: 26px;
+}
+.tl-row.ruler .lane {
+  touch-action: none;
+  cursor: ew-resize;
+}
+.tl .tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding-left: 5px;
+  border-left: 1px solid var(--line-strong);
+  font: 10.5px/25px var(--font-mono);
+  color: var(--faint);
+  pointer-events: none;
+}
+.tl .mk {
+  position: absolute;
+  top: 7px;
+  z-index: 3;
+  width: 13px;
+  height: 13px;
+  margin-left: -6px;
+  padding: 0;
+  border: 2px solid var(--lane);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--bad);
+}
+.tl .mk::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+}
+.tl .mk.done {
+  background: var(--ok);
+}
+.tl .mk.active {
+  outline: 2px solid #fff;
+  outline-offset: 0;
+}
+.tl-in {
+  position: absolute;
+  top: 4px;
+  bottom: 0;
+  border-left: 2px solid var(--mark);
+  pointer-events: none;
+}
+.tl-in::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 5px solid transparent;
+  border-left-color: var(--mark);
+}
+.tl-row.script {
+  height: 64px;
+}
+.ln {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding: 4px 0 0 6px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--fg);
+  text-align: left;
+  overflow: hidden;
+  overflow: clip; /* unlike hidden, it lets the label below stay in view while the timeline scrolls */
+}
+.ln:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+.ln .top {
+  position: sticky;
+  left: calc(var(--lab, 82px) + 6px);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+}
+.ln b {
+  margin-right: 2px;
+  font: 500 10.5px/1 var(--font-mono);
+  color: var(--muted);
+}
+.ln em {
+  font: 10.5px/1 var(--font-mono);
+  color: var(--mark);
+}
+.ln .tx {
+  position: sticky;
+  left: calc(var(--lab, 82px) + 6px);
+  max-width: min(100%, 420px);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-height: 26px;
+  margin-top: 3px;
+  padding-right: 4px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 13px;
+  color: rgba(241, 241, 239, 0.74);
+}
+.ln .wd {
+  position: absolute;
+  bottom: 8px;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.ln::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+}
+.ln.planned::after {
+  background: var(--info);
+}
+.ln.built::after {
+  background: var(--warn);
+}
+.ln.changes::after {
+  background: var(--bad);
+}
+.ln.approved::after {
+  background: var(--ok);
+}
+.ln.on {
+  background: rgba(255, 255, 255, 0.13);
+}
+.ln.sel {
+  border-color: var(--mark);
+  background: var(--mark-soft);
+}
+.pth {
+  flex: none;
+  display: inline-block;
+  width: 24px;
+  height: 15px;
+  border-radius: 3px;
+  background: #000 center / cover no-repeat;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+.tl .sec {
+  position: absolute;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 8px;
+  border: 1px solid rgba(240, 197, 65, 0.46);
+  border-radius: 6px;
+  background: rgba(240, 197, 65, 0.13);
+  color: var(--mark);
+  font-size: 11.5px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+.tl .sec b {
+  margin-right: 3px;
+  font: 500 10.5px/1 var(--font-mono);
+}
+.tl .sec .tx {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.tl .sec.sel {
+  border-color: var(--mark);
+  background: rgba(240, 197, 65, 0.27);
+  touch-action: none;
+}
+.tl .sec.ghost {
+  border-style: dashed;
+  border-color: var(--mark);
+  pointer-events: none;
+}
+.tl .sec.drag {
+  cursor: grabbing;
+}
+.ln.over,
+.tl .sec.over {
+  border-color: var(--mark);
+  box-shadow: 0 0 0 2px var(--mark);
+  background: rgba(240, 197, 65, 0.3);
+}
+.empty-lane {
+  position: absolute;
+  inset: 0 auto 0 10px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  color: var(--faint);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tl [data-secs] {
+  cursor: crosshair;
+}
+.tl-clip {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  border-radius: 6px;
+  display: flex;
+  align-items: flex-end;
+  background: #22262d;
+  overflow: hidden;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+}
+.tl-clip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.tl-clip .cells {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.tl-clip .cells i {
+  flex: none;
+  height: 100%;
+  background-repeat: no-repeat;
+}
+.tl-clip .nm {
+  position: sticky;
+  left: var(--lab, 82px);
+  flex: 0 0 auto;
+  max-width: 100%;
+  padding: 2px 8px 3px;
+  border-radius: 0 6px 0 0;
+  background: rgba(0, 0, 0, 0.74);
+  font-size: 11.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tl-clip .nm small {
+  margin-left: 6px;
+  font: 10.5px/1 var(--font-mono);
+  color: var(--muted);
+}
+.tl-clip.thin .nm {
+  display: none;
+}
+.tl-clip .off {
+  position: absolute;
+  top: 5px;
+  right: 9px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.66);
+}
+.tl-clip.sel {
+  z-index: 2;
+  touch-action: none;
+}
+.tl-clip.sel::after {
+  border: 2px solid var(--mark);
+}
+.tl-clip.drag {
+  z-index: 5;
+  opacity: 0.86;
+  cursor: grabbing;
+}
+.tl-clip.pending {
+  opacity: 0.6;
+}
+.tl .edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 8px;
+  cursor: ew-resize;
+}
+.tl .edge.l {
+  left: 0;
+}
+.tl .edge.r {
+  right: 0;
+}
+.tl .edge::after {
+  content: "";
+  position: absolute;
+  top: 28%;
+  bottom: 28%;
+  left: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: #fff;
+  opacity: 0;
+}
+.tl-clip:hover .edge::after,
+.tl .sec:hover .edge::after,
+.sel > .edge::after {
+  opacity: 0.9;
+}
+.tl-clip.sel > .edge,
+.tl .sec.sel > .edge {
+  background: var(--mark);
+}
+.tl-clip.sel > .edge::after,
+.tl .sec.sel > .edge::after {
+  background: #0f1114;
+}
+.tl-row.voice {
+  height: 46px;
+}
+.tl-wave {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tl-wave path {
+  fill: rgba(241, 241, 239, 0.46);
+}
+.tl-wave.off path {
+  fill: rgba(241, 241, 239, 0.16);
+}
+.tl-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 7;
+  width: 0;
+  pointer-events: none;
+}
+.tl-head > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+.tl-head > span::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 12px;
+  height: 9px;
+  border-radius: 2px 2px 6px 6px;
+  background: #fff;
+}
+.tl-snap {
+  position: absolute;
+  top: 26px;
+  bottom: 0;
+  z-index: 6;
+  border-left: 1px dashed var(--mark);
+  pointer-events: none;
+}
+.tl-clipbar {
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 46px;
+  padding: 8px 12px;
+  color: var(--muted);
+}
+.tl-clipbar.hint {
+  line-height: 1.5;
+}
+.tl-clipbar .tcin,
+.tl-clipbar select {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: #1a1d22;
+  color: var(--fg);
+  font: 12px/1 var(--font-mono);
+}
+.tl-clipbar .tcin {
+  width: 62px;
+}
+.tl-clipbar .tcin.name {
+  width: 132px;
+  font: 500 12.5px/1 var(--font-ui);
+}
+.tl-clipbar .len {
+  font: 12px/1 var(--font-mono);
+  color: var(--mark);
+}
+.tl-sec {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* the line or section being directed */
+.direct {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-l);
+  background: var(--surface);
+}
+.direct .foot {
+  position: sticky;
+  bottom: -12px;
+  z-index: 2;
+  margin: -2px -12px -12px;
+  padding: 9px 12px 12px;
+  background: var(--surface);
+  border-radius: 0 0 var(--r-l) var(--r-l);
+}
+@media (min-width: 1080px) {
+  .direct {
+    max-height: 60%;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+.direct > * {
+  flex: none;
+}
+.direct .head {
+  gap: 1px;
+  margin-right: -6px;
+}
+.direct .head .linkish {
+  margin-left: 8px;
+  gap: 4px;
+  min-width: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.direct .head .mono {
+  font-size: 11.5px;
+  letter-spacing: -0.02em;
+}
+.direct .head .pill {
+  margin: 0 2px 0 6px;
+}
+.direct .head .btn.icon {
+  width: 24px;
+}
+.direct .fwd svg {
+  transform: scaleX(-1);
+}
+.tcbtn.as {
+  display: inline-flex;
+  align-items: center;
+}
+.direct .words {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.24;
+  letter-spacing: -0.005em;
+}
+.direct .words.timed {
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.direct .timed span {
+  border-radius: 3px;
+}
+.direct .timed span:hover {
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+}
+.direct .timed .now {
+  color: var(--mark);
+}
+.direct .timed .run {
+  background: var(--mark-soft);
+  color: var(--mark);
+}
+.direct .secs {
+  gap: 6px;
+}
+.direct .secs .input {
+  width: 74px;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 12.5px;
+}
+.direct .wasbuilt {
+  padding-left: 10px;
+  border-left: 2px solid var(--warn);
+  font-size: 13px;
+  color: var(--muted);
+}
+.direct .wasbuilt.approved {
+  border-color: var(--ok);
+}
+.direct .wasbuilt.changes {
+  border-color: var(--bad);
+}
+.direct .imgs {
+  margin-top: 0;
+}
+.direct .hint,
+.shelf > .hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.pinrow {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 2px 10px;
+  align-items: start;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.pinrow {
+  scroll-margin-block: 8px 62px;
+}
+.pinrow.fresh {
+  animation: fresh 1.1s ease-out;
+}
+@keyframes fresh {
+  from {
+    background: var(--mark-soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinrow.fresh {
+    animation: none;
+  }
+}
+.pinrow > .thumb {
+  width: 84px;
+  aspect-ratio: 16 / 10;
+}
+.pinrow .title {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+.pinrow .title .btn {
+  margin: -3px -5px 0 0;
+}
+.pinrow .title .grow {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.pinrow .from {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pinrow .sub {
+  font: 12px/1.6 var(--font-mono);
+  color: var(--muted);
+}
+.pinrow .sub.words {
+  font: 12.5px/1.5 var(--font-ui);
+}
+.pinrow .linkish {
+  text-decoration: none;
+}
+.pinrow > .more,
+.pinrow > .pnote {
+  grid-column: 1 / -1;
+}
+.pinrow > .more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+.pinrow .takes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.pinrow .takes .chip {
+  height: 23px;
+  padding: 0 8px;
+  font-size: 11.5px;
+}
+.pinrow > .pnote {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+/* the shelf */
+.shelf {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.shelf .tabs {
+  margin-left: -4px;
+}
+.shelf .tabs .count {
+  margin-left: 4px;
+  color: var(--bad);
+  font-variant-numeric: tabular-nums;
+}
+.shelf-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+@media (min-width: 1080px) {
+  .shelf-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    margin-right: -10px;
+    padding: 2px 10px 24px 0;
+  }
+}
+.shelf-find {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.shelf-find .input {
+  height: 32px;
+}
+.shelf-find .select {
+  flex: 0 1 132px;
+  min-width: 0;
+}
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(146px, 1fr));
+  gap: 14px 10px;
+}
+.shelf-item {
+  position: relative;
+  min-width: 0;
+  cursor: grab;
+}
+.shelf-item > .thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  cursor: grab;
+}
+.shelf-item:hover > .thumb {
+  border-color: var(--faint);
+}
+.shelf-item .ph {
+  font-size: 15px;
+}
+.shelf-item .add {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+}
+.shelf-item .add:hover {
+  background: #f0c541;
+  color: #111;
+}
+.shelf .nm {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.shelf-item .nm {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.shelf-item .meta {
+  font-size: 12px;
+  color: var(--faint);
+}
+.shelf-reel {
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--line);
+}
+.shelf-reel > .row {
+  margin-bottom: 8px;
+}
+
+/* a card on its way to the timeline */
+.tl-ghost {
+  position: fixed;
+  left: 14px;
+  top: 14px;
+  z-index: 90;
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  width: 250px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  pointer-events: none;
+}
+.tl-ghost.on {
+  border-color: #f0c541;
+}
+.tl-ghost .pth {
+  width: 74px;
+  height: 46px;
+  border-radius: 7px;
+}
+.tl-ghost b {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.tl-ghost small {
+  color: var(--muted);
+  font-size: 12px;
+}
+body.carrying,
+body.carrying * {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (max-width: 1079px) {
+  .tl-side {
+    margin-top: 20px;
+  }
+  .shelf {
+    flex: none;
+  }
+  .direct .foot {
+    position: static;
+  }
+  .direct .fwd,
+  .direct .head .btn.icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (max-width: 760px) {
+  .tl-tools {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tl-tools::-webkit-scrollbar {
+    display: none;
+  }
+  .tl .tbtn {
+    height: 34px;
+    flex: none;
+  }
+  .tl-tools input[type="range"] {
+    display: none;
+  }
+  .tl-row > .lab {
+    padding: 0 2px 0 8px;
+  }
+  .tl-clipbar .tcin.name {
+    width: 100%;
+  }
+  .shelf-item .add {
+    width: 34px;
+    height: 34px;
+  }
+}
+/* on a wide timeline, messages show in the corner, clear of the controls */
+@media (min-width: 1080px) {
+  .wide .toasts {
+    left: auto;
+    right: max(0px, calc((100vw - 1720px) / 2));
+    align-items: flex-end;
+  }
+  .wide .toast {
+    max-width: 372px;
+  }
+}
+@media (max-width: 1079px) {
+  .wide .toasts {
+    top: 96px;
+    bottom: auto;
+  }
+}
+
 </style>
 <!--
 NOTES FOR CLAUDE (data about this page, for a Claude session reading it; the repository's cut-room skill has the full method).
 This board is the plan and the memory of a video-editing workflow. Its shared database holds:
   projects/{pid}               name, format, fps, drive, repo, look{preset, slots{type[],motion[],texture[],sound[]}, note}
-  projects/{pid}/lines/{lid}   n (order), text, t0, t1 (seconds in the film), pins[], note, images[], status, built{version, note, chat}
+                               vo{video (an MP4 holding the voiceover), dur, rate, peaks[], vol, muted, name}
+  projects/{pid}/clips/{cid}   the timeline: name, video, poster, strip, dur, fps, w, h, at, in, out (seconds), track (0 lowest), sound, vol, fit, ver, versions[]
+  projects/{pid}/sections/{sid} t0, t1 (any stretch the person marked), pins[], note, images[], status, built
+  projects/{pid}/lines/{lid}   n (order), text, t0, t1 (seconds in the film), wt[start, end of each word], pins[], note, images[], status, built{version, note, chat}
   projects/{pid}/cuts/{cid}    label, video, poster, strip, dur, fps, w, h, note, chat, addedAt
-  projects/{pid}/notes/{nid}   cut, t, t1, text, pins[], images[], draw[], status(open|done), reply
+  projects/{pid}/notes/{nid}   cut (a cut's id, or "timeline" with clip, clipT, ver: the moment inside that clip), t, t1, text, pins[], images[], draw[], status(open|done), reply
   refs/{rid}                   title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, cuts[{id,name,in,out,note}], analysis
   presets/{id}                 title, kind(moment|look), category, status(ready|in-progress|archived), what, how, next, say, source, refs[], beats[], numbers[], lessons[], inputs[], files[], preview, poster, sheet, versions[], chat, doc
   rules/{id}                   kind(always|never), text, why, off
 A pin is {id, kind:"ref"|"preset", refId, cutId, in, out, name, presetId, take[], match:"exact"|"feel", note}; times are seconds in the reference.
 "exact" means frame by frame, every value matched; "feel" means the vibe with the note's direction on top.
 Video, poster and picture fields are asset ids of this artifact (read one with the Artifact tool's read action and the id as path).
-What the page hands to a chat (sendToClaudeSession) is a pointer, never the content: {board:"cut-room", action, project, line, cut, ref, refs, preset, label}.
-Actions: build, build_open, build_line, fix_notes, fetch_refs, analyse_ref, save_preset. Read the rest from the database.
+What the page hands to a chat (sendToClaudeSession) is a pointer, never the content: {board:"cut-room", action, project, line, section, cut, ref, refs, preset, label}.
+Actions: build, build_open, build_line, build_section, fix_notes, fetch_refs, analyse_ref, save_preset. Read the rest from the database.
 -->
 <div id="app">
   <header class="bar"><div class="wrap bar-in"><span class="brand">Cut room</span></div></header>
@@ -1859,9 +2985,14 @@ Actions: build, build_open, build_line, fix_notes, fetch_refs, analyse_ref, save
 /* Cut room: core. Utilities, the store over the artifact's shared database, uploads, and the hand-off to Claude.
    Data model (documents Claude also reads and writes with the ArtifactData tool; see the cut-room skill):
      projects/{pid}                 name, format, fps, status, drive, repo, look{preset, slots{type[],motion[],texture[],sound[]}, note}
-     projects/{pid}/lines/{lid}     n (order), text, t0, t1, pins[], note, images[], status, built{version, note}
+                                    vo{video, dur, rate, peaks[], vol, muted, name} (the voiceover, stored in an MP4)
+     projects/{pid}/lines/{lid}     n (order), text, t0, t1, wt[] (start, end of each word in turn), pins[], note, images[], status,
+                                    built{version, note}
+     projects/{pid}/sections/{sid}  t0, t1 (any moment to any other), pins[], note, images[], status, built{version, note}, createdAt, by
+     projects/{pid}/clips/{id}      a clip on the timeline (see 55-timeline.js)
      projects/{pid}/cuts/{cid}      label, video, poster, strip, dur, fps, w, h, note, addedAt, by
-     projects/{pid}/notes/{nid}     cut, t, t1, text, pins[], images[], status, reply, createdAt, by
+     projects/{pid}/notes/{nid}     cut ("timeline" for the timeline's own, which also carry clip, clipT, ver), t, t1, text, pins[],
+                                    images[], status, reply, createdAt, by
      refs/{rid}                     title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, cuts[], analysis
      presets/{id}                   title, kind(moment|look), category, status(ready|in-progress|archived), what, how, next, say, source,
                                     refs[], beats[], numbers[], lessons[], inputs[], files[], preview, poster, sheet, versions[], chat
@@ -1969,6 +3100,7 @@ const S = {
   urls: {},
   profiles: {},
   toasts: [],
+  shelf: "", // the panel open beside the timeline: presets | refs | notes
   v: 0,
 };
 const listeners = new Set();
@@ -2131,6 +3263,8 @@ const actions = {
   },
   patchLine: (pid, lid, data) => api.patch("projects/" + pid + "/lines/" + lid, data),
   removeLine: (pid, lid) => api.remove("projects/" + pid + "/lines/" + lid),
+  patchSection: (pid, sid, data) => api.patch("projects/" + pid + "/sections/" + sid, data),
+  removeSection: (pid, sid) => api.remove("projects/" + pid + "/sections/" + sid),
   addRefLink(link) {
     const id = link.id || refIdFor(link) || uid();
     if (byId("refs", id)) return Promise.resolve(id);
@@ -2238,9 +3372,13 @@ async function uploadImage(file) {
 }
 
 // ---------------------------------------------------------------- toasts, clipboard
-function toast(msg, kind) {
-  const t = { id: uid(), msg, kind };
-  S.toasts = S.toasts.concat(t);
+/* A short message. At most two show at once, and one with a key takes the place of the last with that key. */
+function toast(msg, kind, key) {
+  const t = { id: uid(), msg, kind, key };
+  S.toasts = S.toasts
+    .filter((x) => !key || x.key !== key)
+    .slice(-1)
+    .concat(t);
   bump();
   setTimeout(
     () => {
@@ -2249,6 +3387,11 @@ function toast(msg, kind) {
     },
     kind === "bad" ? 6500 : 4200,
   );
+}
+function untoast(key) {
+  if (!S.toasts.some((x) => x.key === key)) return;
+  S.toasts = S.toasts.filter((x) => x.key !== key);
+  bump();
 }
 let copyFallback = null; // set by the app: opens a dialog with the text selected
 function copyText(text, okMsg) {
@@ -2334,6 +3477,28 @@ function setPresence(p) {
 }
 
 // ---------------------------------------------------------------- lookups used across views
+const newSection = (t0, t1, pins) => ({ t0, t1, pins: pins || [], note: "", images: [], status: "", createdAt: now(), by: (S.me && S.me.id) || null });
+/* Sections in the order they play; the first is S1. */
+const sectionsOf = (list) => list.filter((s) => isNum(s.t0) && isNum(s.t1)).sort((a, b) => a.t0 - b.t0 || a.t1 - b.t1 || (a.id < b.id ? -1 : 1));
+const secLabel = (i) => "S" + (i + 1);
+/* The words of a timed line, each with when it is said. */
+function wordsOf(l) {
+  const ws = String((l && l.text) || "").trim().split(/\s+/);
+  const wt = (l && l.wt) || [];
+  if (!wt.length || wt.length !== ws.length * 2) return []; // not timed, or its words were changed since
+  return ws.map((w, i) => ({ w, a: wt[i * 2], b: wt[i * 2 + 1] }));
+}
+/* What the voiceover says between two moments. */
+function saidIn(lines, a, b) {
+  const out = [];
+  lines.forEach((l) =>
+    wordsOf(l).forEach((x) => {
+      const m = (x.a + x.b) / 2;
+      if (m >= a && m < b) out.push(x.w);
+    }),
+  );
+  return out.join(" ");
+}
 const refTitle = (r) => (r && (r.title || (r.source === "instagram" ? "Instagram reel" : SOURCE_NAME[r.source] || "Reference"))) || "Missing reference";
 const presetTitle = (p) => (p && (p.title || p.id)) || "Missing preset";
 /* What a preset shows: its own demo clip, else the part of the reference it was saved from. */
@@ -2399,6 +3564,8 @@ const ICONS = {
   play: ["M7 4.5v15l13-7.5z", true],
   pause: ["M7 5h3.5v14H7zM13.5 5H17v14h-3.5z", true],
   plus: ["M12 5v14M5 12h14"],
+  minus: ["M5 12h14"],
+  flag: ["M6 21V4M6 5h11l-2.5 4L17 13H6"],
   x: ["M6 6l12 12M18 6L6 18"],
   check: ["M5 12.5l4.5 4.5L19 7.5"],
   down: ["M6 9l6 6 6-6"],
@@ -3103,7 +4270,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
 
 /* Cut room: pins. A pin attaches a trimmed reference or a saved preset to a script line, a look slot or a review note,
    and says what to take from it. */
-function PinCard({ pin, onChange, onRemove, onOpen, onSave, stack }) {
+function PinCard({ pin, onChange, onRemove, onOpen, onSave, onTrim, stack }) {
   useStore();
   const info = pinInfo(pin);
   const take = pin.take && pin.take.length ? pin.take : ["all"];
@@ -3151,7 +4318,13 @@ function PinCard({ pin, onChange, onRemove, onOpen, onSave, stack }) {
           ariaLabel="Note on this pin"
           onCommit=${(v) => onChange(Object.assign({}, pin, { note: v }))}
         />
-        ${onSave && pin.kind === "ref" && !info.missing && html`<button className="linkish" onClick=${onSave}><${Icon} name="save" size="13" />Save as a preset</button>`}`}
+        ${pin.kind === "ref" &&
+        !info.missing &&
+        (onTrim || onSave) &&
+        html`<div className="row wrapping" style=${{ gap: 14 }}>
+          ${onTrim && html`<button className="linkish" onClick=${onTrim}><${Icon} name="cut" size="13" />Change the part</button>`}
+          ${onSave && html`<button className="linkish" onClick=${onSave}><${Icon} name="save" size="13" />Save as a preset</button>`}
+        </div>`}`}
       ${!onChange && pin.note && html`<div className="muted" style=${{ fontSize: 13, marginTop: 4 }}>${pin.note}</div>`}
     </div>
   </div>`;
@@ -3165,26 +4338,28 @@ function MiniPin({ pin, onOpen, onRemove }) {
   </span>`;
 }
 
-/* The player with a reference's saved cuts above it. */
-function TrimPane({ refDoc, range, setRange, apiRef }) {
-  const cuts = refDoc.cuts || [];
+/* The saved cut of a reference that a marked range is, if it is one: its name then goes with the pin. */
+const cutAt = (r, range) => (range && r && (r.cuts || []).find((c) => Math.abs(range.in - c.in) < 0.005 && Math.abs(range.out - c.out) < 0.005)) || null;
+/* The player for one reference, with its saved cuts in a row above it (unless the page around it lists them already). */
+function TrimPane({ refDoc, range, setRange, apiRef, noCuts }) {
+  const cuts = noCuts ? [] : refDoc.cuts || [];
   const tall = refDoc.w && refDoc.h && refDoc.h > refDoc.w;
   return html`<div>
     ${cuts.length > 0 &&
-    html`<div className="row wrapping" style=${{ marginBottom: 10 }}>
-      <span className="label">Saved cuts</span>
+    html`<div className="cutstrip" role="group" aria-label="Saved cuts">
       ${cuts.map(
         (c) =>
           html`<button
             key=${c.id}
-            className="chip"
-            aria-pressed=${!!range && Math.abs(range.in - c.in) < 0.005 && Math.abs(range.out - c.out) < 0.005}
+            aria-pressed=${cutAt({ cuts: [c] }, range) === c}
             onClick=${() => {
               setRange({ in: c.in, out: c.out });
               apiRef && apiRef.current && apiRef.current.seek(c.in);
             }}
           >
-            ${c.name || "Cut"} <span className="mono">${fmtRange(c.in, c.out)}</span>
+            <${PinThumb} pin=${{ kind: "ref", refId: refDoc.id, in: c.in, out: c.out }} />
+            <span className="nm">${c.name || "Cut"}</span>
+            <span className="mono">${fmtRange(c.in, c.out)}</span>
           </button>`,
       )}
     </div>`}
@@ -3196,12 +4371,12 @@ function TrimPane({ refDoc, range, setRange, apiRef }) {
 }
 
 /* Choose what to pin: a range of a reference, a whole reference, or a preset. */
-function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly }) {
+function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, changing, startRef, startRange }) {
   useStore();
   const [tab, setTab] = useState(tab0 || "refs");
   const [q, setQ] = useState("");
-  const [rid, setRid] = useState(null);
-  const [range, setRange] = useState(null);
+  const [rid, setRid] = useState(startRef || null);
+  const [range, setRange] = useState(startRange || null);
   const [link, setLink] = useState("");
   const [manual, setManual] = useState({ in: "", out: "" });
   const papi = useRef(null);
@@ -3248,6 +4423,8 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly }) {
 
   let body;
   if (cur) {
+    const cut = cutAt(cur, range);
+    const named = cut ? { cutId: cut.id, name: cut.name || "" } : null;
     const mIn = parseFloat(manual.in);
     const mOut = parseFloat(manual.out);
     const manualOk = isFinite(mIn) && isFinite(mOut) && mOut > mIn;
@@ -3255,10 +4432,10 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly }) {
       cur.status === "ready" && cur.video
         ? html`<${TrimPane} refDoc=${cur} range=${range} setRange=${setRange} apiRef=${papi} />
             <div className="row wrapping" style=${{ marginTop: 14 }}>
-              <button className="btn primary" disabled=${!range} onClick=${() => onPick({ kind: "ref", refId: cur.id, in: range.in, out: range.out })}>
-                <${Icon} name="pin" />${range ? "Pin " + fmtRange(range.in, range.out) + " to " + target : "Mark a range to pin it"}
+              <button className="btn primary" disabled=${!range} onClick=${() => onPick(Object.assign({ kind: "ref", refId: cur.id, in: range.in, out: range.out }, named))}>
+                <${Icon} name="pin" />${!range ? "Mark a range to pin it" : changing ? "Use " + fmtRange(range.in, range.out) + " on " + target : "Pin " + fmtRange(range.in, range.out) + " to " + target}
               </button>
-              <button className="btn" onClick=${() => onPick({ kind: "ref", refId: cur.id })}>Pin the whole video</button>
+              <button className="btn" onClick=${() => onPick({ kind: "ref", refId: cur.id })}>${changing ? "Use the whole video" : "Pin the whole video"}</button>
             </div>`
         : html`<div className="notice warn" style=${{ marginBottom: 14 }}>
               <span className="grow">This reference is a link only, so there is no preview to trim yet. Type the part you mean, or pin the whole reel. Claude fetches the video when it builds.</span>
@@ -3340,6 +4517,7 @@ function LineChooser({ pid, what, onChoose, onClose }) {
   const lines = col("projects/" + pid + "/lines")
     .slice()
     .sort(byN);
+  const secs = sectionsOf(col("projects/" + pid + "/sections"));
   return html`<${Overlay} title=${"Pin " + what + " to\u2026"} onClose=${onClose} narrow>
     ${!p
       ? html`<p className="muted">Open or create a project on the Board first.</p>`
@@ -3358,7 +4536,19 @@ function LineChooser({ pid, what, onChoose, onClose }) {
                   ${(l.pins || []).length > 0 && html`<span className="faint mono">${plural(l.pins.length, "pin")}</span>`}
                 </button>`,
             )}
-          </div>`}
+          </div>
+          ${secs.length > 0 &&
+          html`<div className="label" style=${{ margin: "18px 0 2px" }}>A section marked on the timeline</div>
+            <div className="rowlist">
+              ${secs.map(
+                (s, i) =>
+                  html`<button key=${s.id} className="rowitem" style=${{ width: "100%", background: "transparent", border: 0, borderBottom: "1px solid var(--line)", textAlign: "left", color: "inherit" }} onClick=${() => onChoose({ section: s.id, label: secLabel(i) })}>
+                    <span className="mono muted">${secLabel(i)}</span>
+                    <span className="grow">${saidIn(lines, s.t0, s.t1) || s.note || html`<span className="faint">No words here</span>`}</span>
+                    <span className="faint mono">${fmtRange(s.t0, s.t1)}</span>
+                  </button>`,
+              )}
+            </div>`}`}
   <//>`;
 }
 
@@ -3380,7 +4570,17 @@ function splitScript(txt) {
 const lineLabel = (i) => "L" + String(i + 1).padStart(2, "0");
 const lineState = (l) => l.status || ((l.pins || []).length || (l.note || "").trim() || (l.images || []).length ? "planned" : "");
 
-function planText(p, lines) {
+/* Ask Claude for one line or one marked section. */
+function askBuild(p, kind, d, label) {
+  const changes = d.status === "changes";
+  const what = kind === "line" ? "line " + label + ' ("' + (d.text || "").slice(0, 80) + '")' : "section " + label + " (" + fmtRange(d.t0, d.t1) + ")";
+  sendToClaude(
+    { action: kind === "line" ? "build_line" : "build_section", project: p.id, [kind]: d.id, label: (changes ? "Change " : "Build ") + label + " of " + (p.name || "the edit") },
+    (changes ? "change " : "build ") + what + ' of the project "' + p.name + '" (project ' + p.id + ", " + kind + " " + d.id + "). Read its pins and direction from the board with the cut-room skill" + (isNum(d.t0) ? ", and put the finished part on the timeline." : "."),
+  );
+}
+
+function planText(p, lines, secs) {
   const out = [];
   out.push("EDIT PLAN: " + p.name + " (" + p.format + ", " + p.fps + " fps)");
   if (p.drive) out.push("Footage: " + p.drive);
@@ -3401,6 +4601,13 @@ function planText(p, lines) {
     if (l.note) out.push("    direction: " + l.note);
     if ((l.images || []).length) out.push("    pictures: " + l.images.length + " on the board");
     if (!lineState(l)) out.push("    (nothing set: Claude decides, in the whole-video look)");
+  });
+  if (secs && secs.length) out.push("", "SECTIONS MARKED ON THE TIMELINE (they win over the lines they cross)");
+  (secs || []).forEach((s, i) => {
+    out.push(secLabel(i) + " [" + fmtRange(s.t0, s.t1) + "]  " + saidIn(lines, s.t0, s.t1));
+    (s.pins || []).forEach((pin) => out.push("    " + (pin.kind === "preset" ? "preset: " : "reference: ") + describePin(pin)));
+    if (s.note) out.push("    direction: " + s.note);
+    if ((s.images || []).length) out.push("    pictures: " + s.images.length + " on the board");
   });
   return out.join("\n");
 }
@@ -3489,6 +4696,50 @@ function LookSection({ p, ui }) {
   </section>`;
 }
 
+/* The pins of a line or a section, with the buttons that add one. */
+function PinList({ pins, setPins, label, direction, ui, children }) {
+  const add = (tab) =>
+    ui.pick({
+      target: label,
+      tab,
+      onPick: (np) => {
+        setPins(pins.concat(asPin(np)));
+        toast("Pinned to " + label + ".");
+      },
+    });
+  return html`<div className="pins">
+    ${pins.map(
+      (pin) =>
+        html`<${PinCard}
+          key=${pin.id}
+          pin=${pin}
+          onChange=${(np) => setPins(pins.map((x) => (x.id === pin.id ? np : x)))}
+          onRemove=${() => setPins(pins.filter((x) => x.id !== pin.id))}
+          onOpen=${() => ui.openPin(pin)}
+          onTrim=${() => ui.trimPin(pin, label, (np) => setPins(pins.map((x) => (x.id === pin.id ? retrim(pin, np) : x))))}
+          onSave=${() => ui.savePreset({ refId: pin.refId, in: pin.in, out: pin.out, name: pin.name || "", note: pin.note || direction || "", match: pin.match })}
+        />`,
+    )}
+    ${children}
+    <div className="pin-add">
+      <button className="btn small" onClick=${() => add("refs")}><${Icon} name="cut" size="14" />Reference</button>
+      <button className="btn small" onClick=${() => add("presets")}><${Icon} name="plus" size="14" />Preset</button>
+    </div>
+  </div>`;
+}
+const StatusPick = ({ state, label, onPick }) =>
+  html`<${Menu}
+    className=${cx("pill", "pick", state)}
+    label=${LINE_STATUS[state]}
+    ariaLabel=${"Status of " + label + ": " + LINE_STATUS[state]}
+    align="left"
+    items=${Object.keys(LINE_STATUS).map((k) => ({ label: LINE_STATUS[k], onClick: () => onPick(k === "planned" ? "" : k) }))}
+  />`;
+const WasBuilt = ({ d, state }) =>
+  d.built && (d.built.note || d.built.version)
+    ? html`<div className=${cx("wasbuilt", state === "approved" && "approved", state === "changes" && "changes")}><span className="mono">${d.built.version ? d.built.version + " \u00b7 " : ""}</span>${d.built.note || "Built."}</div>`
+    : null;
+
 function LineCard({ pid, line, i, lines, ui, cut }) {
   const state = lineState(line);
   const patch = (data) => {
@@ -3497,15 +4748,6 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
   };
   const pins = line.pins || [];
   const setPins = (next) => patch({ pins: next });
-  const addPin = (tab) =>
-    ui.pick({
-      target: lineLabel(i),
-      tab,
-      onPick: (np) => {
-        setPins(pins.concat(Object.assign({ id: uid(), take: ["all"], note: "" }, np)));
-        toast("Pinned to " + lineLabel(i) + ".");
-      },
-    });
   const intake = useImageIntake((id) => actions.patchLine(pid, line.id, { images: ((byId("projects/" + pid + "/lines", line.id) || line).images || []).concat(id) }));
   const swap = (j) => {
     const other = lines[j];
@@ -3519,7 +4761,7 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
   };
   const label = lineLabel(i);
   const menu = [
-    { icon: "send", label: "Build this line with Claude", hint: "Claude reads its pins and direction from the board", onClick: () => sendToClaude({ action: "build_line", project: pid, line: line.id, label: "Build " + label + " of " + (ui.project.name || "the edit") }, 'build line ' + label + ' ("' + (line.text || "").slice(0, 80) + '") of the project "' + ui.project.name + '" (project ' + pid + ", line " + line.id + "). Read its pins and direction from the board with the cut-room skill.") },
+    { icon: "send", label: line.status === "changes" ? "Send this line to Claude" : "Build this line with Claude", hint: "Claude reads its pins and direction from the board", onClick: () => askBuild(ui.project, "line", line, label) },
     { icon: "save", label: "Save what was built as a preset", hint: "Claude writes up how this line was made, with its reference and your notes", onClick: () => sendToClaude({ action: "save_preset", project: pid, line: line.id, label: "Save " + label + " as a preset" }, 'save line ' + label + ' ("' + (line.text || "").slice(0, 80) + '") of the project "' + ui.project.name + '" as a preset (project ' + pid + ", line " + line.id + "). Use the cut-room skill.") },
     "-",
     { icon: "up", label: "Move up", disabled: i === 0, onClick: () => swap(i - 1) },
@@ -3537,37 +4779,15 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
         <${Field} multiline value=${line.note} placeholder="What should happen on this line? Paste a screenshot here too." ariaLabel=${"Direction for " + label} onCommit=${(v) => patch({ note: v })} />
       </div>
       <${Images} ids=${line.images} onRemove=${(id) => patch({ images: (line.images || []).filter((x) => x !== id) })} />
-      ${line.built &&
-      (line.built.note || line.built.version) &&
-      html`<div className=${cx("wasbuilt", state === "approved" && "approved", state === "changes" && "changes")}>
-        <span className="mono">${line.built.version ? line.built.version + " \u00b7 " : ""}</span>${line.built.note || "Built."}
-      </div>`}
+      <${WasBuilt} d=${line} state=${state} />
       <div className="tools">
-        ${state &&
-        html`<${Menu}
-          className=${cx("pill", "pick", state)}
-          label=${LINE_STATUS[state]}
-          ariaLabel=${"Status of " + label + ": " + LINE_STATUS[state]}
-          align="left"
-          items=${Object.keys(LINE_STATUS).map((k) => ({ label: LINE_STATUS[k], onClick: () => patch({ status: k === "planned" ? "" : k }) }))}
-        />`}
+        ${state && html`<${StatusPick} state=${state} label=${label} onPick=${(k) => patch({ status: k })} />`}
         <${Menu} className="btn small quiet" icon="dots" ariaLabel=${"More for " + label} align="left" items=${menu} />
         <${FileButton} className="btn small quiet" accept="image/*" multiple onFiles=${intake.take} ariaLabel="Add a picture"><${Icon} name="image" />Picture<//>
         <${ConfirmButton} label="Delete" icon="trash" confirmLabel="Click again to delete the line" ariaLabel=${"Delete " + label} onConfirm=${() => actions.removeLine(pid, line.id)} />
       </div>
     </div>
-    <div className="pins">
-      ${pins.map(
-        (pin) =>
-          html`<${PinCard}
-            key=${pin.id}
-            pin=${pin}
-            onChange=${(np) => setPins(pins.map((x) => (x.id === pin.id ? np : x)))}
-            onRemove=${() => setPins(pins.filter((x) => x.id !== pin.id))}
-            onOpen=${() => ui.openPin(pin)}
-            onSave=${() => ui.savePreset({ refId: pin.refId, in: pin.in, out: pin.out, name: pin.name || "", note: pin.note || line.note || "", match: pin.match })}
-          />`,
-      )}
+    <${PinList} pins=${pins} setPins=${setPins} label=${label} direction=${line.note} ui=${ui}>
       ${cut &&
       isNum(line.t0) &&
       isNum(line.t1) &&
@@ -3587,11 +4807,35 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
           <button className="btn small" style=${{ marginTop: 6 }} onClick=${() => ui.compare({ pin: pins.find((x) => x.kind === "ref") || null, cut, line, label })}>Compare with the reference</button>
         </div>
       </div>`}
-      <div className="pin-add">
-        <button className="btn small" onClick=${() => addPin("refs")}><${Icon} name="cut" size="14" />Reference</button>
-        <button className="btn small" onClick=${() => addPin("presets")}><${Icon} name="plus" size="14" />Preset</button>
+    <//>
+  </article>`;
+}
+
+/* A section marked on the timeline: any moment to any other, with the same pins and direction as a line. */
+function SectionCard({ pid, s, label, said, ui }) {
+  const state = lineState(s);
+  const patch = (data) => {
+    actions.patchSection(pid, s.id, data);
+    touchProject(pid);
+  };
+  const intake = useImageIntake((id) => patch({ images: ((byId("projects/" + pid + "/sections", s.id) || s).images || []).concat(id) }));
+  return html`<article className="line" onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} aria-label=${"Section " + label}>
+    <div className="num"><span>${label}</span><span className="vo">${fmtRange(s.t0, s.t1)}</span></div>
+    <div style=${{ minWidth: 0 }}>
+      ${said && html`<p className="text">${said}</p>`}
+      <div className="dir" onPaste=${intake.onPaste} style=${said ? undefined : { marginTop: 0 }}>
+        <${Field} multiline value=${s.note} placeholder="What should happen in this section?" ariaLabel=${"Direction for " + label} onCommit=${(v) => patch({ note: v })} />
+      </div>
+      <${Images} ids=${s.images} onRemove=${(id) => patch({ images: (s.images || []).filter((x) => x !== id) })} />
+      <${WasBuilt} d=${s} state=${state} />
+      <div className="tools">
+        ${state && html`<${StatusPick} state=${state} label=${label} onPick=${(k) => patch({ status: k })} />`}
+        <button className="btn small quiet" disabled=${!state} onClick=${() => askBuild(ui.project, "section", s, label)}><${Icon} name="send" />Send to Claude</button>
+        <${FileButton} className="btn small quiet" accept="image/*" multiple onFiles=${intake.take} ariaLabel="Add a picture"><${Icon} name="image" />Picture<//>
+        <${ConfirmButton} label="Delete" icon="trash" confirmLabel="Click again to delete the section" ariaLabel=${"Delete " + label} onConfirm=${() => actions.removeSection(pid, s.id)} />
       </div>
     </div>
+    <${PinList} pins=${s.pins || []} setPins=${(next) => patch({ pins: next })} label=${label} direction=${s.note} ui=${ui} />
   </article>`;
 }
 
@@ -3608,16 +4852,17 @@ function BoardView({ pid, ui }) {
   const cut = cuts[cuts.length - 1] || null;
   const planned = lines.filter((l) => lineState(l)).length;
   const built = lines.filter((l) => ["built", "approved"].includes(lineState(l))).length;
+  const secs = sectionsOf(col("projects/" + pid + "/sections"));
   const links = col("refs").filter((r) => r.status === "link");
   const sendItems = [
     { icon: "send", label: "Build the whole edit", hint: "Claude reads the look, every line and its pins from the board", onClick: () => sendToClaude({ action: "build", project: pid, label: "Build \u201C" + p.name + "\u201D from the board" }, 'build the project "' + p.name + '" (project ' + pid + "). Read its look, lines and pins from the board with the cut-room skill, then build it.") },
     { icon: "check", label: "Build only the lines not built yet", hint: plural(lines.length - built, "line") + " to go", disabled: lines.length - built === 0, onClick: () => sendToClaude({ action: "build_open", project: pid, label: "Build the open lines of \u201C" + p.name + "\u201D" }, 'build the lines not built yet in the project "' + p.name + '" (project ' + pid + "). Use the cut-room skill.") },
     { icon: "link", label: "Fetch the link-only references", hint: links.length ? plural(links.length, "reel") + " waiting for a preview" : "Every reference has its video", disabled: !links.length, onClick: () => sendToClaude({ action: "fetch_refs", refs: links.map((r) => r.id), label: "Fetch " + plural(links.length, "reference") }, "fetch the link-only references (" + links.map((r) => r.url).join(", ") + ") and put their videos on the board. Use the cut-room skill.") },
     "-",
-    { icon: "copy", label: "Copy the plan as text", hint: "Every line with its references, presets and directions", onClick: () => copyText(planText(p, lines), "Plan copied.") },
+    { icon: "copy", label: "Copy the plan as text", hint: "Every line with its references, presets and directions", onClick: () => copyText(planText(p, lines, secs), "Plan copied.") },
   ];
   const delProject = async () => {
-    for (const sub of ["lines", "cuts", "notes"]) for (const d of col("projects/" + pid + "/" + sub)) await api.remove("projects/" + pid + "/" + sub + "/" + d.id);
+    for (const sub of ["lines", "sections", "clips", "cuts", "notes"]) for (const d of col("projects/" + pid + "/" + sub)) await api.remove("projects/" + pid + "/" + sub + "/" + d.id);
     await api.remove("projects/" + pid);
     ui.setProject(null);
     toast("Project deleted.");
@@ -3678,6 +4923,16 @@ function BoardView({ pid, ui }) {
                 <${ConfirmButton} label="Delete this project" confirmLabel="Click again: the project and its notes go for good" onConfirm=${delProject} />
               </div>`}
     </section>
+    ${secs.length > 0 &&
+    html`<section className="section" aria-labelledby="secs-h">
+      <div className="section-head">
+        <h2 className="section-title" id="secs-h">Sections marked on the timeline</h2>
+        <span className="muted">From one moment to another, across or inside the lines.</span>
+        <span className="sp"></span>
+        <button className="btn small" onClick=${() => ui.go("timeline")}><${Icon} name="film" size="14" />Open the timeline</button>
+      </div>
+      <div className="lines">${secs.map((s, i) => html`<${SectionCard} key=${s.id} pid=${pid} s=${s} label=${secLabel(i)} said=${saidIn(lines, s.t0, s.t1)} ui=${ui} />`)}</div>
+    </section>`}
     ${paste && html`<${PasteScript} pid=${pid} lines=${lines} onClose=${() => setPaste(false)} />`}
   </main>`;
 }
@@ -3739,8 +4994,8 @@ function DrawLayer({ strokes, onStroke, active }) {
 function frameWithDrawing(videoEl, strokes) {
   return new Promise((resolve) => {
     try {
-      const w = videoEl.videoWidth;
-      const h = videoEl.videoHeight;
+      const w = videoEl.videoWidth || videoEl.width;
+      const h = videoEl.videoHeight || videoEl.height;
       if (!w || !h) return resolve(null);
       const k = Math.min(1, 1280 / Math.max(w, h));
       const c = document.createElement("canvas");
@@ -3768,25 +5023,31 @@ function frameWithDrawing(videoEl, strokes) {
     }
   });
 }
+/* One microphone, several places to speak into: only the one that switched it on gets the words. */
+let micOwner = null;
 function useDictation(onText) {
   useStore();
   const [state, setState] = useState("idle");
   const [partial, setPartial] = useState("");
   const cb = useRef(onText);
   cb.current = onText;
+  const token = useRef({});
   const d = S.dict;
   useEffect(() => {
     if (!d) return;
+    const mine = () => micOwner === token.current;
     const offs = [
       d.onState((e) => {
+        if (!mine()) return setState("idle");
         setState(e.state);
         if (e.state === "idle") {
           setPartial("");
-          if (e.reason === "not_granted") toast("Dictation is switched off for this board. Type the note instead.", "bad");
+          if (e.reason === "not_granted") toast("Dictation is switched off for this board. Type it instead.", "bad");
         }
       }),
-      d.onPartial((e) => setPartial(e.text || "")),
+      d.onPartial((e) => mine() && setPartial(e.text || "")),
       d.onFinal((e) => {
+        if (!mine()) return;
         setPartial("");
         if (e.text) cb.current(e.text);
       }),
@@ -3795,8 +5056,10 @@ function useDictation(onText) {
   }, [d]);
   const toggle = () => {
     if (!d) return;
-    if (state === "idle") d.start().catch(() => {});
-    else d.stop().catch(() => {});
+    if (state === "idle") {
+      micOwner = token.current;
+      d.start().catch(() => {});
+    } else d.stop().catch(() => {});
   };
   return { available: !!d, state, partial, toggle };
 }
@@ -3862,16 +5125,10 @@ function NoteItem({ pid, note, active, onSeek, ui }) {
   </div>`;
 }
 
-function ReviewView({ pid, ui }) {
-  useStore();
-  const p = byId("projects", pid);
-  const cuts = col("projects/" + pid + "/cuts")
-    .slice()
-    .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+/* Notes at a moment, for a cut in Review and for the timeline. `cutId` is what the notes belong to; `place` moves a
+   saved note to where it sits now (a timeline note follows its clip); `stamp` adds what `place` will need. */
+function useNotes({ pid, cutId, papi, ui, place, stamp, empty }) {
   const allNotes = col("projects/" + pid + "/notes");
-  const [cid, setCid] = useState(null);
-  const cut = cuts.find((c) => c.id === cid) || cuts[cuts.length - 1] || null;
-  const papi = useRef(null);
   const [now, setNow] = useState(0);
   const [draft, setDraft] = useState({ text: "", t: null, t1: null, pins: [], images: [], strokes: [] });
   const [drawing, setDrawing] = useState(false);
@@ -3897,10 +5154,9 @@ function ReviewView({ pid, ui }) {
   useEffect(() => {
     needProfiles(authorIds ? authorIds.split(",") : []);
   }, [authorIds]);
-  if (!p) return null;
   const notes = allNotes
-    .filter((n) => cut && n.cut === cut.id)
-    .slice()
+    .filter((n) => cutId && n.cut === cutId)
+    .map((n) => (place ? Object.assign({}, n, place(n)) : n))
     .sort((a, b) => (a.t || 0) - (b.t || 0));
   const open = notes.filter((n) => n.status !== "done");
   const shown = showAll ? notes : open;
@@ -3912,11 +5168,14 @@ function ReviewView({ pid, ui }) {
     setDrawing(true);
   };
   const add = async () => {
-    if (!cut || !dirty || busy) return;
+    if (!cutId || !dirty || busy) return;
     setBusy(true);
     const images = draft.images.slice();
-    if (draft.strokes.length && papi.current && papi.current.video()) {
-      const blob = await frameWithDrawing(papi.current.video(), draft.strokes);
+    if (draft.strokes.length && papi.current) {
+      // the drawing belongs to the frame it was made on, so the picture is taken there
+      if (Math.abs(papi.current.time() - noteT) > 0.02 && papi.current.settle) await papi.current.settle(noteT);
+      const src = papi.current.video();
+      const blob = src && (await frameWithDrawing(src, draft.strokes));
       if (blob) {
         try {
           images.unshift(await upload(blob, "image/jpeg"));
@@ -3925,13 +5184,103 @@ function ReviewView({ pid, ui }) {
         }
       }
     }
-    const data = { cut: cut.id, t: Math.round(noteT * 1000) / 1000, text: draft.text.trim(), pins: draft.pins, images, draw: draft.strokes };
+    const data = Object.assign({ cut: cutId, t: Math.round(noteT * 1000) / 1000, text: draft.text.trim(), pins: draft.pins, images, draw: draft.strokes }, stamp ? stamp(noteT) : null);
     if (isNum(draft.t1) && draft.t1 > noteT) data.t1 = Math.round(draft.t1 * 1000) / 1000;
     await actions.addNote(pid, data);
     setDraft({ text: "", t: null, t1: null, pins: [], images: [], strokes: [] });
     setDrawing(false);
     setBusy(false);
   };
+  const overlay =
+    drawing || draft.strokes.length
+      ? html`<${DrawLayer} strokes=${draft.strokes} active=${drawing} onStroke=${(s) => setDraft((d) => Object.assign({}, d, { strokes: d.strokes.concat(s) }))} />`
+      : activeNote && (activeNote.draw || []).length && Math.abs(now - activeNote.t) < 0.6
+        ? html`<${DrawLayer} strokes=${activeNote.draw} active=${false} onStroke=${() => {}} />`
+        : null;
+  const markers = notes.map((n) => ({ id: n.id, t: n.t, t1: n.t1, done: n.status === "done" }));
+  const panel = html`
+  <div onDrop=${intake.onDrop} onDragOver=${intake.onDragOver}>
+    <div className="composer" onPaste=${intake.onPaste}>
+      <div className="row">
+        <span className="tcbtn" style=${{ display: "inline-flex", alignItems: "center" }}>${fmtT(noteT)}${isNum(draft.t1) && draft.t1 > noteT ? "\u2013" + fmtT(draft.t1) : ""}</span>
+        <span className="faint" style=${{ fontSize: 12.5 }}>${dirty ? "Note held at this moment" : "The note lands where the video is paused"}</span>
+        <span className="sp"></span>
+        ${dirty && html`<button className="btn small quiet" onClick=${() => setDraft((d) => Object.assign({}, d, { t1: papi.current ? papi.current.time() : now }))} title="Make the note cover from its start to where the video is now">To here</button>`}
+      </div>
+      <textarea
+        id="note-text"
+        className="area"
+        rows="3"
+        style=${{ overflow: "auto", minHeight: 66 }}
+        placeholder="What should change here? Paste a screenshot, draw on the frame, or pin a reference."
+        aria-label="New note"
+        value=${draft.text + (dict.partial ? (draft.text ? " " : "") + dict.partial : "")}
+        onChange=${(e) => hold({ text: e.target.value })}
+        onKeyDown=${(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && add()}
+      ></textarea>
+      ${draft.pins.length > 0 &&
+      html`<div className="row wrapping">
+        ${draft.pins.map((pin) => html`<${MiniPin} key=${pin.id} pin=${pin} onOpen=${() => ui.openPin(pin)} onRemove=${() => setDraft((d) => Object.assign({}, d, { pins: d.pins.filter((x) => x.id !== pin.id) }))} />`)}
+      </div>`}
+      <${Images} ids=${draft.images} onRemove=${(id) => setDraft((d) => Object.assign({}, d, { images: d.images.filter((x) => x !== id) }))} />
+      <div className="row wrapping">
+        <button className=${cx("btn small", drawing && "primary")} aria-pressed=${drawing} onClick=${() => (drawing ? setDrawing(false) : startDraw())}><${Icon} name="cut" size="14" />${drawing ? "Drawing: click when done" : "Draw on the frame"}</button>
+        ${draft.strokes.length > 0 && html`<button className="btn small quiet" onClick=${() => setDraft((d) => Object.assign({}, d, { strokes: [] }))}>Clear drawing</button>`}
+        ${dict.available &&
+        html`<button className=${cx("btn small", dict.state !== "idle" && "primary")} aria-pressed=${dict.state !== "idle"} onClick=${dict.toggle}><${Icon} name="vol" size="14" />${dict.state === "idle" ? "Speak" : dict.state === "listening" ? "Listening: click to stop" : "Starting\u2026"}</button>`}
+        <button
+          className="btn small"
+          onClick=${() => {
+            hold({});
+            ui.pick({ target: "this note", tab: "presets", onPick: (np) => setDraft((d) => Object.assign({}, d, { pins: d.pins.concat(Object.assign({ id: uid(), take: ["all"], note: "", match: "exact" }, np)) })) });
+          }}
+        >
+          <${Icon} name="pin" size="14" />Reference or preset
+        </button>
+        <${FileButton} className="btn small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="14" />Picture<//>
+        <button className="btn small primary" style=${{ marginLeft: "auto" }} disabled=${!dirty || busy} onClick=${add}>Add note</button>
+      </div>
+    </div>
+    <div className="row" style=${{ margin: "18px 0 2px" }}>
+      <span className="section-title">${plural(notes.length, "note")}</span>
+      <span className="muted">${open.length} open</span>
+      <span className="sp"></span>
+      ${notes.length > 0 && html`<button className="btn small quiet" onClick=${() => setShowAll(!showAll)}>${showAll ? "Show open only" : "Show all"}</button>`}
+    </div>
+    ${shown.length === 0
+      ? html`<p className="muted" style=${{ paddingTop: 8 }}>${notes.length ? "Every note here is done." : empty}</p>`
+      : html`<div style=${{ borderTop: "1px solid var(--line)" }}>
+          ${shown.map(
+            (n) =>
+              html`<${NoteItem}
+                key=${n.id}
+                pid=${pid}
+                note=${n}
+                active=${active === n.id}
+                ui=${ui}
+                onSeek=${(x) => {
+                  setActive(x.id);
+                  papi.current && papi.current.seek(x.t);
+                }}
+              />`,
+          )}
+        </div>`}
+  </div>`;
+  return { now, onTime, notes, open, active, setActive, overlay, markers, panel };
+}
+
+function ReviewView({ pid, ui }) {
+  useStore();
+  const p = byId("projects", pid);
+  const cuts = col("projects/" + pid + "/cuts")
+    .slice()
+    .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+  const [cid, setCid] = useState(null);
+  const cut = cuts.find((c) => c.id === cid) || cuts[cuts.length - 1] || null;
+  const papi = useRef(null);
+  const nt = useNotes({ pid, cutId: cut && cut.id, papi, ui, empty: "No notes on this version yet. Play it, pause where something is off, and write what should change." });
+  const { open, active, setActive } = nt;
+  if (!p) return null;
   const addCut = async (files) => {
     const f = files[0];
     if (!f) return;
@@ -3950,12 +5299,6 @@ function ReviewView({ pid, ui }) {
       { action: "fix_notes", project: pid, cut: cut.id, label: "Fix " + plural(open.length, "note") + " on " + cut.label + " of \u201C" + p.name + "\u201D" },
       "fix the " + plural(open.length, "open note") + " on " + cut.label + ' of the project "' + p.name + '" (project ' + pid + ", cut " + cut.id + "). Read the notes, their drawings and pins from the board with the cut-room skill, build the next version, put it in Review and reply under each note.",
     );
-  const overlay =
-    drawing || draft.strokes.length
-      ? html`<${DrawLayer} strokes=${draft.strokes} active=${drawing} onStroke=${(s) => setDraft((d) => Object.assign({}, d, { strokes: d.strokes.concat(s) }))} />`
-      : activeNote && (activeNote.draw || []).length && Math.abs(now - activeNote.t) < 0.6
-        ? html`<${DrawLayer} strokes=${activeNote.draw} active=${false} onStroke=${() => {}} />`
-        : null;
   return html`<main className="wrap page">
     <div className="page-head">
       <div className="grow">
@@ -3969,8 +5312,8 @@ function ReviewView({ pid, ui }) {
       ? html`<div className="skel"></div>`
       : !cut
         ? html`<div className="empty">
-            <h3>No cut to review yet</h3>
-            <p>When Claude finishes a build it puts the cut here and tells you. You can also add your own export with \u201CAdd a cut\u201D.</p>
+            <h3>No finished cut to review yet</h3>
+            <p>${col("projects/" + pid + "/clips").length ? "The parts built so far are on the Timeline, and you can leave notes there. " : ""}When Claude renders a whole cut it puts it here and tells you. You can also add your own export with \u201CAdd a cut\u201D.</p>
           </div>`
         : html`<div className="row wrapping" style=${{ marginBottom: 14 }} role="group" aria-label="Versions">
               ${cuts.map((c) => html`<button key=${c.id} className="chip" aria-pressed=${c.id === cut.id} onClick=${() => { setCid(c.id); setActive(null); }}>${c.label || "Cut"}</button>`)}
@@ -3989,81 +5332,1934 @@ function ReviewView({ pid, ui }) {
                   w=${cut.w}
                   h=${cut.h}
                   apiRef=${papi}
-                  onTime=${onTime}
-                  markers=${notes.map((n) => ({ id: n.id, t: n.t, t1: n.t1, done: n.status === "done" }))}
+                  onTime=${nt.onTime}
+                  markers=${nt.markers}
                   activeMarker=${active}
                   onMarker=${setActive}
-                  overlay=${overlay}
+                  overlay=${nt.overlay}
                 />
               </div>
-              <div onDrop=${intake.onDrop} onDragOver=${intake.onDragOver}>
-                <div className="composer" onPaste=${intake.onPaste}>
-                  <div className="row">
-                    <span className="tcbtn" style=${{ display: "inline-flex", alignItems: "center" }}>${fmtT(noteT)}${isNum(draft.t1) && draft.t1 > noteT ? "\u2013" + fmtT(draft.t1) : ""}</span>
-                    <span className="faint" style=${{ fontSize: 12.5 }}>${dirty ? "Note held at this moment" : "The note lands where the video is paused"}</span>
-                    <span className="sp"></span>
-                    ${dirty && html`<button className="btn small quiet" onClick=${() => setDraft((d) => Object.assign({}, d, { t1: papi.current ? papi.current.time() : now }))} title="Make the note cover from its start to where the video is now">To here</button>`}
-                  </div>
-                  <textarea
-                    id="note-text"
-                    className="area"
-                    rows="3"
-                    style=${{ overflow: "auto", minHeight: 66 }}
-                    placeholder="What should change here? Paste a screenshot, draw on the frame, or pin a reference."
-                    aria-label="New note"
-                    value=${draft.text + (dict.partial ? (draft.text ? " " : "") + dict.partial : "")}
-                    onChange=${(e) => hold({ text: e.target.value })}
-                    onKeyDown=${(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && add()}
-                  ></textarea>
-                  ${draft.pins.length > 0 &&
-                  html`<div className="row wrapping">
-                    ${draft.pins.map((pin) => html`<${MiniPin} key=${pin.id} pin=${pin} onOpen=${() => ui.openPin(pin)} onRemove=${() => setDraft((d) => Object.assign({}, d, { pins: d.pins.filter((x) => x.id !== pin.id) }))} />`)}
-                  </div>`}
-                  <${Images} ids=${draft.images} onRemove=${(id) => setDraft((d) => Object.assign({}, d, { images: d.images.filter((x) => x !== id) }))} />
-                  <div className="row wrapping">
-                    <button className=${cx("btn small", drawing && "primary")} aria-pressed=${drawing} onClick=${() => (drawing ? setDrawing(false) : startDraw())}><${Icon} name="cut" size="14" />${drawing ? "Drawing: click when done" : "Draw on the frame"}</button>
-                    ${draft.strokes.length > 0 && html`<button className="btn small quiet" onClick=${() => setDraft((d) => Object.assign({}, d, { strokes: [] }))}>Clear drawing</button>`}
-                    ${dict.available &&
-                    html`<button className=${cx("btn small", dict.state !== "idle" && "primary")} aria-pressed=${dict.state !== "idle"} onClick=${dict.toggle}><${Icon} name="vol" size="14" />${dict.state === "idle" ? "Speak" : dict.state === "listening" ? "Listening: click to stop" : "Starting\u2026"}</button>`}
-                    <button
-                      className="btn small"
+              ${nt.panel}
+            </div>`}
+  </main>`;
+}
+
+/* Cut room: the shelf. Every preset and reference in a panel beside the timeline, to drag onto a line of the script or a
+   marked section (or to add with + to the one that is selected), and the card where that line or section is directed. */
+const asPin = (x) => Object.assign({ id: uid(), take: ["all"], note: "" }, x.kind === "ref" ? { match: "exact" } : null, x);
+const takeNames = (pin) => {
+  const t = (pin.take || []).filter((x) => x !== "all");
+  return t.length ? t.map((k) => (TAKES.find((x) => x[0] === k) || [k, k])[1]).join(", ") : "Everything";
+};
+/* A pin as a picture small enough for the timeline: the preset's poster, or the reel's strip at the moment pinned. */
+function PinThumb({ pin }) {
+  useStore();
+  const i = pinInfo(pin);
+  const r = pin.kind === "ref" ? byId("refs", pin.refId) : null;
+  let style;
+  if (r && r.strip && r.dur && isNum(pin.in) && isNum(pin.out)) {
+    const k = clamp(Math.floor(((pin.in + (pin.out - pin.in) * 0.34) / r.dur) * 16), 0, 15);
+    style = { backgroundImage: "url(" + blobUrl(r.strip) + ")", backgroundSize: "1600% 100%", backgroundPosition: (k / 15) * 100 + "% 0" };
+  } else if (i.poster) style = { backgroundImage: "url(" + blobUrl(i.poster) + ")" };
+  return html`<i className="pth" style=${style} title=${i.title}></i>`;
+}
+
+/* One pin in the direction card: a row that opens to say how close to stay and what to take. */
+function PinRow({ pin, fresh, onChange, onRemove, onOpen, onTrim }) {
+  const [open, setOpen] = useState(false);
+  const info = pinInfo(pin);
+  const part = pin.kind === "ref" && pin.name; // a marked part goes by its own name, with the reel it is from under it
+  const take = pin.take && pin.take.length ? pin.take : ["all"];
+  const toggle = (k) => {
+    let next = k === "all" ? ["all"] : take.filter((x) => x !== "all");
+    if (k !== "all") next = next.includes(k) ? next.filter((x) => x !== k) : next.concat(k);
+    onChange(Object.assign({}, pin, { take: next.length ? next : ["all"] }));
+  };
+  return html`<div className=${cx("pinrow", fresh && "fresh")}>
+    <${Clip} poster=${info.poster} video=${info.video} range=${info.range} placeholder=${info.missing ? "Missing" : info.video ? "" : "Link only"} onClick=${onOpen} label=${"Open " + info.title} />
+    <div style=${{ minWidth: 0 }}>
+      <div className="title">
+        <span className="grow" title=${info.title}>${part || info.title}</span>
+        <button className="btn icon small quiet" onClick=${onRemove} aria-label=${"Take " + info.title + " off"}><${Icon} name="x" size="13" /></button>
+      </div>
+      ${part && html`<div className="from">${refTitle(byId("refs", pin.refId))}</div>`}
+      <div className=${cx("sub", !info.range && "words")}>${info.sub}</div>
+      <button className="linkish" aria-expanded=${open} onClick=${() => setOpen(!open)}>
+        ${pin.kind === "ref" ? (pin.match === "feel" ? "Feel" : "Exact") + " \u00b7 " : ""}${takeNames(pin)}<${Icon} name=${open ? "up" : "down"} size="12" />
+      </button>
+    </div>
+    ${open &&
+    html`<div className="more">
+      ${pin.kind === "ref" &&
+      html`<div className="row wrapping">
+        <div className="seg" style=${{ marginTop: 0 }} role="group" aria-label="How close to the reference">
+          <button aria-pressed=${pin.match !== "feel"} title="Frame by frame, every value matched" onClick=${() => onChange(Object.assign({}, pin, { match: "exact" }))}>Exact</button>
+          <button aria-pressed=${pin.match === "feel"} title="The vibe, with your direction on top" onClick=${() => onChange(Object.assign({}, pin, { match: "feel" }))}>Feel</button>
+        </div>
+        ${!info.missing && html`<button className="btn small" onClick=${onTrim}><${Icon} name="cut" size="13" />Change the part</button>`}
+      </div>`}
+      <div className="takes" role="group" aria-label="What to take from it">
+        ${TAKES.map(([k, name]) => html`<button key=${k} className="chip" aria-pressed=${take.includes(k)} onClick=${() => toggle(k)}>${name}</button>`)}
+      </div>
+    </div>`}
+    <${Field} className="bare muted pnote" multiline value=${pin.note} placeholder="What to take, or what to change" ariaLabel=${"Note on " + info.title} onCommit=${(v) => onChange(Object.assign({}, pin, { note: v }))} />
+  </div>`;
+}
+
+/* A reference pin keeps its settings when the part it points at is trimmed again. */
+const retrim = (pin, np) => Object.assign({}, np, { id: pin.id, take: pin.take || ["all"], match: pin.match || "exact", note: pin.note || "" });
+
+/* The words of a line, each at its own moment: click one to go there, drag across several to mark them as a section. */
+function SaidWords({ line, now, onSeek, onMark }) {
+  const ws = wordsOf(line);
+  const [run, setRun] = useState(null); // [first, last] word while dragging
+  const from = useRef(null);
+  const at = (e) => {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const x = el && el.closest && el.closest("[data-w]");
+    return x ? +x.getAttribute("data-w") : null;
+  };
+  if (!ws.length) return html`<p className="words">${line.text}</p>`;
+  const lo = run ? Math.min(run[0], run[1]) : -1;
+  const hi = run ? Math.max(run[0], run[1]) : -1;
+  const drop = () => {
+    from.current = null;
+    setRun(null);
+  };
+  return html`<p
+    className="words timed"
+    onPointerDown=${(e) => {
+      const i = at(e);
+      if (i === null || e.button) return;
+      from.current = i;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch (x) {}
+    }}
+    onPointerMove=${(e) => {
+      if (from.current === null) return;
+      const i = at(e);
+      if (i !== null && (run ? i !== run[1] : i !== from.current)) setRun([from.current, i]);
+    }}
+    onPointerUp=${() => {
+      if (from.current === null) return;
+      if (run && run[0] !== run[1]) onMark(ws[lo].a, ws[hi].b);
+      else onSeek(ws[from.current].a);
+      drop();
+    }}
+    onPointerCancel=${drop}
+  >
+    ${ws.map((x, i) => html`<span key=${i} data-w=${i} className=${cx(i >= lo && i <= hi && "run", now >= x.a - 0.02 && now < (ws[i + 1] ? ws[i + 1].a : x.b) - 0.02 && "now")}>${x.w}${" "}</span>`)}
+  </p>`;
+}
+
+/* The line or section you picked: its words, what is pinned to it, and what you want there. */
+function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins, setRange, onSeek, onMark, onPlay, onPrev, onNext, onClose, onDelete, onBuild, onBoard }) {
+  useStore();
+  const box = useRef(null);
+  const pins = doc.pins || [];
+  const state = lineState(doc);
+  const latest = () => byId(path, doc.id) || doc;
+  const intake = useImageIntake((id) => patch({ images: (latest().images || []).concat(id) }));
+  const dict = useDictation((text) => {
+    const cur = (latest().note || "").replace(/\s+$/, "");
+    patch({ note: (cur ? cur + " " : "") + text });
+  });
+  // a pin that was just added is brought into view and lit for a moment
+  const known = useRef(null);
+  const had = known.current;
+  const added = had && had.id === doc.id ? pins.filter((x) => !had.pins.includes(x.id)).map((x) => x.id) : [];
+  const lit = useRef([]);
+  if (added.length) lit.current = added;
+  known.current = { id: doc.id, pins: pins.map((x) => x.id) };
+  useEffect(() => {
+    if (!added.length || !box.current) return;
+    const rows = box.current.querySelectorAll(".pinrow");
+    if (rows.length) rows[rows.length - 1].scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [pins.length]);
+  // on a small screen the card sits under the timeline: bring it into view when something is picked
+  useEffect(() => {
+    if (window.innerWidth < 1080 && box.current) box.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [doc.id]);
+  return html`<section className="direct" ref=${box} aria-label=${"Direction for " + label} onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} onPaste=${intake.onPaste}>
+    <div className="row head">
+      <span className="tcbtn as">${label}</span>
+      <button className="linkish" onClick=${onPlay} title="Play this part"><${Icon} name="play" size="12" /><span className="mono">${fmtRange(doc.t0, doc.t1)}</span></button>
+      <span className="sp"></span>
+      ${state && html`<${StatusPick} state=${state} label=${label} onPick=${(k) => patch({ status: k })} />`}
+      <button className="btn icon small quiet" onClick=${onPrev} disabled=${!onPrev} aria-label=${isSection ? "Previous section" : "Previous line"}><${Icon} name="back" size="14" /></button>
+      <button className="btn icon small quiet fwd" onClick=${onNext} disabled=${!onNext} aria-label=${isSection ? "Next section" : "Next line"}><${Icon} name="back" size="14" /></button>
+      <button className="btn icon small quiet" onClick=${onClose} aria-label="Close"><${Icon} name="x" size="14" /></button>
+    </div>
+    ${isSection ? said && html`<p className="words">${said}</p>` : html`<${SaidWords} line=${doc} now=${now} onSeek=${onSeek} onMark=${onMark} />`}
+    ${isSection &&
+    html`<div className="row wrapping secs">
+      <label className="label" htmlFor="sec-a">From</label>
+      <${Field} id="sec-a" className="input mono" inputMode="decimal" value=${doc.t0.toFixed(2)} onCommit=${(v) => isFinite(parseFloat(v)) && setRange(parseFloat(v), doc.t1)} />
+      <label className="label" htmlFor="sec-b">To</label>
+      <${Field} id="sec-b" className="input mono" inputMode="decimal" value=${doc.t1.toFixed(2)} onCommit=${(v) => isFinite(parseFloat(v)) && setRange(doc.t0, parseFloat(v))} />
+      <span className="mono muted" style=${{ fontSize: 12 }}>${(doc.t1 - doc.t0).toFixed(2)} s</span>
+    </div>`}
+    ${pins.map(
+      (pin) =>
+        html`<${PinRow}
+          key=${pin.id}
+          pin=${pin}
+          fresh=${lit.current.includes(pin.id)}
+          onChange=${(np) => setPins(pins.map((x) => (x.id === pin.id ? np : x)))}
+          onRemove=${() => setPins(pins.filter((x) => x.id !== pin.id))}
+          onOpen=${() => ui.openPin(pin)}
+          onTrim=${() => ui.trimPin(pin, label, (np) => setPins((latest().pins || []).map((x) => (x.id === pin.id ? retrim(pin, np) : x))))}
+        />`,
+    )}
+    <${Field}
+      multiline
+      minRows="2"
+      value=${doc.note}
+      placeholder=${isSection ? "What should happen from here to here?" : "What should happen on this line?"}
+      ariaLabel=${"Direction for " + label}
+      onCommit=${(v) => patch({ note: v })}
+    />
+    ${dict.partial && html`<p className="hint">${dict.partial}</p>`}
+    <${Images} ids=${doc.images} onRemove=${(id) => patch({ images: (doc.images || []).filter((x) => x !== id) })} />
+    <${WasBuilt} d=${doc} state=${state} />
+    <div className="row wrapping foot">
+      <button className="btn small primary" disabled=${!state} onClick=${onBuild}><${Icon} name="send" size="13" />Send to Claude</button>
+      ${dict.available &&
+      html`<button className=${cx("btn small", dict.state !== "idle" && "primary")} aria-pressed=${dict.state !== "idle"} onClick=${dict.toggle}><${Icon} name="vol" size="13" />${dict.state === "idle" ? "Speak" : dict.state === "listening" ? "Stop" : "Starting\u2026"}</button>`}
+      <${FileButton} className="btn small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="13" />Picture<//>
+      <span className="sp"></span>
+      ${isSection ? html`<button className="btn small quiet" onClick=${onDelete}>Delete</button>` : html`<button className="btn small quiet" onClick=${onBoard}>On the Board</button>`}
+    </div>
+  </section>`;
+}
+
+function ShelfItem({ pin, title, sub, hint, media, tag, badge, placeholder, onDown, onAdd, addHint, onOpen }) {
+  return html`<div className="shelf-item" title=${hint || ""} onPointerDown=${(e) => onDown(e, { pin, title })} onDragStart=${(e) => e.preventDefault()}>
+    <${Clip} poster=${media.poster} video=${media.video} range=${media.range} tag=${tag} badge=${badge} placeholder=${placeholder || ""} onClick=${onOpen} label=${"Open " + title} />
+    <button className="add" onPointerDown=${(e) => e.stopPropagation()} onClick=${() => onAdd(pin, title)} title=${addHint} aria-label=${addHint + ": " + title}><${Icon} name="plus" size="14" /></button>
+    <div className="nm">${title}</div>
+    ${sub && html`<div className="meta">${sub}</div>`}
+  </div>`;
+}
+
+const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd, notes, openNotes }) {
+  useStore();
+  const [q, setQ] = useState("");
+  const [kind, setKind] = useState("all");
+  const [link, setLink] = useState("");
+  const has = (s) => !q || String(s || "").toLowerCase().includes(q.toLowerCase());
+  const presets = col("presets").filter((p) => p.status !== "in-progress" && p.status !== "archived");
+  const refs = col("refs")
+    .slice()
+    .sort((a, b) => (a.status === "ready" ? 0 : 1) - (b.status === "ready" ? 0 : 1) || (b.addedAt || 0) - (a.addedAt || 0));
+  const addHint = target ? "Put on " + target : "Put at the playhead";
+  const addLinks = () => {
+    const ls = parseLinks(link);
+    if (!ls.length) {
+      toast("That doesn\u2019t look like a link. Paste the reel\u2019s full address, starting with https://", "bad");
+      return;
+    }
+    const fresh = ls.filter((l) => !byId("refs", l.id));
+    if (fresh.length) askFetch(fresh);
+    setLink("");
+    actions.addRefLinks(ls).then((ids) => toast(plural(ids.length, "reference") + " added. " + (fresh.length ? "They show here once Claude has downloaded them." : "Already on the board.")));
+  };
+  let body;
+  if (tab === "presets") {
+    const cats = CATEGORIES.filter(([k]) => presets.some((p) => p.kind !== "look" && p.category === k));
+    const list = presets
+      .filter((p) => (kind === "all" || (kind === "look" ? p.kind === "look" : p.kind !== "look" && p.category === kind)) && (has(presetTitle(p)) || has(p.what) || has(p.id) || has(presetFrom(p))))
+      .sort((a, b) => (a.kind === "look" ? 1 : 0) - (b.kind === "look" ? 1 : 0) || (b.addedAt || 0) - (a.addedAt || 0));
+    body = html`<div className="shelf-find">
+        <input className="input" placeholder="Search presets" aria-label="Search presets" value=${q} onChange=${(e) => setQ(e.target.value)} />
+        <select className="select" aria-label="Kind of preset" value=${kind} onChange=${(e) => setKind(e.target.value)}>
+          <option value="all">All kinds</option>
+          ${cats.map(([k, name]) => html`<option key=${k} value=${k}>${name}</option>`)}
+          <option value="look">Whole-video looks</option>
+        </select>
+      </div>
+      ${!list.length && html`<p className="muted">${presets.length ? "Nothing matches that." : "No presets yet. Mark a part of a reference and save it as one."}</p>`}
+      <div className="shelf-grid">
+        ${list.map(
+          (p) =>
+            html`<${ShelfItem}
+              key=${p.id}
+              pin=${{ kind: "preset", presetId: p.id }}
+              title=${presetTitle(p)}
+              sub=${presetFrom(p)}
+              hint=${p.what || ""}
+              media=${presetMedia(p)}
+              tag=${p.kind === "look" ? "Look" : null}
+              badge=${p.built === false ? "Not built yet" : null}
+              placeholder=${presetTitle(p)}
+              onDown=${onDown}
+              onAdd=${onAdd}
+              addHint=${addHint}
+              onOpen=${() => ui.openPreset(p.id)}
+            />`,
+        )}
+      </div>`;
+  } else if (tab === "refs") {
+    const list = refs.filter((r) => has(refTitle(r)) || has(r.url) || (r.cuts || []).some((c) => has(c.name)));
+    body = html`<div className="shelf-find">
+        <input className="input" placeholder="Search references" aria-label="Search references" value=${q} onChange=${(e) => setQ(e.target.value)} />
+      </div>
+      <div className="shelf-find">
+        <input className="input" placeholder="Paste reel links to add them" aria-label="Reel links" value=${link} onChange=${(e) => setLink(e.target.value)} onKeyDown=${(e) => e.key === "Enter" && addLinks()} />
+        <button className="btn" disabled=${!link.trim()} onClick=${addLinks}>Add</button>
+      </div>
+      ${!list.length && html`<p className="muted">${refs.length ? "Nothing matches that." : "No references yet. Paste a reel link above."}</p>`}
+      ${list.map((r) => {
+        const media = { poster: r.poster, video: r.video };
+        const waiting = r.status !== "ready" || !r.video;
+        return html`<div className="shelf-reel" key=${r.id}>
+          <div className="row">
+            <span className="nm grow">${refTitle(r)}</span>
+            <button className="btn small quiet" onClick=${() => ui.openRef(r.id)}><${Icon} name="cut" size="13" />Trim a part</button>
+          </div>
+          <div className="shelf-grid">
+            ${(r.cuts || []).map(
+              (c) =>
+                html`<${ShelfItem}
+                  key=${c.id}
+                  pin=${{ kind: "ref", refId: r.id, cutId: c.id, in: c.in, out: c.out, name: c.name || "" }}
+                  title=${c.name || "Part"}
+                  sub=${fmtRange(c.in, c.out)}
+                  hint=${c.note || ""}
+                  media=${Object.assign({ range: { in: c.in, out: c.out } }, media)}
+                  placeholder=${waiting ? refState(r) : ""}
+                  onDown=${onDown}
+                  onAdd=${onAdd}
+                  addHint=${addHint}
+                  onOpen=${() => ui.openRef(r.id, { in: c.in, out: c.out })}
+                />`,
+            )}
+            <${ShelfItem}
+              pin=${{ kind: "ref", refId: r.id }}
+              title="Whole reel"
+              sub=${fmtDur(r.dur) + (r.fps ? " \u00b7 " + r.fps + " fps" : "")}
+              media=${media}
+              placeholder=${waiting ? refState(r) : ""}
+              onDown=${onDown}
+              onAdd=${onAdd}
+              addHint=${addHint}
+              onOpen=${() => ui.openRef(r.id)}
+            />
+          </div>
+        </div>`;
+      })}`;
+  } else body = notes;
+  return html`<section className="shelf" aria-label="Presets, references and notes">
+    <div className="tabs" role="tablist">
+      <button role="tab" aria-selected=${tab === "presets"} onClick=${() => setTab("presets")}>Presets</button>
+      <button role="tab" aria-selected=${tab === "refs"} onClick=${() => setTab("refs")}>References</button>
+      <button role="tab" aria-selected=${tab === "notes"} onClick=${() => setTab("notes")}>Notes${openNotes ? html` <span className="count">${openNotes}</span>` : null}</button>
+    </div>
+    ${tab !== "notes" && html`<p className="hint">${target ? "Press + to put one on " + target + ", or drag it onto any other line or section." : "Drag one onto a line, or onto an empty spot of Sections. + puts it where the playhead is."}</p>`}
+    <div className="shelf-body" role="tabpanel">${body}</div>
+  </section>`;
+});
+
+/* Cut room: the timeline. One project on one timeline: the voiceover runs the whole length, finished parts and uploaded
+   clips sit over it where they belong, and wherever there is no clip the picture is plain black. Clips move, trim, split
+   and stack; every change is saved as it is made and can be undone. Notes left here follow the clip they were left on.
+     projects/{pid}.vo              { video, dur, rate, peaks[], vol, muted, name }   the sound, stored in an MP4
+     projects/{pid}/clips/{id}      name, video, poster, strip, dur (the file's), fps, w, h, at, in, out (seconds), track (0 is the
+                                    lowest; a higher one covers it), sound (its own sound on), vol, fit ("fit"|"fill"),
+                                    ver, versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by, addedAt */
+const TRACK_MAX = 4;
+const LANE_H = 56;
+const SEC_H = 30;
+const lenOf = (c) => Math.max(0, c.out - c.in);
+const endOf = (c) => c.at + lenOf(c);
+const r4 = (x) => Math.round(x * 10000) / 10000;
+const activeAt = (c, t) => t >= c.at - 1e-4 && t < endOf(c) - 1e-4;
+/* What shows at a moment: the clip on the highest track, else nothing (black). */
+const topAt = (clips, t) => clips.reduce((best, c) => (activeAt(c, t) && (!best || c.track > best.track || (c.track === best.track && c.at > best.at)) ? c : best), null);
+const ratioOf = (f) => {
+  const m = String(f || "16:9").split(":");
+  return [parseFloat(m[0]) || 16, parseFloat(m[1]) || 9];
+};
+/* The stretches with a picture, merged, to say how much is still black. */
+function covered(clips) {
+  const xs = clips.map((c) => [c.at, endOf(c)]).sort((a, b) => a[0] - b[0]);
+  const out = [];
+  xs.forEach((x) => {
+    const l = out[out.length - 1];
+    if (l && x[0] <= l[1] + 0.02) l[1] = Math.max(l[1], x[1]);
+    else out.push([x[0], x[1]]);
+  });
+  return out;
+}
+
+/* A video file read in the browser before it is uploaded: its length and shape, a poster and a 16-frame strip. */
+function probeClip(file) {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement("video");
+    let done = false;
+    const info = { url, dur: 0, w: 0, h: 0 };
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(guard);
+      v.removeAttribute("src");
+      v.load();
+      resolve(info);
+    };
+    const guard = setTimeout(finish, 20000);
+    const blobOf = (c, q) => new Promise((r) => c.toBlob(r, "image/jpeg", q));
+    const seek = (x) =>
+      new Promise((r) => {
+        const t = setTimeout(r, 2500);
+        v.onseeked = () => {
+          clearTimeout(t);
+          r();
+        };
+        v.currentTime = x;
+      });
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.onerror = finish;
+    v.onloadeddata = async () => {
+      v.onloadeddata = null;
+      try {
+        if (!isFinite(v.duration)) await seek(1e6); // a recording without a length in its header
+        info.dur = isFinite(v.duration) ? Math.round(v.duration * 1000) / 1000 : 0;
+        info.w = v.videoWidth;
+        info.h = v.videoHeight;
+        if (!info.w || !info.dur) return finish();
+        const n = 16;
+        const s = document.createElement("canvas");
+        s.width = 120 * n;
+        s.height = 96;
+        const g = s.getContext("2d");
+        const k = Math.max(120 / info.w, 96 / info.h);
+        for (let i = 0; i < n && !done; i++) {
+          await seek(((i + 0.5) / n) * info.dur);
+          g.save();
+          g.beginPath();
+          g.rect(i * 120, 0, 120, 96);
+          g.clip();
+          g.drawImage(v, i * 120 + 60 - (info.w * k) / 2, 48 - (info.h * k) / 2, info.w * k, info.h * k);
+          g.restore();
+          if (i === 5) {
+            const p = document.createElement("canvas");
+            const q = Math.min(1, 640 / Math.max(info.w, info.h));
+            p.width = Math.round(info.w * q);
+            p.height = Math.round(info.h * q);
+            p.getContext("2d").drawImage(v, 0, 0, p.width, p.height);
+            info.posterBlob = await blobOf(p, 0.8);
+          }
+        }
+        info.stripBlob = await blobOf(s, 0.72);
+      } catch (e) {}
+      finish();
+    };
+    v.src = url;
+  });
+}
+
+// ---------------------------------------------------------------- the picture
+/* Plays the timeline. One <video> per clip near the playhead, stacked in the frame, only the top one showing; the voice
+   is the clock while it plays, and each clip is held to it. If the clip that should show is still loading, everything
+   waits for it, so nothing plays past a picture that is not there yet. */
+function Stage({ clips, vo, dur, fps, format, apiRef, onTime, onState, overlay }) {
+  const box = useRef(null);
+  const els = useRef({});
+  const voice = useRef(null);
+  const st = useRef({ t: 0, playing: false, last: 0, raf: 0, speed: 1, heldAt: 0 });
+  const live = useRef({});
+  live.current = { clips, vo, dur, fps, onTime, onState };
+  const [size, setSize] = useState(null);
+  const [playing, setPlaying] = useState(false);
+  const [waiting, setWaiting] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [near, setNear] = useState(0);
+  const [aw, ah] = ratioOf(format);
+
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      // on a wide screen the picture leaves room for the timeline under it, so both stay in view
+      const tall = window.innerWidth >= 1080 ? clamp(window.innerHeight - 566, 220, window.innerHeight * 0.62) : Math.max(200, window.innerHeight * 0.4);
+      const s = Math.min((el.clientWidth || 320) / aw, tall / ah);
+      setSize({ w: Math.max(2, Math.floor(aw * s)), h: Math.max(2, Math.floor(ah * s)) });
+    };
+    fit();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(el);
+    window.addEventListener("resize", fit);
+    return () => {
+      if (ro) ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, [aw, ah]);
+
+  // a paused seek lands mid-frame, so rounding never shows the frame before
+  const still = (c, x) => (Math.floor(clamp(x, 0, Math.max(0, c.dur - 0.001)) * (c.fps || 30) + 1e-3) + 0.5) / (c.fps || 30);
+  const seekEl = (el, x) => {
+    if (el.seeking) {
+      el._want = x; // while scrubbing, only the newest place matters
+      return;
+    }
+    if (Math.abs(el.currentTime - x) < 0.004) return;
+    try {
+      el.currentTime = x;
+    } catch (e) {}
+  };
+  const playEl = (el) => {
+    if (el._starting) return;
+    el._starting = true;
+    const p = el.play();
+    const end = () => (el._starting = false);
+    if (!p || !p.then) return end();
+    p.then(end, (e) => {
+      end();
+      if (e && e.name === "NotAllowedError") {
+        el._quiet = true; // the browser wants a tap for this one's sound: show it silent rather than not at all
+        el.muted = true;
+      }
+    });
+  };
+  const apply = useCallback(() => {
+    const { t, playing: on, speed } = st.current;
+    const { clips: cs } = live.current;
+    const top = topAt(cs, t);
+    cs.forEach((c) => {
+      const el = els.current[c.id];
+      if (!el) return;
+      const rel = t - c.at;
+      const is = activeAt(c, t);
+      const vis = top && top.id === c.id ? "visible" : "hidden";
+      if (el.style.visibility !== vis) el.style.visibility = vis;
+      const mute = !is || !c.sound || !!el._quiet;
+      if (el.muted !== mute) el.muted = mute;
+      const vol = clamp(isNum(c.vol) ? c.vol : 1, 0, 1);
+      if (Math.abs(el.volume - vol) > 0.001) el.volume = vol;
+      const x = c.in + rel;
+      if (is && on) {
+        if (el.paused) {
+          if (Math.abs(el.currentTime - x) > 0.05) seekEl(el, x);
+          playEl(el);
+        } else if (!el.seeking) {
+          const d = el.currentTime - x;
+          let rate = speed;
+          if (Math.abs(d) > 0.2) seekEl(el, x + 0.04);
+          else if (Math.abs(d) > 0.02) rate = speed * clamp(1 - d * 3, 0.85, 1.15);
+          if (Math.abs(el.playbackRate - rate) > 0.004) el.playbackRate = rate;
+        }
+        return;
+      }
+      if (!el.paused) el.pause();
+      if (is) seekEl(el, still(c, x));
+      else if (rel < 0) seekEl(el, still(c, c.in)); // cued on its first frame, ready for the cut
+    });
+  }, []);
+  const show = (x) => live.current.onTime && live.current.onTime(x);
+  const hold = () => {
+    Object.values(els.current).forEach((el) => el && !el.paused && el.pause());
+    if (voice.current && !voice.current.paused) voice.current.pause();
+  };
+  const pause = useCallback(() => {
+    const s = st.current;
+    if (!s.playing) return;
+    s.playing = false;
+    s.until = 0;
+    cancelAnimationFrame(s.raf);
+    hold();
+    s.t = clamp(frameOf(s.t, live.current.fps) / live.current.fps, 0, live.current.dur);
+    apply();
+    setPlaying(false);
+    setWaiting(false);
+    show(s.t);
+    live.current.onState && live.current.onState(false);
+  }, []);
+  const tick = useCallback((ts) => {
+    const s = st.current;
+    if (!s.playing) return;
+    const { clips: cs, vo: vd, dur: total } = live.current;
+    const dt = Math.min(0.25, Math.max(0, (ts - s.last) / 1000)) * s.speed;
+    s.last = ts;
+    const v = voice.current;
+    const talk = !!(v && vd && !v.error && s.t < vd.dur - 0.06);
+    const top = topAt(cs, s.t);
+    const el = top && els.current[top.id];
+    const slow = (top && (!el || (!el.error && el.readyState < 2))) || (talk && v.readyState < 3 && !v.seeking);
+    if (slow) {
+      if (!s.heldAt) s.heldAt = ts;
+      if (ts - s.heldAt > 300) setWaiting(true);
+      if (ts - s.heldAt < 9000) {
+        hold();
+        if (el && el.paused) seekEl(el, top.in + s.t - top.at);
+        s.raf = requestAnimationFrame(tick);
+        return;
+      }
+    } else if (s.heldAt) {
+      s.heldAt = 0;
+      setWaiting(false);
+    }
+    let nt = s.t + dt;
+    if (talk) {
+      if (v.paused) {
+        if (Math.abs(v.currentTime - s.t) > 0.03 && !v.seeking) v.currentTime = s.t;
+        playEl(v);
+        if (!v._ran) nt = s.t; // the first start waits for the voice rather than running ahead of it
+      } else if (!v.seeking) {
+        v._ran = true;
+        const d = v.currentTime - nt;
+        nt = Math.abs(d) > 0.25 ? v.currentTime : nt + d * 0.12;
+      }
+    } else if (v && !v.paused) v.pause();
+    if (nt >= (s.until || total) - 1e-3) {
+      s.t = s.until || total;
+      pause();
+      return;
+    }
+    s.t = nt;
+    apply();
+    show(nt);
+    const nb = Math.floor(nt / 2);
+    if (nb !== s.near) {
+      s.near = nb;
+      setNear(nb);
+    }
+    s.raf = requestAnimationFrame(tick);
+  }, []);
+  const play = useCallback(() => {
+    const s = st.current;
+    if (s.playing) return;
+    if (s.t >= live.current.dur - 0.02) s.t = 0;
+    s.playing = true;
+    s.last = performance.now();
+    s.heldAt = 0;
+    setStarted(true);
+    setPlaying(true);
+    live.current.onState && live.current.onState(true);
+    const v = voice.current;
+    if (v && live.current.vo && s.t < live.current.vo.dur - 0.06) {
+      if (Math.abs(v.currentTime - s.t) > 0.03) v.currentTime = s.t;
+      v._ran = false;
+      playEl(v); // inside the click, so the browser allows the sound
+    }
+    apply();
+    s.raf = requestAnimationFrame(tick);
+  }, []);
+  const seek = useCallback((x) => {
+    const s = st.current;
+    const { dur: total, fps: f, vo: vd } = live.current;
+    s.until = 0;
+    s.t = clamp(x, 0, total);
+    if (!s.playing) s.t = clamp(Math.floor(s.t * f + 1e-3) / f, 0, total);
+    const v = voice.current;
+    if (v && vd) seekEl(v, Math.min(s.t, vd.dur));
+    apply();
+    show(s.t);
+    const nb = Math.floor(s.t / 2);
+    if (nb !== s.near) {
+      s.near = nb;
+      setNear(nb);
+    }
+  }, []);
+  /* The frame as a picture, for a note's drawing. */
+  const compose = () => {
+    const c = document.createElement("canvas");
+    const k = 1280 / Math.max(aw, ah);
+    c.width = Math.round(aw * k);
+    c.height = Math.round(ah * k);
+    const g = c.getContext("2d");
+    g.fillStyle = "#000";
+    g.fillRect(0, 0, c.width, c.height);
+    const top = topAt(live.current.clips, st.current.t);
+    const el = top && els.current[top.id];
+    if (el && el.videoWidth && el.readyState >= 2) {
+      const z = (top.fit === "fill" ? Math.max : Math.min)(c.width / el.videoWidth, c.height / el.videoHeight);
+      const w = el.videoWidth * z;
+      const h = el.videoHeight * z;
+      try {
+        g.drawImage(el, (c.width - w) / 2, (c.height - h) / 2, w, h);
+      } catch (e) {}
+    }
+    return c;
+  };
+  useEffect(() => {
+    if (apiRef)
+      apiRef.current = {
+        play,
+        pause,
+        seek,
+        toggle: () => (st.current.playing ? pause() : play()),
+        playPart: (a, b) => {
+          pause();
+          seek(a);
+          play();
+          st.current.until = b;
+        },
+        step: (n) => {
+          pause();
+          seek((Math.max(0, frameOf(st.current.t, live.current.fps) + n) + 0.01) / live.current.fps);
+        },
+        time: () => st.current.t,
+        playing: () => st.current.playing,
+        speed: (x) => {
+          st.current.speed = x;
+          if (voice.current) voice.current.playbackRate = x;
+        },
+        video: compose,
+        settle: (x) =>
+          new Promise((r) => {
+            pause();
+            seek(x);
+            const t0 = performance.now();
+            const wait = () => {
+              const top = topAt(live.current.clips, st.current.t);
+              const el = top && els.current[top.id];
+              if (!el || (!el.seeking && el.readyState >= 2) || performance.now() - t0 > 2500) r();
+              else setTimeout(wait, 30);
+            };
+            setTimeout(wait, 60);
+          }),
+      };
+  });
+  // a clip moved, trimmed or swapped while paused: show what is under the playhead now
+  useEffect(() => {
+    if (!st.current.playing) {
+      if (st.current.t > dur) seek(dur);
+      else apply();
+    }
+  }, [clips, dur]);
+  useEffect(() => {
+    if (voice.current && vo) {
+      voice.current.volume = clamp(isNum(vo.vol) ? vo.vol : 1, 0, 1);
+      voice.current.muted = !!vo.muted;
+    }
+  }, [vo]);
+  useEffect(() => {
+    const away = () => document.hidden && pause();
+    document.addEventListener("visibilitychange", away);
+    return () => {
+      document.removeEventListener("visibilitychange", away);
+      st.current.playing = false;
+      cancelAnimationFrame(st.current.raf);
+    };
+  }, []);
+
+  const at = near * 2;
+  const mounted = clips.length <= 14 ? clips : clips.filter((c) => c.at < at + 14 && endOf(c) > at - 5);
+  return html`<div className="tl-stage" ref=${box}>
+    <div className="tl-frame" style=${size ? { width: size.w, height: size.h } : { width: "100%", aspectRatio: aw + " / " + ah }} onClick=${() => !overlay && apiRef.current && apiRef.current.toggle()}>
+      ${mounted.map(
+        (c) =>
+          html`<video
+            key=${c.id + (c.video || c.local)}
+            ref=${(el) => {
+              if (el) {
+                els.current[c.id] = el;
+                if (!el._seen) {
+                  el._seen = true;
+                  el.muted = true;
+                  el.style.visibility = "hidden";
+                }
+              } else delete els.current[c.id];
+            }}
+            src=${c.local || blobUrl(c.video)}
+            style=${{ objectFit: c.fit === "fill" ? "cover" : "contain", zIndex: c.track + 1 }}
+            playsInline
+            preload="auto"
+            onLoadedData=${() => apply()}
+            onSeeked=${(e) => {
+              const el = e.target;
+              if (el._want != null) {
+                const x = el._want;
+                el._want = null;
+                seekEl(el, x);
+              }
+            }}
+          ></video>`,
+      )}
+      ${vo && vo.video && html`<audio ref=${voice} src=${blobUrl(vo.video)} preload="auto" onSeeked=${(e) => { const el = e.target; if (el._want != null) { const x = el._want; el._want = null; seekEl(el, x); } }}></audio>`}
+      ${overlay}
+      ${!started && !overlay && html`<span className="tl-play" aria-hidden="true"><span><${Icon} name="play" size="24" /></span></span>`}
+      ${waiting && html`<span className="tl-wait" role="status">Loading the clip\u2026</span>`}
+    </div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- what sits on the timeline: clips, lines, sections, the voice
+const ClipBar = React.memo(function ClipBar({ c, pps, sel, onDown, onFocus, dragging }) {
+  const w = lenOf(c) * pps;
+  const cell = Math.round((LANE_H - 10) * 1.25);
+  const n = c.strip && w > 6 ? Math.min(80, Math.ceil(w / cell)) : 0;
+  const cells = [];
+  for (let i = 0; i < n; i++) {
+    const x = c.in + ((i + 0.5) * cell) / pps;
+    const k = clamp(Math.floor((x / (c.dur || 1)) * 16), 0, 15);
+    cells.push(html`<i key=${i} style=${{ width: cell, backgroundImage: "url(" + (c.localStrip || blobUrl(c.strip)) + ")", backgroundSize: cell * 16 + "px 100%", backgroundPosition: -k * cell + "px 0" }}></i>`);
+  }
+  return html`<div
+    className=${cx("tl-clip", sel && "sel", dragging && "drag", c.pending && "pending", w < 46 && "thin")}
+    style=${{ left: c.at * pps, width: Math.max(3, w) }}
+    data-clip=${c.id}
+    tabIndex="0"
+    role="button"
+    aria-pressed=${sel}
+    aria-label=${(c.name || "Clip") + ", " + fmtRange(c.at, endOf(c)) + ", track " + (c.track + 1)}
+    title=${(c.name || "Clip") + " \u00b7 " + fmtRange(c.at, endOf(c))}
+    onPointerDown=${(e) => onDown(e, c, "move")}
+    onFocus=${() => onFocus(c.id)}
+  >
+    <span className="cells">${cells}</span>
+    <span className="nm">${c.pending ? "Uploading\u2026 " : ""}${c.name || "Clip"}${c.ver && (c.versions || []).length > 1 ? html`<small>${c.ver}</small>` : null}</span>
+    ${!c.sound && w > 70 && html`<span className="off"><${Icon} name="mute" size="12" /></span>`}
+    <span className="edge l" onPointerDown=${(e) => onDown(e, c, "in")}></span>
+    <span className="edge r" onPointerDown=${(e) => onDown(e, c, "out")}></span>
+  </div>`;
+});
+
+/* Where the words of a line stand when zoomed in: each at its own moment, or just after the one before if that is in the way. */
+let ruler = null;
+const wordW = {};
+function widthOf(w) {
+  if (!wordW[w]) {
+    ruler = ruler || document.createElement("canvas").getContext("2d");
+    ruler.font = "12px " + getComputedStyle(document.body).fontFamily;
+    wordW[w] = ruler.measureText(w).width;
+  }
+  return wordW[w];
+}
+function wordsAt(l, pps) {
+  let end = 0;
+  return wordsOf(l).map((x) => {
+    const at = Math.max((x.a - l.t0) * pps + 5, end);
+    end = at + widthOf(x.w) + 4;
+    return { w: x.w, at };
+  });
+}
+/* A line of the script where it is spoken, with what is pinned to it. */
+const LineBlock = React.memo(function LineBlock({ l, label, pps, on, sel, over, onPick }) {
+  const w = Math.max(3, (l.t1 - l.t0) * pps - 2);
+  const pins = l.pins || [];
+  const fit = Math.max(0, Math.floor((w - 40) / 27));
+  const show = pins.length > fit ? Math.max(0, fit - 1) : pins.length;
+  const ws = pps >= 120 ? wordsAt(l, pps) : [];
+  return html`<button
+    type="button"
+    className=${cx("ln", on && "on", sel && "sel", over && "over", lineState(l))}
+    style=${{ left: l.t0 * pps, width: w }}
+    data-drop=${"line:" + l.id}
+    title=${l.text}
+    aria-pressed=${sel}
+    aria-label=${label + ": " + l.text}
+    onClick=${() => onPick("line", l.id)}
+  >
+    <span className="top"><b>${w > 26 ? label : ""}</b>${pins.slice(0, show).map((pin) => html`<${PinThumb} key=${pin.id} pin=${pin} />`)}${pins.length > show && w > 44 ? html`<em>${show ? "+" + (pins.length - show) : pins.length}</em>` : null}</span>
+    ${ws.length ? ws.map((x, i) => html`<i key=${i} className="wd" style=${{ left: x.at }}>${x.w}</i>`) : w > 30 && html`<span className="tx">${l.text}</span>`}
+  </button>`;
+});
+
+/* A marked section: drag it to move it, its edges to stretch it. */
+const SecBar = React.memo(function SecBar({ s, label, row, pps, sel, over, dragging, onDown, onPick }) {
+  const w = Math.max(6, (s.t1 - s.t0) * pps);
+  const pins = s.pins || [];
+  const fit = Math.max(0, Math.floor((w - 34) / 27));
+  return html`<div
+    className=${cx("sec", sel && "sel", over && "over", dragging && "drag", lineState(s))}
+    style=${{ left: s.t0 * pps, width: w, top: 4 + row * SEC_H }}
+    data-drop=${"sec:" + s.id}
+    data-sec=${s.id}
+    role="button"
+    tabIndex="0"
+    aria-pressed=${sel}
+    aria-label=${"Section " + label + ", " + fmtRange(s.t0, s.t1)}
+    title=${label + " \u00b7 " + fmtRange(s.t0, s.t1) + (s.note ? "\n" + s.note : "")}
+    onPointerDown=${(e) => onDown(e, s, "sec-move")}
+    onKeyDown=${(e) => e.key === "Enter" && onPick("sec", s.id)}
+  >
+    ${w > 24 && html`<b>${label}</b>`}
+    ${pins.slice(0, fit).map((pin) => html`<${PinThumb} key=${pin.id} pin=${pin} />`)}
+    ${w > 60 + Math.min(fit, pins.length) * 27 && s.note && html`<span className="tx">${s.note}</span>`}
+    <span className="edge l" onPointerDown=${(e) => onDown(e, s, "sec-in")}></span>
+    <span className="edge r" onPointerDown=${(e) => onDown(e, s, "sec-out")}></span>
+  </div>`;
+});
+
+const Wave = React.memo(function Wave({ vo }) {
+  const d = useMemo(() => {
+    const p = vo.peaks || [];
+    if (!p.length) return "";
+    const top = p.map((v, i) => i + "," + (50 - Math.max(1, v * 0.46)).toFixed(1));
+    const low = p.map((v, i) => i + "," + (50 + Math.max(1, v * 0.46)).toFixed(1)).reverse();
+    return "M" + top.concat(low).join("L") + "Z";
+  }, [vo.peaks]);
+  return html`<svg className=${cx("tl-wave", vo.muted && "off")} viewBox=${"0 0 " + Math.max(1, (vo.peaks || []).length) + " 100"} preserveAspectRatio="none" aria-hidden="true"><path d=${d} /></svg>`;
+});
+
+/* Seconds you can type. */
+function Sec({ id, label, value, onCommit, disabled }) {
+  return html`<label className="tl-sec" htmlFor=${id}
+    ><span>${label}</span
+    ><${Field}
+      id=${id}
+      className="tcin"
+      value=${value.toFixed(2)}
+      inputMode="decimal"
+      onCommit=${(v) => {
+        const x = parseFloat(v);
+        if (isFinite(x) && !disabled) onCommit(x);
+      }}
+  /></label>`;
+}
+
+/* Cut room: the timeline view. The current edit plays at the top. Under it the script runs line by line, then the marked
+   sections, the clips and the voiceover, all to one scale. Beside it sit the presets, the references and the notes: put one
+   on a line, or mark from any moment to any other and put it there, and say what you want. The lines and sections are the
+   ones the Board shows. Every change is saved as it is made, shown at once, and can be undone. */
+
+/* A saved list with the changes that are on their way to the database already in it. */
+function withFlying(docs, fly, base) {
+  const out = [];
+  docs.forEach((d) => {
+    const f = fly[d.id];
+    if (!f) out.push(d);
+    else if (!f.gone) out.push(f.data ? Object.assign({}, d, f.data) : d);
+  });
+  Object.keys(fly).forEach((id) => {
+    const f = fly[id];
+    if (f.base === base && f.doc && !f.gone && !docs.some((d) => d.id === id)) out.push(Object.assign({ id }, f.doc, f.data));
+  });
+  return out;
+}
+const same = (a, b) => (isNum(a) && isNum(b) ? Math.abs(a - b) < 1e-6 : JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b));
+
+function TimelineView({ pid, ui }) {
+  useStore();
+  const p = byId("projects", pid);
+  const clipPath = "projects/" + pid + "/clips";
+  const linePath = "projects/" + pid + "/lines";
+  const secPath = "projects/" + pid + "/sections";
+  const fps = (p && p.fps) || 30;
+  const vo = (p && p.vo && p.vo.video && p.vo) || null;
+  const savedClips = col(clipPath);
+  const savedLines = col(linePath);
+  const savedSecs = col(secPath);
+  const [fly, setFly] = useState({}); // id -> { base, doc (added), data (changed), gone }: shown before the database has it
+  const [pend, setPend] = useState([]); // clips still uploading
+  const [sel, setSel] = useState(null); // { k: "clip" | "line" | "sec", id }
+  const [zoom, setZoom] = useState(null); // pixels a second; null fits the whole film
+  const [snapOn, setSnapOn] = useState(true);
+  const [snapX, setSnapX] = useState(null);
+  const [drag, setDrag] = useState(null); // the clip or section being dragged
+  const [draw, setDraw] = useState(null); // a section being marked: { t0, t1 }
+  const [markIn, setMarkIn] = useState(null); // I was pressed, O not yet
+  const [held, setHeld] = useState(null); // a card from the shelf in the hand: { title, pin, x, y, to }
+  const [dropping, setDropping] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [w, setW] = useState(900);
+  const [tab, setTab0] = useState(() => ["presets", "refs", "notes"].find((x) => x === (S.shelf || recall("cutroom.shelf"))) || "presets");
+  const papi = useRef(null);
+  const scroller = useRef(null);
+  const lanes = useRef(null);
+  const headEl = useRef(null);
+  const tcEl = useRef(null);
+  const ghost = useRef(null);
+  const g = useRef(null); // the gesture in progress
+  const hist = useRef({ undo: [], redo: [] });
+  const [, redraw] = useState(0);
+  const setTab = useCallback((x) => {
+    setTab0(x);
+    S.shelf = x;
+    remember("cutroom.shelf", x);
+  }, []);
+
+  // ---- what is on the timeline
+  const baseClips = useMemo(() => savedClips.filter((c) => isNum(c.at) && isNum(c.in) && isNum(c.out)).map((c) => Object.assign({ track: 0, dur: c.out }, c)), [savedClips]);
+  const clips = useMemo(
+    () =>
+      withFlying(baseClips, fly, clipPath)
+        .filter((c) => !pend.some((x) => x.id === c.id))
+        .concat(pend),
+    [baseClips, pend, fly],
+  );
+  const allLines = useMemo(() => withFlying(savedLines, fly, linePath).slice().sort(byN), [savedLines, fly]);
+  const lines = useMemo(() => allLines.filter((l) => isNum(l.t0) && isNum(l.t1) && l.t1 > l.t0), [allLines]);
+  const secs = useMemo(() => sectionsOf(withFlying(savedSecs, fly, secPath)), [savedSecs, fly]);
+  const names = useMemo(() => {
+    const m = {};
+    allLines.forEach((l, i) => (m[l.id] = { label: lineLabel(i) }));
+    const ends = []; // sections that overlap sit under one another
+    secs.forEach((s, i) => {
+      let k = ends.findIndex((e) => e <= s.t0 + 1e-3);
+      if (k < 0) k = ends.push(0) - 1;
+      ends[k] = s.t1;
+      m[s.id] = { label: secLabel(i), row: k };
+    });
+    m.rows = Math.max(1, ends.length);
+    return m;
+  }, [allLines, secs]);
+  const dur = Math.max(vo ? vo.dur : 0, clips.reduce((m, c) => Math.max(m, endOf(c)), 0), lines.reduce((m, l) => Math.max(m, l.t1), 0), 5);
+  const cur = (sel && sel.k === "clip" && clips.find((c) => c.id === sel.id)) || null;
+  const dir = (sel && sel.k !== "clip" && (sel.k === "line" ? lines : secs).find((d) => d.id === sel.id)) || null;
+  const dirLabel = dir ? names[dir.id].label : "";
+  const live = useRef({});
+  const head = () => (papi.current ? papi.current.time() : 0);
+  const snapF = (x) => r4(Math.round(x * fps) / fps);
+  const firstFrame = (x) => Math.ceil(x * fps - 0.01) / fps + 1e-3; // the first frame that is wholly past a moment
+
+  // pages opened from here (a reference being trimmed, a preset) can put their part straight on what is picked
+  useEffect(() => {
+    ui.setTarget(dir ? { [sel.k === "line" ? "line" : "section"]: dir.id, label: dirLabel } : null);
+  }, [dir && dir.id, dirLabel]);
+  useEffect(() => () => ui.setTarget(null), []);
+
+  // ---- notes: each remembers the clip under it, so it moves when the clip does
+  const place = (n) => {
+    const c = n.clip && clips.find((x) => x.id === n.clip);
+    if (!c || !isNum(n.clipT)) return null;
+    const t = Math.max(0, c.at + n.clipT - c.in);
+    return isNum(n.t1) ? { t, t1: t + (n.t1 - n.t) } : { t };
+  };
+  const stamp = (t) => {
+    const c = topAt(clips, t);
+    return c ? { clip: c.id, clipT: r4(c.in + t - c.at), ver: c.ver || "" } : null;
+  };
+  const nt = useNotes({ pid, cutId: "timeline", papi, ui, place, stamp, empty: "No notes yet. Play it, pause where something is off, and write what should change. A note stays with its clip when you move it." });
+  const noteHere = () => {
+    papi.current.pause();
+    setTab("notes");
+    setTimeout(() => {
+      const el = document.getElementById("note-text");
+      if (el) {
+        el.focus({ preventScroll: window.innerWidth >= 1080 });
+        if (window.innerWidth < 1080) el.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }, 40);
+  };
+
+  // ---- size and zoom
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const fit = () => setW(el.clientWidth);
+    fit();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    if (ro) ro.observe(el);
+    return () => ro && ro.disconnect();
+  }, [!!p]);
+  const label = w < 560 ? 34 : 82;
+  const fitPps = Math.max(1, (w - label - 14) / dur);
+  const pps = clamp(zoom || (w < 560 ? Math.max(14, fitPps) : fitPps), fitPps, 260);
+  const span = Math.max(dur * pps + 14, w - label);
+  live.current = { clips, lines, secs, dur, pps, label, snapOn, fps, w };
+  const keepX = useRef(null); // after a zoom, the moment that stays where it was on screen
+  const zoomTo = (next, keepT) => {
+    const el = scroller.current;
+    const t = isNum(keepT) ? keepT : head();
+    const x = label + t * pps - el.scrollLeft;
+    const to = clamp(next, fitPps, 260);
+    keepX.current = { t, x: isNum(keepT) ? x : clamp(x, label + 40, w - 60) };
+    setZoom(to <= fitPps * 1.01 && w >= 560 ? null : to);
+  };
+  useLayoutEffect(() => {
+    const k = keepX.current;
+    keepX.current = null;
+    if (k && scroller.current) scroller.current.scrollLeft = label + k.t * pps - k.x;
+  }, [pps]);
+  const zoomRef = useRef(zoomTo);
+  zoomRef.current = zoomTo;
+  const tOf = (clientX) => {
+    const r = scroller.current.getBoundingClientRect();
+    return (clientX - r.left + scroller.current.scrollLeft - live.current.label) / live.current.pps;
+  };
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const wheel = (e) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      zoomRef.current(live.current.pps * Math.exp(-e.deltaY * 0.0022), Math.max(0, tOf(e.clientX)));
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, [!!p]);
+
+  // ---- the playhead moves every frame without redrawing the page
+  const paintHead = (t) => {
+    const L = live.current;
+    if (headEl.current) headEl.current.style.transform = "translateX(" + (t * L.pps).toFixed(2) + "px)";
+    if (tcEl.current) tcEl.current.textContent = fmtT(t) + "  f" + frameOf(t, L.fps);
+  };
+  const onTime = useCallback((t) => {
+    paintHead(t);
+    nt.onTime(t);
+    const el = scroller.current;
+    const L = live.current;
+    if (el && papi.current && papi.current.playing && papi.current.playing()) {
+      const x = L.label + t * L.pps - el.scrollLeft;
+      if (x > L.w - 40 || x < L.label) el.scrollLeft = t * L.pps - (L.w - L.label) * 0.12;
+    }
+  }, []);
+  useLayoutEffect(() => paintHead(head()), [pps, label, clips.length]);
+
+  // ---- saving, with undo. A step is a list of { k: "add" | "set" | "del", base, id, doc | data }
+  const run = (ops) =>
+    ops.forEach((o) => {
+      const base = o.base || clipPath;
+      const drop = () =>
+        setFly((f) => {
+          const n = Object.assign({}, f);
+          delete n[o.id];
+          return n;
+        });
+      if (o.k === "add") {
+        setFly((f) => Object.assign({}, f, { [o.id]: { base, doc: o.doc } }));
+        api.create(base, o.doc, o.id).catch(drop);
+      } else if (o.k === "del") {
+        setFly((f) => Object.assign({}, f, { [o.id]: { base, gone: true } }));
+        setSel((x) => (x && x.id === o.id ? null : x));
+        api.remove(base + "/" + o.id).catch(drop);
+      } else {
+        setFly((f) => Object.assign({}, f, { [o.id]: Object.assign({ base }, f[o.id], { data: Object.assign({}, f[o.id] && f[o.id].data, o.data) }) }));
+        api.patch(base + "/" + o.id, o.data).catch(drop);
+      }
+    });
+  // once the database shows a change, the copy on screen is dropped
+  useEffect(() => {
+    const ids = Object.keys(fly);
+    if (!ids.length || g.current) return;
+    const saved = { [clipPath]: savedClips, [linePath]: savedLines, [secPath]: savedSecs };
+    const keep = {};
+    ids.forEach((id) => {
+      const f = fly[id];
+      const d = (saved[f.base] || []).find((x) => x.id === id);
+      if (f.gone ? !d : d && (!f.data || Object.keys(f.data).every((k) => same(f.data[k], d[k])))) return;
+      keep[id] = f;
+    });
+    if (Object.keys(keep).length !== ids.length) setFly(keep);
+  }, [savedClips, savedLines, savedSecs, fly, drag]);
+  const act = (fwd, back) => {
+    run(fwd);
+    hist.current.undo.push({ fwd, back });
+    if (hist.current.undo.length > 200) hist.current.undo.shift();
+    hist.current.redo = [];
+    touchProject(pid);
+    redraw((n) => n + 1);
+  };
+  const shift = (from, to, side) => {
+    const x = hist.current[from].pop();
+    if (!x) return;
+    run(x[side]);
+    hist.current[to].push(x);
+    redraw((n) => n + 1);
+  };
+  const undo = () => shift("undo", "redo", "back");
+  const redo = () => shift("redo", "undo", "fwd");
+  const plain = (c) => {
+    const d = Object.assign({}, c);
+    ["id", "local", "localStrip", "pending"].forEach((k) => delete d[k]);
+    return d;
+  };
+  const change = (c, data) => {
+    if (c.pending) {
+      setPend((xs) => xs.map((x) => (x.id === c.id ? Object.assign({}, x, data) : x)));
+      return;
+    }
+    const src = savedClips.find((x) => x.id === c.id) || c;
+    const back = {};
+    Object.keys(data).forEach((k) => (back[k] = src[k] === undefined ? null : src[k]));
+    act([{ k: "set", id: c.id, data }], [{ k: "set", id: c.id, data: back }]);
+  };
+  const baseOf = (k) => (k === "line" ? linePath : secPath);
+  const setPins = (k, d, pins) => act([{ k: "set", base: baseOf(k), id: d.id, data: { pins } }], [{ k: "set", base: baseOf(k), id: d.id, data: { pins: d.pins || [] } }]);
+
+  // ---- where a clip may go: never on top of another on its own track; it moves up a track instead
+  const hits = (list, id, track, a, b) => list.some((c) => c.id !== id && c.track === track && c.at < b - 1e-3 && endOf(c) > a + 1e-3);
+  const freeTrack = (list, id, from, a, b) => {
+    for (let k = from; k < TRACK_MAX; k++) if (!hits(list, id, k, a, b)) return k;
+    for (let k = from - 1; k >= 0; k--) if (!hits(list, id, k, a, b)) return k;
+    return -1;
+  };
+  /* What a dragged edge catches on. A section also catches on single words once they are far enough apart to aim at. */
+  const edges = (id, words) => {
+    const L = live.current;
+    const xs = [0, L.dur, head()];
+    L.clips.forEach((c) => c.id !== id && xs.push(c.at, endOf(c)));
+    L.lines.forEach((l) => xs.push(l.t0, l.t1));
+    if (words) {
+      L.secs.forEach((s) => s.id !== id && xs.push(s.t0, s.t1));
+      if (L.pps > 34) L.lines.forEach((l) => wordsOf(l).forEach((x) => xs.push(x.a, x.b)));
+    }
+    return xs;
+  };
+  const nearest = (x, xs) => {
+    const L = live.current;
+    let best = null;
+    xs.forEach((e) => {
+      const d = Math.abs(e - x);
+      if (d * L.pps < 8 && (best === null || d < Math.abs(best - x))) best = e;
+    });
+    return best;
+  };
+  // one empty track above the highest clip; while a clip is being dragged the count stays, or the lanes would run from the pointer
+  const laneCount = useRef(2);
+  if (!(g.current && g.current.kind === "move" && g.current.moved)) laneCount.current = clamp(clips.reduce((m, c) => Math.max(m, c.track), 0) + 2, 2, TRACK_MAX);
+  const nLanes = laneCount.current;
+  const trackOf = (clientY) => {
+    const r = lanes.current.getBoundingClientRect();
+    return clamp(nLanes - 1 - Math.floor((clientY - r.top) / LANE_H), 0, nLanes - 1);
+  };
+
+  // ---- picking a line or a section
+  const pickRef = useRef(null);
+  pickRef.current = (k, id) => {
+    if (sel && sel.k === k && sel.id === id) return;
+    setSel({ k, id });
+    const d = (k === "line" ? lines : secs).find((x) => x.id === id);
+    const t = head();
+    if (d && papi.current && (t < d.t0 - 1e-3 || t >= d.t1)) papi.current.seek(firstFrame(d.t0));
+  };
+  const pick = useCallback((k, id) => pickRef.current(k, id), []);
+
+  // ---- scrubbing; dragging a clip or a section, or one of its edges; marking a new section
+  const capture = (el, e) => {
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch (x) {}
+  };
+  const laneDown = (e) => {
+    if (e.button || !(e.target.closest && !e.target.closest("[data-clip],[data-sec],button,a,input"))) return;
+    setSel((x) => (x && x.k === "clip" ? null : x));
+    const t = clamp(tOf(e.clientX), 0, dur);
+    if (e.target.closest("[data-secs]") && e.pointerType !== "touch") {
+      const m = snapOn && !e.altKey ? nearest(t, edges("", true)) : null;
+      g.current = { kind: "sec-new", t: m === null ? snapF(t) : m, x: e.clientX, tap: t, moved: false };
+    } else {
+      g.current = { kind: "scrub" };
+      papi.current.seek(t);
+    }
+    capture(e.currentTarget, e);
+  };
+  const itemDown = useRef(null);
+  itemDown.current = (e, d, kind) => {
+    if (e.button) return;
+    e.stopPropagation();
+    const isSec = kind.slice(0, 4) === "sec-";
+    const was = sel && sel.id === d.id;
+    if (isSec) pick("sec", d.id);
+    else setSel({ k: "clip", id: d.id });
+    // on a touch screen the first tap picks it; a drag then moves it, so the timeline can still be swiped
+    if (e.pointerType === "touch" && !was) return;
+    g.current = { kind, id: d.id, x: e.clientX, y: e.clientY, o: isSec ? { t0: d.t0, t1: d.t1 } : { at: d.at, in: d.in, out: d.out, track: d.track }, c: d, moved: false };
+    capture(e.currentTarget.closest("[data-clip],[data-sec]"), e);
+  };
+  const onItemDown = useCallback((e, d, kind) => itemDown.current(e, d, kind), []);
+  const onClipFocus = useCallback((id) => !g.current && setSel({ k: "clip", id }), []);
+  const showDrag = (d, next) => {
+    if (d.c.pending) setPend((xs) => xs.map((x) => (x.id === d.id ? Object.assign({}, x, next) : x)));
+    else {
+      const base = d.kind.slice(0, 4) === "sec-" ? secPath : clipPath;
+      setFly((f) => Object.assign({}, f, { [d.id]: Object.assign({ base }, f[d.id], { data: Object.assign({}, f[d.id] && f[d.id].data, next) }) }));
+    }
+  };
+  const gMove = (e) => {
+    const d = g.current;
+    if (!d) return;
+    if (d.kind === "scrub") {
+      papi.current.seek(tOf(e.clientX));
+      return;
+    }
+    if (!d.moved && Math.abs(e.clientX - d.x) < 4 && (d.kind === "sec-new" || Math.abs(e.clientY - d.y) < 6)) return;
+    if (!d.moved) {
+      d.moved = true;
+      papi.current.pause();
+      setDrag(d.id || null);
+    }
+    const L = live.current;
+    const magnet = L.snapOn && !e.altKey;
+    const f = 1 / L.fps;
+    let next;
+    let mark = null;
+    const el = scroller.current;
+    const r = el.getBoundingClientRect();
+    if (e.clientX > r.right - 30) el.scrollLeft += 14;
+    else if (e.clientX < r.left + L.label + 20) el.scrollLeft -= 14;
+    if (d.kind === "sec-new") {
+      const t = clamp(tOf(e.clientX), 0, L.dur);
+      mark = magnet ? nearest(t, edges("", true)) : null;
+      const x = mark === null ? snapF(t) : mark;
+      d.next = { t0: r4(Math.min(d.t, x)), t1: r4(Math.max(d.t, x)) };
+      setDraw(d.next);
+      setSnapX(mark);
+      papi.current.seek(x);
+      return;
+    }
+    const dt = (e.clientX - d.x) / L.pps;
+    const o = d.o;
+    const isSec = d.kind.slice(0, 4) === "sec-";
+    const a0 = isSec ? o.t0 : o.at;
+    const len = isSec ? o.t1 - o.t0 : o.out - o.in;
+    const xs = magnet ? edges(d.id, isSec) : [];
+    if (d.kind === "move" || d.kind === "sec-move") {
+      let at = snapF(Math.max(0, a0 + dt));
+      const a = nearest(a0 + dt, xs);
+      const b = nearest(a0 + dt + len, xs);
+      if (a !== null && (b === null || Math.abs(a - a0 - dt) <= Math.abs(b - a0 - dt - len))) at = mark = a;
+      else if (b !== null && b - len >= 0) {
+        at = b - len;
+        mark = b;
+      }
+      if (isSec) {
+        at = clamp(at, 0, Math.max(0, L.dur - len));
+        next = { t0: r4(at), t1: r4(at + len) };
+      } else next = { at: r4(at), track: trackOf(e.clientY) };
+    } else if (d.kind === "in" || d.kind === "sec-in") {
+      mark = nearest(a0 + dt, xs);
+      let at = mark === null ? snapF(a0 + dt) : mark;
+      if (isSec) next = { t0: r4(clamp(at, 0, o.t1 - f)) };
+      else {
+        const others = L.clips.filter((c) => c.id !== d.id && c.track === o.track);
+        const lo = Math.max(0, o.at - o.in, others.reduce((m, c) => (endOf(c) <= o.at + 1e-3 ? Math.max(m, endOf(c)) : m), 0));
+        at = clamp(at, lo, o.at + len - f);
+        next = { at: r4(at), in: r4(Math.max(0, o.in + at - o.at)), track: o.track };
+      }
+      papi.current.seek((isSec ? next.t0 : next.at) + 0.001); // the picture shows the frame you are cutting on
+    } else {
+      mark = nearest(a0 + len + dt, xs);
+      let end = mark === null ? snapF(a0 + len + dt) : mark;
+      if (isSec) next = { t1: r4(clamp(end, o.t0 + f, L.dur)) };
+      else {
+        const others = L.clips.filter((c) => c.id !== d.id && c.track === o.track);
+        const hi = Math.min(o.at + (d.c.dur || o.out) - o.in, others.reduce((m, c) => (c.at >= o.at + len - 1e-3 ? Math.min(m, c.at) : m), Infinity));
+        end = clamp(end, o.at + f, hi);
+        next = { out: r4(o.in + end - o.at), track: o.track };
+      }
+      papi.current.seek((isSec ? next.t1 : o.at + next.out - o.in) - f + 0.001);
+    }
+    d.next = next;
+    setSnapX(mark);
+    showDrag(d, next);
+  };
+  const gEnd = (e) => {
+    const d = g.current;
+    g.current = null;
+    setSnapX(null);
+    setDrag(null);
+    setDraw(null);
+    if (!d || d.kind === "scrub") return;
+    const cancel = e.type === "pointercancel";
+    if (d.kind === "sec-new") {
+      if (cancel) return;
+      if (d.next && d.next.t1 - d.next.t0 > 1.5 / fps) addSection(d.next.t0, d.next.t1);
+      else papi.current.seek(d.tap);
+      return;
+    }
+    if (!d.moved || !d.next) return;
+    if (cancel) return showDrag(d, d.o);
+    const back = Object.assign({}, d.o);
+    const next = Object.assign({}, d.o, d.next);
+    if (d.kind === "move") {
+      const len = next.out - next.in;
+      const k = freeTrack(live.current.clips, d.id, next.track, next.at, next.at + len);
+      if (k < 0) {
+        toast("There\u2019s no free track there. Trim or move a clip first.", "bad");
+        return showDrag(d, back);
+      }
+      next.track = k;
+    }
+    if (d.c.pending) return showDrag(d, next);
+    if (Object.keys(back).every((k) => same(next[k], back[k]))) return;
+    const base = d.kind.slice(0, 4) === "sec-" ? secPath : clipPath;
+    act([{ k: "set", base, id: d.id, data: next }], [{ k: "set", base, id: d.id, data: back }]);
+  };
+
+  // ---- sections
+  const addSection = (a, b, pins) => {
+    const id = uid();
+    act([{ k: "add", base: secPath, id, doc: newSection(r4(a), r4(b), pins) }], [{ k: "del", base: secPath, id }]);
+    setSel({ k: "sec", id });
+    setMarkIn(null);
+    untoast("mark");
+    return id;
+  };
+  const moveSection = (s, a, b) => {
+    const t0 = r4(clamp(Math.min(a, b), 0, dur - 1 / fps));
+    const t1 = r4(clamp(Math.max(a, b), t0 + 1 / fps, dur));
+    if (same(t0, s.t0) && same(t1, s.t1)) return;
+    act([{ k: "set", base: secPath, id: s.id, data: { t0, t1 } }], [{ k: "set", base: secPath, id: s.id, data: { t0: s.t0, t1: s.t1 } }]);
+  };
+  const dropSection = (s) => {
+    act([{ k: "del", base: secPath, id: s.id }], [{ k: "add", base: secPath, id: s.id, doc: plain(s) }]);
+    toast("Section removed. Undo brings it back.");
+  };
+  const setIn = () => {
+    const t = snapF(head());
+    if (sel && sel.k === "sec" && dir) return t < dir.t1 && moveSection(dir, t, dir.t1);
+    setMarkIn(t);
+    toast("Start marked at " + fmtT(t) + ". Go to where it ends and press O.", "", "mark");
+  };
+  const setOut = () => {
+    const t = snapF(head());
+    if (sel && sel.k === "sec" && dir && markIn === null) return t > dir.t0 && moveSection(dir, dir.t0, t);
+    if (markIn === null || Math.abs(t - markIn) < 1.5 / fps) return toast(markIn === null ? "Press I where the section starts, then O where it ends." : "Move the playhead to where the section ends, then press O.");
+    addSection(Math.min(markIn, t), Math.max(markIn, t));
+  };
+  const markHere = () => {
+    const t = snapF(head());
+    if (markIn !== null && Math.abs(t - markIn) > 1.5 / fps) return setOut();
+    const a = Math.min(t, Math.max(0, dur - 0.5));
+    addSection(a, Math.min(dur, a + 2));
+  };
+
+  /* On a wide screen the card beside the timeline opens on what was just put there; on a phone it is further down, so say it. */
+  const said = (title, where) => where && window.innerWidth < 1080 && toast(title + " is on " + where + ".", "", "put");
+
+  // ---- the shelf: dragging a card onto the timeline, or adding it with +
+  const putOn = useRef(null);
+  putOn.current = (to, pin) => {
+    const np = asPin(pin);
+    if (to.k === "new") {
+      addSection(to.t0, to.t1, [np]);
+      return "a new section";
+    }
+    const d = (to.k === "line" ? lines : secs).find((x) => x.id === to.id);
+    if (!d) return "";
+    setPins(to.k, d, (d.pins || []).concat(np));
+    setSel({ k: to.k, id: d.id });
+    return names[d.id].label;
+  };
+  /* A new section for a dropped card: as long as the part of the reel it holds, or two seconds. */
+  const newAt = (t, pin, magnet) => {
+    const m = magnet ? nearest(t, edges("", true)) : null;
+    const len = isNum(pin.in) && isNum(pin.out) ? clamp(pin.out - pin.in, 0.4, 8) : 2;
+    const t0 = m === null ? snapF(t) : r4(m);
+    const a = clamp(t0, 0, Math.max(0, live.current.dur - 0.4));
+    return { k: "new", t0: a, t1: r4(Math.min(live.current.dur, a + len)) };
+  };
+  const targetAt = (x, y, pin) => {
+    const r = scroller.current && scroller.current.getBoundingClientRect();
+    if (!r || x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
+    const el = document.elementFromPoint(x, y);
+    const hit = el && el.closest && el.closest("[data-drop]");
+    if (hit) {
+      const [k, id] = hit.getAttribute("data-drop").split(":");
+      return { k, id };
+    }
+    const L = live.current;
+    const t = clamp(tOf(x), 0, L.dur);
+    const l = !(el && el.closest && el.closest("[data-secs]")) && L.lines.find((q) => t >= q.t0 && t < q.t1);
+    return l ? { k: "line", id: l.id } : newAt(t, pin, L.snapOn);
+  };
+  const shelfDown = useCallback((e, item) => {
+    if (e.button || e.pointerType === "touch") return; // on a touch screen the shelf scrolls, and + adds
+    const from = { x: e.clientX, y: e.clientY };
+    let on = false;
+    let to = null;
+    const end = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", end);
+      window.removeEventListener("keydown", esc, true);
+      document.body.classList.remove("carrying");
+      setHeld(null);
+      if (!on) return;
+      // the click that ends a drag must not open the card
+      const stop = (ev) => {
+        ev.stopPropagation();
+        ev.preventDefault();
+      };
+      window.addEventListener("click", stop, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", stop, { capture: true }), 60);
+    };
+    const move = (ev) => {
+      if (!on) {
+        if (Math.hypot(ev.clientX - from.x, ev.clientY - from.y) < 6) return;
+        on = true;
+        document.body.classList.add("carrying");
+        setHeld({ title: item.title, pin: item.pin, x: ev.clientX, y: ev.clientY, to: null });
+      }
+      if (ghost.current) ghost.current.style.transform = "translate(" + ev.clientX + "px," + ev.clientY + "px)";
+      const next = targetAt(ev.clientX, ev.clientY, item.pin);
+      if (JSON.stringify(next) !== JSON.stringify(to)) {
+        to = next;
+        setHeld((h) => h && Object.assign({}, h, { to: next }));
+      }
+      const el = scroller.current;
+      const r = el && el.getBoundingClientRect();
+      if (r && ev.clientY > r.top && ev.clientY < r.bottom) {
+        if (ev.clientX > r.right - 30 && ev.clientX < r.right) el.scrollLeft += 10;
+        else if (ev.clientX > r.left && ev.clientX < r.left + live.current.label + 16) el.scrollLeft -= 10;
+      }
+    };
+    const up = () => {
+      end();
+      if (!on || !to) return;
+      said(item.title, putOn.current(to, item.pin));
+    };
+    const esc = (ev) => {
+      if (ev.key !== "Escape") return;
+      ev.stopPropagation();
+      end();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", end);
+    window.addEventListener("keydown", esc, true);
+  }, []);
+  const addRef = useRef(null);
+  addRef.current = (pin, title) => {
+    const t = head();
+    const l = lines.find((x) => t >= x.t0 && t < x.t1);
+    said(title, putOn.current(dir ? { k: sel.k, id: dir.id } : l ? { k: "line", id: l.id } : newAt(t, pin, false), pin));
+  };
+  const shelfAdd = useCallback((pin, title) => addRef.current(pin, title), []);
+
+  // ---- the edits to clips with a button or a key
+  const splitAt = () => {
+    const t = snapF(head());
+    const c = cur && activeAt(cur, t) ? cur : topAt(clips, t);
+    if (!c || c.pending || t - c.at < 0.9 / fps || endOf(c) - t < 0.9 / fps) {
+      toast("Put the playhead inside a clip to split it.");
+      return;
+    }
+    const mid = r4(c.in + t - c.at);
+    const id = uid();
+    const doc = Object.assign(plain(c), { at: t, in: mid, addedAt: now() });
+    act(
+      [
+        { k: "set", id: c.id, data: { out: mid } },
+        { k: "add", id, doc },
+      ],
+      [
+        { k: "del", id },
+        { k: "set", id: c.id, data: { out: c.out } },
+      ],
+    );
+    setSel({ k: "clip", id });
+  };
+  const remove = (c) => {
+    if (!c || c.pending) return;
+    act([{ k: "del", id: c.id }], [{ k: "add", id: c.id, doc: plain(c) }]);
+    toast((c.name || "The clip") + " is off the timeline. Undo brings it back.");
+  };
+  const copyClip = (c) => {
+    const at = endOf(c);
+    const track = freeTrack(clips, "", c.track, at, at + lenOf(c));
+    if (track < 0) return toast("There\u2019s no free track after it.", "bad");
+    const id = uid();
+    act([{ k: "add", id, doc: Object.assign(plain(c), { at: r4(at), track, addedAt: now() }) }], [{ k: "del", id }]);
+    setSel({ k: "clip", id });
+  };
+  const moveTo = (c, at) => {
+    const a = r4(Math.max(0, at));
+    const track = freeTrack(clips, c.id, c.track, a, a + lenOf(c));
+    if (track < 0) return toast("There\u2019s no free track there.", "bad");
+    change(c, { at: a, track });
+  };
+  /* The black at a moment, or the next stretch of it. */
+  const blackFrom = (t) => {
+    let x = t;
+    covered(clips).forEach((r) => {
+      if (x >= r[0] - 1e-3 && x < r[1] - 1e-3) x = r[1];
+    });
+    return x;
+  };
+
+  // ---- adding clips
+  const readFile = async (f) => {
+    if (!/^video\//.test(f.type) && !/\.(mp4|m4v|mov|webm)$/i.test(f.name)) {
+      toast(f.name + " isn\u2019t a video. Add MP4, MOV or WebM.", "bad");
+      return null;
+    }
+    if (f.size > 32 * 1024 * 1024) {
+      toast(f.name + " is " + Math.round(f.size / 1048576) + " MB and the board takes up to 32 MB. Export it smaller (1080p at about 10 Mbps), or give it to Claude in the chat.", "bad");
+      return null;
+    }
+    const info = await probeClip(f);
+    if (!info.w || !info.dur) {
+      URL.revokeObjectURL(info.url);
+      toast("This browser can\u2019t play " + f.name + ". Export it as H.264 MP4 and add it again.", "bad");
+      return null;
+    }
+    return info;
+  };
+  const store = async (f, info) => {
+    const video = await upload(f, /webm$/i.test(f.name) || f.type === "video/webm" ? "video/webm" : "video/mp4");
+    S.urls[video] = info.url; // it is already here: no need to download it back
+    const pic = async (b) => {
+      if (!b) return null;
+      try {
+        return await upload(b, "image/jpeg");
+      } catch (e) {
+        return null;
+      }
+    };
+    return { video, poster: await pic(info.posterBlob), strip: await pic(info.stripBlob), dur: info.dur, w: info.w, h: info.h, fps };
+  };
+  const addFiles = async (files, atX, trackX) => {
+    let at = isNum(atX) ? snapF(Math.max(0, atX)) : snapF(blackFrom(head()));
+    for (const f of files) {
+      const info = await readFile(f);
+      if (!info) continue;
+      const id = uid();
+      const len = info.dur;
+      const track = Math.max(0, freeTrack(live.current.clips, id, isNum(trackX) ? trackX : 0, at, at + len));
+      const doc = { name: f.name.replace(/\.[^.]+$/, "").slice(0, 80), at: r4(at), in: 0, out: len, dur: len, fps, w: info.w, h: info.h, track, sound: false, vol: 1, fit: "fit", ver: "v1", by: "user", addedAt: now() };
+      const shown = Object.assign({ id, local: info.url, pending: true }, doc);
+      live.current.clips = live.current.clips.concat(shown);
+      setPend((xs) => xs.concat(shown));
+      setSel({ k: "clip", id });
+      at = r4(at + len);
+      try {
+        const media = await store(f, info);
+        const moved = live.current.clips.find((x) => x.id === id); // it may have been moved or trimmed while it uploaded
+        const full = Object.assign({}, moved ? plain(moved) : doc, media);
+        act([{ k: "add", id, doc: full }], [{ k: "del", id }]);
+        toast(doc.name + " is on the timeline. Its own sound is off, so the voiceover stays clear.");
+      } catch (e) {
+        toast(uploadMessage(e), "bad");
+      }
+      setPend((xs) => xs.filter((x) => x.id !== id));
+    }
+  };
+  const replaceWith = async (was, f) => {
+    const info = await readFile(f);
+    if (!info) return;
+    toast("Uploading the new version\u2026", "", "ver");
+    try {
+      const media = await store(f, info);
+      const c = live.current.clips.find((x) => x.id === was.id);
+      if (!c) return untoast("ver"); // taken off the timeline while it uploaded
+      const old = (c.versions || []).length ? c.versions : [{ ver: c.ver || "v1", video: c.video, poster: c.poster || null, strip: c.strip || null, dur: c.dur, fps: c.fps || fps, w: c.w, h: c.h }];
+      const nums = old.map((v) => parseInt(String(v.ver).replace(/\D/g, ""), 10) || 0);
+      const ver = "v" + (Math.max.apply(null, nums) + 1);
+      const versions = old.concat(Object.assign({ ver, note: "Your upload" }, media));
+      const a = Math.min(c.in, Math.max(0, media.dur - 1 / fps));
+      const whole = c.in < 0.02 && Math.abs(c.out - c.dur) < 0.05;
+      change(c, Object.assign({ ver, versions, in: a, out: r4(whole ? media.dur : Math.min(media.dur, a + lenOf(c))) }, media));
+      toast((c.name || "The clip") + " now shows " + ver + ". The version before it is kept.", "", "ver");
+    } catch (e) {
+      toast(uploadMessage(e), "bad");
+    }
+  };
+  const showVersion = (c, ver) => {
+    const v = (c.versions || []).find((x) => x.ver === ver);
+    if (!v) return;
+    const whole = c.in < 0.02 && Math.abs(c.out - c.dur) < 0.05;
+    const a = Math.min(c.in, Math.max(0, v.dur - 1 / fps));
+    change(c, { ver, video: v.video, poster: v.poster || null, strip: v.strip || null, dur: v.dur, fps: v.fps || fps, w: v.w, h: v.h, in: a, out: r4(whole ? v.dur : Math.min(v.dur, a + lenOf(c))) });
+  };
+
+  // ---- keys
+  const keys = useRef(null);
+  keys.current = (e) => {
+    const el = e.target;
+    const tag = el.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || el.isContentEditable || overlayStack.length) return;
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const cmd = e.metaKey || e.ctrlKey;
+    const go = (f) => {
+      e.preventDefault();
+      f();
+    };
+    if (cmd && k === "z") return go(e.shiftKey ? redo : undo);
+    if (cmd && k === "y") return go(redo);
+    if (cmd) return;
+    if (k === " " && tag === "BUTTON") return;
+    if (k === " " || k === "k") return go(() => papi.current.toggle());
+    if (e.altKey && (k === "ArrowLeft" || k === "ArrowRight")) {
+      const by = (k === "ArrowLeft" ? -1 : 1) / fps;
+      if (cur) return go(() => moveTo(cur, snapF(cur.at) + by));
+      if (dir && sel.k === "sec") return go(() => dir.t0 + by >= 0 && moveSection(dir, dir.t0 + by, dir.t1 + by));
+      return;
+    }
+    if (k === "ArrowLeft") return go(() => papi.current.step(e.shiftKey ? -10 : -1));
+    if (k === "ArrowRight") return go(() => papi.current.step(e.shiftKey ? 10 : 1));
+    if (k === "Home") return go(() => papi.current.seek(0));
+    if (k === "End") return go(() => papi.current.seek(dur));
+    if (k === "s") return go(splitAt);
+    if (k === "i") return go(setIn);
+    if (k === "o") return go(setOut);
+    if (k === "n") return go(noteHere);
+    if (k === "Delete" || k === "Backspace") {
+      if (cur) return go(() => remove(cur));
+      if (dir && sel.k === "sec") return go(() => dropSection(dir));
+    }
+    if (k === "+" || k === "=") return go(() => zoomTo(pps * 1.4));
+    if (k === "-") return go(() => zoomTo(pps / 1.4));
+    if (k === "Escape" && !held) return go(() => (setSel(null), setMarkIn(null)));
+  };
+  useEffect(() => {
+    const f = (e) => keys.current(e);
+    document.addEventListener("keydown", f);
+    return () => document.removeEventListener("keydown", f);
+  }, []);
+
+  // ---- the ruler
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60].find((s) => s * pps >= 58) || 60;
+  const ticks = useMemo(() => {
+    const out = [];
+    for (let i = 0; i * step <= dur + 0.001; i++) out.push(i * step);
+    return out;
+  }, [step, dur]);
+  if (!p) return null;
+  const tickName = (t) => {
+    const s = t % 60;
+    return Math.floor(t / 60) + ":" + (step < 1 ? (s < 10 ? "0" : "") + s.toFixed(1) : String(Math.round(s)).padStart(2, "0"));
+  };
+  const seen = covered(clips).reduce((m, r) => m + Math.min(dur, r[1]) - r[0], 0);
+  const busy = !ready(clipPath);
+  const files = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes("Files");
+  const voSet = (data) => actions.patchProject(pid, { vo: data });
+  const to = held && held.to;
+  const overId = to && to.k !== "new" ? to.id : null;
+  const waitingOn = allLines.concat(secs).filter((d) => ["planned", "changes"].includes(lineState(d)));
+  const sendNotes = () =>
+    sendToClaude(
+      { action: "fix_notes", project: pid, cut: "timeline", label: "Fix " + plural(nt.open.length, "note") + " on the timeline of \u201C" + p.name + "\u201D" },
+      "fix the " + plural(nt.open.length, "open note") + ' on the timeline of the project "' + p.name + '" (project ' + pid + "). Read the notes, their drawings and pins from the board with the cut-room skill, put each fixed part back on its clip as the next version and reply under each note.",
+    );
+  const sendDirected = () =>
+    sendToClaude(
+      { action: "build_open", project: pid, label: "Build " + plural(waitingOn.length, "directed part") + " of \u201C" + p.name + "\u201D" },
+      "build what I directed in the project \"" + p.name + "\" (project " + pid + "): " + waitingOn.map((d) => names[d.id].label).join(", ") + ". Read the pins and directions of those lines and sections from the board with the cut-room skill, and put each finished part on the timeline.",
+    );
+  const sendItems = [
+    { icon: "note", label: nt.open.length ? "Send " + plural(nt.open.length, "open note") : "No open notes", hint: "Claude changes those parts and replies under each note", disabled: !nt.open.length, onClick: sendNotes },
+    { icon: "send", label: waitingOn.length ? "Build " + (waitingOn.length === 1 ? "the part" : "the " + waitingOn.length + " parts") + " you directed" : "Nothing directed yet", hint: waitingOn.length ? waitingOn.slice(0, 8).map((d) => names[d.id].label).join(", ") + (waitingOn.length > 8 ? " and more" : "") : "Put a preset, a reference or words on a line first", disabled: !waitingOn.length, onClick: sendDirected },
+    "-",
+    { icon: "copy", label: "Copy the plan as text", hint: "Every line and section with what is on it", onClick: () => copyText(planText(p, allLines, secs), "Plan copied.") },
+  ];
+  const list = sel && sel.k === "sec" ? secs : lines;
+  const at = dir ? list.findIndex((d) => d.id === dir.id) : -1;
+  const jump = (n) => (list[at + n] ? () => pick(sel.k, list[at + n].id) : null);
+  const vidTypes = "video/mp4,video/quicktime,video/webm,.mp4,.mov,.m4v,.webm";
+  return html`<main
+    className="wrap page tl-page"
+    onClickCapture=${(e) => {
+      // after a mouse click the space bar should play, not press the same button again
+      const b = e.detail > 0 && e.target.closest && e.target.closest("button");
+      if (b && !b.getAttribute("aria-haspopup")) setTimeout(() => document.activeElement === b && b.blur(), 0);
+    }}
+    onDragOver=${(e) => {
+      if (files(e)) e.preventDefault();
+    }}
+    onDrop=${(e) => {
+      if (!files(e)) return;
+      e.preventDefault();
+      setDropping(false);
+      const vids = Array.from(e.dataTransfer.files).filter((f) => /^video\//.test(f.type) || /\.(mp4|m4v|mov|webm)$/i.test(f.name));
+      if (vids.length) addFiles(vids);
+    }}
+  >
+    <div className="tl-main">
+      <div className="page-head">
+        <div className="grow">
+          <h1 className="page-title">${p.name || "Timeline"}</h1>
+          <p className="page-sub">
+            ${clips.length
+              ? plural(clips.length, "clip") + " cover " + fmtDur(seen) + " of " + fmtDur(dur) + ". The rest is black" + (vo ? " under the voiceover." : ".")
+              : vo
+                ? "The voiceover plays over black until you or Claude add a part."
+                : "Add clips and place them where they belong. Give Claude the voiceover in the chat and it goes under them."}
+          </p>
+        </div>
+        <${FileButton} className="btn" accept=${vidTypes} multiple onFiles=${(fs) => addFiles(fs)} disabled=${!S.assets}><${Icon} name="upload" />Add clips<//>
+        <${Menu} label="Send to Claude" primary items=${sendItems} />
+      </div>
+
+      <div className="player tl-player">
+        <${Stage} clips=${clips} vo=${vo} dur=${dur} fps=${fps} format=${p.format} apiRef=${papi} onTime=${onTime} onState=${setPlaying} overlay=${nt.overlay} />
+        <div className="transport">
+          <button className="tbtn" onClick=${() => papi.current.toggle()} aria-label=${playing ? "Pause" : "Play"}><${Icon} name=${playing ? "pause" : "play"} /></button>
+          <button className="tbtn" onClick=${() => papi.current.step(-1)} aria-label="Back one frame"><${Icon} name="prev" /></button>
+          <button className="tbtn" onClick=${() => papi.current.step(1)} aria-label="Forward one frame"><${Icon} name="next" /></button>
+          <span className="tc"><span ref=${tcEl}>0:00.00  f0</span> <small>/ ${fmtT(dur)}</small></span>
+          <button className="tbtn mark" onClick=${noteHere} title="Leave a note at this moment (N)"><${Icon} name="note" size="14" />Note here</button>
+          <span className="sp"></span>
+          <select
+            value=${String(speed)}
+            onChange=${(e) => {
+              const x = parseFloat(e.target.value);
+              setSpeed(x);
+              papi.current.speed(x);
+            }}
+            aria-label="Playback speed"
+          >
+            <option value="0.25">0.25\u00d7</option>
+            <option value="0.5">0.5\u00d7</option>
+            <option value="1">1\u00d7</option>
+          </select>
+          <select value=${p.format || "16:9"} onChange=${(e) => actions.patchProject(pid, { format: e.target.value })} aria-label="Frame shape">
+            ${["16:9", "9:16", "1:1", "4:5", "4:3"].map((f) => html`<option key=${f} value=${f}>${f}</option>`)}
+          </select>
+        </div>
+      </div>
+
+      <section className="tl" aria-label="Timeline">
+        <div className="tl-tools">
+          <button className="tbtn" onClick=${undo} disabled=${!hist.current.undo.length} title="Undo (Ctrl or Cmd + Z)">Undo</button>
+          <button className="tbtn" onClick=${redo} disabled=${!hist.current.redo.length} title="Redo (Shift + Ctrl or Cmd + Z)">Redo</button>
+          <span className="div"></span>
+          <button className="tbtn" onClick=${markHere} title="Mark a section at the playhead, to put a preset or a direction on it (I marks its start, O its end)"><${Icon} name="flag" size="14" />Section</button>
+          <button className="tbtn" onClick=${splitAt} title="Split the clip at the playhead (S)"><${Icon} name="cut" size="14" />Split</button>
+          <button className="tbtn" onClick=${() => (cur ? remove(cur) : dropSection(dir))} disabled=${!(cur && !cur.pending) && !(dir && sel.k === "sec")} title="Take the selected clip or section off the timeline (Delete)"><${Icon} name="trash" size="14" />Remove</button>
+          <button className=${cx("tbtn", snapOn && "on")} aria-pressed=${snapOn} onClick=${() => setSnapOn(!snapOn)} title="Edges catch on clips, lines, words and the playhead. Hold Alt to switch it off for one drag.">Snap</button>
+          <span className="sp"></span>
+          <button className="tbtn" onClick=${() => zoomTo(pps / 1.5)} aria-label="Zoom out" title="Zoom out (-)"><${Icon} name="minus" size="14" /></button>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value=${Math.round((Math.log(pps / fitPps) / Math.log(260 / fitPps)) * 100) || 0}
+            onChange=${(e) => zoomTo(fitPps * Math.pow(260 / fitPps, e.target.value / 100))}
+            aria-label="Zoom"
+          />
+          <button className="tbtn" onClick=${() => zoomTo(pps * 1.5)} aria-label="Zoom in" title="Zoom in (+)"><${Icon} name="plus" size="14" /></button>
+          <button className="tbtn" onClick=${() => setZoom(null)} title="Show the whole film">Fit</button>
+        </div>
+        <div
+          className=${cx("tl-scroll", dropping && "dropping")}
+          ref=${scroller}
+          onDragOver=${(e) => {
+            if (!files(e)) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "copy";
+            setDropping(true);
+            setSnapX(snapF(Math.max(0, tOf(e.clientX))));
+          }}
+          onDragLeave=${(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setDropping(false);
+              setSnapX(null);
+            }
+          }}
+          onDrop=${(e) => {
+            if (!files(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            setDropping(false);
+            setSnapX(null);
+            addFiles(Array.from(e.dataTransfer.files), tOf(e.clientX), trackOf(e.clientY));
+          }}
+        >
+          <div className="tl-body" style=${{ width: label + span, "--lab": label + "px" }} onPointerDown=${laneDown} onPointerMove=${gMove} onPointerUp=${gEnd} onPointerCancel=${gEnd}>
+            <div className="tl-row ruler">
+              <span className="lab" style=${{ width: label }}></span>
+              <div className="lane">
+                ${ticks.map((t) => html`<span key=${t} className="tick" style=${{ left: t * pps }}>${tickName(t)}</span>`)}
+                ${markIn !== null && html`<span className="tl-in" style=${{ left: markIn * pps }}></span>`}
+                ${nt.markers.map(
+                  (m) =>
+                    html`<button
+                      key=${m.id}
+                      className=${cx("mk", m.done && "done", nt.active === m.id && "active")}
+                      style=${{ left: m.t * pps }}
+                      aria-label=${"Note at " + fmtT(m.t)}
                       onClick=${() => {
-                        hold({});
-                        ui.pick({ target: "this note", tab: "presets", onPick: (np) => setDraft((d) => Object.assign({}, d, { pins: d.pins.concat(Object.assign({ id: uid(), take: ["all"], note: "", match: "exact" }, np)) })) });
+                        papi.current.seek(m.t);
+                        nt.setActive(m.id);
+                        setTab("notes");
                       }}
-                    >
-                      <${Icon} name="pin" size="14" />Reference or preset
-                    </button>
-                    <${FileButton} className="btn small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="14" />Picture<//>
-                    <button className="btn small primary" style=${{ marginLeft: "auto" }} disabled=${!dirty || busy} onClick=${add}>Add note</button>
-                  </div>
-                </div>
-                <div className="row" style=${{ margin: "18px 0 2px" }}>
-                  <span className="section-title">${plural(notes.length, "note")}</span>
-                  <span className="muted">${open.length} open</span>
-                  <span className="sp"></span>
-                  ${notes.length > 0 && html`<button className="btn small quiet" onClick=${() => setShowAll(!showAll)}>${showAll ? "Show open only" : "Show all"}</button>`}
-                </div>
-                ${shown.length === 0
-                  ? html`<p className="muted" style=${{ paddingTop: 8 }}>${notes.length ? "Every note on this version is done." : "No notes on this version yet. Play it, pause where something is off, and write what should change."}</p>`
-                  : html`<div style=${{ borderTop: "1px solid var(--line)" }}>
-                      ${shown.map(
-                        (n) =>
-                          html`<${NoteItem}
-                            key=${n.id}
-                            pid=${pid}
-                            note=${n}
-                            active=${active === n.id}
-                            ui=${ui}
-                            onSeek=${(x) => {
-                              setActive(x.id);
-                              papi.current && papi.current.seek(x.t);
-                            }}
-                          />`,
-                      )}
-                    </div>`}
+                    ></button>`,
+                )}
+              </div>
+            </div>
+            ${allLines.length > 0 &&
+            html`<div className="tl-row script">
+              <span className="lab" style=${{ width: label }}>${label > 60 ? "Script" : "L"}</span>
+              <div className="lane">
+                ${lines.map((l) => html`<${LineBlock} key=${l.id} l=${l} label=${names[l.id].label} pps=${pps} on=${nt.now >= l.t0 - 0.02 && nt.now < l.t1 - 0.02} sel=${!!sel && sel.id === l.id} over=${overId === l.id} onPick=${pick} />`)}
+                ${!lines.length && html`<span className="empty-lane">The script has no times yet. Give Claude the voiceover and each line lands where it is spoken.</span>`}
               </div>
             </div>`}
+            <div className="tl-row secs" style=${{ height: names.rows * SEC_H + 8 }}>
+              <span className="lab" style=${{ width: label }}>${label > 60 ? "Sections" : "S"}</span>
+              <div className="lane" data-secs="1">
+                ${secs.map((s) => html`<${SecBar} key=${s.id} s=${s} label=${names[s.id].label} row=${names[s.id].row} pps=${pps} sel=${!!sel && sel.id === s.id} over=${overId === s.id} dragging=${drag === s.id} onDown=${onItemDown} onPick=${pick} />`)}
+                ${(draw || (to && to.k === "new")) && html`<span className="sec ghost" style=${{ left: (draw || to).t0 * pps, width: Math.max(3, ((draw || to).t1 - (draw || to).t0) * pps), top: 4 }}></span>`}
+                ${!secs.length && !draw && !to && html`<span className="empty-lane">${w < 560 ? "Section marks from here to there" : "Drag here to mark from one moment to another, then put a preset, a reference or a direction on it"}</span>`}
+              </div>
+            </div>
+            <div className="tl-lanes" ref=${lanes}>
+              ${Array.from({ length: nLanes }, (_, i) => nLanes - 1 - i).map(
+                (k) =>
+                  html`<div className="tl-row video" key=${k} style=${{ height: LANE_H }}>
+                    <span className="lab" style=${{ width: label }}>${label > 60 ? "Video " + (k + 1) : "V" + (k + 1)}</span>
+                    <div className="lane">
+                      ${clips.filter((c) => c.track === k).map((c) => html`<${ClipBar} key=${c.id} c=${c} pps=${pps} sel=${!!sel && sel.id === c.id} dragging=${drag === c.id} onDown=${onItemDown} onFocus=${onClipFocus} />`)}
+                      ${k === 0 && !clips.length && !busy && html`<span className="empty-lane">Drop a video here, or use Add clips</span>`}
+                    </div>
+                  </div>`,
+              )}
+            </div>
+            ${vo &&
+            html`<div className="tl-row voice">
+              <span className="lab" style=${{ width: label }}>
+                ${label > 60 ? "Voice" : ""}
+                <button className=${cx("tbtn", !vo.muted && "on")} onClick=${() => voSet({ muted: !vo.muted })} aria-pressed=${!vo.muted} aria-label=${vo.muted ? "Turn the voiceover on" : "Turn the voiceover off"}><${Icon} name=${vo.muted ? "mute" : "vol"} size="14" /></button>
+              </span>
+              <div className="lane"><div style=${{ width: vo.dur * pps, height: "100%" }}><${Wave} vo=${vo} /></div></div>
+            </div>`}
+            <span className="tl-head" style=${{ left: label }}><span ref=${headEl}></span></span>
+            ${snapX !== null && html`<span className="tl-snap" style=${{ left: label + snapX * pps }}></span>`}
+          </div>
+        </div>
+        ${cur
+          ? html`<div className="tl-clipbar" key=${cur.id}>
+              <${Field} className="tcin name" value=${cur.name || ""} placeholder="Name this clip" ariaLabel="Clip name" onCommit=${(v) => change(cur, { name: v })} />
+              <${Sec} id="c-at" label="Starts" value=${cur.at} onCommit=${(x) => moveTo(cur, x)} />
+              <${Sec} id="c-in" label="From" value=${cur.in} onCommit=${(x) => change(cur, { in: r4(clamp(x, 0, cur.out - 1 / fps)) })} />
+              <${Sec} id="c-out" label="To" value=${cur.out} onCommit=${(x) => change(cur, { out: r4(clamp(x, cur.in + 1 / fps, cur.dur || x)) })} />
+              <span className="len">${lenOf(cur).toFixed(2)} s</span>
+              <button className=${cx("tbtn", cur.sound && "on")} aria-pressed=${!!cur.sound} onClick=${() => change(cur, { sound: !cur.sound })}><${Icon} name=${cur.sound ? "vol" : "mute"} size="14" />${cur.sound ? "Clip sound on" : "Clip sound off"}</button>
+              ${cur.sound && html`<input type="range" min="0" max="100" value=${Math.round((isNum(cur.vol) ? cur.vol : 1) * 100)} aria-label="Clip volume" onChange=${(e) => showDrag({ kind: "move", id: cur.id, c: cur }, { vol: e.target.value / 100 })} onPointerUp=${(e) => change(cur, { vol: e.target.value / 100 })} onKeyUp=${(e) => change(cur, { vol: e.target.value / 100 })} />`}
+              <button className="tbtn" onClick=${() => change(cur, { fit: cur.fit === "fill" ? "fit" : "fill" })} title="Fit shows the whole clip. Fill crops it to the frame.">${cur.fit === "fill" ? "Filling the frame" : "Whole clip shown"}</button>
+              ${(cur.versions || []).length > 1 && html`<select value=${cur.ver} aria-label="Version" onChange=${(e) => showVersion(cur, e.target.value)}>${cur.versions.map((v) => html`<option key=${v.ver} value=${v.ver}>${v.ver}</option>`)}</select>`}
+              <span className="sp"></span>
+              ${!cur.pending && html`<${FileButton} className="tbtn" accept=${vidTypes} onFiles=${(fs) => replaceWith(cur, fs[0])} disabled=${!S.assets}><${Icon} name="upload" size="14" />Replace<//>`}
+              ${!cur.pending && html`<button className="tbtn" onClick=${() => copyClip(cur)} title="Duplicate" aria-label="Duplicate this clip"><${Icon} name="copy" size="14" /></button>`}
+            </div>`
+          : html`<div className="tl-clipbar hint">${w < 560 ? "Tap a clip to pick it, then drag it to move it, or its edges to trim it. Tap a line to direct it." : "Drag a clip to move it, or its edges to trim it. Space plays, the arrow keys step a frame, S splits, I and O mark a section, N leaves a note, and Ctrl or Cmd with the scroll wheel zooms."}</div>`}
+      </section>
+    </div>
+
+    <aside className="tl-side">
+      ${dir &&
+      html`<${DirectCard}
+        key=${dir.id}
+        path=${baseOf(sel.k)}
+        doc=${dir}
+        isSection=${sel.k === "sec"}
+        label=${dirLabel}
+        said=${sel.k === "sec" ? saidIn(lines, dir.t0, dir.t1) : ""}
+        now=${nt.now}
+        ui=${ui}
+        patch=${(data) => {
+          api.patch(baseOf(sel.k) + "/" + dir.id, data);
+          touchProject(pid);
+        }}
+        setPins=${(pins) => setPins(sel.k, dir, pins)}
+        setRange=${(a, b) => moveSection(dir, a, b)}
+        onSeek=${(t) => papi.current.seek(firstFrame(t))}
+        onMark=${(a, b) => addSection(snapF(a), snapF(b))}
+        onPlay=${() => papi.current.playPart(dir.t0, dir.t1)}
+        onPrev=${jump(-1)}
+        onNext=${jump(1)}
+        onClose=${() => setSel(null)}
+        onDelete=${() => dropSection(dir)}
+        onBuild=${() => askBuild(p, sel.k === "line" ? "line" : "section", dir, dirLabel)}
+        onBoard=${() => ui.go("board")}
+      />`}
+      <${Shelf} ui=${ui} tab=${tab} setTab=${setTab} target=${dirLabel} onDown=${shelfDown} onAdd=${shelfAdd} notes=${tab === "notes" ? nt.panel : null} openNotes=${nt.open.length} />
+    </aside>
+    ${held &&
+    html`<div className=${cx("tl-ghost", to && "on")} ref=${ghost} style=${{ transform: "translate(" + held.x + "px," + held.y + "px)" }} aria-hidden="true">
+      <${PinThumb} pin=${held.pin} />
+      <span><b>${held.title}</b><small>${!to ? "Drop it on the timeline" : to.k === "new" ? "New section, " + fmtRange(to.t0, to.t1) : "Put on " + names[to.id].label}</small></span>
+    </div>`}
   </main>`;
 }
 
@@ -4111,8 +7307,9 @@ function ReferencesView({ ui }) {
     <div className="page-head">
       <div className="grow">
         <h1 className="page-title">References</h1>
-        <p className="page-sub">Reels and videos you want an edit to look like. Paste their links, mark the part you mean on the timeline, then pin that part to a line or save it as a preset.</p>
+        <p className="page-sub">Reels and videos you want an edit to look like. Paste their links, mark the part you mean, then put it on a line or a section of your edit, or save it as a preset.</p>
       </div>
+      ${ui.project && html`<button className="btn" onClick=${() => ui.toTimeline("refs")} title=${"Open the timeline of " + (ui.project.name || "this edit") + " with every reference beside it"}><${Icon} name="film" />Place on the timeline</button>`}
     </div>
     <div className="addref">
       <textarea
@@ -4191,11 +7388,13 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
     setNote("");
     toast("Cut saved.");
   };
-  const pinTo = (pinData, what) =>
-    ui.choose({
-      what,
-      onChoose: (dest) => ui.pinTo(dest, Object.assign({ id: uid(), take: ["all"], match: "exact", note: "" }, pinData)),
-    });
+  const asRef = (pinData) => Object.assign({ id: uid(), take: ["all"], match: "exact", note: "" }, pinData);
+  const pinTo = (pinData, what) => ui.choose({ what, onChoose: (dest) => ui.pinTo(dest, asRef(pinData)) });
+  // opened from the timeline with a line or a section picked: the part can go straight on it
+  const marked = () => {
+    const c = cutAt(r, range);
+    return Object.assign({ kind: "ref", refId: rid, in: range.in, out: range.out, name: name.trim() || (c && c.name) || "" }, c && { cutId: c.id });
+  };
   const attachFile = async (files) => {
     toast("Uploading " + files[0].name + "\u2026");
     try {
@@ -4211,7 +7410,7 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
     <div className="split">
       <div>
         ${r.status === "ready" && r.video
-          ? html`<${TrimPane} refDoc=${r} range=${range} setRange=${setRange} apiRef=${papi} />`
+          ? html`<${TrimPane} refDoc=${r} range=${range} setRange=${setRange} apiRef=${papi} noCuts />`
           : html`<div className="notice warn">
               <span className="grow">
                 ${r.status === "failed"
@@ -4234,7 +7433,7 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
           <span className=${cx("pill", r.status === "ready" ? "ready" : "link")}>${r.status === "ready" ? "Ready to trim" : refState(r)}</span>
           ${httpsOnly(r.url) && html`<a className="btn small quiet" href=${r.url} target="_blank" rel="noopener">${SOURCE_NAME[r.source] || "Open"} <${Icon} name="ext" size="13" /></a>`}
           <label className="label" htmlFor="ref-fps">Frame rate</label>
-          <select id="ref-fps" className="select" style=${{ height: 28 }} value=${String(r.fps || 30)} onChange=${(e) => actions.patchRef(rid, { fps: parseInt(e.target.value, 10) })}>
+          <select id="ref-fps" className="select" style=${{ height: 28 }} value=${String(r.fps || 30)} onChange=${(e) => actions.patchRef(rid, { fps: parseFloat(e.target.value) })}>
             ${(fpsOpts.includes(r.fps || 30) ? fpsOpts : fpsOpts.concat(r.fps)).map((f) => html`<option key=${f} value=${String(f)}>${f}</option>`)}
           </select>
         </div>
@@ -4247,8 +7446,19 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
           <input className="input" id="cut-name" placeholder="Name this part: \u201Cname lands behind him\u201D" aria-label="Name of the cut" value=${name} onChange=${(e) => setName(e.target.value)} />
           <input className="input" id="cut-note" placeholder="What you like here" aria-label="Note on the cut" value=${note} onChange=${(e) => setNote(e.target.value)} />
           <div className="row wrapping">
-            <button className="btn primary small" disabled=${!range} onClick=${() => pinTo({ kind: "ref", refId: rid, in: range.in, out: range.out, name: name.trim() }, fmtRange(range.in, range.out))}><${Icon} name="pin" size="14" />Pin to a line\u2026</button>
-            <button className="btn small" disabled=${!range} onClick=${() => ui.savePreset({ refId: rid, in: range.in, out: range.out, name: name.trim(), note: note.trim() })}><${Icon} name="book" size="14" />Save as a preset</button>
+            ${ui.target &&
+            html`<button
+              className="btn primary small"
+              disabled=${!range}
+              onClick=${() => {
+                ui.pinTo(ui.target, asRef(marked()));
+                onClose();
+              }}
+            >
+              <${Icon} name="pin" size="14" />Put on ${ui.target.label}
+            </button>`}
+            <button className=${cx("btn small", !ui.target && "primary")} disabled=${!range} onClick=${() => pinTo(marked(), fmtRange(range.in, range.out))}>${!ui.target && html`<${Icon} name="pin" size="14" />`}${ui.target ? "Pin somewhere else\u2026" : "Pin to a line\u2026"}</button>
+            <button className="btn small" disabled=${!range} onClick=${() => ui.savePreset({ refId: rid, in: range.in, out: range.out, name: marked().name, note: note.trim() || (cutAt(r, range) || {}).note || "" })}><${Icon} name="book" size="14" />Save as a preset</button>
             <button className="btn small quiet" disabled=${!range} onClick=${saveCut}>Save as a cut</button>
           </div>
           <div className="hint">A preset is a style you can reuse on any line: \u201Cthis is how I want this part\u201D. A cut is just a named part of this reel.</div>
@@ -4258,20 +7468,21 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
         <div className="rowlist" style=${{ marginTop: 6, borderTop: cuts.length ? undefined : 0 }}>
           ${cuts.map(
             (c) =>
-              html`<div className="rowitem" key=${c.id}>
-                <div className="grow">
-                  <div style=${{ fontWeight: 500 }}>${c.name || "Cut"}</div>
-                  <div className="mono muted" style=${{ fontSize: 12 }}>${fmtRange(c.in, c.out)} \u00b7 ${plural(Math.max(1, Math.round((c.out - c.in) * (r.fps || 30))), "frame")}</div>
-                  ${c.note && html`<div className="muted" style=${{ fontSize: 13 }}>${c.note}</div>`}
-                </div>
+              html`<div className="rowitem cutrow" key=${c.id}>
                 <button
-                  className="btn small quiet"
+                  className="show"
+                  title="Mark this part on the video"
                   onClick=${() => {
                     setRange({ in: c.in, out: c.out });
                     papi.current && papi.current.seek(c.in);
                   }}
                 >
-                  Show
+                  <${PinThumb} pin=${{ kind: "ref", refId: rid, in: c.in, out: c.out }} />
+                  <span>
+                    <b>${c.name || "Cut"}</b>
+                    <span className="mono muted">${fmtRange(c.in, c.out)} \u00b7 ${plural(Math.max(1, Math.round((c.out - c.in) * (r.fps || 30))), "frame")}</span>
+                    ${c.note && html`<span className="muted">${c.note}</span>`}
+                  </span>
                 </button>
                 <button className="btn small" onClick=${() => pinTo({ kind: "ref", refId: rid, cutId: c.id, in: c.in, out: c.out, name: c.name || "" }, c.name || fmtRange(c.in, c.out))}>Pin</button>
                 <button className="btn small quiet" onClick=${() => ui.savePreset({ refId: rid, in: c.in, out: c.out, name: c.name || "", note: c.note || "" })}>Preset</button>
@@ -4315,6 +7526,7 @@ function SavePreset({ seed, ui, onClose }) {
   const [match, setMatch] = useState(seed.match === "feel" ? "feel" : "exact");
   const [busy, setBusy] = useState(false);
   const has = isNum(seed.in) && isNum(seed.out);
+  const onTarget = ui.target && kind !== "look"; // a line or section is picked on the timeline
   const make = (thenPin) => {
     const t = title.trim();
     if (!t || busy) return;
@@ -4338,7 +7550,8 @@ function SavePreset({ seed, ui, onClose }) {
       .then(
         (id) => {
           onClose();
-          if (thenPin) ui.choose({ what: t, onChoose: (dest) => (dest.slot && kind === "look" ? ui.setLook(id) : ui.pinTo(dest, { id: uid(), kind: "preset", presetId: id, take: ["all"], note: "" })) });
+          if (thenPin && onTarget) ui.pinTo(ui.target, { id: uid(), kind: "preset", presetId: id, take: ["all"], note: "" });
+          else if (thenPin) ui.choose({ what: t, onChoose: (dest) => (dest.slot && kind === "look" ? ui.setLook(id) : ui.pinTo(dest, { id: uid(), kind: "preset", presetId: id, take: ["all"], note: "" })) });
           else toast("Preset saved. Pin it to any line from Presets.");
         },
         () => setBusy(false),
@@ -4375,7 +7588,7 @@ function SavePreset({ seed, ui, onClose }) {
       <span className="muted" style=${{ fontSize: 13 }}>${match === "exact" ? "Matched frame by frame, every value measured." : "The vibe of it, with your direction on top."}</span>
     </div>
     <div className="row wrapping" style=${{ marginTop: 20 }}>
-      <button className="btn primary" disabled=${!title.trim() || busy} onClick=${() => make(true)}><${Icon} name="pin" />Save and pin to a line\u2026</button>
+      <button className="btn primary" disabled=${!title.trim() || busy} onClick=${() => make(true)}><${Icon} name="pin" />${onTarget ? "Save and put on " + ui.target.label : "Save and pin to a line\u2026"}</button>
       <button className="btn" disabled=${!title.trim() || busy} onClick=${() => make(false)}>Save only</button>
       <span className="sp"></span>
       <button className="btn quiet" onClick=${onClose}>Cancel</button>
@@ -4406,6 +7619,7 @@ function PresetsView({ ui }) {
         <h1 className="page-title">Presets</h1>
         <p className="page-sub">Finished moments and whole-video looks from your edits. Each keeps its demo, the reel it came from, how it was built, and the notes that shaped it, so the next edit starts from what the last one learned.</p>
       </div>
+      ${ui.project && html`<button className="btn" onClick=${() => ui.toTimeline("presets")} title=${"Open the timeline of " + (ui.project.name || "this edit") + " with every preset beside it"}><${Icon} name="film" />Place on the timeline</button>`}
       <button className="btn" onClick=${fresh}><${Icon} name="plus" />New preset</button>
     </div>
     <div className="filters" role="group" aria-label="Filter presets">
@@ -4659,7 +7873,18 @@ function PresetDetail({ id, ui, startEdit, onClose }) {
           <code>${say}</code>
           <button className="btn small quiet" onClick=${() => copyText(say, "Copied. Say it to Claude, with the line it is for.")} aria-label="Copy the phrase"><${Icon} name="copy" size="14" /></button>
         </div>
-        <button className="btn primary" onClick=${() => ui.choose({ what: presetTitle(p), onChoose: (dest) => (dest.slot && p.kind === "look" ? ui.setLook(p.id) : ui.pinTo(dest, { id: uid(), kind: "preset", presetId: p.id, take: ["all"], note: "" })) })}><${Icon} name="pin" />Pin to a line\u2026</button>
+        ${ui.target &&
+        p.kind !== "look" &&
+        html`<button
+          className="btn primary"
+          onClick=${() => {
+            ui.pinTo(ui.target, { id: uid(), kind: "preset", presetId: p.id, take: ["all"], note: "" });
+            onClose();
+          }}
+        >
+          <${Icon} name="pin" />Put on ${ui.target.label}
+        </button>`}
+        <button className=${cx("btn", !(ui.target && p.kind !== "look") && "primary")} onClick=${() => ui.choose({ what: presetTitle(p), onChoose: (dest) => (dest.slot && p.kind === "look" ? ui.setLook(p.id) : ui.pinTo(dest, { id: uid(), kind: "preset", presetId: p.id, take: ["all"], note: "" })) })}><${Icon} name="pin" />Pin to a line\u2026</button>
         <button className="btn" onClick=${() => setEditing(true)}><${Icon} name="note" />Edit</button>
         ${httpsOnly(p.chat) && html`<a className="btn quiet" href=${p.chat} target="_blank" rel="noopener">The chat that made it <${Icon} name="ext" size="14" /></a>`}
       </div>
@@ -4795,12 +8020,13 @@ function RulesView() {
   </main>`;
 }
 
-/* Cut room: the shell. The bar, the five views, and the overlays they share. */
-const VIEWS = ["board", "review", "references", "presets", "rules"];
+/* Cut room: the shell. The bar, the six views, and the overlays they share. */
+const VIEWS = ["board", "timeline", "review", "references", "presets", "rules"];
+const OF_PROJECT = ["board", "timeline", "review"]; // the views that belong to one project
 function parseHash() {
   const h = (location.hash || "").replace(/^#/, "");
   let m;
-  if ((m = h.match(/^(board|review)-([A-Za-z0-9_-]+)$/))) return { view: m[1], pid: m[2] };
+  if ((m = h.match(/^(board|timeline|review)-([A-Za-z0-9_-]+)$/))) return { view: m[1], pid: m[2] };
   if ((m = h.match(/^preset-([A-Za-z0-9_-]+)$/))) return { view: "presets", preset: m[1] };
   if (VIEWS.includes(h)) return { view: h };
   return { view: "board" };
@@ -4846,6 +8072,7 @@ function App() {
   const [compare, setCompare] = useState(null);
   const [copy, setCopy] = useState(null);
   const [naming, setNaming] = useState(false);
+  const [target, setTarget] = useState(null); // the line or section picked on the timeline
 
   useEffect(() => {
     copyFallback = (text) => setCopy(text);
@@ -4876,7 +8103,7 @@ function App() {
   }, [S.v]);
   useEffect(() => {
     if (!S.db || !project) return;
-    const paths = ["lines", "cuts", "notes"].map((s) => "projects/" + project.id + "/" + s);
+    const paths = ["lines", "sections", "clips", "cuts", "notes"].map((s) => "projects/" + project.id + "/" + s);
     paths.forEach(watch);
     remember("cutroom.pid", project.id);
     return () => paths.forEach(unwatch);
@@ -4892,14 +8119,15 @@ function App() {
     } catch (e) {}
   }, [route.view]);
   const go = (view) => {
-    location.hash = view === "board" || view === "review" ? (project ? view + "-" + project.id : view) : view;
+    location.hash = OF_PROJECT.includes(view) && project ? view + "-" + project.id : view;
   };
   const pinTo = (dest, pin) => {
     if (!project) return;
-    if (dest.line) {
-      const l = byId("projects/" + project.id + "/lines", dest.line);
-      if (!l) return;
-      actions.patchLine(project.id, l.id, { pins: (l.pins || []).concat(pin) });
+    if (dest.line || dest.section) {
+      const path = "projects/" + project.id + (dest.line ? "/lines" : "/sections");
+      const d = byId(path, dest.line || dest.section);
+      if (!d) return;
+      api.patch(path + "/" + d.id, { pins: (d.pins || []).concat(pin) });
     } else if (dest.slot) {
       const cur = ((project.look || {}).slots || {})[dest.slot];
       actions.patchProject(project.id, { look: { slots: { [dest.slot]: (Array.isArray(cur) ? cur : []).concat(pin) } } });
@@ -4911,9 +8139,19 @@ function App() {
     project,
     setProject: (id) => {
       setPid(id);
-      if (id && (route.view === "board" || route.view === "review")) location.hash = route.view + "-" + id;
+      if (id && OF_PROJECT.includes(route.view)) location.hash = route.view + "-" + id;
+    },
+    go,
+    target,
+    setTarget,
+    // the timeline, with the presets or the references already open beside it
+    toTimeline: (tab) => {
+      S.shelf = tab;
+      go("timeline");
     },
     pick: (opts) => setPicker(opts),
+    // the part of the reel a pin points at, marked again on that reel
+    trimPin: (pin, label, onPick) => setPicker({ target: label, refsOnly: true, changing: true, startRef: pin.refId, startRange: isNum(pin.in) && isNum(pin.out) ? { in: pin.in, out: pin.out } : null, onPick }),
     openRef: (rid, range) => setRefOpen({ rid, range: range || null }),
     openPreset: (id, edit) => {
       setPresetEdit(!!edit);
@@ -4933,6 +8171,7 @@ function App() {
 
   const nav = [
     ["board", "Board"],
+    ["timeline", "Timeline"],
     ["review", "Review"],
     ["references", "References", col("refs").length],
     ["presets", "Presets", col("presets").filter((p) => p.status !== "in-progress" && p.status !== "archived").length],
@@ -4996,10 +8235,11 @@ function App() {
         ui.setProject(id);
       }}
     />`;
+  else if (route.view === "timeline") body = html`<${TimelineView} key=${project.id} pid=${project.id} ui=${ui} />`;
   else if (route.view === "review") body = html`<${ReviewView} key=${project.id} pid=${project.id} ui=${ui} />`;
   else body = html`<${BoardView} key=${project.id} pid=${project.id} ui=${ui} />`;
 
-  return html`<div>
+  return html`<div className=${route.view === "timeline" && project ? "wide" : undefined}>
     ${bar}
     ${S.slow && S.phase === "ready" && html`<div className="wrap" style=${{ paddingTop: 12 }}><div className="notice warn">Can\u2019t reach the board\u2019s data yet. Anything shown may be out of date; it updates by itself when the connection is back.</div></div>`}
     ${body}
@@ -5009,6 +8249,9 @@ function App() {
       tab=${picker.tab}
       looksFirst=${picker.looksFirst}
       refsOnly=${picker.refsOnly}
+      changing=${picker.changing}
+      startRef=${picker.startRef}
+      startRange=${picker.startRange}
       onClose=${() => setPicker(null)}
       onPick=${(pin) => {
         const f = picker.onPick;

@@ -3,6 +3,8 @@ const ICONS = {
   play: ["M7 4.5v15l13-7.5z", true],
   pause: ["M7 5h3.5v14H7zM13.5 5H17v14h-3.5z", true],
   plus: ["M12 5v14M5 12h14"],
+  minus: ["M5 12h14"],
+  flag: ["M6 21V4M6 5h11l-2.5 4L17 13H6"],
   x: ["M6 6l12 12M18 6L6 18"],
   check: ["M5 12.5l4.5 4.5L19 7.5"],
   down: ["M6 9l6 6 6-6"],

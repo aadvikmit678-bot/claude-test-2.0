@@ -2,9 +2,14 @@
 /* Cut room: core. Utilities, the store over the artifact's shared database, uploads, and the hand-off to Claude.
    Data model (documents Claude also reads and writes with the ArtifactData tool; see the cut-room skill):
      projects/{pid}                 name, format, fps, status, drive, repo, look{preset, slots{type[],motion[],texture[],sound[]}, note}
-     projects/{pid}/lines/{lid}     n (order), text, t0, t1, pins[], note, images[], status, built{version, note}
+                                    vo{video, dur, rate, peaks[], vol, muted, name} (the voiceover, stored in an MP4)
+     projects/{pid}/lines/{lid}     n (order), text, t0, t1, wt[] (start, end of each word in turn), pins[], note, images[], status,
+                                    built{version, note}
+     projects/{pid}/sections/{sid}  t0, t1 (any moment to any other), pins[], note, images[], status, built{version, note}, createdAt, by
+     projects/{pid}/clips/{id}      a clip on the timeline (see 55-timeline.js)
      projects/{pid}/cuts/{cid}      label, video, poster, strip, dur, fps, w, h, note, addedAt, by
-     projects/{pid}/notes/{nid}     cut, t, t1, text, pins[], images[], status, reply, createdAt, by
+     projects/{pid}/notes/{nid}     cut ("timeline" for the timeline's own, which also carry clip, clipT, ver), t, t1, text, pins[],
+                                    images[], status, reply, createdAt, by
      refs/{rid}                     title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, cuts[], analysis
      presets/{id}                   title, kind(moment|look), category, status(ready|in-progress|archived), what, how, next, say, source,
                                     refs[], beats[], numbers[], lessons[], inputs[], files[], preview, poster, sheet, versions[], chat
@@ -112,6 +117,7 @@ const S = {
   urls: {},
   profiles: {},
   toasts: [],
+  shelf: "", // the panel open beside the timeline: presets | refs | notes
   v: 0,
 };
 const listeners = new Set();
@@ -274,6 +280,8 @@ const actions = {
   },
   patchLine: (pid, lid, data) => api.patch("projects/" + pid + "/lines/" + lid, data),
   removeLine: (pid, lid) => api.remove("projects/" + pid + "/lines/" + lid),
+  patchSection: (pid, sid, data) => api.patch("projects/" + pid + "/sections/" + sid, data),
+  removeSection: (pid, sid) => api.remove("projects/" + pid + "/sections/" + sid),
   addRefLink(link) {
     const id = link.id || refIdFor(link) || uid();
     if (byId("refs", id)) return Promise.resolve(id);
@@ -381,9 +389,13 @@ async function uploadImage(file) {
 }
 
 // ---------------------------------------------------------------- toasts, clipboard
-function toast(msg, kind) {
-  const t = { id: uid(), msg, kind };
-  S.toasts = S.toasts.concat(t);
+/* A short message. At most two show at once, and one with a key takes the place of the last with that key. */
+function toast(msg, kind, key) {
+  const t = { id: uid(), msg, kind, key };
+  S.toasts = S.toasts
+    .filter((x) => !key || x.key !== key)
+    .slice(-1)
+    .concat(t);
   bump();
   setTimeout(
     () => {
@@ -392,6 +404,11 @@ function toast(msg, kind) {
     },
     kind === "bad" ? 6500 : 4200,
   );
+}
+function untoast(key) {
+  if (!S.toasts.some((x) => x.key === key)) return;
+  S.toasts = S.toasts.filter((x) => x.key !== key);
+  bump();
 }
 let copyFallback = null; // set by the app: opens a dialog with the text selected
 function copyText(text, okMsg) {
@@ -477,6 +494,28 @@ function setPresence(p) {
 }
 
 // ---------------------------------------------------------------- lookups used across views
+const newSection = (t0, t1, pins) => ({ t0, t1, pins: pins || [], note: "", images: [], status: "", createdAt: now(), by: (S.me && S.me.id) || null });
+/* Sections in the order they play; the first is S1. */
+const sectionsOf = (list) => list.filter((s) => isNum(s.t0) && isNum(s.t1)).sort((a, b) => a.t0 - b.t0 || a.t1 - b.t1 || (a.id < b.id ? -1 : 1));
+const secLabel = (i) => "S" + (i + 1);
+/* The words of a timed line, each with when it is said. */
+function wordsOf(l) {
+  const ws = String((l && l.text) || "").trim().split(/\s+/);
+  const wt = (l && l.wt) || [];
+  if (!wt.length || wt.length !== ws.length * 2) return []; // not timed, or its words were changed since
+  return ws.map((w, i) => ({ w, a: wt[i * 2], b: wt[i * 2 + 1] }));
+}
+/* What the voiceover says between two moments. */
+function saidIn(lines, a, b) {
+  const out = [];
+  lines.forEach((l) =>
+    wordsOf(l).forEach((x) => {
+      const m = (x.a + x.b) / 2;
+      if (m >= a && m < b) out.push(x.w);
+    }),
+  );
+  return out.join(" ");
+}
 const refTitle = (r) => (r && (r.title || (r.source === "instagram" ? "Instagram reel" : SOURCE_NAME[r.source] || "Reference"))) || "Missing reference";
 const presetTitle = (p) => (p && (p.title || p.id)) || "Missing preset";
 /* What a preset shows: its own demo clip, else the part of the reference it was saved from. */

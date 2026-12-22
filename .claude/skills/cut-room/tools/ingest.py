@@ -4,6 +4,8 @@
     python3 ingest.py SRC --id ig-DgaMJS5TfRB --out DIR            # a reference reel
     python3 ingest.py SRC --id cut-v8 --out DIR --quality review   # a cut of our own edit, for Review
     python3 ingest.py SRC --id preset-three-strips --out DIR --trim 6.13,7.23
+    python3 ingest.py SRC --id clip-opening-v4 --out DIR --quality clip --sound sfx.wav,0.62   # a part for the Timeline
+    python3 ingest.py VO.mp3 --id vo-kanye --out DIR --voice   # the Timeline's voice track: sound in an MP4, and its peaks
 
 Writes into DIR:
     <id>.mp4        H.264 + AAC, faststart, the source's own frame rate (so one step in the board is one frame of
@@ -80,20 +82,40 @@ def make_strip(mp4, strip, n=16, cw=120, ch=96):
     run(["ffmpeg", "-v", "error", "-y", "-i", mp4, "-vf", vf, "-fps_mode", "passthrough", "-frames:v", "1", "-q:v", "6", strip])
 
 
+def voice(src, vid, out, rate=20):
+    """The voiceover for the Timeline. The board stores no bare audio files, so the sound goes in an MP4 with a tiny black
+    picture. Also prints the waveform the lane draws: `rate` peaks a second, 0-100."""
+    os.makedirs(out, exist_ok=True)
+    mp4 = os.path.join(out, vid + ".mp4")
+    run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=black:s=64x64:r=5", "-i", src, "-map", "0:v", "-map", "1:a:0", "-shortest",
+         "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p", "-g", "5", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", mp4])
+    pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", src, "-ac", "1", "-ar", "8000", "-f", "s16le", "-"], stdout=subprocess.PIPE).stdout
+    a = memoryview(pcm).cast("h")
+    n = 8000 // rate
+    pk = [max(abs(min(a[i:i + n])), abs(max(a[i:i + n]))) for i in range(0, len(a), n)]
+    top = float(max(pk) or 1)
+    print(json.dumps({"id": vid, "video": mp4, "dur": round(len(a) / 8000.0, 3), "rate": rate, "peaks": [int(round(100 * p / top)) for p in pk]}))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("src")
     ap.add_argument("--id", required=True, help="the file stem, e.g. ig-<code>, preset-<name>, cut-v8")
     ap.add_argument("--out", required=True)
     ap.add_argument("--trim", help="start,end in seconds of the source")
-    ap.add_argument("--quality", choices=["ref", "review"], default="ref",
-                    help="ref: short side 720, up to 1.5 Mbit/s. review: short side 1080, crisp, for our own cuts")
+    ap.add_argument("--quality", choices=["ref", "review", "clip"], default="ref",
+                    help="ref: short side 720, up to 1.5 Mbit/s. review: short side 1080, crisp, for our own cuts. "
+                         "clip: a part for the Timeline, crisper still, with keyframes close together for scrubbing")
+    ap.add_argument("--sound", help="FILE,GAIN: use this sound instead of the video's own (a part's effects without the voice)")
+    ap.add_argument("--voice", action="store_true", help="SRC is the voiceover: make the Timeline's voice track")
     ap.add_argument("--poster-at", type=float, help="seconds into the (trimmed) clip; default picks a clear frame")
     ap.add_argument("--mute", action="store_true")
     ap.add_argument("--strip-only", action="store_true", help="remake <id>-strip.jpg from the <id>.mp4 already in --out")
     a = ap.parse_args()
 
     os.makedirs(a.out, exist_ok=True)
+    if a.voice:
+        return voice(a.src, a.id, a.out)
     if a.strip_only:
         make_strip(os.path.join(a.out, a.id + ".mp4"), os.path.join(a.out, a.id + "-strip.jpg"))
         print(json.dumps({"id": a.id, "strip": os.path.join(a.out, a.id + "-strip.jpg")}))
@@ -105,18 +127,21 @@ def main():
         t1 = min(t1, src["dur"])
     dur = max(0.04, t1 - t0)
 
-    short = 1080 if a.quality == "review" else 720
+    short = 720 if a.quality == "ref" else 1080
     k = min(1.0, short / float(min(src["w"], src["h"])))
     w, h = even(src["w"] * k), even(src["h"] * k)
     mp4 = os.path.join(a.out, a.id + ".mp4")
-    gop = max(1, int(round(src["fps"])))
-    crf, maxrate = (22, 6000) if a.quality == "review" else (27, 1500)
+    gop = max(1, int(round(src["fps"]))) // (2 if a.quality == "clip" else 1)
+    crf, maxrate = {"review": (22, 6000), "clip": (19, 14000)}.get(a.quality, (27, 1500))
+    snd, gain = (a.sound.rsplit(",", 1) + ["1"])[:2] if a.sound else (None, "1")
     for attempt in range(4):
         cmd = ["ffmpeg", "-v", "error", "-y"]
         if a.trim:
             cmd += ["-ss", "%.4f" % t0, "-t", "%.4f" % dur]
-        cmd += ["-i", a.src, "-map", "0:v:0"]
-        if src["audio"] and not a.mute:
+        cmd += ["-i", a.src] + (["-i", snd] if snd else []) + ["-map", "0:v:0"]
+        if snd:
+            cmd += ["-map", "1:a:0", "-af", "volume=%s,apad" % gain, "-t", "%.4f" % dur, "-c:a", "aac", "-b:a", "160k", "-ac", "2"]
+        elif src["audio"] and not a.mute:
             cmd += ["-map", "0:a:0", "-c:a", "aac", "-b:a", "112k", "-ac", "2"]
         cmd += ["-vf", "scale=%d:%d:flags=lanczos,format=yuv420p" % (w, h), "-c:v", "libx264", "-preset", "slow", "-crf", str(crf),
                 "-maxrate", "%dk" % maxrate, "-bufsize", "%dk" % (maxrate * 2), "-g", str(gop), "-keyint_min", str(gop),

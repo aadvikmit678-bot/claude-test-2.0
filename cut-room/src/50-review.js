@@ -55,8 +55,8 @@ function DrawLayer({ strokes, onStroke, active }) {
 function frameWithDrawing(videoEl, strokes) {
   return new Promise((resolve) => {
     try {
-      const w = videoEl.videoWidth;
-      const h = videoEl.videoHeight;
+      const w = videoEl.videoWidth || videoEl.width;
+      const h = videoEl.videoHeight || videoEl.height;
       if (!w || !h) return resolve(null);
       const k = Math.min(1, 1280 / Math.max(w, h));
       const c = document.createElement("canvas");
@@ -84,25 +84,31 @@ function frameWithDrawing(videoEl, strokes) {
     }
   });
 }
+/* One microphone, several places to speak into: only the one that switched it on gets the words. */
+let micOwner = null;
 function useDictation(onText) {
   useStore();
   const [state, setState] = useState("idle");
   const [partial, setPartial] = useState("");
   const cb = useRef(onText);
   cb.current = onText;
+  const token = useRef({});
   const d = S.dict;
   useEffect(() => {
     if (!d) return;
+    const mine = () => micOwner === token.current;
     const offs = [
       d.onState((e) => {
+        if (!mine()) return setState("idle");
         setState(e.state);
         if (e.state === "idle") {
           setPartial("");
-          if (e.reason === "not_granted") toast("Dictation is switched off for this board. Type the note instead.", "bad");
+          if (e.reason === "not_granted") toast("Dictation is switched off for this board. Type it instead.", "bad");
         }
       }),
-      d.onPartial((e) => setPartial(e.text || "")),
+      d.onPartial((e) => mine() && setPartial(e.text || "")),
       d.onFinal((e) => {
+        if (!mine()) return;
         setPartial("");
         if (e.text) cb.current(e.text);
       }),
@@ -111,8 +117,10 @@ function useDictation(onText) {
   }, [d]);
   const toggle = () => {
     if (!d) return;
-    if (state === "idle") d.start().catch(() => {});
-    else d.stop().catch(() => {});
+    if (state === "idle") {
+      micOwner = token.current;
+      d.start().catch(() => {});
+    } else d.stop().catch(() => {});
   };
   return { available: !!d, state, partial, toggle };
 }
@@ -178,16 +186,10 @@ function NoteItem({ pid, note, active, onSeek, ui }) {
   </div>`;
 }
 
-function ReviewView({ pid, ui }) {
-  useStore();
-  const p = byId("projects", pid);
-  const cuts = col("projects/" + pid + "/cuts")
-    .slice()
-    .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+/* Notes at a moment, for a cut in Review and for the timeline. `cutId` is what the notes belong to; `place` moves a
+   saved note to where it sits now (a timeline note follows its clip); `stamp` adds what `place` will need. */
+function useNotes({ pid, cutId, papi, ui, place, stamp, empty }) {
   const allNotes = col("projects/" + pid + "/notes");
-  const [cid, setCid] = useState(null);
-  const cut = cuts.find((c) => c.id === cid) || cuts[cuts.length - 1] || null;
-  const papi = useRef(null);
   const [now, setNow] = useState(0);
   const [draft, setDraft] = useState({ text: "", t: null, t1: null, pins: [], images: [], strokes: [] });
   const [drawing, setDrawing] = useState(false);
@@ -213,10 +215,9 @@ function ReviewView({ pid, ui }) {
   useEffect(() => {
     needProfiles(authorIds ? authorIds.split(",") : []);
   }, [authorIds]);
-  if (!p) return null;
   const notes = allNotes
-    .filter((n) => cut && n.cut === cut.id)
-    .slice()
+    .filter((n) => cutId && n.cut === cutId)
+    .map((n) => (place ? Object.assign({}, n, place(n)) : n))
     .sort((a, b) => (a.t || 0) - (b.t || 0));
   const open = notes.filter((n) => n.status !== "done");
   const shown = showAll ? notes : open;
@@ -228,11 +229,14 @@ function ReviewView({ pid, ui }) {
     setDrawing(true);
   };
   const add = async () => {
-    if (!cut || !dirty || busy) return;
+    if (!cutId || !dirty || busy) return;
     setBusy(true);
     const images = draft.images.slice();
-    if (draft.strokes.length && papi.current && papi.current.video()) {
-      const blob = await frameWithDrawing(papi.current.video(), draft.strokes);
+    if (draft.strokes.length && papi.current) {
+      // the drawing belongs to the frame it was made on, so the picture is taken there
+      if (Math.abs(papi.current.time() - noteT) > 0.02 && papi.current.settle) await papi.current.settle(noteT);
+      const src = papi.current.video();
+      const blob = src && (await frameWithDrawing(src, draft.strokes));
       if (blob) {
         try {
           images.unshift(await upload(blob, "image/jpeg"));
@@ -241,13 +245,103 @@ function ReviewView({ pid, ui }) {
         }
       }
     }
-    const data = { cut: cut.id, t: Math.round(noteT * 1000) / 1000, text: draft.text.trim(), pins: draft.pins, images, draw: draft.strokes };
+    const data = Object.assign({ cut: cutId, t: Math.round(noteT * 1000) / 1000, text: draft.text.trim(), pins: draft.pins, images, draw: draft.strokes }, stamp ? stamp(noteT) : null);
     if (isNum(draft.t1) && draft.t1 > noteT) data.t1 = Math.round(draft.t1 * 1000) / 1000;
     await actions.addNote(pid, data);
     setDraft({ text: "", t: null, t1: null, pins: [], images: [], strokes: [] });
     setDrawing(false);
     setBusy(false);
   };
+  const overlay =
+    drawing || draft.strokes.length
+      ? html`<${DrawLayer} strokes=${draft.strokes} active=${drawing} onStroke=${(s) => setDraft((d) => Object.assign({}, d, { strokes: d.strokes.concat(s) }))} />`
+      : activeNote && (activeNote.draw || []).length && Math.abs(now - activeNote.t) < 0.6
+        ? html`<${DrawLayer} strokes=${activeNote.draw} active=${false} onStroke=${() => {}} />`
+        : null;
+  const markers = notes.map((n) => ({ id: n.id, t: n.t, t1: n.t1, done: n.status === "done" }));
+  const panel = html`
+  <div onDrop=${intake.onDrop} onDragOver=${intake.onDragOver}>
+    <div className="composer" onPaste=${intake.onPaste}>
+      <div className="row">
+        <span className="tcbtn" style=${{ display: "inline-flex", alignItems: "center" }}>${fmtT(noteT)}${isNum(draft.t1) && draft.t1 > noteT ? "\u2013" + fmtT(draft.t1) : ""}</span>
+        <span className="faint" style=${{ fontSize: 12.5 }}>${dirty ? "Note held at this moment" : "The note lands where the video is paused"}</span>
+        <span className="sp"></span>
+        ${dirty && html`<button className="btn small quiet" onClick=${() => setDraft((d) => Object.assign({}, d, { t1: papi.current ? papi.current.time() : now }))} title="Make the note cover from its start to where the video is now">To here</button>`}
+      </div>
+      <textarea
+        id="note-text"
+        className="area"
+        rows="3"
+        style=${{ overflow: "auto", minHeight: 66 }}
+        placeholder="What should change here? Paste a screenshot, draw on the frame, or pin a reference."
+        aria-label="New note"
+        value=${draft.text + (dict.partial ? (draft.text ? " " : "") + dict.partial : "")}
+        onChange=${(e) => hold({ text: e.target.value })}
+        onKeyDown=${(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && add()}
+      ></textarea>
+      ${draft.pins.length > 0 &&
+      html`<div className="row wrapping">
+        ${draft.pins.map((pin) => html`<${MiniPin} key=${pin.id} pin=${pin} onOpen=${() => ui.openPin(pin)} onRemove=${() => setDraft((d) => Object.assign({}, d, { pins: d.pins.filter((x) => x.id !== pin.id) }))} />`)}
+      </div>`}
+      <${Images} ids=${draft.images} onRemove=${(id) => setDraft((d) => Object.assign({}, d, { images: d.images.filter((x) => x !== id) }))} />
+      <div className="row wrapping">
+        <button className=${cx("btn small", drawing && "primary")} aria-pressed=${drawing} onClick=${() => (drawing ? setDrawing(false) : startDraw())}><${Icon} name="cut" size="14" />${drawing ? "Drawing: click when done" : "Draw on the frame"}</button>
+        ${draft.strokes.length > 0 && html`<button className="btn small quiet" onClick=${() => setDraft((d) => Object.assign({}, d, { strokes: [] }))}>Clear drawing</button>`}
+        ${dict.available &&
+        html`<button className=${cx("btn small", dict.state !== "idle" && "primary")} aria-pressed=${dict.state !== "idle"} onClick=${dict.toggle}><${Icon} name="vol" size="14" />${dict.state === "idle" ? "Speak" : dict.state === "listening" ? "Listening: click to stop" : "Starting\u2026"}</button>`}
+        <button
+          className="btn small"
+          onClick=${() => {
+            hold({});
+            ui.pick({ target: "this note", tab: "presets", onPick: (np) => setDraft((d) => Object.assign({}, d, { pins: d.pins.concat(Object.assign({ id: uid(), take: ["all"], note: "", match: "exact" }, np)) })) });
+          }}
+        >
+          <${Icon} name="pin" size="14" />Reference or preset
+        </button>
+        <${FileButton} className="btn small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="14" />Picture<//>
+        <button className="btn small primary" style=${{ marginLeft: "auto" }} disabled=${!dirty || busy} onClick=${add}>Add note</button>
+      </div>
+    </div>
+    <div className="row" style=${{ margin: "18px 0 2px" }}>
+      <span className="section-title">${plural(notes.length, "note")}</span>
+      <span className="muted">${open.length} open</span>
+      <span className="sp"></span>
+      ${notes.length > 0 && html`<button className="btn small quiet" onClick=${() => setShowAll(!showAll)}>${showAll ? "Show open only" : "Show all"}</button>`}
+    </div>
+    ${shown.length === 0
+      ? html`<p className="muted" style=${{ paddingTop: 8 }}>${notes.length ? "Every note here is done." : empty}</p>`
+      : html`<div style=${{ borderTop: "1px solid var(--line)" }}>
+          ${shown.map(
+            (n) =>
+              html`<${NoteItem}
+                key=${n.id}
+                pid=${pid}
+                note=${n}
+                active=${active === n.id}
+                ui=${ui}
+                onSeek=${(x) => {
+                  setActive(x.id);
+                  papi.current && papi.current.seek(x.t);
+                }}
+              />`,
+          )}
+        </div>`}
+  </div>`;
+  return { now, onTime, notes, open, active, setActive, overlay, markers, panel };
+}
+
+function ReviewView({ pid, ui }) {
+  useStore();
+  const p = byId("projects", pid);
+  const cuts = col("projects/" + pid + "/cuts")
+    .slice()
+    .sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+  const [cid, setCid] = useState(null);
+  const cut = cuts.find((c) => c.id === cid) || cuts[cuts.length - 1] || null;
+  const papi = useRef(null);
+  const nt = useNotes({ pid, cutId: cut && cut.id, papi, ui, empty: "No notes on this version yet. Play it, pause where something is off, and write what should change." });
+  const { open, active, setActive } = nt;
+  if (!p) return null;
   const addCut = async (files) => {
     const f = files[0];
     if (!f) return;
@@ -266,12 +360,6 @@ function ReviewView({ pid, ui }) {
       { action: "fix_notes", project: pid, cut: cut.id, label: "Fix " + plural(open.length, "note") + " on " + cut.label + " of \u201C" + p.name + "\u201D" },
       "fix the " + plural(open.length, "open note") + " on " + cut.label + ' of the project "' + p.name + '" (project ' + pid + ", cut " + cut.id + "). Read the notes, their drawings and pins from the board with the cut-room skill, build the next version, put it in Review and reply under each note.",
     );
-  const overlay =
-    drawing || draft.strokes.length
-      ? html`<${DrawLayer} strokes=${draft.strokes} active=${drawing} onStroke=${(s) => setDraft((d) => Object.assign({}, d, { strokes: d.strokes.concat(s) }))} />`
-      : activeNote && (activeNote.draw || []).length && Math.abs(now - activeNote.t) < 0.6
-        ? html`<${DrawLayer} strokes=${activeNote.draw} active=${false} onStroke=${() => {}} />`
-        : null;
   return html`<main className="wrap page">
     <div className="page-head">
       <div className="grow">
@@ -285,8 +373,8 @@ function ReviewView({ pid, ui }) {
       ? html`<div className="skel"></div>`
       : !cut
         ? html`<div className="empty">
-            <h3>No cut to review yet</h3>
-            <p>When Claude finishes a build it puts the cut here and tells you. You can also add your own export with \u201CAdd a cut\u201D.</p>
+            <h3>No finished cut to review yet</h3>
+            <p>${col("projects/" + pid + "/clips").length ? "The parts built so far are on the Timeline, and you can leave notes there. " : ""}When Claude renders a whole cut it puts it here and tells you. You can also add your own export with \u201CAdd a cut\u201D.</p>
           </div>`
         : html`<div className="row wrapping" style=${{ marginBottom: 14 }} role="group" aria-label="Versions">
               ${cuts.map((c) => html`<button key=${c.id} className="chip" aria-pressed=${c.id === cut.id} onClick=${() => { setCid(c.id); setActive(null); }}>${c.label || "Cut"}</button>`)}
@@ -305,80 +393,14 @@ function ReviewView({ pid, ui }) {
                   w=${cut.w}
                   h=${cut.h}
                   apiRef=${papi}
-                  onTime=${onTime}
-                  markers=${notes.map((n) => ({ id: n.id, t: n.t, t1: n.t1, done: n.status === "done" }))}
+                  onTime=${nt.onTime}
+                  markers=${nt.markers}
                   activeMarker=${active}
                   onMarker=${setActive}
-                  overlay=${overlay}
+                  overlay=${nt.overlay}
                 />
               </div>
-              <div onDrop=${intake.onDrop} onDragOver=${intake.onDragOver}>
-                <div className="composer" onPaste=${intake.onPaste}>
-                  <div className="row">
-                    <span className="tcbtn" style=${{ display: "inline-flex", alignItems: "center" }}>${fmtT(noteT)}${isNum(draft.t1) && draft.t1 > noteT ? "\u2013" + fmtT(draft.t1) : ""}</span>
-                    <span className="faint" style=${{ fontSize: 12.5 }}>${dirty ? "Note held at this moment" : "The note lands where the video is paused"}</span>
-                    <span className="sp"></span>
-                    ${dirty && html`<button className="btn small quiet" onClick=${() => setDraft((d) => Object.assign({}, d, { t1: papi.current ? papi.current.time() : now }))} title="Make the note cover from its start to where the video is now">To here</button>`}
-                  </div>
-                  <textarea
-                    id="note-text"
-                    className="area"
-                    rows="3"
-                    style=${{ overflow: "auto", minHeight: 66 }}
-                    placeholder="What should change here? Paste a screenshot, draw on the frame, or pin a reference."
-                    aria-label="New note"
-                    value=${draft.text + (dict.partial ? (draft.text ? " " : "") + dict.partial : "")}
-                    onChange=${(e) => hold({ text: e.target.value })}
-                    onKeyDown=${(e) => (e.metaKey || e.ctrlKey) && e.key === "Enter" && add()}
-                  ></textarea>
-                  ${draft.pins.length > 0 &&
-                  html`<div className="row wrapping">
-                    ${draft.pins.map((pin) => html`<${MiniPin} key=${pin.id} pin=${pin} onOpen=${() => ui.openPin(pin)} onRemove=${() => setDraft((d) => Object.assign({}, d, { pins: d.pins.filter((x) => x.id !== pin.id) }))} />`)}
-                  </div>`}
-                  <${Images} ids=${draft.images} onRemove=${(id) => setDraft((d) => Object.assign({}, d, { images: d.images.filter((x) => x !== id) }))} />
-                  <div className="row wrapping">
-                    <button className=${cx("btn small", drawing && "primary")} aria-pressed=${drawing} onClick=${() => (drawing ? setDrawing(false) : startDraw())}><${Icon} name="cut" size="14" />${drawing ? "Drawing: click when done" : "Draw on the frame"}</button>
-                    ${draft.strokes.length > 0 && html`<button className="btn small quiet" onClick=${() => setDraft((d) => Object.assign({}, d, { strokes: [] }))}>Clear drawing</button>`}
-                    ${dict.available &&
-                    html`<button className=${cx("btn small", dict.state !== "idle" && "primary")} aria-pressed=${dict.state !== "idle"} onClick=${dict.toggle}><${Icon} name="vol" size="14" />${dict.state === "idle" ? "Speak" : dict.state === "listening" ? "Listening: click to stop" : "Starting\u2026"}</button>`}
-                    <button
-                      className="btn small"
-                      onClick=${() => {
-                        hold({});
-                        ui.pick({ target: "this note", tab: "presets", onPick: (np) => setDraft((d) => Object.assign({}, d, { pins: d.pins.concat(Object.assign({ id: uid(), take: ["all"], note: "", match: "exact" }, np)) })) });
-                      }}
-                    >
-                      <${Icon} name="pin" size="14" />Reference or preset
-                    </button>
-                    <${FileButton} className="btn small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="14" />Picture<//>
-                    <button className="btn small primary" style=${{ marginLeft: "auto" }} disabled=${!dirty || busy} onClick=${add}>Add note</button>
-                  </div>
-                </div>
-                <div className="row" style=${{ margin: "18px 0 2px" }}>
-                  <span className="section-title">${plural(notes.length, "note")}</span>
-                  <span className="muted">${open.length} open</span>
-                  <span className="sp"></span>
-                  ${notes.length > 0 && html`<button className="btn small quiet" onClick=${() => setShowAll(!showAll)}>${showAll ? "Show open only" : "Show all"}</button>`}
-                </div>
-                ${shown.length === 0
-                  ? html`<p className="muted" style=${{ paddingTop: 8 }}>${notes.length ? "Every note on this version is done." : "No notes on this version yet. Play it, pause where something is off, and write what should change."}</p>`
-                  : html`<div style=${{ borderTop: "1px solid var(--line)" }}>
-                      ${shown.map(
-                        (n) =>
-                          html`<${NoteItem}
-                            key=${n.id}
-                            pid=${pid}
-                            note=${n}
-                            active=${active === n.id}
-                            ui=${ui}
-                            onSeek=${(x) => {
-                              setActive(x.id);
-                              papi.current && papi.current.seek(x.t);
-                            }}
-                          />`,
-                      )}
-                    </div>`}
-              </div>
+              ${nt.panel}
             </div>`}
   </main>`;
 }

@@ -16,7 +16,17 @@ function splitScript(txt) {
 const lineLabel = (i) => "L" + String(i + 1).padStart(2, "0");
 const lineState = (l) => l.status || ((l.pins || []).length || (l.note || "").trim() || (l.images || []).length ? "planned" : "");
 
-function planText(p, lines) {
+/* Ask Claude for one line or one marked section. */
+function askBuild(p, kind, d, label) {
+  const changes = d.status === "changes";
+  const what = kind === "line" ? "line " + label + ' ("' + (d.text || "").slice(0, 80) + '")' : "section " + label + " (" + fmtRange(d.t0, d.t1) + ")";
+  sendToClaude(
+    { action: kind === "line" ? "build_line" : "build_section", project: p.id, [kind]: d.id, label: (changes ? "Change " : "Build ") + label + " of " + (p.name || "the edit") },
+    (changes ? "change " : "build ") + what + ' of the project "' + p.name + '" (project ' + p.id + ", " + kind + " " + d.id + "). Read its pins and direction from the board with the cut-room skill" + (isNum(d.t0) ? ", and put the finished part on the timeline." : "."),
+  );
+}
+
+function planText(p, lines, secs) {
   const out = [];
   out.push("EDIT PLAN: " + p.name + " (" + p.format + ", " + p.fps + " fps)");
   if (p.drive) out.push("Footage: " + p.drive);
@@ -37,6 +47,13 @@ function planText(p, lines) {
     if (l.note) out.push("    direction: " + l.note);
     if ((l.images || []).length) out.push("    pictures: " + l.images.length + " on the board");
     if (!lineState(l)) out.push("    (nothing set: Claude decides, in the whole-video look)");
+  });
+  if (secs && secs.length) out.push("", "SECTIONS MARKED ON THE TIMELINE (they win over the lines they cross)");
+  (secs || []).forEach((s, i) => {
+    out.push(secLabel(i) + " [" + fmtRange(s.t0, s.t1) + "]  " + saidIn(lines, s.t0, s.t1));
+    (s.pins || []).forEach((pin) => out.push("    " + (pin.kind === "preset" ? "preset: " : "reference: ") + describePin(pin)));
+    if (s.note) out.push("    direction: " + s.note);
+    if ((s.images || []).length) out.push("    pictures: " + s.images.length + " on the board");
   });
   return out.join("\n");
 }
@@ -125,6 +142,50 @@ function LookSection({ p, ui }) {
   </section>`;
 }
 
+/* The pins of a line or a section, with the buttons that add one. */
+function PinList({ pins, setPins, label, direction, ui, children }) {
+  const add = (tab) =>
+    ui.pick({
+      target: label,
+      tab,
+      onPick: (np) => {
+        setPins(pins.concat(asPin(np)));
+        toast("Pinned to " + label + ".");
+      },
+    });
+  return html`<div className="pins">
+    ${pins.map(
+      (pin) =>
+        html`<${PinCard}
+          key=${pin.id}
+          pin=${pin}
+          onChange=${(np) => setPins(pins.map((x) => (x.id === pin.id ? np : x)))}
+          onRemove=${() => setPins(pins.filter((x) => x.id !== pin.id))}
+          onOpen=${() => ui.openPin(pin)}
+          onTrim=${() => ui.trimPin(pin, label, (np) => setPins(pins.map((x) => (x.id === pin.id ? retrim(pin, np) : x))))}
+          onSave=${() => ui.savePreset({ refId: pin.refId, in: pin.in, out: pin.out, name: pin.name || "", note: pin.note || direction || "", match: pin.match })}
+        />`,
+    )}
+    ${children}
+    <div className="pin-add">
+      <button className="btn small" onClick=${() => add("refs")}><${Icon} name="cut" size="14" />Reference</button>
+      <button className="btn small" onClick=${() => add("presets")}><${Icon} name="plus" size="14" />Preset</button>
+    </div>
+  </div>`;
+}
+const StatusPick = ({ state, label, onPick }) =>
+  html`<${Menu}
+    className=${cx("pill", "pick", state)}
+    label=${LINE_STATUS[state]}
+    ariaLabel=${"Status of " + label + ": " + LINE_STATUS[state]}
+    align="left"
+    items=${Object.keys(LINE_STATUS).map((k) => ({ label: LINE_STATUS[k], onClick: () => onPick(k === "planned" ? "" : k) }))}
+  />`;
+const WasBuilt = ({ d, state }) =>
+  d.built && (d.built.note || d.built.version)
+    ? html`<div className=${cx("wasbuilt", state === "approved" && "approved", state === "changes" && "changes")}><span className="mono">${d.built.version ? d.built.version + " \u00b7 " : ""}</span>${d.built.note || "Built."}</div>`
+    : null;
+
 function LineCard({ pid, line, i, lines, ui, cut }) {
   const state = lineState(line);
   const patch = (data) => {
@@ -133,15 +194,6 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
   };
   const pins = line.pins || [];
   const setPins = (next) => patch({ pins: next });
-  const addPin = (tab) =>
-    ui.pick({
-      target: lineLabel(i),
-      tab,
-      onPick: (np) => {
-        setPins(pins.concat(Object.assign({ id: uid(), take: ["all"], note: "" }, np)));
-        toast("Pinned to " + lineLabel(i) + ".");
-      },
-    });
   const intake = useImageIntake((id) => actions.patchLine(pid, line.id, { images: ((byId("projects/" + pid + "/lines", line.id) || line).images || []).concat(id) }));
   const swap = (j) => {
     const other = lines[j];
@@ -155,7 +207,7 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
   };
   const label = lineLabel(i);
   const menu = [
-    { icon: "send", label: "Build this line with Claude", hint: "Claude reads its pins and direction from the board", onClick: () => sendToClaude({ action: "build_line", project: pid, line: line.id, label: "Build " + label + " of " + (ui.project.name || "the edit") }, 'build line ' + label + ' ("' + (line.text || "").slice(0, 80) + '") of the project "' + ui.project.name + '" (project ' + pid + ", line " + line.id + "). Read its pins and direction from the board with the cut-room skill.") },
+    { icon: "send", label: line.status === "changes" ? "Send this line to Claude" : "Build this line with Claude", hint: "Claude reads its pins and direction from the board", onClick: () => askBuild(ui.project, "line", line, label) },
     { icon: "save", label: "Save what was built as a preset", hint: "Claude writes up how this line was made, with its reference and your notes", onClick: () => sendToClaude({ action: "save_preset", project: pid, line: line.id, label: "Save " + label + " as a preset" }, 'save line ' + label + ' ("' + (line.text || "").slice(0, 80) + '") of the project "' + ui.project.name + '" as a preset (project ' + pid + ", line " + line.id + "). Use the cut-room skill.") },
     "-",
     { icon: "up", label: "Move up", disabled: i === 0, onClick: () => swap(i - 1) },
@@ -173,37 +225,15 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
         <${Field} multiline value=${line.note} placeholder="What should happen on this line? Paste a screenshot here too." ariaLabel=${"Direction for " + label} onCommit=${(v) => patch({ note: v })} />
       </div>
       <${Images} ids=${line.images} onRemove=${(id) => patch({ images: (line.images || []).filter((x) => x !== id) })} />
-      ${line.built &&
-      (line.built.note || line.built.version) &&
-      html`<div className=${cx("wasbuilt", state === "approved" && "approved", state === "changes" && "changes")}>
-        <span className="mono">${line.built.version ? line.built.version + " \u00b7 " : ""}</span>${line.built.note || "Built."}
-      </div>`}
+      <${WasBuilt} d=${line} state=${state} />
       <div className="tools">
-        ${state &&
-        html`<${Menu}
-          className=${cx("pill", "pick", state)}
-          label=${LINE_STATUS[state]}
-          ariaLabel=${"Status of " + label + ": " + LINE_STATUS[state]}
-          align="left"
-          items=${Object.keys(LINE_STATUS).map((k) => ({ label: LINE_STATUS[k], onClick: () => patch({ status: k === "planned" ? "" : k }) }))}
-        />`}
+        ${state && html`<${StatusPick} state=${state} label=${label} onPick=${(k) => patch({ status: k })} />`}
         <${Menu} className="btn small quiet" icon="dots" ariaLabel=${"More for " + label} align="left" items=${menu} />
         <${FileButton} className="btn small quiet" accept="image/*" multiple onFiles=${intake.take} ariaLabel="Add a picture"><${Icon} name="image" />Picture<//>
         <${ConfirmButton} label="Delete" icon="trash" confirmLabel="Click again to delete the line" ariaLabel=${"Delete " + label} onConfirm=${() => actions.removeLine(pid, line.id)} />
       </div>
     </div>
-    <div className="pins">
-      ${pins.map(
-        (pin) =>
-          html`<${PinCard}
-            key=${pin.id}
-            pin=${pin}
-            onChange=${(np) => setPins(pins.map((x) => (x.id === pin.id ? np : x)))}
-            onRemove=${() => setPins(pins.filter((x) => x.id !== pin.id))}
-            onOpen=${() => ui.openPin(pin)}
-            onSave=${() => ui.savePreset({ refId: pin.refId, in: pin.in, out: pin.out, name: pin.name || "", note: pin.note || line.note || "", match: pin.match })}
-          />`,
-      )}
+    <${PinList} pins=${pins} setPins=${setPins} label=${label} direction=${line.note} ui=${ui}>
       ${cut &&
       isNum(line.t0) &&
       isNum(line.t1) &&
@@ -223,11 +253,35 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
           <button className="btn small" style=${{ marginTop: 6 }} onClick=${() => ui.compare({ pin: pins.find((x) => x.kind === "ref") || null, cut, line, label })}>Compare with the reference</button>
         </div>
       </div>`}
-      <div className="pin-add">
-        <button className="btn small" onClick=${() => addPin("refs")}><${Icon} name="cut" size="14" />Reference</button>
-        <button className="btn small" onClick=${() => addPin("presets")}><${Icon} name="plus" size="14" />Preset</button>
+    <//>
+  </article>`;
+}
+
+/* A section marked on the timeline: any moment to any other, with the same pins and direction as a line. */
+function SectionCard({ pid, s, label, said, ui }) {
+  const state = lineState(s);
+  const patch = (data) => {
+    actions.patchSection(pid, s.id, data);
+    touchProject(pid);
+  };
+  const intake = useImageIntake((id) => patch({ images: ((byId("projects/" + pid + "/sections", s.id) || s).images || []).concat(id) }));
+  return html`<article className="line" onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} aria-label=${"Section " + label}>
+    <div className="num"><span>${label}</span><span className="vo">${fmtRange(s.t0, s.t1)}</span></div>
+    <div style=${{ minWidth: 0 }}>
+      ${said && html`<p className="text">${said}</p>`}
+      <div className="dir" onPaste=${intake.onPaste} style=${said ? undefined : { marginTop: 0 }}>
+        <${Field} multiline value=${s.note} placeholder="What should happen in this section?" ariaLabel=${"Direction for " + label} onCommit=${(v) => patch({ note: v })} />
+      </div>
+      <${Images} ids=${s.images} onRemove=${(id) => patch({ images: (s.images || []).filter((x) => x !== id) })} />
+      <${WasBuilt} d=${s} state=${state} />
+      <div className="tools">
+        ${state && html`<${StatusPick} state=${state} label=${label} onPick=${(k) => patch({ status: k })} />`}
+        <button className="btn small quiet" disabled=${!state} onClick=${() => askBuild(ui.project, "section", s, label)}><${Icon} name="send" />Send to Claude</button>
+        <${FileButton} className="btn small quiet" accept="image/*" multiple onFiles=${intake.take} ariaLabel="Add a picture"><${Icon} name="image" />Picture<//>
+        <${ConfirmButton} label="Delete" icon="trash" confirmLabel="Click again to delete the section" ariaLabel=${"Delete " + label} onConfirm=${() => actions.removeSection(pid, s.id)} />
       </div>
     </div>
+    <${PinList} pins=${s.pins || []} setPins=${(next) => patch({ pins: next })} label=${label} direction=${s.note} ui=${ui} />
   </article>`;
 }
 
@@ -244,16 +298,17 @@ function BoardView({ pid, ui }) {
   const cut = cuts[cuts.length - 1] || null;
   const planned = lines.filter((l) => lineState(l)).length;
   const built = lines.filter((l) => ["built", "approved"].includes(lineState(l))).length;
+  const secs = sectionsOf(col("projects/" + pid + "/sections"));
   const links = col("refs").filter((r) => r.status === "link");
   const sendItems = [
     { icon: "send", label: "Build the whole edit", hint: "Claude reads the look, every line and its pins from the board", onClick: () => sendToClaude({ action: "build", project: pid, label: "Build \u201C" + p.name + "\u201D from the board" }, 'build the project "' + p.name + '" (project ' + pid + "). Read its look, lines and pins from the board with the cut-room skill, then build it.") },
     { icon: "check", label: "Build only the lines not built yet", hint: plural(lines.length - built, "line") + " to go", disabled: lines.length - built === 0, onClick: () => sendToClaude({ action: "build_open", project: pid, label: "Build the open lines of \u201C" + p.name + "\u201D" }, 'build the lines not built yet in the project "' + p.name + '" (project ' + pid + "). Use the cut-room skill.") },
     { icon: "link", label: "Fetch the link-only references", hint: links.length ? plural(links.length, "reel") + " waiting for a preview" : "Every reference has its video", disabled: !links.length, onClick: () => sendToClaude({ action: "fetch_refs", refs: links.map((r) => r.id), label: "Fetch " + plural(links.length, "reference") }, "fetch the link-only references (" + links.map((r) => r.url).join(", ") + ") and put their videos on the board. Use the cut-room skill.") },
     "-",
-    { icon: "copy", label: "Copy the plan as text", hint: "Every line with its references, presets and directions", onClick: () => copyText(planText(p, lines), "Plan copied.") },
+    { icon: "copy", label: "Copy the plan as text", hint: "Every line with its references, presets and directions", onClick: () => copyText(planText(p, lines, secs), "Plan copied.") },
   ];
   const delProject = async () => {
-    for (const sub of ["lines", "cuts", "notes"]) for (const d of col("projects/" + pid + "/" + sub)) await api.remove("projects/" + pid + "/" + sub + "/" + d.id);
+    for (const sub of ["lines", "sections", "clips", "cuts", "notes"]) for (const d of col("projects/" + pid + "/" + sub)) await api.remove("projects/" + pid + "/" + sub + "/" + d.id);
     await api.remove("projects/" + pid);
     ui.setProject(null);
     toast("Project deleted.");
@@ -314,6 +369,16 @@ function BoardView({ pid, ui }) {
                 <${ConfirmButton} label="Delete this project" confirmLabel="Click again: the project and its notes go for good" onConfirm=${delProject} />
               </div>`}
     </section>
+    ${secs.length > 0 &&
+    html`<section className="section" aria-labelledby="secs-h">
+      <div className="section-head">
+        <h2 className="section-title" id="secs-h">Sections marked on the timeline</h2>
+        <span className="muted">From one moment to another, across or inside the lines.</span>
+        <span className="sp"></span>
+        <button className="btn small" onClick=${() => ui.go("timeline")}><${Icon} name="film" size="14" />Open the timeline</button>
+      </div>
+      <div className="lines">${secs.map((s, i) => html`<${SectionCard} key=${s.id} pid=${pid} s=${s} label=${secLabel(i)} said=${saidIn(lines, s.t0, s.t1)} ui=${ui} />`)}</div>
+    </section>`}
     ${paste && html`<${PasteScript} pid=${pid} lines=${lines} onClose=${() => setPaste(false)} />`}
   </main>`;
 }
