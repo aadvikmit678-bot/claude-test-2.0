@@ -13,11 +13,12 @@ The loop it serves, in the user's words: "for this part of my script I want it a
 
 ## How the user works with it
 
-1. **References.** They paste one or many reel links. You download them (job `fetch_refs`), and each then plays on the board with a filmstrip timeline they trim with in and out marks.
-2. **Board.** They paste the script; each sentence is a line. On a line they pin a trimmed part of a reference (Exact or Feel) or a preset, tick what to take from it, and write a direction. "The whole video" holds the look: typography, motion, texture, sound.
+1. **References.** They paste one or many reel links. You download them (job `fetch_refs`), and each is one card on the board. They open it, take the part they mean, and put that part on a line. **They cut the reels, never you**: no lists of ready-made parts, no second card for the same reel ("I want only the main reels as reference. I'll cut them and drag them into the timeline myself").
+2. **Board.** They paste the script; each sentence is a line. On a line they pin a part of a reference (Exact or Feel) or a preset, tick what to take from it, and write a direction. "The whole video" holds the look: typography, motion, texture, sound.
 3. **Send to Claude.** A button hands you a small JSON pointer. You read the rest from the database and build.
 4. **Review.** You upload each cut. They pause, write a note at that moment, draw on the frame, pin a reference or a picture, and send the notes back. You fix, upload the next version and answer under each note.
-5. **Timeline.** One project, one film: the voiceover runs the whole length, the parts you have built sit where they belong, and everything else is black. They add their own clips, move, trim and split them, drag a preset or a reference onto a line or onto a section they mark (any moment to any other), write a direction, and leave notes. The lines and sections are the same documents the Board shows.
+5. **Timeline.** One project, one film: the voiceover runs the whole length, the parts you have built sit where they belong, and everything else is black. They add their own clips, move, trim and split them, open a reel in the panel beside it, drag the part they took (or a preset) onto a line or onto a section they mark (any moment to any other), write a direction, and leave notes. The lines and sections are the same documents the Board shows.
+   **The script is text everywhere it is shown** (the timeline, the panel, the pin windows, the Board): Enter puts what follows the cursor on a line of its own, Shift + Enter or "Into L06" moves it into the next line, Backspace at the start joins two lines, S cuts a line at the playhead, and a block's edge can be dragged. So lines come and go and their numbers move: go by a line's id and its words, never by the number it had last time.
 6. **Presets.** A finished moment is saved as a preset with its reference, how it was built, the numbers and their notes. They can also save a trimmed reference part straight to a preset ("this is the style I want for this part"), edit any preset, archive it or delete it.
 
 ## The database
@@ -29,15 +30,17 @@ projects/{pid}               name, format ("9:16"|"16:9"|"1:1"), fps, status, dr
 projects/{pid}/clips/{cid}   name, video, poster, strip, dur, fps, w, h, at (start on the timeline), in, out (inside the file), track (0 lowest,
                              to 3), sound, vol, fit ("fit"|"fill"), ver ("v2"), versions[{ ver, video, poster, strip, dur, fps, w, h, note }], by
 projects/{pid}/sections/{sid} t0, t1, note, pins[], images[], status, built, createdAt, by
-projects/{pid}/lines/{lid}   n (order), text, note (their direction), pins[], images[], t0, t1 (seconds in the cut),
-                             wt [start0, end0, start1, end1, ...] (each word of `text`, same count, film seconds),
+projects/{pid}/lines/{lid}   n (order; a line added between two others gets a number between theirs), text, note (their direction),
+                             pins[], images[], t0, t1 (seconds in the cut),
+                             wt [start0, end0, start1, end1, ...] (each word of `text`, same count, film seconds; the page keeps it
+                             in step when they edit, so if you change `text`, change `wt`, `t0` and `t1` with it),
                              status (""|built|changes|approved), built { version, note }
 projects/{pid}/cuts/{cid}    label ("v3"), video, poster, strip, dur, fps, w, h, note, addedAt, by
 projects/{pid}/notes/{nid}   cut, t, t1, text, pins[], images[], draw[{ p: [x0,y0,x1,y1,...] }] (0-1 of the frame),
                              status (open|done), reply, createdAt, by; a timeline note has cut "timeline" and, when a clip was under it,
                              clip, clipT (seconds inside that clip's file) and ver
 refs/{rid}                   title, url, source, status (link|fetching|ready|failed), error, video, poster, strip,
-                             dur, fps, w, h, cuts[{ id, name, in, out, note }], analysis, addedAt
+                             dur, fps, w, h, analysis, addedAt
 presets/{id}                 title, kind (moment|look), category, status (ready|in-progress|archived), built (false = saved
                              from a reference, not built yet), match, what, how, next[], say, format, fps, w, h,
                              source { edit, version, where }, refs[{ reel, url, refId, in, out, fps, what }],
@@ -47,15 +50,17 @@ rules/{id}                   kind (always|never), text, why, off, order
 meta/board                   url, repo, branch, skill
 ```
 
-A pin is `{ id, kind: "ref"|"preset", refId, in, out, name, presetId, take[], match: "exact"|"feel", note }`. `take` holds any of `all, type, motion, transition, layout, texture, sound`. In a look slot the slot is the take.
+A pin is `{ id, kind: "ref"|"preset", refId, in, out, name, presetId, take[], match: "exact"|"feel", note }`. A reference pin with no `in` and `out` means the whole reel. `take` holds any of `all, type, motion, transition, layout, texture, sound`. In a look slot the slot is the take.
 
 Ids: a reference from Instagram is `ig-` plus its code with every character that is not a letter or digit turned into `-` (`ig-DcbRA-hhCVE`); YouTube is `yt-` plus the id. Video, poster, strip, sheet, preview and images are asset ids; the page shows `/_blob/<id>`.
 
-Writing: `update` merges objects and replaces lists whole, so send a full list when you change one (pins, cuts, lessons). Pass `if_version` on every write to a document that exists. Use one `batch` for more than a couple of writes. To clear a field write an empty string.
+Writing: `update` merges objects and replaces lists whole, so send a full list when you change one (pins, lessons). Pass `if_version` on every write to a document that exists. Use one `batch` for more than a couple of writes. To clear a field write an empty string.
 
 ## The hand-off
 
 A click on the board sends `{ "board": "cut-room", "action": ..., "project", "line", "section", "cut", "ref", "refs", "preset", "label" }`, or the same request in words when the chat was not beside the page. Read what it points to, then do the job.
+
+While the page is open beside the chat, its live state comes with the user's message: `view`, `project`, `reference` (the reel that is open), `part` (what is marked on it, "2.63-4.83" in seconds), `line` (the id picked on the timeline) and `label` ("L05"). So "this part" and "this line" have a meaning: look there first.
 
 | Action | Job |
 |---|---|
@@ -80,7 +85,7 @@ Do them one after another in the chat. Report once: how many are on the board, a
 
 ### Break down a reference (`analyse_ref`)
 
-Use the `watch-video` skill on the file (download the board's proxy with `Artifact` action `read`, `path` = the asset id, or fetch the source again). Write `analysis` as plain text: the format and frame rate, what happens frame by frame in the parts that matter, the type (face, size, colour, how words arrive and leave), the cut rate, the textures. Add `cuts` for the parts worth pinning, with real in and out times. Keep what the user already saved.
+Use the `watch-video` skill on the file (download the board's proxy with `Artifact` action `read`, `path` = the asset id, or fetch the source again). Write `analysis` as plain text: the format and frame rate, what happens frame by frame in the parts that matter, the type (face, size, colour, how words arrive and leave), the cut rate, the textures. End with a "Moments" list, one line each: the in and out times and what happens, so a moment can be named in the chat. It is text for you both to read; do not cut the reel into parts.
 
 ### Build (`build`, `build_open`, `build_line`)
 

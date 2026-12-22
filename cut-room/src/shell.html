@@ -12,13 +12,15 @@ This board is the plan and the memory of a video-editing workflow. Its shared da
                                vo{video (an MP4 holding the voiceover), dur, rate, peaks[], vol, muted, name}
   projects/{pid}/clips/{cid}   the timeline: name, video, poster, strip, dur, fps, w, h, at, in, out (seconds), track (0 lowest), sound, vol, fit, ver, versions[]
   projects/{pid}/sections/{sid} t0, t1 (any stretch the person marked), pins[], note, images[], status, built
-  projects/{pid}/lines/{lid}   n (order), text, t0, t1 (seconds in the film), wt[start, end of each word], pins[], note, images[], status, built{version, note, chat}
+  projects/{pid}/lines/{lid}   n (order, may be a fraction), text, t0, t1 (seconds in the film), wt[start, end of each word], pins[], note, images[], status, built{version, note, chat}
+                               The person splits, joins and rewords lines on the page: L05 on screen is the fifth by n, not a fixed id
   projects/{pid}/cuts/{cid}    label, video, poster, strip, dur, fps, w, h, note, chat, addedAt
   projects/{pid}/notes/{nid}   cut (a cut's id, or "timeline" with clip, clipT, ver: the moment inside that clip), t, t1, text, pins[], images[], draw[], status(open|done), reply
-  refs/{rid}                   title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, cuts[{id,name,in,out,note}], analysis
+  refs/{rid}                   title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, analysis
+                               One document, one card per reel. Never split a reel into parts: the person takes the part, and it lives on the pin
   presets/{id}                 title, kind(moment|look), category, status(ready|in-progress|archived), what, how, next, say, source, refs[], beats[], numbers[], lessons[], inputs[], files[], preview, poster, sheet, versions[], chat, doc
   rules/{id}                   kind(always|never), text, why, off
-A pin is {id, kind:"ref"|"preset", refId, cutId, in, out, name, presetId, take[], match:"exact"|"feel", note}; times are seconds in the reference.
+A pin is {id, kind:"ref"|"preset", refId, in, out, name, presetId, take[], match:"exact"|"feel", note}; times are seconds in the reference; no in and out means the whole reel.
 "exact" means frame by frame, every value matched; "feel" means the vibe with the note's direction on top.
 Video, poster and picture fields are asset ids of this artifact (read one with the Artifact tool's read action and the id as path).
 What the page hands to a chat (sendToClaudeSession) is a pointer, never the content: {board:"cut-room", action, project, line, section, cut, ref, refs, preset, label}.

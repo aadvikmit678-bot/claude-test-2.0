@@ -4,18 +4,19 @@
      projects/{pid}                 name, format, fps, status, drive, repo, look{preset, slots{type[],motion[],texture[],sound[]}, note}
                                     vo{video, dur, rate, peaks[], vol, muted, name} (the voiceover, stored in an MP4)
      projects/{pid}/lines/{lid}     n (order), text, t0, t1, wt[] (start, end of each word in turn), pins[], note, images[], status,
-                                    built{version, note}
+                                    built{version, note}. Edited as text: see 35-script.js
      projects/{pid}/sections/{sid}  t0, t1 (any moment to any other), pins[], note, images[], status, built{version, note}, createdAt, by
      projects/{pid}/clips/{id}      a clip on the timeline (see 55-timeline.js)
      projects/{pid}/cuts/{cid}      label, video, poster, strip, dur, fps, w, h, note, addedAt, by
      projects/{pid}/notes/{nid}     cut ("timeline" for the timeline's own, which also carry clip, clipT, ver), t, t1, text, pins[],
                                     images[], status, reply, createdAt, by
-     refs/{rid}                     title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, cuts[], analysis
+     refs/{rid}                     title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, analysis
+                                    (one document, one card per reel; the part someone wants lives on the pin that uses it)
      presets/{id}                   title, kind(moment|look), category, status(ready|in-progress|archived), what, how, next, say, source,
                                     refs[], beats[], numbers[], lessons[], inputs[], files[], preview, poster, sheet, versions[], chat
      rules/{id}                     kind(always|never), text, why, off, order
      meta/board                     url, repo, branch
-   A pin: {id, kind: "ref"|"preset", refId, cutId, in, out, name, presetId, take[], match("exact"|"feel"), note}.
+   A pin: {id, kind: "ref"|"preset", refId, in, out, name, presetId, take[], match("exact"|"feel"), note}.
    "exact" asks for the reference frame by frame, every value matched; "feel" for its vibe with the note's direction on top. */
 const { useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } = React;
 const html = htm.bind(React.createElement);
@@ -118,6 +119,7 @@ const S = {
   profiles: {},
   toasts: [],
   shelf: "", // the panel open beside the timeline: presets | refs | notes
+  fly: {}, // changes shown before the database has them: { path: { id: { doc (added), data (changed), gone } } }
   v: 0,
 };
 const listeners = new Set();
@@ -143,6 +145,7 @@ function watch(path) {
         docs: snap.docs.map((d) => Object.assign({ id: d.id }, d.data())),
         ready: prev.ready || confirmed || snap.docs.length > 0,
       };
+      landed(path);
       if (confirmed) {
         S.slow = false;
         clearTimeout(slowTimer);
@@ -163,11 +166,88 @@ function unwatch(path) {
     } catch (e) {}
     delete S.unsub[path];
     delete S.cols[path];
+    shown.delete(path);
   }
 }
 const col = (path) => (S.cols[path] && S.cols[path].docs) || [];
 const ready = (path) => !!(S.cols[path] && S.cols[path].ready);
 const byId = (path, id) => col(path).find((d) => d.id === id) || null;
+
+/* What is on screen: the saved list with the changes that are still on their way in it. The same list comes back until
+   something in it changes, so it can be compared by identity. */
+const shown = new Map();
+function colNow(path) {
+  const docs = col(path);
+  const fly = S.fly[path];
+  if (!fly) return docs;
+  const was = shown.get(path);
+  if (was && was.docs === docs && was.fly === fly) return was.out;
+  const out = [];
+  docs.forEach((d) => {
+    const f = fly[d.id];
+    if (!f) out.push(d);
+    else if (!f.gone) out.push(f.data ? Object.assign({}, d, f.data) : d);
+  });
+  Object.keys(fly).forEach((id) => {
+    const f = fly[id];
+    if (f.doc && !f.gone && !docs.some((d) => d.id === id)) out.push(Object.assign({ id }, f.doc, f.data));
+  });
+  shown.set(path, { docs, fly, out });
+  return out;
+}
+function setFly(path, id, f) {
+  const at = Object.assign({}, S.fly[path]);
+  if (f) at[id] = f;
+  else delete at[id];
+  S.fly = Object.assign({}, S.fly, { [path]: Object.keys(at).length ? at : undefined });
+}
+/* The same value, whatever order its fields came back in. */
+function same(a, b) {
+  if (a === b || (a == null && b == null)) return true;
+  if (isNum(a) && isNum(b)) return Math.abs(a - b) < 1e-6;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && a.length !== b.length) return false;
+  return Object.keys(a)
+    .concat(Object.keys(b))
+    .every((k) => same(a[k], b[k]));
+}
+/* Once a snapshot shows a change, the copy kept for the screen is dropped. */
+function landed(path) {
+  const fly = S.fly[path];
+  if (!fly) return;
+  Object.keys(fly).forEach((id) => {
+    const f = fly[id];
+    const d = byId(path, id);
+    if (f.gone ? !d : d && (!f.data || Object.keys(f.data).every((k) => same(f.data[k], d[k])))) setFly(path, id, null);
+  });
+}
+/* A change to a document while it is being made (a drag): on screen only. */
+function preview(path, id, data) {
+  const f = (S.fly[path] || {})[id];
+  setFly(path, id, Object.assign({}, f, { data: Object.assign({}, f && f.data, data) }));
+  bump();
+}
+/* Carry out a list of changes, { k: "add" | "set" | "del", base, id, doc | data }: on screen at once, then saved. */
+function runOps(ops) {
+  ops.forEach((o) => {
+    const drop = () => {
+      setFly(o.base, o.id, null);
+      bump();
+    };
+    if (o.k === "add") {
+      setFly(o.base, o.id, { doc: o.doc });
+      api.create(o.base, o.doc, o.id).catch(drop);
+    } else if (o.k === "del") {
+      setFly(o.base, o.id, { gone: true });
+      api.remove(o.base + "/" + o.id).catch(drop);
+    } else {
+      const f = (S.fly[o.base] || {})[o.id];
+      setFly(o.base, o.id, Object.assign({}, f, { data: Object.assign({}, f && f.data, o.data) }));
+      api.patch(o.base + "/" + o.id, o.data).catch(drop);
+    }
+  });
+  bump();
+}
 
 function boot() {
   const c = window.claude;
@@ -285,7 +365,7 @@ const actions = {
   addRefLink(link) {
     const id = link.id || refIdFor(link) || uid();
     if (byId("refs", id)) return Promise.resolve(id);
-    return api.create("refs", { title: "", url: link.url, source: link.source, status: "link", cuts: [], addedAt: now() }, id);
+    return api.create("refs", { title: "", url: link.url, source: link.source, status: "link", addedAt: now() }, id);
   },
   addRefLinks: (links) => Promise.all(links.map((l) => actions.addRefLink(l))),
   addPreset(data) {
@@ -516,6 +596,10 @@ function saidIn(lines, a, b) {
   );
   return out.join(" ");
 }
+/* A part of a reel: { in, out }, or the whole of it. A pin on the whole reel carries no times. */
+const wholeOf = (r) => ({ in: 0, out: (r && r.dur) || 0 });
+const isWhole = (r, x) => !x || !isNum(x.in) || !isNum(x.out) || (x.in < 0.02 && !!(r && r.dur) && x.out > r.dur - 0.05);
+const partPin = (r, x) => Object.assign({ kind: "ref", refId: r.id }, isWhole(r, x) ? null : { in: x.in, out: x.out });
 const refTitle = (r) => (r && (r.title || (r.source === "instagram" ? "Instagram reel" : SOURCE_NAME[r.source] || "Reference"))) || "Missing reference";
 const presetTitle = (p) => (p && (p.title || p.id)) || "Missing preset";
 /* What a preset shows: its own demo clip, else the part of the reference it was saved from. */

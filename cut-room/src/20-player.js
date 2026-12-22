@@ -1,8 +1,9 @@
 /* Cut room: the player. Frame stepping at the video's own rate, in and out marks you can drag or type,
    looping the marked range, and note markers on the timeline for review. Times are seconds; the frame
    number shown is at the video's frame rate, the way the edit specs quote them ("5.67-8.0 s, frames 136-192").
-   The picture is sized in pixels to its own shape, so a layer drawn over it (review drawings) lines up exactly. */
-function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange, markers, activeMarker, onMarker, startAt, onTime, apiRef, maxVh, overlay, hint }) {
+   The picture is sized in pixels to its own shape, so a layer drawn over it (review drawings) lines up exactly.
+   `compact` is the player in the panel beside the timeline; there the picture can also be picked up and dragged. */
+function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange, markers, activeMarker, onMarker, startAt, onTime, apiRef, maxVh, overlay, hint, compact, onGrab, onPlaying }) {
   const rate0 = fps || 30;
   const vref = useRef(null);
   const tl = useRef(null);
@@ -25,7 +26,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
     if (!el) return;
     const fit = () => {
       const cw = el.clientWidth || 320;
-      const mh = Math.max(200, window.innerHeight * (maxVh || 0.62));
+      const mh = Math.max(compact ? 150 : 200, window.innerHeight * (maxVh || 0.62));
       const s = Math.min(cw / nat.w, mh / nat.h);
       setBox({ w: Math.max(2, Math.floor(nat.w * s)), h: Math.max(2, Math.floor(nat.h * s)) });
     };
@@ -87,7 +88,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
         seek,
         toggle,
         play,
-        pause: () => vref.current && vref.current.pause(),
+        pause: () => vref.current && !vref.current.paused && vref.current.pause(),
         time: () => (vref.current ? vref.current.currentTime : 0),
         video: () => vref.current,
       };
@@ -206,15 +207,24 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
   const typed = (which) => (val) => {
     const x = parseFloat(val);
     if (!isFinite(x) || !range || !onRange) return;
-    if (which === "in") onRange({ in: snap(clamp(x, 0, range.out - 1 / rate0)), out: range.out });
-    else onRange({ in: range.in, out: snap(clamp(x, range.in + 1 / rate0, dur || x)) });
+    // the picture goes to the frame that was typed
+    if (which === "in") {
+      const a = snap(clamp(x, 0, range.out - 1 / rate0));
+      onRange({ in: a, out: range.out });
+      seek(a + 0.5 / rate0);
+    } else {
+      const b = snap(clamp(x, range.in + 1 / rate0, dur || x));
+      onRange({ in: range.in, out: b });
+      seek(b - 0.5 / rate0);
+    }
   };
 
   if (!video) {
     return html`<div className="player"><div className="stage" style=${{ aspectRatio: "16 / 9" }}><div className="err">No video yet.</div></div></div>`;
   }
-  return html`<div className="player" tabIndex="0" onKeyDown=${onKey} aria-label="Video player. Space plays, arrow keys step a frame, I and O mark the range.">
-    <div className="stage" ref=${stage}>
+  const whole = !range || (range.in < 0.02 && range.out > dur - 0.05);
+  return html`<div className=${cx("player", compact && "compact")} tabIndex="0" onKeyDown=${onKey} aria-label="Video player. Space plays, arrow keys step a frame, I and O mark the range.">
+    <div className=${cx("stage", onGrab && "grab")} ref=${stage} onPointerDown=${onGrab} onDragStart=${onGrab && ((e) => e.preventDefault())}>
       <div className="vwrap" style=${box ? { width: box.w, height: box.h } : { width: "100%", aspectRatio: nat.w + " / " + nat.h }}>
         <video
           ref=${vref}
@@ -237,6 +247,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
           onPlay=${() => {
             setPlaying(true);
             setStarted(true);
+            onPlaying && onPlaying();
           }}
           onPause=${() => setPlaying(false)}
           onSeeked=${(e) => {
@@ -257,7 +268,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
       <button className="tbtn" onClick=${toggle} aria-label=${playing ? "Pause" : "Play"}><${Icon} name=${playing ? "pause" : "play"} /></button>
       <button className="tbtn" onClick=${() => step(-1)} aria-label="Back one frame"><${Icon} name="prev" /></button>
       <button className="tbtn" onClick=${() => step(1)} aria-label="Forward one frame"><${Icon} name="next" /></button>
-      <span className="tc">${fmtT(t)} <small>/ ${fmtT(dur)} \u00b7 f${frameOf(t, rate0)} @ ${rate0}</small></span>
+      <span className="tc">${fmtT(t)} <small>/ ${fmtT(dur)}${compact ? "" : " \u00b7 f" + frameOf(t, rate0) + " @ " + rate0}</small></span>
       <span className="sp"></span>
       <select value=${String(speed)} onChange=${(e) => setSpeed(parseFloat(e.target.value))} aria-label="Playback speed">
         <option value="0.25">0.25\u00d7</option>
@@ -265,10 +276,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
         <option value="1">1\u00d7</option>
       </select>
       <button className="tbtn" onClick=${() => setMuted(!muted)} aria-label=${muted ? "Unmute" : "Mute"}><${Icon} name=${muted ? "mute" : "vol"} /></button>
-      ${(range || onRange) && html`<button className=${cx("tbtn", loop && "on")} onClick=${() => setLoop(!loop)} aria-pressed=${loop} aria-label="Loop the marked range"><${Icon} name="loop" /></button>`}
-      ${onRange &&
-      html`<button className="tbtn mark" onClick=${markIn}>Mark in <span className="kbd">I</span></button>
-        <button className="tbtn mark" onClick=${markOut}>Mark out <span className="kbd">O</span></button>`}
+      ${(range || onRange) && !compact && html`<button className=${cx("tbtn", loop && "on")} onClick=${() => setLoop(!loop)} aria-pressed=${loop} aria-label="Loop the marked range"><${Icon} name="loop" /></button>`}
     </div>
     <div
       className="timeline"
@@ -310,13 +318,13 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
     ${range &&
     onRange &&
     html`<div className="inout">
-      <label htmlFor="p-in">In</label>
+      <button className="tbtn mark" onClick=${markIn} title="The part starts at this frame (I)">Start here${!compact && html` <span className="kbd">I</span>`}</button>
       <${Field} id="p-in" className="tcin" value=${range.in.toFixed(2)} onCommit=${typed("in")} inputMode="decimal" ariaLabel="In point, seconds" />
-      <label htmlFor="p-out">Out</label>
+      <button className="tbtn mark" onClick=${markOut} title="The part ends at this frame (O)">End here${!compact && html` <span className="kbd">O</span>`}</button>
       <${Field} id="p-out" className="tcin" value=${range.out.toFixed(2)} onCommit=${typed("out")} inputMode="decimal" ariaLabel="Out point, seconds" />
-      <span className="len">${(range.out - range.in).toFixed(2)} s \u00b7 ${plural(frames, "frame")}</span>
-      <span className="sp"></span>
-      <button className="tbtn plain" onClick=${() => onRange(null)}>Clear</button>
+      <span className="len">${(range.out - range.in).toFixed(2)} s${compact ? "" : " \u00b7 " + plural(frames, "frame")}</span>
+      ${!compact && html`<span className="sp"></span>`}
+      ${!whole && !compact && html`<button className="tbtn plain" onClick=${() => onRange(null)}>Whole video</button>`}
     </div>`}
     ${hint && html`<div className="phint">${hint}</div>`}
   </div>`;

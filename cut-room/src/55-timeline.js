@@ -475,27 +475,54 @@ function wordsAt(l, pps) {
     return { w: x.w, at };
   });
 }
-/* A line of the script where it is spoken, with what is pinned to it. */
-const LineBlock = React.memo(function LineBlock({ l, label, pps, on, sel, over, onPick }) {
+/* A line of the script where it is spoken, with what is pinned to it. A click puts the playhead on the word under it, a double
+   click opens the words to edit, and an edge takes in words from the line beside it, or gives some up. */
+const LineBlock = React.memo(function LineBlock({ l, label, pps, on, sel, over, first, last, dragging, onPick, onWrite, onEdge }) {
   const w = Math.max(3, (l.t1 - l.t0) * pps - 2);
   const pins = l.pins || [];
   const fit = Math.max(0, Math.floor((w - 40) / 27));
   const show = pins.length > fit ? Math.max(0, fit - 1) : pins.length;
   const ws = pps >= 120 ? wordsAt(l, pps) : [];
-  return html`<button
-    type="button"
-    className=${cx("ln", on && "on", sel && "sel", over && "over", lineState(l))}
+  return html`<div
+    role="button"
+    tabIndex="0"
+    className=${cx("ln", on && "on", sel && "sel", over && "over", dragging && "drag", lineState(l))}
     style=${{ left: l.t0 * pps, width: w }}
     data-drop=${"line:" + l.id}
+    data-line=${l.id}
     title=${l.text}
     aria-pressed=${sel}
     aria-label=${label + ": " + l.text}
-    onClick=${() => onPick("line", l.id)}
+    onClick=${(e) => onPick(l, e)}
+    onDoubleClick=${(e) => onWrite(l, e)}
+    onKeyDown=${(e) => {
+      if (e.key !== "Enter" || e.target !== e.currentTarget) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (sel) onWrite(l);
+      else onPick(l);
+    }}
   >
     <span className="top"><b>${w > 26 ? label : ""}</b>${pins.slice(0, show).map((pin) => html`<${PinThumb} key=${pin.id} pin=${pin} />`)}${pins.length > show && w > 44 ? html`<em>${show ? "+" + (pins.length - show) : pins.length}</em>` : null}</span>
     ${ws.length ? ws.map((x, i) => html`<i key=${i} className="wd" style=${{ left: x.at }}>${x.w}</i>`) : w > 30 && html`<span className="tx">${l.text}</span>`}
-  </button>`;
+    ${w > 24 && !first && html`<span className="edge l" onPointerDown=${(e) => onEdge(e, l, "l")}></span>`}
+    ${w > 24 && !last && html`<span className="edge r" onPointerDown=${(e) => onEdge(e, l, "r")}></span>`}
+  </div>`;
 });
+/* The words of one line, open over its block. It follows the cursor: after Enter it is on the new line. */
+function LineEditor({ pid, l, label, x, width, now, onCaret, onMark, onClose }) {
+  const box = useRef(null);
+  return html`<div
+    className="ln-edit"
+    ref=${box}
+    style=${{ left: x, width }}
+    onPointerDown=${(e) => e.stopPropagation()}
+    onBlur=${() => setTimeout(() => box.current && !box.current.contains(document.activeElement) && onClose(), 0)}
+  >
+    <div className="row"><b>${label}</b><span className="mono">${fmtRange(l.t0, l.t1)}</span><span className="sp"></span><button type="button" className="btn icon small quiet" onClick=${onClose} aria-label="Close"><${Icon} name="x" size="13" /></button></div>
+    <${ScriptLine} key=${l.id} pid=${pid} line=${l} where="row" now=${now} placeholder="The words of this line" onCaret=${onCaret} onMark=${onMark} onLeave=${onClose} />
+  </div>`;
+}
 
 /* A marked section: drag it to move it, its edges to stretch it. */
 const SecBar = React.memo(function SecBar({ s, label, row, pps, sel, over, dragging, onDown, onPick }) {

@@ -1099,90 +1099,17 @@ button.chip[aria-pressed="true"]:hover,
   border-bottom: 1px solid var(--line);
 }
 
-.cutrow {
-  gap: 6px;
-  align-items: center;
-}
-.cutrow .show {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
+.rowitem.pick {
+  width: 100%;
+  background: transparent;
+  border-width: 0 0 1px;
   text-align: left;
   color: inherit;
 }
-.cutrow .show > span {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-  font-size: 13px;
+.rowitem.pick:hover {
+  background: var(--surface);
 }
-.cutrow .show b {
-  font-weight: 500;
-  font-size: 14px;
-}
-.cutrow .show .mono {
-  font-size: 12px;
-}
-.cutrow .show:hover b {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.cutrow .pth {
-  width: 72px;
-  height: 46px;
-  border-radius: 7px;
-}
-.cutstrip {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  overscroll-behavior-x: contain;
-}
-.cutstrip button {
-  flex: 0 0 132px;
-  display: grid;
-  gap: 2px;
-  align-content: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  font-size: 12.5px;
-  line-height: 1.3;
-  color: var(--muted);
-}
-.cutstrip .pth {
-  width: 100%;
-  height: 74px;
-  border-radius: 8px;
-  margin-bottom: 4px;
-}
-.cutstrip .nm {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-weight: 500;
-}
-.cutstrip .mono {
-  font-size: 11.5px;
-  color: var(--faint);
-}
-.cutstrip button:hover,
-.cutstrip button[aria-pressed="true"] {
-  color: var(--fg);
-}
-.cutstrip button[aria-pressed="true"] .pth {
-  box-shadow: inset 0 0 0 2px #f0c541;
-}
+
 /* ---------- overlays */
 .scrim {
   position: fixed;
@@ -2187,6 +2114,9 @@ details > summary {
   position: absolute;
   top: 5px;
   bottom: 5px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2270,6 +2200,64 @@ details > summary {
 .ln.sel {
   border-color: var(--mark);
   background: var(--mark-soft);
+}
+.tl .ln .edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.tl .ln .edge.l {
+  left: 0;
+}
+.tl .ln .edge.r {
+  right: 0;
+}
+.tl .ln .edge::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--mark);
+  opacity: 0;
+}
+.tl .ln .edge.r::after {
+  inset: 0 0 0 auto;
+}
+.tl .ln.sel .edge::after,
+.tl .ln .edge:hover::after,
+.tl .ln.drag .edge::after {
+  opacity: 1;
+}
+.ln-edit {
+  position: absolute;
+  top: 3px;
+  z-index: 12;
+  padding: 6px 12px 10px;
+  border: 1px solid var(--mark);
+  border-radius: 10px;
+  background: #1a1d23;
+  color: var(--well-fg);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
+}
+.ln-edit > .row {
+  gap: 8px;
+  min-height: 24px;
+  margin: 0 -6px 2px 0;
+}
+.ln-edit b {
+  font: 500 11px/1 var(--font-mono);
+  color: var(--mark);
+}
+.ln-edit .mono {
+  font-size: 11px;
+  color: var(--well-muted);
+}
+.ln-edit .sline {
+  font-size: 15px;
+  line-height: 1.4;
 }
 .pth {
   flex: none;
@@ -2606,24 +2594,8 @@ details > summary {
   line-height: 1.24;
   letter-spacing: -0.005em;
 }
-.direct .words.timed {
-  cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.direct .timed span {
-  border-radius: 3px;
-}
-.direct .timed span:hover {
-  background: color-mix(in srgb, var(--fg) 12%, transparent);
-}
-.direct .timed .now {
-  color: var(--mark);
-}
-.direct .timed .run {
-  background: var(--mark-soft);
-  color: var(--mark);
+.direct .sline.words {
+  margin: -4px 0 -6px;
 }
 .direct .secs {
   gap: 6px;
@@ -2742,6 +2714,223 @@ details > summary {
   font-size: 13px;
 }
 
+/* a line of the script as a field: it reads as text, and becomes a field where the cursor is. The mirror underneath gives it
+   its height and lights the word being said. */
+.sline {
+  min-width: 0;
+}
+.stext {
+  display: grid;
+  margin-inline: -6px;
+  border-radius: 7px;
+}
+.stext:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.stext:focus-within {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.stext > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.stext .mirror {
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stext mark {
+  margin: 0 -2px;
+  padding: 0 2px;
+  border-radius: 4px;
+  background: var(--mark-soft);
+  color: transparent;
+}
+.stext textarea {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  caret-color: var(--mark);
+  outline: none;
+}
+.stext textarea::selection {
+  background: rgba(240, 197, 65, 0.34);
+}
+.stext textarea::placeholder {
+  color: var(--faint);
+}
+.stools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+}
+.shint {
+  height: 31px;
+  padding-top: 8px;
+  font: 12.5px/1.4 var(--font-ui);
+  letter-spacing: 0;
+  color: var(--faint);
+}
+.stools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 25px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.stools button:hover:not(:disabled) {
+  border-color: var(--mark);
+  background: var(--mark-soft);
+}
+.stools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* the script beside what is being pinned */
+.slist {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+}
+.srow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 7px 8px 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.srow .n {
+  height: 28px;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: 500 11.5px/28px var(--font-mono);
+  color: var(--muted);
+}
+.srow .n:disabled {
+  cursor: default;
+}
+.srow .n:hover:not(:disabled) {
+  color: var(--fg);
+}
+.srow .sline {
+  font-size: 14px;
+  line-height: 1.42;
+}
+.srow .ps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 0 3px;
+}
+.srow .ps.fresh {
+  animation: fresh 1.1s ease-out;
+}
+.srow .ps .pth {
+  width: 34px;
+  height: 21px;
+  border-radius: 4px;
+}
+.srow .ps em {
+  font: 11px/1 var(--font-mono);
+  color: var(--muted);
+}
+.srow .put {
+  margin-top: 1px;
+  opacity: 0.72;
+}
+.srow:hover .put,
+.srow.sel .put,
+.srow:focus-within .put {
+  opacity: 1;
+}
+.srow.sel {
+  background: var(--mark-soft);
+}
+.srow.sel .n {
+  color: var(--mark);
+}
+.srow.over {
+  box-shadow: inset 0 0 0 2px var(--mark);
+}
+.srow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+.srow.planned::before {
+  background: var(--info);
+}
+.srow.built::before {
+  background: var(--warn);
+}
+.srow.changes::before {
+  background: var(--bad);
+}
+.srow.approved::before {
+  background: var(--ok);
+}
+.putcol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.putcol .slist {
+  max-height: max(320px, calc(100vh - 330px));
+}
+@media (min-width: 861px) {
+  /* the reel, the script beside it all the way down, the breakdown under the reel */
+  .reelwin {
+    grid-template-rows: auto 1fr;
+  }
+  .reelwin > .putcol {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+.refmeta {
+  gap: 6px 10px;
+  margin-top: 12px;
+}
+.sheet.narrow .slist {
+  max-height: max(260px, calc(100vh - 400px));
+}
+.line .sline.text {
+  margin-top: -1px;
+}
+
 /* the shelf */
 .shelf {
   flex: 1 1 0;
@@ -2835,12 +3024,119 @@ details > summary {
   font-size: 12px;
   color: var(--faint);
 }
-.shelf-reel {
-  padding: 12px 0 16px;
-  border-top: 1px solid var(--line);
+/* a reel open in the panel: the player, then the part in hand, then the script to put it on */
+.shelf.cutting {
+  flex: none;
 }
-.shelf-reel > .row {
-  margin-bottom: 8px;
+.cutter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cut-head {
+  gap: 4px;
+  min-width: 0;
+}
+.cut-head .btn:first-child {
+  flex: none;
+  margin-left: -8px;
+}
+.cut-head .nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: right;
+}
+.player.compact .transport {
+  padding: 5px 6px 2px;
+  gap: 2px;
+}
+.player.compact .timeline {
+  height: 42px;
+  margin: 5px 12px 10px;
+}
+.player.compact .inout {
+  gap: 5px;
+  padding: 0 10px 10px;
+}
+.player.compact .inout .tcin {
+  width: 50px;
+  padding-inline: 6px;
+}
+.player.compact .tbtn.mark {
+  padding: 0 8px;
+}
+.player.compact .inout .len {
+  margin-left: auto;
+}
+.inout .tbtn.mark {
+  height: 27px;
+  padding: 0 9px;
+  border: 1px solid var(--well-line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--well-fg);
+  font-size: 12px;
+}
+.inout .tbtn.mark:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.stage.grab video {
+  cursor: grab;
+}
+.cut-part {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px 6px 6px;
+  border: 1px solid var(--mark);
+  border-radius: 12px;
+  background: var(--mark-soft);
+  cursor: grab;
+}
+.cut-part.still {
+  cursor: default;
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+.cut-part .pth {
+  width: 74px;
+  height: 46px;
+  border-radius: 7px;
+}
+.cut-part b {
+  display: block;
+  font: 500 13px/1.35 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.cut-part small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.cut-script {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cut-script > .hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cut-script .slist {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.cut-script .srow {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+.cut-script .srow .n {
+  padding-left: 6px;
 }
 
 /* a card on its way to the timeline */
@@ -2885,7 +3181,23 @@ body.carrying * {
   user-select: none;
   -webkit-user-select: none;
 }
+@media (min-width: 1080px) {
+  /* a low window: the script keeps a few lines in view and the panel scrolls */
+  .tl-side:has(.cut-script) {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .cut-script {
+    min-height: 190px;
+  }
+}
 @media (max-width: 1079px) {
+  .cut-script {
+    flex: none;
+  }
+  .cut-script .slist {
+    max-height: 60vh;
+  }
   .tl-side {
     margin-top: 20px;
   }

@@ -68,45 +68,24 @@ function MiniPin({ pin, onOpen, onRemove }) {
   </span>`;
 }
 
-/* The saved cut of a reference that a marked range is, if it is one: its name then goes with the pin. */
-const cutAt = (r, range) => (range && r && (r.cuts || []).find((c) => Math.abs(range.in - c.in) < 0.005 && Math.abs(range.out - c.out) < 0.005)) || null;
-/* The player for one reference, with its saved cuts in a row above it (unless the page around it lists them already). */
-function TrimPane({ refDoc, range, setRange, apiRef, noCuts }) {
-  const cuts = noCuts ? [] : refDoc.cuts || [];
+/* The player for one reference, with the part to take marked on its strip. It opens on the whole reel: pull the ends in. */
+function TrimPane({ refDoc, range, setRange, apiRef }) {
   const tall = refDoc.w && refDoc.h && refDoc.h > refDoc.w;
   return html`<div>
-    ${cuts.length > 0 &&
-    html`<div className="cutstrip" role="group" aria-label="Saved cuts">
-      ${cuts.map(
-        (c) =>
-          html`<button
-            key=${c.id}
-            aria-pressed=${cutAt({ cuts: [c] }, range) === c}
-            onClick=${() => {
-              setRange({ in: c.in, out: c.out });
-              apiRef && apiRef.current && apiRef.current.seek(c.in);
-            }}
-          >
-            <${PinThumb} pin=${{ kind: "ref", refId: refDoc.id, in: c.in, out: c.out }} />
-            <span className="nm">${c.name || "Cut"}</span>
-            <span className="mono">${fmtRange(c.in, c.out)}</span>
-          </button>`,
-      )}
-    </div>`}
-    <${Player} video=${refDoc.video} poster=${refDoc.poster} strip=${refDoc.strip} fps=${refDoc.fps || 30} dur=${refDoc.dur} w=${refDoc.w} h=${refDoc.h} range=${range} onRange=${setRange} apiRef=${apiRef} maxVh=${tall ? 0.56 : 0.6} />
+    <${Player} compact=${window.innerWidth < 560} video=${refDoc.video} poster=${refDoc.poster} strip=${refDoc.strip} fps=${refDoc.fps || 30} dur=${refDoc.dur} w=${refDoc.w} h=${refDoc.h} range=${range} onRange=${(x) => setRange(x || wholeOf(refDoc))} apiRef=${apiRef} maxVh=${tall ? 0.56 : 0.6} />
     <p className="faint" style=${{ fontSize: 12.5, marginTop: 8 }}>
-      Space plays. Arrow keys step one frame, with Shift ten. I and O mark the range. Drag the yellow handles to adjust it.
+      Drag the yellow ends to the part you want${window.innerWidth < 560 ? "." : ", or play it and press I where it starts and O where it ends. Space plays, the arrow keys step a frame."}
     </p>
   </div>`;
 }
 
 /* Choose what to pin: a range of a reference, a whole reference, or a preset. */
-function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, changing, startRef, startRange }) {
+function Picker({ target, line, pid, tab: tab0, onPick, onPutOn, onClose, looksFirst, refsOnly, changing, startRef, startRange }) {
   useStore();
   const [tab, setTab] = useState(tab0 || "refs");
   const [q, setQ] = useState("");
   const [rid, setRid] = useState(startRef || null);
-  const [range, setRange] = useState(startRange || null);
+  const [range, setRange] = useState(() => startRange || wholeOf(byId("refs", startRef)));
   const [link, setLink] = useState("");
   const [manual, setManual] = useState({ in: "", out: "" });
   const papi = useRef(null);
@@ -121,8 +100,7 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
   const cur = rid && byId("refs", rid);
   const openRef = (r) => {
     setRid(r.id);
-    const c = (r.cuts || [])[0];
-    setRange(c ? { in: c.in, out: c.out } : null);
+    setRange(wholeOf(r));
     setManual({ in: "", out: "" });
   };
   const addLink = () => {
@@ -138,7 +116,7 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
     actions.addRefLinks(ls).then((ids) => {
       if (ids.length === 1) {
         setRid(ids[0]);
-        setRange(null);
+        setRange(wholeOf(byId("refs", ids[0])));
       }
     });
   };
@@ -153,19 +131,25 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
 
   let body;
   if (cur) {
-    const cut = cutAt(cur, range);
-    const named = cut ? { cutId: cut.id, name: cut.name || "" } : null;
+    const part = isWhole(cur, range) ? "the whole reel" : fmtRange(range.in, range.out);
+    const at = line ? linesOf(pid).findIndex((l) => l.id === line) : -1; // its number can change while its neighbours are split
+    const name = at >= 0 ? lineLabel(at) : target;
+    const pin = html`<button className="btn primary" onClick=${() => onPick(partPin(cur, range))}><${Icon} name="pin" />${(changing ? "Use " + part + " on " : "Pin " + part + " to ") + name}</button>`;
     const mIn = parseFloat(manual.in);
     const mOut = parseFloat(manual.out);
     const manualOk = isFinite(mIn) && isFinite(mOut) && mOut > mIn;
     body =
       cur.status === "ready" && cur.video
-        ? html`<${TrimPane} refDoc=${cur} range=${range} setRange=${setRange} apiRef=${papi} />
-            <div className="row wrapping" style=${{ marginTop: 14 }}>
-              <button className="btn primary" disabled=${!range} onClick=${() => onPick(Object.assign({ kind: "ref", refId: cur.id, in: range.in, out: range.out }, named))}>
-                <${Icon} name="pin" />${!range ? "Mark a range to pin it" : changing ? "Use " + fmtRange(range.in, range.out) + " on " + target : "Pin " + fmtRange(range.in, range.out) + " to " + target}
-              </button>
-              <button className="btn" onClick=${() => onPick({ kind: "ref", refId: cur.id })}>${changing ? "Use the whole video" : "Pin the whole video"}</button>
+        ? at < 0 || changing
+          ? html`<${TrimPane} refDoc=${cur} range=${range} setRange=${setRange} apiRef=${papi} />
+              <div className="row wrapping" style=${{ marginTop: 14 }}>${pin}</div>`
+          : html`<div className="split">
+              <${TrimPane} refDoc=${cur} range=${range} setRange=${setRange} apiRef=${papi} />
+              <div className="putcol">
+                <div className="row wrapping">${pin}</div>
+                <p className="muted">Or put it on another line. Press Enter in the words to split a line.</p>
+                <${ScriptList} pid=${pid} where="picker" picked=${line} onPut=${(l) => (l.id === line ? onPick(partPin(cur, range)) : onPutOn(l.id, partPin(cur, range)))} putLabel="Pin this part to" />
+              </div>
             </div>`
         : html`<div className="notice warn" style=${{ marginBottom: 14 }}>
               <span className="grow">This reference is a link only, so there is no preview to trim yet. Type the part you mean, or pin the whole reel. Claude fetches the video when it builds.</span>
@@ -180,7 +164,7 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
               <button className="btn" onClick=${() => onPick({ kind: "ref", refId: cur.id })}>Pin the whole reel</button>
             </div>`;
   } else if (tab === "refs") {
-    const list = refs.filter((r) => match(refTitle(r)) || match(r.url) || (r.cuts || []).some((c) => match(c.name)));
+    const list = refs.filter((r) => match(refTitle(r)) || match(r.url));
     body = html`<div className="addref" style=${{ marginBottom: 18 }}>
         <input className="input" placeholder="Paste one or more reel links" aria-label="New reference links" value=${link} onChange=${(e) => setLink(e.target.value)} onKeyDown=${(e) => e.key === "Enter" && addLink()} />
         <button className="btn" onClick=${addLink} disabled=${!link.trim()}>${parseLinks(link).length > 1 ? "Add " + parseLinks(link).length + " links" : "Add link"}</button>
@@ -198,21 +182,12 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
                     placeholder=${r.status === "ready" ? "" : refState(r)}
                     badge=${fmtDur(r.dur)}
                     onClick=${() => openRef(r)}
-                    label=${"Trim " + refTitle(r)}
+                    label=${"Cut a part of " + refTitle(r)}
                   />
                   <div>
                     <div className="name">${refTitle(r)}</div>
                     <div className="meta">${SOURCE_NAME[r.source] || "Reference"}${r.fps ? " \u00b7 " + r.fps + " fps" : ""}</div>
                   </div>
-                  ${(r.cuts || []).length > 0 &&
-                  html`<div className="row wrapping" style=${{ gap: 4 }}>
-                    ${r.cuts.map(
-                      (c) =>
-                        html`<button key=${c.id} className="chip" title=${c.note || ""} onClick=${() => onPick({ kind: "ref", refId: r.id, cutId: c.id, in: c.in, out: c.out, name: c.name || "" })}>
-                          <${Icon} name="pin" size="12" />${c.name || fmtRange(c.in, c.out)}
-                        </button>`,
-                    )}
-                  </div>`}
                 </div>`,
             )}
           </div>`}`;
@@ -240,44 +215,33 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
   return html`<${Overlay} title=${"Pin to " + target} onClose=${onClose} head=${head}>${body}<//>`;
 }
 
-/* Choose where a preset or a marked range goes: a line of the open project, or one of its look slots. */
+/* Choose where a preset or a part of a reel goes: a line of the open project, a marked section, or one of its look slots.
+   The lines can be edited here too, so a line can be cut to the words the part is for before it is pinned. */
 function LineChooser({ pid, what, onChoose, onClose }) {
   useStore();
   const p = byId("projects", pid);
-  const lines = col("projects/" + pid + "/lines")
-    .slice()
-    .sort(byN);
   const secs = sectionsOf(col("projects/" + pid + "/sections"));
   return html`<${Overlay} title=${"Pin " + what + " to\u2026"} onClose=${onClose} narrow>
     ${!p
       ? html`<p className="muted">Open or create a project on the Board first.</p>`
-      : html`<div className="label" style=${{ marginBottom: 6 }}>${p.name} \u00b7 whole video</div>
-          <div className="row wrapping" style=${{ marginBottom: 18 }}>
-            ${LOOK_SLOTS.map(([k, name]) => html`<button key=${k} className="chip" onClick=${() => onChoose({ slot: k, label: name })}>${name}</button>`)}
-          </div>
-          <div className="label" style=${{ marginBottom: 2 }}>A line</div>
-          ${lines.length === 0 && html`<p className="muted">This project has no lines yet.</p>`}
-          <div className="rowlist">
-            ${lines.map(
-              (l, i) =>
-                html`<button key=${l.id} className="rowitem" style=${{ width: "100%", background: "transparent", border: 0, borderBottom: "1px solid var(--line)", textAlign: "left", color: "inherit" }} onClick=${() => onChoose({ line: l.id, label: "L" + String(i + 1).padStart(2, "0") })}>
-                  <span className="mono muted">L${String(i + 1).padStart(2, "0")}</span>
-                  <span className="grow">${l.text || html`<span className="faint">Empty line</span>`}</span>
-                  ${(l.pins || []).length > 0 && html`<span className="faint mono">${plural(l.pins.length, "pin")}</span>`}
-                </button>`,
-            )}
-          </div>
+      : html`<div className="row" style=${{ marginBottom: 8 }}><span className="label">${p.name}, line by line</span></div>
+          <p className="muted" style=${{ marginBottom: 10 }}>Press Enter in the words to split a line.</p>
+          <${ScriptList} pid=${pid} where="choose" onPut=${(l, label) => onChoose({ line: l.id, label })} putLabel=${"Pin " + what + " to"} />
           ${secs.length > 0 &&
           html`<div className="label" style=${{ margin: "18px 0 2px" }}>A section marked on the timeline</div>
             <div className="rowlist">
               ${secs.map(
                 (s, i) =>
-                  html`<button key=${s.id} className="rowitem" style=${{ width: "100%", background: "transparent", border: 0, borderBottom: "1px solid var(--line)", textAlign: "left", color: "inherit" }} onClick=${() => onChoose({ section: s.id, label: secLabel(i) })}>
+                  html`<button key=${s.id} className="rowitem pick" onClick=${() => onChoose({ section: s.id, label: secLabel(i) })}>
                     <span className="mono muted">${secLabel(i)}</span>
-                    <span className="grow">${saidIn(lines, s.t0, s.t1) || s.note || html`<span className="faint">No words here</span>`}</span>
+                    <span className="grow">${saidIn(linesOf(pid), s.t0, s.t1) || s.note || html`<span className="faint">No words here</span>`}</span>
                     <span className="faint mono">${fmtRange(s.t0, s.t1)}</span>
                   </button>`,
               )}
-            </div>`}`}
+            </div>`}
+          <div className="label" style=${{ margin: "18px 0 6px" }}>The whole video</div>
+          <div className="row wrapping">
+            ${LOOK_SLOTS.map(([k, name]) => html`<button key=${k} className="chip" onClick=${() => onChoose({ slot: k, label: name })}>${name}</button>`)}
+          </div>`}
   <//>`;
 }

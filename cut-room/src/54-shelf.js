@@ -1,5 +1,6 @@
-/* Cut room: the shelf. Every preset and reference in a panel beside the timeline, to drag onto a line of the script or a
-   marked section (or to add with + to the one that is selected), and the card where that line or section is directed. */
+/* Cut room: the shelf, the panel beside the timeline. Every preset, and one card for every reel. A reel opens in the panel to
+   take a part of it; presets and parts are dragged onto a line of the script or a marked section, or put on the one that is
+   picked. Above them, the card where that line or section is directed. */
 const asPin = (x) => Object.assign({ id: uid(), take: ["all"], note: "" }, x.kind === "ref" ? { match: "exact" } : null, x);
 const takeNames = (pin) => {
   const t = (pin.take || []).filter((x) => x !== "all");
@@ -63,57 +64,13 @@ function PinRow({ pin, fresh, onChange, onRemove, onOpen, onTrim }) {
 /* A reference pin keeps its settings when the part it points at is trimmed again. */
 const retrim = (pin, np) => Object.assign({}, np, { id: pin.id, take: pin.take || ["all"], match: pin.match || "exact", note: pin.note || "" });
 
-/* The words of a line, each at its own moment: click one to go there, drag across several to mark them as a section. */
-function SaidWords({ line, now, onSeek, onMark }) {
-  const ws = wordsOf(line);
-  const [run, setRun] = useState(null); // [first, last] word while dragging
-  const from = useRef(null);
-  const at = (e) => {
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const x = el && el.closest && el.closest("[data-w]");
-    return x ? +x.getAttribute("data-w") : null;
-  };
-  if (!ws.length) return html`<p className="words">${line.text}</p>`;
-  const lo = run ? Math.min(run[0], run[1]) : -1;
-  const hi = run ? Math.max(run[0], run[1]) : -1;
-  const drop = () => {
-    from.current = null;
-    setRun(null);
-  };
-  return html`<p
-    className="words timed"
-    onPointerDown=${(e) => {
-      const i = at(e);
-      if (i === null || e.button) return;
-      from.current = i;
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch (x) {}
-    }}
-    onPointerMove=${(e) => {
-      if (from.current === null) return;
-      const i = at(e);
-      if (i !== null && (run ? i !== run[1] : i !== from.current)) setRun([from.current, i]);
-    }}
-    onPointerUp=${() => {
-      if (from.current === null) return;
-      if (run && run[0] !== run[1]) onMark(ws[lo].a, ws[hi].b);
-      else onSeek(ws[from.current].a);
-      drop();
-    }}
-    onPointerCancel=${drop}
-  >
-    ${ws.map((x, i) => html`<span key=${i} data-w=${i} className=${cx(i >= lo && i <= hi && "run", now >= x.a - 0.02 && now < (ws[i + 1] ? ws[i + 1].a : x.b) - 0.02 && "now")}>${x.w}${" "}</span>`)}
-  </p>`;
-}
-
 /* The line or section you picked: its words, what is pinned to it, and what you want there. */
-function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins, setRange, onSeek, onMark, onPlay, onPrev, onNext, onClose, onDelete, onBuild, onBoard }) {
+function DirectCard({ pid, path, doc, isSection, label, said, now, patch, setPins, setRange, onOpenPin, onTrim, onCaret, onMark, onPlay, onPrev, onNext, onClose, onDelete, onBuild }) {
   useStore();
   const box = useRef(null);
   const pins = doc.pins || [];
   const state = lineState(doc);
-  const latest = () => byId(path, doc.id) || doc;
+  const latest = () => colNow(path).find((x) => x.id === doc.id) || doc;
   const intake = useImageIntake((id) => patch({ images: (latest().images || []).concat(id) }));
   const dict = useDictation((text) => {
     const cur = (latest().note || "").replace(/\s+$/, "");
@@ -135,7 +92,7 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
   useEffect(() => {
     if (window.innerWidth < 1080 && box.current) box.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [doc.id]);
-  return html`<section className="direct" ref=${box} aria-label=${"Direction for " + label} onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} onPaste=${intake.onPaste}>
+  return html`<section className="direct" ref=${box} data-drop=${(isSection ? "sec:" : "line:") + doc.id} aria-label=${"Direction for " + label} onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} onPaste=${intake.onPaste}>
     <div className="row head">
       <span className="tcbtn as">${label}</span>
       <button className="linkish" onClick=${onPlay} title="Play this part"><${Icon} name="play" size="12" /><span className="mono">${fmtRange(doc.t0, doc.t1)}</span></button>
@@ -145,7 +102,9 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
       <button className="btn icon small quiet fwd" onClick=${onNext} disabled=${!onNext} aria-label=${isSection ? "Next section" : "Next line"}><${Icon} name="back" size="14" /></button>
       <button className="btn icon small quiet" onClick=${onClose} aria-label="Close"><${Icon} name="x" size="14" /></button>
     </div>
-    ${isSection ? said && html`<p className="words">${said}</p>` : html`<${SaidWords} line=${doc} now=${now} onSeek=${onSeek} onMark=${onMark} />`}
+    ${isSection
+      ? said && html`<p className="words">${said}</p>`
+      : html`<${ScriptLine} pid=${pid} line=${doc} where="card" className="words" now=${now} placeholder="The words of this line" hint="Click in the words to edit them or split the line." onCaret=${onCaret} onMark=${onMark} />`}
     ${isSection &&
     html`<div className="row wrapping secs">
       <label className="label" htmlFor="sec-a">From</label>
@@ -162,8 +121,8 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
           fresh=${lit.current.includes(pin.id)}
           onChange=${(np) => setPins(pins.map((x) => (x.id === pin.id ? np : x)))}
           onRemove=${() => setPins(pins.filter((x) => x.id !== pin.id))}
-          onOpen=${() => ui.openPin(pin)}
-          onTrim=${() => ui.trimPin(pin, label, (np) => setPins((latest().pins || []).map((x) => (x.id === pin.id ? retrim(pin, np) : x))))}
+          onOpen=${() => onOpenPin(pin)}
+          onTrim=${() => onTrim(pin)}
         />`,
     )}
     <${Field}
@@ -181,9 +140,9 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
       <button className="btn small primary" disabled=${!state} onClick=${onBuild}><${Icon} name="send" size="13" />Send to Claude</button>
       ${dict.available &&
       html`<button className=${cx("btn small", dict.state !== "idle" && "primary")} aria-pressed=${dict.state !== "idle"} onClick=${dict.toggle}><${Icon} name="vol" size="13" />${dict.state === "idle" ? "Speak" : dict.state === "listening" ? "Stop" : "Starting\u2026"}</button>`}
-      <${FileButton} className="btn small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="13" />Picture<//>
+      <${FileButton} className="btn icon small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="14" /><//>
       <span className="sp"></span>
-      ${isSection ? html`<button className="btn small quiet" onClick=${onDelete}>Delete</button>` : html`<button className="btn small quiet" onClick=${onBoard}>On the Board</button>`}
+      <button className="btn icon small quiet" onClick=${onDelete} aria-label=${"Remove " + label} title=${isSection ? "Remove this section" : "Take this line out of the script"}><${Icon} name="trash" size="14" /></button>
     </div>
   </section>`;
 }
@@ -191,13 +150,57 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
 function ShelfItem({ pin, title, sub, hint, media, tag, badge, placeholder, onDown, onAdd, addHint, onOpen }) {
   return html`<div className="shelf-item" title=${hint || ""} onPointerDown=${(e) => onDown(e, { pin, title })} onDragStart=${(e) => e.preventDefault()}>
     <${Clip} poster=${media.poster} video=${media.video} range=${media.range} tag=${tag} badge=${badge} placeholder=${placeholder || ""} onClick=${onOpen} label=${"Open " + title} />
-    <button className="add" onPointerDown=${(e) => e.stopPropagation()} onClick=${() => onAdd(pin, title)} title=${addHint} aria-label=${addHint + ": " + title}><${Icon} name="plus" size="14" /></button>
+    ${onAdd && html`<button className="add" onPointerDown=${(e) => e.stopPropagation()} onClick=${() => onAdd(pin, title)} title=${addHint} aria-label=${addHint + ": " + title}><${Icon} name="plus" size="14" /></button>`}
     <div className="nm">${title}</div>
     ${sub && html`<div className="meta">${sub}</div>`}
   </div>`;
 }
 
-const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd, notes, openNotes }) {
+/* One reel, open in the panel: play it, pull the yellow ends in to the part you want, then drag that part (or the picture) onto
+   a line, or put it on the one that is picked. It stays open, so the next part can go on the next line. */
+function ReelCutter({ r, range, setRange, target, changing, onDown, onAdd, onBack, onSave, onLarge, api, onPlaying }) {
+  const box = useRef(null);
+  const whole = isWhole(r, range);
+  const pin = partPin(r, range);
+  const title = refTitle(r);
+  const ok = r.status === "ready" && !!r.video;
+  // the keys work on the reel as soon as it opens
+  useEffect(() => {
+    const p = box.current && box.current.querySelector(".player");
+    if (p && window.innerWidth >= 1080) p.focus({ preventScroll: true });
+    if (box.current && window.innerWidth < 1080) box.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [r.id]);
+  const grab = (e) => onDown(e, { pin, title });
+  return html`<div
+    className="cutter own-keys"
+    ref=${box}
+    onKeyDown=${(e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onBack();
+    }}
+  >
+    <div className="row cut-head">
+      <button className="btn small quiet" onClick=${onBack}><${Icon} name="back" size="14" />${changing ? "Back to " + target : "All reels"}</button>
+      <span className="nm grow" title=${title}>${title}</span>
+      ${ok && !changing && html`<button className="btn icon small quiet" onClick=${() => onSave(whole ? {} : { in: range.in, out: range.out })} aria-label="Save this part as a preset" title="Save this part as a preset"><${Icon} name="book" size="14" /></button>`}
+      <button className="btn icon small quiet" onClick=${onLarge} aria-label="Open this reel large" title="Open it large, with Claude\u2019s breakdown"><${Icon} name="ext" size="14" /></button>
+    </div>
+    ${ok
+      ? html`<${Player} compact video=${r.video} poster=${r.poster} strip=${r.strip} fps=${r.fps || 30} dur=${r.dur} w=${r.w} h=${r.h} range=${range} onRange=${(x) => setRange(x || wholeOf(r))} apiRef=${api} maxVh=${0.26} onGrab=${grab} onPlaying=${onPlaying} />`
+      : html`<div className="notice warn">
+          <span className="grow">${r.status === "failed" ? "Claude couldn\u2019t download this video. Open it large to upload the file yourself." : refState(r) + ". It plays here once Claude has it."}</span>
+          ${r.status === "link" && html`<button className="btn small" onClick=${() => askFetch([{ id: r.id, url: r.url }])}><${Icon} name="send" size="14" />Ask Claude to download it</button>`}
+        </div>`}
+    <div className="cut-part" onPointerDown=${grab} onDragStart=${(e) => e.preventDefault()} title="Drag it onto a line of the script, or onto an empty spot of Sections">
+      <${PinThumb} pin=${pin} />
+      <span><b>${whole ? "The whole reel" : fmtRange(range.in, range.out)}</b><small>${whole ? "Pull the yellow ends in" : "Drag it onto a line"}</small></span>
+      <button className="btn small primary" onPointerDown=${(e) => e.stopPropagation()} onClick=${() => onAdd(pin, title)}>${changing ? "Use on " + target : target ? "Put on " + target : "Put at the playhead"}</button>
+    </div>
+  </div>`;
+}
+
+const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, reel, setReel, onDown, onAdd, notes, openNotes, cutApi, onPlaying }) {
   useStore();
   const [q, setQ] = useState("");
   const [kind, setKind] = useState("all");
@@ -219,6 +222,11 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd
     setLink("");
     actions.addRefLinks(ls).then((ids) => toast(plural(ids.length, "reference") + " added. " + (fresh.length ? "They show here once Claude has downloaded them." : "Already on the board.")));
   };
+  const tabs = html`<div className="tabs" role="tablist">
+    <button role="tab" aria-selected=${tab === "presets"} onClick=${() => setTab("presets")}>Presets</button>
+    <button role="tab" aria-selected=${tab === "refs"} onClick=${() => (tab === "refs" && reel ? setReel(null) : setTab("refs"))}>References</button>
+    <button role="tab" aria-selected=${tab === "notes"} onClick=${() => setTab("notes")}>Notes${openNotes ? html` <span className="count">${openNotes}</span>` : null}</button>
+  </div>`;
   let body;
   if (tab === "presets") {
     const cats = CATEGORIES.filter(([k]) => presets.some((p) => p.kind !== "look" && p.category === k));
@@ -233,7 +241,7 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd
           <option value="look">Whole-video looks</option>
         </select>
       </div>
-      ${!list.length && html`<p className="muted">${presets.length ? "Nothing matches that." : "No presets yet. Mark a part of a reference and save it as one."}</p>`}
+      ${!list.length && html`<p className="muted">${presets.length ? "Nothing matches that." : "No presets yet. Take a part of a reference and save it as one."}</p>`}
       <div className="shelf-grid">
         ${list.map(
           (p) =>
@@ -255,7 +263,27 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd
         )}
       </div>`;
   } else if (tab === "refs") {
-    const list = refs.filter((r) => has(refTitle(r)) || has(r.url) || (r.cuts || []).some((c) => has(c.name)));
+    const open = reel && byId("refs", reel.rid);
+    if (open)
+      return html`<section className="shelf cutting" aria-label="Presets, references and notes">
+        ${tabs}
+        <${ReelCutter}
+          key=${open.id + (reel.key || "")}
+          r=${open}
+          range=${reel.range || wholeOf(open)}
+          setRange=${(range) => setReel(Object.assign({}, reel, { range }))}
+          target=${target}
+          changing=${!!reel.change}
+          onDown=${onDown}
+          onAdd=${onAdd}
+          onBack=${() => setReel(null)}
+          onSave=${(x) => ui.savePreset(Object.assign({ refId: open.id, name: "", note: "" }, x))}
+          onLarge=${() => ui.openRef(open.id, reel.range)}
+          api=${cutApi}
+          onPlaying=${onPlaying}
+        />
+      </section>`;
+    const list = refs.filter((r) => has(refTitle(r)) || has(r.url));
     body = html`<div className="shelf-find">
         <input className="input" placeholder="Search references" aria-label="Search references" value=${q} onChange=${(e) => setQ(e.target.value)} />
       </div>
@@ -264,53 +292,27 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd
         <button className="btn" disabled=${!link.trim()} onClick=${addLinks}>Add</button>
       </div>
       ${!list.length && html`<p className="muted">${refs.length ? "Nothing matches that." : "No references yet. Paste a reel link above."}</p>`}
-      ${list.map((r) => {
-        const media = { poster: r.poster, video: r.video };
-        const waiting = r.status !== "ready" || !r.video;
-        return html`<div className="shelf-reel" key=${r.id}>
-          <div className="row">
-            <span className="nm grow">${refTitle(r)}</span>
-            <button className="btn small quiet" onClick=${() => ui.openRef(r.id)}><${Icon} name="cut" size="13" />Trim a part</button>
-          </div>
-          <div className="shelf-grid">
-            ${(r.cuts || []).map(
-              (c) =>
-                html`<${ShelfItem}
-                  key=${c.id}
-                  pin=${{ kind: "ref", refId: r.id, cutId: c.id, in: c.in, out: c.out, name: c.name || "" }}
-                  title=${c.name || "Part"}
-                  sub=${fmtRange(c.in, c.out)}
-                  hint=${c.note || ""}
-                  media=${Object.assign({ range: { in: c.in, out: c.out } }, media)}
-                  placeholder=${waiting ? refState(r) : ""}
-                  onDown=${onDown}
-                  onAdd=${onAdd}
-                  addHint=${addHint}
-                  onOpen=${() => ui.openRef(r.id, { in: c.in, out: c.out })}
-                />`,
-            )}
-            <${ShelfItem}
+      <div className="shelf-grid">
+        ${list.map(
+          (r) =>
+            html`<${ShelfItem}
+              key=${r.id}
               pin=${{ kind: "ref", refId: r.id }}
-              title="Whole reel"
-              sub=${fmtDur(r.dur) + (r.fps ? " \u00b7 " + r.fps + " fps" : "")}
-              media=${media}
-              placeholder=${waiting ? refState(r) : ""}
+              title=${refTitle(r)}
+              sub=${fmtDur(r.dur)}
+              hint=${"Click to take a part of it"}
+              media=${{ poster: r.poster, video: r.video }}
+              placeholder=${r.status !== "ready" || !r.video ? refState(r) : ""}
               onDown=${onDown}
-              onAdd=${onAdd}
-              addHint=${addHint}
-              onOpen=${() => ui.openRef(r.id)}
-            />
-          </div>
-        </div>`;
-      })}`;
+              onOpen=${() => setReel({ rid: r.id, range: wholeOf(r) })}
+            />`,
+        )}
+      </div>`;
   } else body = notes;
   return html`<section className="shelf" aria-label="Presets, references and notes">
-    <div className="tabs" role="tablist">
-      <button role="tab" aria-selected=${tab === "presets"} onClick=${() => setTab("presets")}>Presets</button>
-      <button role="tab" aria-selected=${tab === "refs"} onClick=${() => setTab("refs")}>References</button>
-      <button role="tab" aria-selected=${tab === "notes"} onClick=${() => setTab("notes")}>Notes${openNotes ? html` <span className="count">${openNotes}</span>` : null}</button>
-    </div>
-    ${tab !== "notes" && html`<p className="hint">${target ? "Press + to put one on " + target + ", or drag it onto any other line or section." : "Drag one onto a line, or onto an empty spot of Sections. + puts it where the playhead is."}</p>`}
+    ${tabs}
+    ${tab === "presets" && html`<p className="hint">${target ? "Press + to put one on " + target + ", or drag it onto any other line or section." : "Drag one onto a line, or onto an empty spot of Sections. + puts it where the playhead is."}</p>`}
+    ${tab === "refs" && html`<p className="hint">Pick a reel, take the part you want, then ${window.innerWidth < 1080 ? "put" : "drag"} that part ${window.innerWidth < 1080 ? "on" : "onto"} a line.</p>`}
     <div className="shelf-body" role="tabpanel">${body}</div>
   </section>`;
 });

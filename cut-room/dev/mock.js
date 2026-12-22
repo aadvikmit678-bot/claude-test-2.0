@@ -2,10 +2,12 @@
    then cut-room/dev/serve.py). It is never published. The database lives in memory, seeded from window.__SEED
    ({ "collection/doc": {...}, ... }); uploads become object URLs; a hand-off to Claude is logged on window.__sent. */
 (function () {
-  const docs = new Map(Object.entries(window.__SEED || {}).map(([k, v]) => [k, JSON.parse(JSON.stringify(v))]));
+  // like the real one, it gives the fields of an object back in the order of their names
+  const tidy = (x) => (Array.isArray(x) ? x.map(tidy) : x && typeof x === "object" ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, tidy(x[k])])) : x);
+  const clone = (x) => tidy(JSON.parse(JSON.stringify(x)));
+  const docs = new Map(Object.entries(window.__SEED || {}).map(([k, v]) => [k, clone(v)]));
   const colL = new Map();
   const docL = new Map();
-  const clone = (x) => JSON.parse(JSON.stringify(x));
   const freeze = (o) => {
     if (o && typeof o === "object") {
       Object.values(o).forEach(freeze);

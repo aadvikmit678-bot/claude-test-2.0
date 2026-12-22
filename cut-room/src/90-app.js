@@ -51,6 +51,7 @@ function App() {
   const [copy, setCopy] = useState(null);
   const [naming, setNaming] = useState(false);
   const [target, setTarget] = useState(null); // the line or section picked on the timeline
+  const [reel, setReel] = useState(null); // the reel open in the timeline's panel: { rid, range }
 
   useEffect(() => {
     copyFallback = (text) => setCopy(text);
@@ -87,8 +88,13 @@ function App() {
     return () => paths.forEach(unwatch);
   }, [S.db, project && project.id]);
   useEffect(() => {
-    setPresence({ view: route.view, project: (project && project.id) || "", projectName: (project && project.name) || "", preset: presetOpen || "", reference: (refOpen && refOpen.rid) || "" });
-  }, [route.view, project && project.id, presetOpen, refOpen && refOpen.rid]);
+    // what is on screen, for Claude in the chat beside it: "this part", "this line"
+    const t = setTimeout(() => {
+      const part = reel && !refOpen && isNum((reel.range || {}).in) ? reel.range.in.toFixed(2) + "-" + reel.range.out.toFixed(2) : "";
+      setPresence({ view: route.view, project: (project && project.id) || "", projectName: (project && project.name) || "", preset: presetOpen || "", reference: (refOpen && refOpen.rid) || (reel && reel.rid) || "", part, line: (target && (target.line || target.section)) || "", label: (target && target.label) || "" });
+    }, 250);
+    return () => clearTimeout(t);
+  }, [route.view, project && project.id, presetOpen, refOpen && refOpen.rid, reel, target]);
 
   // a new section starts at its top
   useEffect(() => {
@@ -101,17 +107,21 @@ function App() {
   };
   const pinTo = (dest, pin) => {
     if (!project) return;
+    let on = dest.label;
     if (dest.line || dest.section) {
-      const path = "projects/" + project.id + (dest.line ? "/lines" : "/sections");
-      const d = byId(path, dest.line || dest.section);
+      const path = dest.line ? linesAt(project.id) : "projects/" + project.id + "/sections";
+      const d = colNow(path).find((x) => x.id === (dest.line || dest.section));
       if (!d) return;
-      api.patch(path + "/" + d.id, { pins: (d.pins || []).concat(pin) });
+      const s = setOn(path, d, { pins: (d.pins || []).concat(pin) });
+      if (!scriptHost || scriptHost.pid !== project.id) runOps([s.fwd]);
+      else scriptHost.act({ fwd: [s.fwd], back: [s.back] }, null); // the timeline is open under this: its Undo covers it
+      if (dest.line) on = lineLabel(linesOf(project.id).findIndex((x) => x.id === d.id));
     } else if (dest.slot) {
       const cur = ((project.look || {}).slots || {})[dest.slot];
       actions.patchProject(project.id, { look: { slots: { [dest.slot]: (Array.isArray(cur) ? cur : []).concat(pin) } } });
     }
     touchProject(project.id);
-    toast("Pinned to " + dest.label + ".");
+    toast("Pinned to " + on + ".", "", "pinned");
   };
   const ui = {
     project,
@@ -122,6 +132,7 @@ function App() {
     go,
     target,
     setTarget,
+    setReel,
     // the timeline, with the presets or the references already open beside it
     toTimeline: (tab) => {
       S.shelf = tab;
@@ -224,6 +235,8 @@ function App() {
     ${picker &&
     html`<${Picker}
       target=${picker.target}
+      line=${picker.line}
+      pid=${pid}
       tab=${picker.tab}
       looksFirst=${picker.looksFirst}
       refsOnly=${picker.refsOnly}
@@ -231,6 +244,10 @@ function App() {
       startRef=${picker.startRef}
       startRange=${picker.startRange}
       onClose=${() => setPicker(null)}
+      onPutOn=${(id, pin) => {
+        setPicker(null);
+        pinTo({ line: id }, asPin(pin));
+      }}
       onPick=${(pin) => {
         const f = picker.onPick;
         setPicker(null);

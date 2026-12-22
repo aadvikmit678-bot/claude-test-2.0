@@ -1104,90 +1104,17 @@ button.chip[aria-pressed="true"]:hover,
   border-bottom: 1px solid var(--line);
 }
 
-.cutrow {
-  gap: 6px;
-  align-items: center;
-}
-.cutrow .show {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
+.rowitem.pick {
+  width: 100%;
+  background: transparent;
+  border-width: 0 0 1px;
   text-align: left;
   color: inherit;
 }
-.cutrow .show > span {
-  min-width: 0;
-  display: grid;
-  gap: 1px;
-  font-size: 13px;
+.rowitem.pick:hover {
+  background: var(--surface);
 }
-.cutrow .show b {
-  font-weight: 500;
-  font-size: 14px;
-}
-.cutrow .show .mono {
-  font-size: 12px;
-}
-.cutrow .show:hover b {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.cutrow .pth {
-  width: 72px;
-  height: 46px;
-  border-radius: 7px;
-}
-.cutstrip {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  overflow-x: auto;
-  scrollbar-width: thin;
-  overscroll-behavior-x: contain;
-}
-.cutstrip button {
-  flex: 0 0 132px;
-  display: grid;
-  gap: 2px;
-  align-content: start;
-  padding: 0;
-  border: 0;
-  background: none;
-  text-align: left;
-  font-size: 12.5px;
-  line-height: 1.3;
-  color: var(--muted);
-}
-.cutstrip .pth {
-  width: 100%;
-  height: 74px;
-  border-radius: 8px;
-  margin-bottom: 4px;
-}
-.cutstrip .nm {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-weight: 500;
-}
-.cutstrip .mono {
-  font-size: 11.5px;
-  color: var(--faint);
-}
-.cutstrip button:hover,
-.cutstrip button[aria-pressed="true"] {
-  color: var(--fg);
-}
-.cutstrip button[aria-pressed="true"] .pth {
-  box-shadow: inset 0 0 0 2px #f0c541;
-}
+
 /* ---------- overlays */
 .scrim {
   position: fixed;
@@ -2192,6 +2119,9 @@ details > summary {
   position: absolute;
   top: 5px;
   bottom: 5px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2275,6 +2205,64 @@ details > summary {
 .ln.sel {
   border-color: var(--mark);
   background: var(--mark-soft);
+}
+.tl .ln .edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.tl .ln .edge.l {
+  left: 0;
+}
+.tl .ln .edge.r {
+  right: 0;
+}
+.tl .ln .edge::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--mark);
+  opacity: 0;
+}
+.tl .ln .edge.r::after {
+  inset: 0 0 0 auto;
+}
+.tl .ln.sel .edge::after,
+.tl .ln .edge:hover::after,
+.tl .ln.drag .edge::after {
+  opacity: 1;
+}
+.ln-edit {
+  position: absolute;
+  top: 3px;
+  z-index: 12;
+  padding: 6px 12px 10px;
+  border: 1px solid var(--mark);
+  border-radius: 10px;
+  background: #1a1d23;
+  color: var(--well-fg);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.6);
+}
+.ln-edit > .row {
+  gap: 8px;
+  min-height: 24px;
+  margin: 0 -6px 2px 0;
+}
+.ln-edit b {
+  font: 500 11px/1 var(--font-mono);
+  color: var(--mark);
+}
+.ln-edit .mono {
+  font-size: 11px;
+  color: var(--well-muted);
+}
+.ln-edit .sline {
+  font-size: 15px;
+  line-height: 1.4;
 }
 .pth {
   flex: none;
@@ -2611,24 +2599,8 @@ details > summary {
   line-height: 1.24;
   letter-spacing: -0.005em;
 }
-.direct .words.timed {
-  cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.direct .timed span {
-  border-radius: 3px;
-}
-.direct .timed span:hover {
-  background: color-mix(in srgb, var(--fg) 12%, transparent);
-}
-.direct .timed .now {
-  color: var(--mark);
-}
-.direct .timed .run {
-  background: var(--mark-soft);
-  color: var(--mark);
+.direct .sline.words {
+  margin: -4px 0 -6px;
 }
 .direct .secs {
   gap: 6px;
@@ -2747,6 +2719,223 @@ details > summary {
   font-size: 13px;
 }
 
+/* a line of the script as a field: it reads as text, and becomes a field where the cursor is. The mirror underneath gives it
+   its height and lights the word being said. */
+.sline {
+  min-width: 0;
+}
+.stext {
+  display: grid;
+  margin-inline: -6px;
+  border-radius: 7px;
+}
+.stext:hover {
+  background: color-mix(in srgb, currentColor 5%, transparent);
+}
+.stext:focus-within {
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.stext > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  border: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.stext .mirror {
+  color: transparent;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stext mark {
+  margin: 0 -2px;
+  padding: 0 2px;
+  border-radius: 4px;
+  background: var(--mark-soft);
+  color: transparent;
+}
+.stext textarea {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: inherit;
+  caret-color: var(--mark);
+  outline: none;
+}
+.stext textarea::selection {
+  background: rgba(240, 197, 65, 0.34);
+}
+.stext textarea::placeholder {
+  color: var(--faint);
+}
+.stools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding-top: 6px;
+  font-family: var(--font-ui);
+  letter-spacing: 0;
+}
+.shint {
+  height: 31px;
+  padding-top: 8px;
+  font: 12.5px/1.4 var(--font-ui);
+  letter-spacing: 0;
+  color: var(--faint);
+}
+.stools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 25px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.stools button:hover:not(:disabled) {
+  border-color: var(--mark);
+  background: var(--mark-soft);
+}
+.stools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* the script beside what is being pinned */
+.slist {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+}
+.srow {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: start;
+  padding: 7px 8px 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.srow .n {
+  height: 28px;
+  padding: 0 0 0 8px;
+  border: 0;
+  background: none;
+  text-align: left;
+  font: 500 11.5px/28px var(--font-mono);
+  color: var(--muted);
+}
+.srow .n:disabled {
+  cursor: default;
+}
+.srow .n:hover:not(:disabled) {
+  color: var(--fg);
+}
+.srow .sline {
+  font-size: 14px;
+  line-height: 1.42;
+}
+.srow .ps {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 0 3px;
+}
+.srow .ps.fresh {
+  animation: fresh 1.1s ease-out;
+}
+.srow .ps .pth {
+  width: 34px;
+  height: 21px;
+  border-radius: 4px;
+}
+.srow .ps em {
+  font: 11px/1 var(--font-mono);
+  color: var(--muted);
+}
+.srow .put {
+  margin-top: 1px;
+  opacity: 0.72;
+}
+.srow:hover .put,
+.srow.sel .put,
+.srow:focus-within .put {
+  opacity: 1;
+}
+.srow.sel {
+  background: var(--mark-soft);
+}
+.srow.sel .n {
+  color: var(--mark);
+}
+.srow.over {
+  box-shadow: inset 0 0 0 2px var(--mark);
+}
+.srow::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+}
+.srow.planned::before {
+  background: var(--info);
+}
+.srow.built::before {
+  background: var(--warn);
+}
+.srow.changes::before {
+  background: var(--bad);
+}
+.srow.approved::before {
+  background: var(--ok);
+}
+.putcol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.putcol .slist {
+  max-height: max(320px, calc(100vh - 330px));
+}
+@media (min-width: 861px) {
+  /* the reel, the script beside it all the way down, the breakdown under the reel */
+  .reelwin {
+    grid-template-rows: auto 1fr;
+  }
+  .reelwin > .putcol {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
+.refmeta {
+  gap: 6px 10px;
+  margin-top: 12px;
+}
+.sheet.narrow .slist {
+  max-height: max(260px, calc(100vh - 400px));
+}
+.line .sline.text {
+  margin-top: -1px;
+}
+
 /* the shelf */
 .shelf {
   flex: 1 1 0;
@@ -2840,12 +3029,119 @@ details > summary {
   font-size: 12px;
   color: var(--faint);
 }
-.shelf-reel {
-  padding: 12px 0 16px;
-  border-top: 1px solid var(--line);
+/* a reel open in the panel: the player, then the part in hand, then the script to put it on */
+.shelf.cutting {
+  flex: none;
 }
-.shelf-reel > .row {
-  margin-bottom: 8px;
+.cutter {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cut-head {
+  gap: 4px;
+  min-width: 0;
+}
+.cut-head .btn:first-child {
+  flex: none;
+  margin-left: -8px;
+}
+.cut-head .nm {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: right;
+}
+.player.compact .transport {
+  padding: 5px 6px 2px;
+  gap: 2px;
+}
+.player.compact .timeline {
+  height: 42px;
+  margin: 5px 12px 10px;
+}
+.player.compact .inout {
+  gap: 5px;
+  padding: 0 10px 10px;
+}
+.player.compact .inout .tcin {
+  width: 50px;
+  padding-inline: 6px;
+}
+.player.compact .tbtn.mark {
+  padding: 0 8px;
+}
+.player.compact .inout .len {
+  margin-left: auto;
+}
+.inout .tbtn.mark {
+  height: 27px;
+  padding: 0 9px;
+  border: 1px solid var(--well-line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--well-fg);
+  font-size: 12px;
+}
+.inout .tbtn.mark:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.stage.grab video {
+  cursor: grab;
+}
+.cut-part {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 8px 6px 6px;
+  border: 1px solid var(--mark);
+  border-radius: 12px;
+  background: var(--mark-soft);
+  cursor: grab;
+}
+.cut-part.still {
+  cursor: default;
+  border-color: var(--line-strong);
+  background: var(--surface);
+}
+.cut-part .pth {
+  width: 74px;
+  height: 46px;
+  border-radius: 7px;
+}
+.cut-part b {
+  display: block;
+  font: 500 13px/1.35 var(--font-ui);
+  font-variant-numeric: tabular-nums;
+}
+.cut-part small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.cut-script {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cut-script > .hint {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.cut-script .slist {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.cut-script .srow {
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+}
+.cut-script .srow .n {
+  padding-left: 6px;
 }
 
 /* a card on its way to the timeline */
@@ -2890,7 +3186,23 @@ body.carrying * {
   user-select: none;
   -webkit-user-select: none;
 }
+@media (min-width: 1080px) {
+  /* a low window: the script keeps a few lines in view and the panel scrolls */
+  .tl-side:has(.cut-script) {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .cut-script {
+    min-height: 190px;
+  }
+}
 @media (max-width: 1079px) {
+  .cut-script {
+    flex: none;
+  }
+  .cut-script .slist {
+    max-height: 60vh;
+  }
   .tl-side {
     margin-top: 20px;
   }
@@ -2958,13 +3270,15 @@ This board is the plan and the memory of a video-editing workflow. Its shared da
                                vo{video (an MP4 holding the voiceover), dur, rate, peaks[], vol, muted, name}
   projects/{pid}/clips/{cid}   the timeline: name, video, poster, strip, dur, fps, w, h, at, in, out (seconds), track (0 lowest), sound, vol, fit, ver, versions[]
   projects/{pid}/sections/{sid} t0, t1 (any stretch the person marked), pins[], note, images[], status, built
-  projects/{pid}/lines/{lid}   n (order), text, t0, t1 (seconds in the film), wt[start, end of each word], pins[], note, images[], status, built{version, note, chat}
+  projects/{pid}/lines/{lid}   n (order, may be a fraction), text, t0, t1 (seconds in the film), wt[start, end of each word], pins[], note, images[], status, built{version, note, chat}
+                               The person splits, joins and rewords lines on the page: L05 on screen is the fifth by n, not a fixed id
   projects/{pid}/cuts/{cid}    label, video, poster, strip, dur, fps, w, h, note, chat, addedAt
   projects/{pid}/notes/{nid}   cut (a cut's id, or "timeline" with clip, clipT, ver: the moment inside that clip), t, t1, text, pins[], images[], draw[], status(open|done), reply
-  refs/{rid}                   title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, cuts[{id,name,in,out,note}], analysis
+  refs/{rid}                   title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, analysis
+                               One document, one card per reel. Never split a reel into parts: the person takes the part, and it lives on the pin
   presets/{id}                 title, kind(moment|look), category, status(ready|in-progress|archived), what, how, next, say, source, refs[], beats[], numbers[], lessons[], inputs[], files[], preview, poster, sheet, versions[], chat, doc
   rules/{id}                   kind(always|never), text, why, off
-A pin is {id, kind:"ref"|"preset", refId, cutId, in, out, name, presetId, take[], match:"exact"|"feel", note}; times are seconds in the reference.
+A pin is {id, kind:"ref"|"preset", refId, in, out, name, presetId, take[], match:"exact"|"feel", note}; times are seconds in the reference; no in and out means the whole reel.
 "exact" means frame by frame, every value matched; "feel" means the vibe with the note's direction on top.
 Video, poster and picture fields are asset ids of this artifact (read one with the Artifact tool's read action and the id as path).
 What the page hands to a chat (sendToClaudeSession) is a pointer, never the content: {board:"cut-room", action, project, line, section, cut, ref, refs, preset, label}.
@@ -2987,18 +3301,19 @@ Actions: build, build_open, build_line, build_section, fix_notes, fetch_refs, an
      projects/{pid}                 name, format, fps, status, drive, repo, look{preset, slots{type[],motion[],texture[],sound[]}, note}
                                     vo{video, dur, rate, peaks[], vol, muted, name} (the voiceover, stored in an MP4)
      projects/{pid}/lines/{lid}     n (order), text, t0, t1, wt[] (start, end of each word in turn), pins[], note, images[], status,
-                                    built{version, note}
+                                    built{version, note}. Edited as text: see 35-script.js
      projects/{pid}/sections/{sid}  t0, t1 (any moment to any other), pins[], note, images[], status, built{version, note}, createdAt, by
      projects/{pid}/clips/{id}      a clip on the timeline (see 55-timeline.js)
      projects/{pid}/cuts/{cid}      label, video, poster, strip, dur, fps, w, h, note, addedAt, by
      projects/{pid}/notes/{nid}     cut ("timeline" for the timeline's own, which also carry clip, clipT, ver), t, t1, text, pins[],
                                     images[], status, reply, createdAt, by
-     refs/{rid}                     title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, cuts[], analysis
+     refs/{rid}                     title, url, source, status(link|ready|failed), video, poster, strip, dur, fps, w, h, analysis
+                                    (one document, one card per reel; the part someone wants lives on the pin that uses it)
      presets/{id}                   title, kind(moment|look), category, status(ready|in-progress|archived), what, how, next, say, source,
                                     refs[], beats[], numbers[], lessons[], inputs[], files[], preview, poster, sheet, versions[], chat
      rules/{id}                     kind(always|never), text, why, off, order
      meta/board                     url, repo, branch
-   A pin: {id, kind: "ref"|"preset", refId, cutId, in, out, name, presetId, take[], match("exact"|"feel"), note}.
+   A pin: {id, kind: "ref"|"preset", refId, in, out, name, presetId, take[], match("exact"|"feel"), note}.
    "exact" asks for the reference frame by frame, every value matched; "feel" for its vibe with the note's direction on top. */
 const { useState, useEffect, useRef, useMemo, useCallback, useLayoutEffect } = React;
 const html = htm.bind(React.createElement);
@@ -3101,6 +3416,7 @@ const S = {
   profiles: {},
   toasts: [],
   shelf: "", // the panel open beside the timeline: presets | refs | notes
+  fly: {}, // changes shown before the database has them: { path: { id: { doc (added), data (changed), gone } } }
   v: 0,
 };
 const listeners = new Set();
@@ -3126,6 +3442,7 @@ function watch(path) {
         docs: snap.docs.map((d) => Object.assign({ id: d.id }, d.data())),
         ready: prev.ready || confirmed || snap.docs.length > 0,
       };
+      landed(path);
       if (confirmed) {
         S.slow = false;
         clearTimeout(slowTimer);
@@ -3146,11 +3463,88 @@ function unwatch(path) {
     } catch (e) {}
     delete S.unsub[path];
     delete S.cols[path];
+    shown.delete(path);
   }
 }
 const col = (path) => (S.cols[path] && S.cols[path].docs) || [];
 const ready = (path) => !!(S.cols[path] && S.cols[path].ready);
 const byId = (path, id) => col(path).find((d) => d.id === id) || null;
+
+/* What is on screen: the saved list with the changes that are still on their way in it. The same list comes back until
+   something in it changes, so it can be compared by identity. */
+const shown = new Map();
+function colNow(path) {
+  const docs = col(path);
+  const fly = S.fly[path];
+  if (!fly) return docs;
+  const was = shown.get(path);
+  if (was && was.docs === docs && was.fly === fly) return was.out;
+  const out = [];
+  docs.forEach((d) => {
+    const f = fly[d.id];
+    if (!f) out.push(d);
+    else if (!f.gone) out.push(f.data ? Object.assign({}, d, f.data) : d);
+  });
+  Object.keys(fly).forEach((id) => {
+    const f = fly[id];
+    if (f.doc && !f.gone && !docs.some((d) => d.id === id)) out.push(Object.assign({ id }, f.doc, f.data));
+  });
+  shown.set(path, { docs, fly, out });
+  return out;
+}
+function setFly(path, id, f) {
+  const at = Object.assign({}, S.fly[path]);
+  if (f) at[id] = f;
+  else delete at[id];
+  S.fly = Object.assign({}, S.fly, { [path]: Object.keys(at).length ? at : undefined });
+}
+/* The same value, whatever order its fields came back in. */
+function same(a, b) {
+  if (a === b || (a == null && b == null)) return true;
+  if (isNum(a) && isNum(b)) return Math.abs(a - b) < 1e-6;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+  if (Array.isArray(a) && a.length !== b.length) return false;
+  return Object.keys(a)
+    .concat(Object.keys(b))
+    .every((k) => same(a[k], b[k]));
+}
+/* Once a snapshot shows a change, the copy kept for the screen is dropped. */
+function landed(path) {
+  const fly = S.fly[path];
+  if (!fly) return;
+  Object.keys(fly).forEach((id) => {
+    const f = fly[id];
+    const d = byId(path, id);
+    if (f.gone ? !d : d && (!f.data || Object.keys(f.data).every((k) => same(f.data[k], d[k])))) setFly(path, id, null);
+  });
+}
+/* A change to a document while it is being made (a drag): on screen only. */
+function preview(path, id, data) {
+  const f = (S.fly[path] || {})[id];
+  setFly(path, id, Object.assign({}, f, { data: Object.assign({}, f && f.data, data) }));
+  bump();
+}
+/* Carry out a list of changes, { k: "add" | "set" | "del", base, id, doc | data }: on screen at once, then saved. */
+function runOps(ops) {
+  ops.forEach((o) => {
+    const drop = () => {
+      setFly(o.base, o.id, null);
+      bump();
+    };
+    if (o.k === "add") {
+      setFly(o.base, o.id, { doc: o.doc });
+      api.create(o.base, o.doc, o.id).catch(drop);
+    } else if (o.k === "del") {
+      setFly(o.base, o.id, { gone: true });
+      api.remove(o.base + "/" + o.id).catch(drop);
+    } else {
+      const f = (S.fly[o.base] || {})[o.id];
+      setFly(o.base, o.id, Object.assign({}, f, { data: Object.assign({}, f && f.data, o.data) }));
+      api.patch(o.base + "/" + o.id, o.data).catch(drop);
+    }
+  });
+  bump();
+}
 
 function boot() {
   const c = window.claude;
@@ -3268,7 +3662,7 @@ const actions = {
   addRefLink(link) {
     const id = link.id || refIdFor(link) || uid();
     if (byId("refs", id)) return Promise.resolve(id);
-    return api.create("refs", { title: "", url: link.url, source: link.source, status: "link", cuts: [], addedAt: now() }, id);
+    return api.create("refs", { title: "", url: link.url, source: link.source, status: "link", addedAt: now() }, id);
   },
   addRefLinks: (links) => Promise.all(links.map((l) => actions.addRefLink(l))),
   addPreset(data) {
@@ -3499,6 +3893,10 @@ function saidIn(lines, a, b) {
   );
   return out.join(" ");
 }
+/* A part of a reel: { in, out }, or the whole of it. A pin on the whole reel carries no times. */
+const wholeOf = (r) => ({ in: 0, out: (r && r.dur) || 0 });
+const isWhole = (r, x) => !x || !isNum(x.in) || !isNum(x.out) || (x.in < 0.02 && !!(r && r.dur) && x.out > r.dur - 0.05);
+const partPin = (r, x) => Object.assign({ kind: "ref", refId: r.id }, isWhole(r, x) ? null : { in: x.in, out: x.out });
 const refTitle = (r) => (r && (r.title || (r.source === "instagram" ? "Instagram reel" : SOURCE_NAME[r.source] || "Reference"))) || "Missing reference";
 const presetTitle = (p) => (p && (p.title || p.id)) || "Missing preset";
 /* What a preset shows: its own demo clip, else the part of the reference it was saved from. */
@@ -3570,6 +3968,8 @@ const ICONS = {
   check: ["M5 12.5l4.5 4.5L19 7.5"],
   down: ["M6 9l6 6 6-6"],
   up: ["M6 15l6-6 6 6"],
+  godown: ["M12 5v14M6 13l6 6 6-6"],
+  goup: ["M12 19V5M6 11l6-6 6 6"],
   back: ["M15 6l-6 6 6 6"],
   ext: ["M14 5h5v5M19 5l-8 8M11 6H6.5A1.5 1.5 0 005 7.5v10A1.5 1.5 0 006.5 19h10a1.5 1.5 0 001.5-1.5V13"],
   link: ["M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3A4 4 0 0011 18.7l1-1"],
@@ -3947,8 +4347,9 @@ function useImageIntake(onAdd) {
 /* Cut room: the player. Frame stepping at the video's own rate, in and out marks you can drag or type,
    looping the marked range, and note markers on the timeline for review. Times are seconds; the frame
    number shown is at the video's frame rate, the way the edit specs quote them ("5.67-8.0 s, frames 136-192").
-   The picture is sized in pixels to its own shape, so a layer drawn over it (review drawings) lines up exactly. */
-function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange, markers, activeMarker, onMarker, startAt, onTime, apiRef, maxVh, overlay, hint }) {
+   The picture is sized in pixels to its own shape, so a layer drawn over it (review drawings) lines up exactly.
+   `compact` is the player in the panel beside the timeline; there the picture can also be picked up and dragged. */
+function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange, markers, activeMarker, onMarker, startAt, onTime, apiRef, maxVh, overlay, hint, compact, onGrab, onPlaying }) {
   const rate0 = fps || 30;
   const vref = useRef(null);
   const tl = useRef(null);
@@ -3971,7 +4372,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
     if (!el) return;
     const fit = () => {
       const cw = el.clientWidth || 320;
-      const mh = Math.max(200, window.innerHeight * (maxVh || 0.62));
+      const mh = Math.max(compact ? 150 : 200, window.innerHeight * (maxVh || 0.62));
       const s = Math.min(cw / nat.w, mh / nat.h);
       setBox({ w: Math.max(2, Math.floor(nat.w * s)), h: Math.max(2, Math.floor(nat.h * s)) });
     };
@@ -4033,7 +4434,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
         seek,
         toggle,
         play,
-        pause: () => vref.current && vref.current.pause(),
+        pause: () => vref.current && !vref.current.paused && vref.current.pause(),
         time: () => (vref.current ? vref.current.currentTime : 0),
         video: () => vref.current,
       };
@@ -4152,15 +4553,24 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
   const typed = (which) => (val) => {
     const x = parseFloat(val);
     if (!isFinite(x) || !range || !onRange) return;
-    if (which === "in") onRange({ in: snap(clamp(x, 0, range.out - 1 / rate0)), out: range.out });
-    else onRange({ in: range.in, out: snap(clamp(x, range.in + 1 / rate0, dur || x)) });
+    // the picture goes to the frame that was typed
+    if (which === "in") {
+      const a = snap(clamp(x, 0, range.out - 1 / rate0));
+      onRange({ in: a, out: range.out });
+      seek(a + 0.5 / rate0);
+    } else {
+      const b = snap(clamp(x, range.in + 1 / rate0, dur || x));
+      onRange({ in: range.in, out: b });
+      seek(b - 0.5 / rate0);
+    }
   };
 
   if (!video) {
     return html`<div className="player"><div className="stage" style=${{ aspectRatio: "16 / 9" }}><div className="err">No video yet.</div></div></div>`;
   }
-  return html`<div className="player" tabIndex="0" onKeyDown=${onKey} aria-label="Video player. Space plays, arrow keys step a frame, I and O mark the range.">
-    <div className="stage" ref=${stage}>
+  const whole = !range || (range.in < 0.02 && range.out > dur - 0.05);
+  return html`<div className=${cx("player", compact && "compact")} tabIndex="0" onKeyDown=${onKey} aria-label="Video player. Space plays, arrow keys step a frame, I and O mark the range.">
+    <div className=${cx("stage", onGrab && "grab")} ref=${stage} onPointerDown=${onGrab} onDragStart=${onGrab && ((e) => e.preventDefault())}>
       <div className="vwrap" style=${box ? { width: box.w, height: box.h } : { width: "100%", aspectRatio: nat.w + " / " + nat.h }}>
         <video
           ref=${vref}
@@ -4183,6 +4593,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
           onPlay=${() => {
             setPlaying(true);
             setStarted(true);
+            onPlaying && onPlaying();
           }}
           onPause=${() => setPlaying(false)}
           onSeeked=${(e) => {
@@ -4203,7 +4614,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
       <button className="tbtn" onClick=${toggle} aria-label=${playing ? "Pause" : "Play"}><${Icon} name=${playing ? "pause" : "play"} /></button>
       <button className="tbtn" onClick=${() => step(-1)} aria-label="Back one frame"><${Icon} name="prev" /></button>
       <button className="tbtn" onClick=${() => step(1)} aria-label="Forward one frame"><${Icon} name="next" /></button>
-      <span className="tc">${fmtT(t)} <small>/ ${fmtT(dur)} \u00b7 f${frameOf(t, rate0)} @ ${rate0}</small></span>
+      <span className="tc">${fmtT(t)} <small>/ ${fmtT(dur)}${compact ? "" : " \u00b7 f" + frameOf(t, rate0) + " @ " + rate0}</small></span>
       <span className="sp"></span>
       <select value=${String(speed)} onChange=${(e) => setSpeed(parseFloat(e.target.value))} aria-label="Playback speed">
         <option value="0.25">0.25\u00d7</option>
@@ -4211,10 +4622,7 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
         <option value="1">1\u00d7</option>
       </select>
       <button className="tbtn" onClick=${() => setMuted(!muted)} aria-label=${muted ? "Unmute" : "Mute"}><${Icon} name=${muted ? "mute" : "vol"} /></button>
-      ${(range || onRange) && html`<button className=${cx("tbtn", loop && "on")} onClick=${() => setLoop(!loop)} aria-pressed=${loop} aria-label="Loop the marked range"><${Icon} name="loop" /></button>`}
-      ${onRange &&
-      html`<button className="tbtn mark" onClick=${markIn}>Mark in <span className="kbd">I</span></button>
-        <button className="tbtn mark" onClick=${markOut}>Mark out <span className="kbd">O</span></button>`}
+      ${(range || onRange) && !compact && html`<button className=${cx("tbtn", loop && "on")} onClick=${() => setLoop(!loop)} aria-pressed=${loop} aria-label="Loop the marked range"><${Icon} name="loop" /></button>`}
     </div>
     <div
       className="timeline"
@@ -4256,13 +4664,13 @@ function Player({ video, poster, strip, fps, dur: durProp, w, h, range, onRange,
     ${range &&
     onRange &&
     html`<div className="inout">
-      <label htmlFor="p-in">In</label>
+      <button className="tbtn mark" onClick=${markIn} title="The part starts at this frame (I)">Start here${!compact && html` <span className="kbd">I</span>`}</button>
       <${Field} id="p-in" className="tcin" value=${range.in.toFixed(2)} onCommit=${typed("in")} inputMode="decimal" ariaLabel="In point, seconds" />
-      <label htmlFor="p-out">Out</label>
+      <button className="tbtn mark" onClick=${markOut} title="The part ends at this frame (O)">End here${!compact && html` <span className="kbd">O</span>`}</button>
       <${Field} id="p-out" className="tcin" value=${range.out.toFixed(2)} onCommit=${typed("out")} inputMode="decimal" ariaLabel="Out point, seconds" />
-      <span className="len">${(range.out - range.in).toFixed(2)} s \u00b7 ${plural(frames, "frame")}</span>
-      <span className="sp"></span>
-      <button className="tbtn plain" onClick=${() => onRange(null)}>Clear</button>
+      <span className="len">${(range.out - range.in).toFixed(2)} s${compact ? "" : " \u00b7 " + plural(frames, "frame")}</span>
+      ${!compact && html`<span className="sp"></span>`}
+      ${!whole && !compact && html`<button className="tbtn plain" onClick=${() => onRange(null)}>Whole video</button>`}
     </div>`}
     ${hint && html`<div className="phint">${hint}</div>`}
   </div>`;
@@ -4338,45 +4746,24 @@ function MiniPin({ pin, onOpen, onRemove }) {
   </span>`;
 }
 
-/* The saved cut of a reference that a marked range is, if it is one: its name then goes with the pin. */
-const cutAt = (r, range) => (range && r && (r.cuts || []).find((c) => Math.abs(range.in - c.in) < 0.005 && Math.abs(range.out - c.out) < 0.005)) || null;
-/* The player for one reference, with its saved cuts in a row above it (unless the page around it lists them already). */
-function TrimPane({ refDoc, range, setRange, apiRef, noCuts }) {
-  const cuts = noCuts ? [] : refDoc.cuts || [];
+/* The player for one reference, with the part to take marked on its strip. It opens on the whole reel: pull the ends in. */
+function TrimPane({ refDoc, range, setRange, apiRef }) {
   const tall = refDoc.w && refDoc.h && refDoc.h > refDoc.w;
   return html`<div>
-    ${cuts.length > 0 &&
-    html`<div className="cutstrip" role="group" aria-label="Saved cuts">
-      ${cuts.map(
-        (c) =>
-          html`<button
-            key=${c.id}
-            aria-pressed=${cutAt({ cuts: [c] }, range) === c}
-            onClick=${() => {
-              setRange({ in: c.in, out: c.out });
-              apiRef && apiRef.current && apiRef.current.seek(c.in);
-            }}
-          >
-            <${PinThumb} pin=${{ kind: "ref", refId: refDoc.id, in: c.in, out: c.out }} />
-            <span className="nm">${c.name || "Cut"}</span>
-            <span className="mono">${fmtRange(c.in, c.out)}</span>
-          </button>`,
-      )}
-    </div>`}
-    <${Player} video=${refDoc.video} poster=${refDoc.poster} strip=${refDoc.strip} fps=${refDoc.fps || 30} dur=${refDoc.dur} w=${refDoc.w} h=${refDoc.h} range=${range} onRange=${setRange} apiRef=${apiRef} maxVh=${tall ? 0.56 : 0.6} />
+    <${Player} compact=${window.innerWidth < 560} video=${refDoc.video} poster=${refDoc.poster} strip=${refDoc.strip} fps=${refDoc.fps || 30} dur=${refDoc.dur} w=${refDoc.w} h=${refDoc.h} range=${range} onRange=${(x) => setRange(x || wholeOf(refDoc))} apiRef=${apiRef} maxVh=${tall ? 0.56 : 0.6} />
     <p className="faint" style=${{ fontSize: 12.5, marginTop: 8 }}>
-      Space plays. Arrow keys step one frame, with Shift ten. I and O mark the range. Drag the yellow handles to adjust it.
+      Drag the yellow ends to the part you want${window.innerWidth < 560 ? "." : ", or play it and press I where it starts and O where it ends. Space plays, the arrow keys step a frame."}
     </p>
   </div>`;
 }
 
 /* Choose what to pin: a range of a reference, a whole reference, or a preset. */
-function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, changing, startRef, startRange }) {
+function Picker({ target, line, pid, tab: tab0, onPick, onPutOn, onClose, looksFirst, refsOnly, changing, startRef, startRange }) {
   useStore();
   const [tab, setTab] = useState(tab0 || "refs");
   const [q, setQ] = useState("");
   const [rid, setRid] = useState(startRef || null);
-  const [range, setRange] = useState(startRange || null);
+  const [range, setRange] = useState(() => startRange || wholeOf(byId("refs", startRef)));
   const [link, setLink] = useState("");
   const [manual, setManual] = useState({ in: "", out: "" });
   const papi = useRef(null);
@@ -4391,8 +4778,7 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
   const cur = rid && byId("refs", rid);
   const openRef = (r) => {
     setRid(r.id);
-    const c = (r.cuts || [])[0];
-    setRange(c ? { in: c.in, out: c.out } : null);
+    setRange(wholeOf(r));
     setManual({ in: "", out: "" });
   };
   const addLink = () => {
@@ -4408,7 +4794,7 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
     actions.addRefLinks(ls).then((ids) => {
       if (ids.length === 1) {
         setRid(ids[0]);
-        setRange(null);
+        setRange(wholeOf(byId("refs", ids[0])));
       }
     });
   };
@@ -4423,19 +4809,25 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
 
   let body;
   if (cur) {
-    const cut = cutAt(cur, range);
-    const named = cut ? { cutId: cut.id, name: cut.name || "" } : null;
+    const part = isWhole(cur, range) ? "the whole reel" : fmtRange(range.in, range.out);
+    const at = line ? linesOf(pid).findIndex((l) => l.id === line) : -1; // its number can change while its neighbours are split
+    const name = at >= 0 ? lineLabel(at) : target;
+    const pin = html`<button className="btn primary" onClick=${() => onPick(partPin(cur, range))}><${Icon} name="pin" />${(changing ? "Use " + part + " on " : "Pin " + part + " to ") + name}</button>`;
     const mIn = parseFloat(manual.in);
     const mOut = parseFloat(manual.out);
     const manualOk = isFinite(mIn) && isFinite(mOut) && mOut > mIn;
     body =
       cur.status === "ready" && cur.video
-        ? html`<${TrimPane} refDoc=${cur} range=${range} setRange=${setRange} apiRef=${papi} />
-            <div className="row wrapping" style=${{ marginTop: 14 }}>
-              <button className="btn primary" disabled=${!range} onClick=${() => onPick(Object.assign({ kind: "ref", refId: cur.id, in: range.in, out: range.out }, named))}>
-                <${Icon} name="pin" />${!range ? "Mark a range to pin it" : changing ? "Use " + fmtRange(range.in, range.out) + " on " + target : "Pin " + fmtRange(range.in, range.out) + " to " + target}
-              </button>
-              <button className="btn" onClick=${() => onPick({ kind: "ref", refId: cur.id })}>${changing ? "Use the whole video" : "Pin the whole video"}</button>
+        ? at < 0 || changing
+          ? html`<${TrimPane} refDoc=${cur} range=${range} setRange=${setRange} apiRef=${papi} />
+              <div className="row wrapping" style=${{ marginTop: 14 }}>${pin}</div>`
+          : html`<div className="split">
+              <${TrimPane} refDoc=${cur} range=${range} setRange=${setRange} apiRef=${papi} />
+              <div className="putcol">
+                <div className="row wrapping">${pin}</div>
+                <p className="muted">Or put it on another line. Press Enter in the words to split a line.</p>
+                <${ScriptList} pid=${pid} where="picker" picked=${line} onPut=${(l) => (l.id === line ? onPick(partPin(cur, range)) : onPutOn(l.id, partPin(cur, range)))} putLabel="Pin this part to" />
+              </div>
             </div>`
         : html`<div className="notice warn" style=${{ marginBottom: 14 }}>
               <span className="grow">This reference is a link only, so there is no preview to trim yet. Type the part you mean, or pin the whole reel. Claude fetches the video when it builds.</span>
@@ -4450,7 +4842,7 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
               <button className="btn" onClick=${() => onPick({ kind: "ref", refId: cur.id })}>Pin the whole reel</button>
             </div>`;
   } else if (tab === "refs") {
-    const list = refs.filter((r) => match(refTitle(r)) || match(r.url) || (r.cuts || []).some((c) => match(c.name)));
+    const list = refs.filter((r) => match(refTitle(r)) || match(r.url));
     body = html`<div className="addref" style=${{ marginBottom: 18 }}>
         <input className="input" placeholder="Paste one or more reel links" aria-label="New reference links" value=${link} onChange=${(e) => setLink(e.target.value)} onKeyDown=${(e) => e.key === "Enter" && addLink()} />
         <button className="btn" onClick=${addLink} disabled=${!link.trim()}>${parseLinks(link).length > 1 ? "Add " + parseLinks(link).length + " links" : "Add link"}</button>
@@ -4468,21 +4860,12 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
                     placeholder=${r.status === "ready" ? "" : refState(r)}
                     badge=${fmtDur(r.dur)}
                     onClick=${() => openRef(r)}
-                    label=${"Trim " + refTitle(r)}
+                    label=${"Cut a part of " + refTitle(r)}
                   />
                   <div>
                     <div className="name">${refTitle(r)}</div>
                     <div className="meta">${SOURCE_NAME[r.source] || "Reference"}${r.fps ? " \u00b7 " + r.fps + " fps" : ""}</div>
                   </div>
-                  ${(r.cuts || []).length > 0 &&
-                  html`<div className="row wrapping" style=${{ gap: 4 }}>
-                    ${r.cuts.map(
-                      (c) =>
-                        html`<button key=${c.id} className="chip" title=${c.note || ""} onClick=${() => onPick({ kind: "ref", refId: r.id, cutId: c.id, in: c.in, out: c.out, name: c.name || "" })}>
-                          <${Icon} name="pin" size="12" />${c.name || fmtRange(c.in, c.out)}
-                        </button>`,
-                    )}
-                  </div>`}
                 </div>`,
             )}
           </div>`}`;
@@ -4510,46 +4893,516 @@ function Picker({ target, tab: tab0, onPick, onClose, looksFirst, refsOnly, chan
   return html`<${Overlay} title=${"Pin to " + target} onClose=${onClose} head=${head}>${body}<//>`;
 }
 
-/* Choose where a preset or a marked range goes: a line of the open project, or one of its look slots. */
+/* Choose where a preset or a part of a reel goes: a line of the open project, a marked section, or one of its look slots.
+   The lines can be edited here too, so a line can be cut to the words the part is for before it is pinned. */
 function LineChooser({ pid, what, onChoose, onClose }) {
   useStore();
   const p = byId("projects", pid);
-  const lines = col("projects/" + pid + "/lines")
-    .slice()
-    .sort(byN);
   const secs = sectionsOf(col("projects/" + pid + "/sections"));
   return html`<${Overlay} title=${"Pin " + what + " to\u2026"} onClose=${onClose} narrow>
     ${!p
       ? html`<p className="muted">Open or create a project on the Board first.</p>`
-      : html`<div className="label" style=${{ marginBottom: 6 }}>${p.name} \u00b7 whole video</div>
-          <div className="row wrapping" style=${{ marginBottom: 18 }}>
-            ${LOOK_SLOTS.map(([k, name]) => html`<button key=${k} className="chip" onClick=${() => onChoose({ slot: k, label: name })}>${name}</button>`)}
-          </div>
-          <div className="label" style=${{ marginBottom: 2 }}>A line</div>
-          ${lines.length === 0 && html`<p className="muted">This project has no lines yet.</p>`}
-          <div className="rowlist">
-            ${lines.map(
-              (l, i) =>
-                html`<button key=${l.id} className="rowitem" style=${{ width: "100%", background: "transparent", border: 0, borderBottom: "1px solid var(--line)", textAlign: "left", color: "inherit" }} onClick=${() => onChoose({ line: l.id, label: "L" + String(i + 1).padStart(2, "0") })}>
-                  <span className="mono muted">L${String(i + 1).padStart(2, "0")}</span>
-                  <span className="grow">${l.text || html`<span className="faint">Empty line</span>`}</span>
-                  ${(l.pins || []).length > 0 && html`<span className="faint mono">${plural(l.pins.length, "pin")}</span>`}
-                </button>`,
-            )}
-          </div>
+      : html`<div className="row" style=${{ marginBottom: 8 }}><span className="label">${p.name}, line by line</span></div>
+          <p className="muted" style=${{ marginBottom: 10 }}>Press Enter in the words to split a line.</p>
+          <${ScriptList} pid=${pid} where="choose" onPut=${(l, label) => onChoose({ line: l.id, label })} putLabel=${"Pin " + what + " to"} />
           ${secs.length > 0 &&
           html`<div className="label" style=${{ margin: "18px 0 2px" }}>A section marked on the timeline</div>
             <div className="rowlist">
               ${secs.map(
                 (s, i) =>
-                  html`<button key=${s.id} className="rowitem" style=${{ width: "100%", background: "transparent", border: 0, borderBottom: "1px solid var(--line)", textAlign: "left", color: "inherit" }} onClick=${() => onChoose({ section: s.id, label: secLabel(i) })}>
+                  html`<button key=${s.id} className="rowitem pick" onClick=${() => onChoose({ section: s.id, label: secLabel(i) })}>
                     <span className="mono muted">${secLabel(i)}</span>
-                    <span className="grow">${saidIn(lines, s.t0, s.t1) || s.note || html`<span className="faint">No words here</span>`}</span>
+                    <span className="grow">${saidIn(linesOf(pid), s.t0, s.t1) || s.note || html`<span className="faint">No words here</span>`}</span>
                     <span className="faint mono">${fmtRange(s.t0, s.t1)}</span>
                   </button>`,
               )}
-            </div>`}`}
+            </div>`}
+          <div className="label" style=${{ margin: "18px 0 6px" }}>The whole video</div>
+          <div className="row wrapping">
+            ${LOOK_SLOTS.map(([k, name]) => html`<button key=${k} className="chip" onClick=${() => onChoose({ slot: k, label: name })}>${name}</button>`)}
+          </div>`}
   <//>`;
+}
+
+/* Cut room: the script as text. A line is edited where it is read, and the lines behave like the lines of a page: Enter puts
+   what follows the cursor on a line of its own, Shift + Enter moves it into the line below, Backspace at the start joins a line
+   to the one above. The words of a timed script keep the moment each is spoken, so a line cut in two is two blocks on the
+   timeline, each where it is said. Every change is a step { fwd, back } of runOps changes, so it can be undone. */
+
+// ---------------------------------------------------------------- words and when they are said
+const wordsIn = (s) => String(s || "").trim().split(/\s+/).filter(Boolean);
+const bareWord = (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "") || w;
+const r3 = (x) => Math.round(x * 1000) / 1000;
+/* From a to b, shared out over some words by their length: [[start, end], ...]. */
+function spread(a, b, ws) {
+  const sum = ws.reduce((m, w) => m + w.length + 1, 0) || 1;
+  let at = a;
+  return ws.map((w, i) => {
+    const from = at;
+    at = i === ws.length - 1 ? b : at + ((b - a) * (w.length + 1)) / sum;
+    return [r3(from), r3(at)];
+  });
+}
+/* The times of a line's words once its text has changed. A word that stays keeps its moment; new words share the time of the
+   ones they replaced, or of the word they were put beside. */
+function retimed(line, text) {
+  const was = wordsOf(line);
+  const ws = wordsIn(text);
+  if (!was.length || !ws.length) return [];
+  const A = was.map((x) => bareWord(x.w));
+  const B = ws.map(bareWord);
+  const n = A.length;
+  const m = B.length;
+  // the longest run of words the two texts share, in order
+  const best = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) best[i][j] = A[i] === B[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1]);
+  const groups = []; // { a, b, js }: words that share a stretch of time
+  let loose = []; // new words at the very start, waiting for the first word that stays
+  let i = 0;
+  let j = 0;
+  let i0 = 0;
+  let j0 = 0;
+  const add = (a, b, js) => {
+    groups.push({ a, b, js: loose.concat(js) });
+    loose = [];
+  };
+  const gap = () => {
+    const js = [];
+    for (let k = j0; k < j; k++) js.push(k);
+    if (!js.length) return;
+    if (i > i0) add(was[i0].a, was[i - 1].b, js);
+    else if (groups.length) groups[groups.length - 1].js.push(...js);
+    else loose = js;
+  };
+  while (i < n && j < m) {
+    if (A[i] === B[j]) {
+      gap();
+      add(was[i].a, was[i].b, [j]);
+      i0 = ++i;
+      j0 = ++j;
+    } else if (best[i + 1][j] >= best[i][j + 1]) i++;
+    else j++;
+  }
+  i = n;
+  j = m;
+  gap();
+  return groups.reduce((out, g) => out.concat(spread(g.a, g.b, g.js.map((k) => ws[k]))), []);
+}
+/* A line as words with their moments. `exact` is false where the moments are only worked out from the line's length. */
+function tokens(line, text) {
+  const str = text == null ? line.text : text;
+  const ws = wordsIn(str);
+  const at = str === line.text ? wordsOf(line).map((x) => [x.a, x.b]) : retimed(line, str);
+  if (ws.length && at.length === ws.length) return { ws, at, exact: true };
+  if (isNum(line.t0) && isNum(line.t1) && line.t1 > line.t0) return { ws, at: spread(line.t0, line.t1, ws), exact: false };
+  return { ws, at: null, exact: false };
+}
+const together = (a, b) => ({ ws: a.ws.concat(b.ws), at: a.at && b.at ? a.at.concat(b.at) : null, exact: a.exact && b.exact });
+/* What is saved on a line that holds the words i to j of these. */
+function holding(tk, i, j) {
+  const d = { text: tk.ws.slice(i, j).join(" ") };
+  if (tk.at && j > i) {
+    d.t0 = tk.at[i][0];
+    d.t1 = tk.at[j - 1][1];
+    d.wt = tk.exact ? tk.at.slice(i, j).reduce((out, x) => out.concat(x), []) : [];
+  }
+  return d;
+}
+/* How many words stand before the cursor. Inside a word, the nearer side of it counts: a spoken word is never cut in two. */
+function wordCut(text, at) {
+  const re = /\S+/g;
+  let n = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    if (at <= m.index) return n;
+    if (at < m.index + m[0].length) return at - m.index < m[0].length / 2 ? n : n + 1;
+    n++;
+  }
+  return n;
+}
+/* The words a selection touches: from the first to just past the last. */
+function wordRange(text, a, b) {
+  const re = /\S+/g;
+  let i = 0;
+  let j = 0;
+  let m;
+  while ((m = re.exec(text))) {
+    if (m.index + m[0].length <= a) i++;
+    if (m.index < b) j++;
+  }
+  return [i, Math.max(i, j)];
+}
+/* Where a word sits in the text: [from, to]. */
+function wordSpan(text, k) {
+  const re = /\S+/g;
+  let n = 0;
+  let m;
+  while ((m = re.exec(text))) if (n++ === k) return [m.index, m.index + m[0].length];
+  return null;
+}
+
+// ---------------------------------------------------------------- changes to the script, as steps
+const linesAt = (pid) => "projects/" + pid + "/lines";
+const orderedLines = new Map();
+/* The lines of a project in order, with changes on their way already in them. */
+function linesOf(pid) {
+  const docs = colNow(linesAt(pid));
+  const was = orderedLines.get(pid);
+  if (was && was.docs === docs) return was.out;
+  const out = docs.slice().sort(byN);
+  orderedLines.set(pid, { docs, out });
+  return out;
+}
+const without = (d, ks) => {
+  const o = Object.assign({}, d);
+  ks.forEach((k) => delete o[k]);
+  return o;
+};
+const setOn = (base, l, data) => {
+  const was = {};
+  Object.keys(data).forEach((k) => (was[k] = l[k] === undefined ? null : l[k]));
+  return { fwd: { k: "set", base, id: l.id, data }, back: { k: "set", base, id: l.id, data: was } };
+};
+const scripts = {
+  /* New words typed on a line. `from` is the line as it was when the typing began, so words taken out and put back keep their times. */
+  text(pid, l, from, text) {
+    const tk = tokens(from, text);
+    const data = tk.exact ? Object.assign(holding(tk, 0, tk.ws.length), { text }) : { text };
+    const s = setOn(linesAt(pid), l, data);
+    return { fwd: [s.fwd], back: [s.back], key: "text:" + l.id, from: { id: l.id } };
+  },
+  /* Cut a line before each of these words: the first piece stays on it, the others are new lines under it. */
+  split(pid, id, text, cuts) {
+    const lines = linesOf(pid);
+    const i = lines.findIndex((l) => l.id === id);
+    const l = lines[i];
+    if (!l) return null;
+    const tk = tokens(l, text);
+    const n = tk.ws.length;
+    const at = [0].concat(Array.from(new Set(cuts)).filter((c) => c > 0 && c < n).sort((a, b) => a - b), [n]);
+    if (at.length < 3) return null;
+    const base = linesAt(pid);
+    const next = lines[i + 1];
+    const from = l.n || 0;
+    const gap = next && next.n > from ? (next.n - from) / (at.length - 1) : 1;
+    // what was built stays built on both sides of the cut; pins and directions stay with the first piece
+    const kept = ["built", "changes", "approved"].includes(l.status) ? Object.assign({ status: l.status === "approved" ? "approved" : "built" }, l.built && { built: l.built }) : { status: "" };
+    const fresh = at.slice(1, -1).map((a, k) => ({ id: uid(), doc: Object.assign({ n: from + gap * (k + 1), pins: [], note: "", images: [] }, kept, holding(tk, a, at[k + 2])) }));
+    const s = setOn(base, l, holding(tk, 0, at[1]));
+    return {
+      fwd: fresh.map((x) => ({ k: "add", base, id: x.id, doc: x.doc })).concat(s.fwd),
+      back: fresh.map((x) => ({ k: "del", base, id: x.id })).concat(s.back),
+      from: { id, at: holding(tk, 0, at[1]).text.length },
+      to: { id: fresh[0].id, at: 0 },
+      made: fresh.map((x) => x.id),
+    };
+  },
+  /* A line joined to the one above it, with everything that was put on it. */
+  join(pid, id, text, upText) {
+    const lines = linesOf(pid);
+    const i = lines.findIndex((l) => l.id === id);
+    const l = lines[i];
+    const up = lines[i - 1];
+    if (!l || !up) return null;
+    const a = tokens(up, upText);
+    const b = tokens(l, text);
+    const data = {};
+    if (b.ws.length) {
+      const all = a.ws.length ? together(a, b) : b;
+      Object.assign(data, holding(all, 0, all.ws.length));
+    } else if (upText != null) data.text = upText;
+    if ((l.pins || []).length) data.pins = (up.pins || []).concat(l.pins);
+    if ((l.images || []).length) data.images = (up.images || []).concat(l.images);
+    if ((l.note || "").trim()) data.note = [up.note, l.note].filter((x) => (x || "").trim()).join("\n");
+    if (b.ws.length && a.ws.length && (up.status || "") !== (l.status || "")) data.status = "";
+    if (!up.built && l.built) data.built = l.built;
+    const base = linesAt(pid);
+    const s = setOn(base, up, data);
+    const seam = a.ws.join(" ").length + (a.ws.length && b.ws.length ? 1 : 0);
+    return {
+      fwd: [s.fwd, { k: "del", base, id: l.id }],
+      back: [{ k: "add", base, id: l.id, doc: without(l, ["id"]) }, s.back],
+      from: { id: l.id, at: 0 },
+      to: { id: up.id, at: b.ws.length ? seam : (upText == null ? up.text || "" : upText).length },
+    };
+  },
+  /* Two lines, one under the other, sharing their words anew: the upper one gets the first k. */
+  share(pid, up, low, a, b, k) {
+    const all = together(a, b);
+    const n = all.ws.length;
+    if (k < 1 || k > n - 1) return null;
+    const base = linesAt(pid);
+    const x = setOn(base, up, holding(all, 0, k));
+    const y = setOn(base, low, holding(all, k, n));
+    return { fwd: [x.fwd, y.fwd], back: [x.back, y.back] };
+  },
+  /* Part of a line moved into the one below (dir 1: from word k on) or above (dir -1: the words before k). */
+  push(pid, id, text, k, dir) {
+    const lines = linesOf(pid);
+    const i = lines.findIndex((l) => l.id === id);
+    const l = lines[i];
+    const other = lines[i + dir];
+    if (!l || !other) return null;
+    const mine = tokens(l, text);
+    const n = mine.ws.length;
+    if (dir > 0 && k <= 0) return scripts.join(pid, other.id, null, text); // all of it: the two become one
+    if (dir < 0 && k >= n) return scripts.join(pid, id, text);
+    if (dir > 0 ? k >= n : k <= 0) return null;
+    const theirs = tokens(other);
+    const s = dir > 0 ? scripts.share(pid, l, other, mine, theirs, k) : scripts.share(pid, other, l, theirs, mine, theirs.ws.length + k);
+    if (!s) return null;
+    const cut = mine.ws.slice(0, k).join(" ").length;
+    return Object.assign(s, { from: { id, at: cut }, to: dir > 0 ? { id: other.id, at: 0 } : { id: other.id, at: (theirs.ws.join(" ") + " " + mine.ws.slice(0, k).join(" ")).trim().length } });
+  },
+  /* An empty line to type on, under this one. */
+  add(pid, id) {
+    const lines = linesOf(pid);
+    const i = lines.findIndex((l) => l.id === id);
+    const l = lines[i];
+    if (!l) return null;
+    const next = lines[i + 1];
+    const base = linesAt(pid);
+    const nid = uid();
+    return {
+      fwd: [{ k: "add", base, id: nid, doc: { n: next && next.n > l.n ? (l.n + next.n) / 2 : (l.n || 0) + 1, text: "", pins: [], note: "", images: [], status: "" } }],
+      back: [{ k: "del", base, id: nid }],
+      from: { id, at: (l.text || "").length },
+      to: { id: nid, at: 0 },
+    };
+  },
+  remove(pid, l) {
+    const base = linesAt(pid);
+    return { fwd: [{ k: "del", base, id: l.id }], back: [{ k: "add", base, id: l.id, doc: without(l, ["id"]) }], from: { id: l.id } };
+  },
+};
+
+/* Who carries a step out. The timeline takes over while it is open, so its Undo covers the script too; anywhere else the page
+   keeps its own list. `where` names the field that asked, and the cursor goes to the same kind of field on the line it leads to. */
+let scriptHost = null; // { pid, act(step, where), undo(where) }
+const scriptPast = [];
+const putCaret = (id, at, where) => {
+  S.caret = { id, at: at || 0, where, asked: performance.now() };
+};
+function doStep(pid, step, where) {
+  if (!step) return false;
+  if (scriptHost && scriptHost.pid === pid) scriptHost.act(step, where);
+  else {
+    const last = scriptPast[scriptPast.length - 1];
+    if (step.key && last && last.pid === pid && last.step.key === step.key) last.step.fwd = step.fwd;
+    else scriptPast.push({ pid, step });
+    if (scriptPast.length > 100) scriptPast.shift();
+    if (step.to && where) putCaret(step.to.id, step.to.at, where);
+    runOps(step.fwd);
+    touchProject(pid);
+  }
+  return true;
+}
+function undoStep(pid, where) {
+  if (scriptHost && scriptHost.pid === pid) return scriptHost.undo(where);
+  const last = scriptPast[scriptPast.length - 1];
+  if (!last || last.pid !== pid) return;
+  scriptPast.pop();
+  if (last.step.from && where) putCaret(last.step.from.id, last.step.from.at, where);
+  runOps(last.step.back);
+}
+
+// ---------------------------------------------------------------- one line, as a field
+/* The words of one line. What you type is saved as you pause. `now` lights the word being said; `onCaret` hears which moment
+   the cursor is at; `onMark` takes a selected stretch of time; `hint` stands where the buttons come when the cursor is in. */
+function ScriptLine({ pid, line, where, now, className, placeholder, hint, onCaret, onMark, onLeave }) {
+  const [draft, setDraft] = useState(null); // what is typed and not saved yet
+  const [spot, setSpot] = useState(null); // [from, to] of the cursor while it is in the words
+  const el = useRef(null);
+  const st = useRef({ timer: 0, draft: null, base: null, line, said: -1 });
+  st.current.line = line;
+  const lines = linesOf(pid);
+  const i = lines.findIndex((l) => l.id === line.id);
+  const up = lines[i - 1];
+  const low = lines[i + 1];
+  const text = draft === null ? line.text || "" : draft;
+
+  const forget = () => {
+    clearTimeout(st.current.timer);
+    st.current.draft = null;
+    setDraft(null);
+  };
+  const save = () => {
+    const s = st.current;
+    const v = s.draft;
+    if (v === null) return;
+    forget();
+    if (v !== s.line.text) doStep(pid, scripts.text(pid, s.line, s.base || s.line, v), null);
+  };
+  useEffect(() => () => save(), []);
+  // the cursor lands here after a step on another line
+  useLayoutEffect(() => {
+    const c = S.caret;
+    if (!c || c.id !== line.id || c.where !== where || !el.current) return;
+    S.caret = null;
+    if (performance.now() - c.asked > 2000) return; // asked for long ago, by something that is gone
+    el.current.focus({ preventScroll: true });
+    el.current.setSelectionRange(c.at, c.at);
+    setSpot([c.at, c.at]);
+    const box = el.current.closest("[data-row]") || el.current;
+    if (box.scrollIntoView) box.scrollIntoView({ block: "nearest" });
+  });
+
+  /* A step takes the words as they read now, saved or not. */
+  const step = (make) => {
+    const v = el.current ? el.current.value : text;
+    const s = make(v);
+    if (!s) return false;
+    forget();
+    st.current.base = null;
+    return doStep(pid, s, where);
+  };
+  const sel = () => {
+    const t = el.current;
+    return t ? [t.selectionStart, t.selectionEnd] : [0, 0];
+  };
+  const goTo = (l, at) => {
+    save();
+    putCaret(l.id, at, where);
+    if (scriptHost && scriptHost.pid === pid && scriptHost.goTo) scriptHost.goTo(l.id, where);
+    bump();
+  };
+  const cut = () => {
+    const [a, b] = sel();
+    const done = step((v) => {
+      if (a === b) return scripts.split(pid, line.id, v, [wordCut(v, a)]);
+      const r = wordRange(v, a, b);
+      const s = scripts.split(pid, line.id, v, r);
+      return s && r[0] === 0 ? Object.assign(s, { to: { id: line.id, at: 0 } }) : s;
+    });
+    if (done || a !== b) return;
+    // nothing to cut off: at the end of a line, Enter goes on to the next one, or starts one where the script is being written
+    const v = el.current.value;
+    if (wordCut(v, a) < wordsIn(v).length) return;
+    if (where !== "board" && low) goTo(low, 0);
+    else if (where === "board") step(() => scripts.add(pid, line.id));
+  };
+  const push = (dir) => {
+    const [a, b] = sel();
+    step((v) => scripts.push(pid, line.id, v, a === b ? wordCut(v, a) : wordRange(v, a, b)[dir > 0 ? 0 : 1], dir));
+  };
+  const onKeyDown = (e) => {
+    if (e.nativeEvent.isComposing) return;
+    const [a, b] = sel();
+    const end = e.target.value.length;
+    const cmd = e.metaKey || e.ctrlKey;
+    const take = (f) => {
+      e.preventDefault();
+      f();
+    };
+    if (e.key === "Enter") return take(() => (e.shiftKey ? push(1) : cut()));
+    if (e.key === "Backspace" && a === 0 && b === 0 && up) return take(() => step((v) => scripts.join(pid, line.id, v)));
+    if (e.key === "Delete" && a === end && b === end && low) return take(() => step((v) => scripts.join(pid, low.id, null, v)));
+    if (e.key === "ArrowUp" && a === 0 && b === 0 && up) return take(() => goTo(up, (up.text || "").length));
+    if (e.key === "ArrowDown" && a === end && b === end && low) return take(() => goTo(low, 0));
+    if (cmd && !e.shiftKey && e.key.toLowerCase() === "z" && st.current.draft === null) return take(() => undoStep(pid, where));
+    if (e.key === "Escape") {
+      e.stopPropagation();
+      take(() => (onLeave ? onLeave() : e.target.blur()));
+    }
+  };
+  const onSelect = (e) => {
+    const [a, b] = [e.target.selectionStart, e.target.selectionEnd];
+    setSpot((s) => (s && s[0] === a && s[1] === b ? s : [a, b]));
+    if (!onCaret) return;
+    const ws = wordsOf(st.current.line);
+    if (!ws.length || st.current.draft !== null) return;
+    const k = Math.min(ws.length - 1, wordRange(e.target.value, a, a + 1)[0]);
+    if (k !== st.current.said) onCaret(line, ws[k].a);
+    st.current.said = k;
+  };
+
+  const ws = isNum(now) && draft === null ? wordsOf(line) : [];
+  const lit = ws.length && now >= ws[0].a - 0.02 && now < line.t1 ? wordSpan(text, Math.max(0, ws.filter((x) => now >= x.a - 0.02).length - 1)) : null;
+  const n = wordsIn(text).length;
+  const picked = spot && spot[0] !== spot[1] ? wordRange(text, spot[0], spot[1]) : null;
+  const k = spot && !picked ? wordCut(text, spot[0]) : 0;
+  const timed = picked && picked[1] > picked[0] && draft === null && wordsOf(line).length ? wordsOf(line).slice(picked[0], picked[1]) : null;
+  const keep = (e) => e.preventDefault(); // the buttons act on the cursor, so they must not take it
+  return html`<div className=${cx("sline", className)}>
+    <div className="stext">
+      <div className="mirror" aria-hidden="true">${lit ? html`${text.slice(0, lit[0])}<mark>${text.slice(lit[0], lit[1])}</mark>${text.slice(lit[1])}` : text || placeholder || ""}${"\u200b"}</div>
+      <textarea
+        ref=${el}
+        rows="1"
+        spellCheck="false"
+        value=${text}
+        placeholder=${placeholder}
+        aria-label=${"Words of " + lineLabel(i)}
+        onFocus=${() => {
+          st.current.base = null;
+          st.current.said = -1;
+        }}
+        onBlur=${() => {
+          setSpot(null);
+          save();
+        }}
+        onSelect=${onSelect}
+        onKeyDown=${onKeyDown}
+        onChange=${(e) => {
+          const s = st.current;
+          if (!s.base) s.base = s.line;
+          s.draft = e.target.value.replace(/\s*\n\s*/g, " ");
+          setDraft(s.draft);
+          clearTimeout(s.timer);
+          s.timer = setTimeout(save, 900);
+        }}
+      ></textarea>
+    </div>
+    ${!spot && hint && html`<p className="shint">${hint}</p>`}
+    ${spot &&
+    html`<div className="stools" onPointerDown=${keep} onMouseDown=${keep}>
+      ${picked
+        ? html`<button type="button" disabled=${picked[1] <= picked[0] || picked[1] - picked[0] >= n} onClick=${cut} title="Put the selected words on a line of their own (Enter)"><${Icon} name="cut" size="13" />Own line</button>
+            ${onMark && timed && html`<button type="button" onClick=${() => onMark(timed[0].a, timed[timed.length - 1].b)} title="Mark the selected words as a section, to put a preset, a reference or a direction on them"><${Icon} name="flag" size="13" />Section</button>`}`
+        : html`<button type="button" disabled=${k < 1 || k >= n} onClick=${cut} title="Put what follows the cursor on a line of its own (Enter)"><${Icon} name="cut" size="13" />Split here</button>`}
+      ${low && html`<button type="button" disabled=${picked ? picked[0] >= n : k >= n} onClick=${() => push(1)} title=${"Move the words from the cursor on into " + lineLabel(i + 1) + " (Shift + Enter)"}><${Icon} name="godown" size="13" />Into ${lineLabel(i + 1)}</button>`}
+      ${up && html`<button type="button" disabled=${picked ? picked[1] < 1 : k < 1} onClick=${() => push(-1)} title=${"Move the words before the cursor into " + lineLabel(i - 1)}><${Icon} name="goup" size="13" />Into ${lineLabel(i - 1)}</button>`}
+    </div>`}
+  </div>`;
+}
+
+/* The whole script beside what is being pinned: read down it, change it, and put the part on the line it is for. */
+function ScriptList({ pid, where, picked, now, onPick, onPut, putLabel, onCaret, onMark }) {
+  useStore();
+  const lines = linesOf(pid);
+  const box = useRef(null);
+  const had = useRef({}); // how many pins each line had, so only what was just put on lights up
+  const fresh = (l, n) => {
+    const h = had.current[l.id] || (had.current[l.id] = { n, lit: -1 });
+    if (n > h.n) h.lit = n;
+    h.n = n;
+    return h.lit === n;
+  };
+  // the line picked elsewhere is brought into view, moving this list and nothing around it
+  useEffect(() => {
+    const el = box.current;
+    const row = el && picked && el.querySelector('[data-row="' + picked + '"]');
+    if (!row || row.contains(document.activeElement)) return;
+    const a = row.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    if (a.top < b.top) el.scrollTop += a.top - b.top - 8;
+    else if (a.bottom > b.bottom) el.scrollTop += Math.min(a.top - b.top - 8, a.bottom - b.bottom + 8);
+  }, [picked, lines.length]);
+  if (!lines.length) return html`<p className="muted">This project has no script yet. Paste it on the Board.</p>`;
+  return html`<div className="slist" ref=${box}>
+    ${lines.map((l, i) => {
+      const pins = l.pins || [];
+      if (!pins.length) fresh(l, 0);
+      return html`<div key=${l.id} data-row=${l.id} data-drop=${"line:" + l.id} className=${cx("srow", picked === l.id && "sel", lineState(l))}>
+        <button type="button" className="n" onClick=${() => onPick && onPick(l)} disabled=${!onPick} title=${isNum(l.t0) ? fmtRange(l.t0, l.t1) : ""}>${lineLabel(i)}</button>
+        <div className="m">
+          <${ScriptLine} pid=${pid} line=${l} where=${where} now=${now} placeholder="Empty line" onCaret=${onCaret} onMark=${onMark} />
+          ${pins.length > 0 && html`<div className=${cx("ps", fresh(l, pins.length) && "fresh")} key=${pins.length}>${pins.slice(0, 5).map((x) => html`<${PinThumb} key=${x.id} pin=${x} />`)}${pins.length > 5 && html`<em>+${pins.length - 5}</em>`}</div>`}
+        </div>
+        ${onPut && html`<button type="button" className="btn small put" onClick=${() => onPut(l, lineLabel(i))} aria-label=${putLabel + " " + lineLabel(i)} title=${putLabel + " " + lineLabel(i)}><${Icon} name="pin" size="13" />Put here</button>`}
+      </div>`;
+    })}
+  </div>`;
 }
 
 /* Cut room: the board. One project: the whole-video look, then the script line by line, each line with what it
@@ -4697,10 +5550,11 @@ function LookSection({ p, ui }) {
 }
 
 /* The pins of a line or a section, with the buttons that add one. */
-function PinList({ pins, setPins, label, direction, ui, children }) {
+function PinList({ pins, setPins, label, line, direction, ui, children }) {
   const add = (tab) =>
     ui.pick({
       target: label,
+      line,
       tab,
       onPick: (np) => {
         setPins(pins.concat(asPin(np)));
@@ -4768,13 +5622,13 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
     { icon: "down", label: "Move down", disabled: i === lines.length - 1, onClick: () => swap(i + 1) },
     { icon: "plus", label: "Add a line below", onClick: addBelow },
   ];
-  return html`<article className="line" onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} aria-label=${"Line " + label}>
+  return html`<article className="line" data-row=${line.id} onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} aria-label=${"Line " + label}>
     <div className="num">
       <span>${label}</span>
       ${isNum(line.t0) && html`<span className="vo">${fmtRange(line.t0, line.t1)}</span>`}
     </div>
     <div style=${{ minWidth: 0 }}>
-      <${Field} className="bare text" multiline value=${line.text} placeholder="The words of this line" ariaLabel=${"Words of " + label} onCommit=${(v) => patch({ text: v })} />
+      <${ScriptLine} pid=${pid} line=${line} where="board" className="text" placeholder="The words of this line" />
       <div className="dir" onPaste=${intake.onPaste}>
         <${Field} multiline value=${line.note} placeholder="What should happen on this line? Paste a screenshot here too." ariaLabel=${"Direction for " + label} onCommit=${(v) => patch({ note: v })} />
       </div>
@@ -4787,7 +5641,7 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
         <${ConfirmButton} label="Delete" icon="trash" confirmLabel="Click again to delete the line" ariaLabel=${"Delete " + label} onConfirm=${() => actions.removeLine(pid, line.id)} />
       </div>
     </div>
-    <${PinList} pins=${pins} setPins=${setPins} label=${label} direction=${line.note} ui=${ui}>
+    <${PinList} pins=${pins} setPins=${setPins} label=${label} line=${line.id} direction=${line.note} ui=${ui}>
       ${cut &&
       isNum(line.t0) &&
       isNum(line.t1) &&
@@ -4842,8 +5696,8 @@ function SectionCard({ pid, s, label, said, ui }) {
 function BoardView({ pid, ui }) {
   useStore();
   const p = byId("projects", pid);
-  const path = "projects/" + pid + "/lines";
-  const lines = col(path).slice().sort(byN);
+  const path = linesAt(pid);
+  const lines = linesOf(pid);
   const [paste, setPaste] = useState(false);
   if (!p) return null;
   const cuts = col("projects/" + pid + "/cuts")
@@ -4900,7 +5754,7 @@ function BoardView({ pid, ui }) {
     <section className="section" aria-labelledby="lines-h">
       <div className="section-head">
         <h2 className="section-title" id="lines-h">Line by line</h2>
-        <span className="muted">Pin a trimmed reference or a preset to a line, and say what to take from it.</span>
+        <span className="muted">Pin a part of a reel or a preset to a line, and say what to take from it. Enter in the words starts a new line there.</span>
         <span className="sp"></span>
         <button className="btn small" onClick=${() => setPaste(true)}><${Icon} name="note" size="14" />Paste script</button>
       </div>
@@ -4910,7 +5764,7 @@ function BoardView({ pid, ui }) {
         : lines.length === 0
           ? html`<div className="empty">
               <h3>Start with the script</h3>
-              <p>Paste it and each sentence becomes a line. Then give a line a reference: paste a reel, trim the part you mean, and say what to take from it.</p>
+              <p>Paste it and each sentence becomes a line. Then give a line a reference: paste a reel, take the part you mean, and say what to copy from it.</p>
               <div className="row">
                 <button className="btn primary" onClick=${() => setPaste(true)}>Paste script</button>
                 <button className="btn" onClick=${() => actions.addLine(pid, "", 1)}>Add one line</button>
@@ -5344,8 +6198,9 @@ function ReviewView({ pid, ui }) {
   </main>`;
 }
 
-/* Cut room: the shelf. Every preset and reference in a panel beside the timeline, to drag onto a line of the script or a
-   marked section (or to add with + to the one that is selected), and the card where that line or section is directed. */
+/* Cut room: the shelf, the panel beside the timeline. Every preset, and one card for every reel. A reel opens in the panel to
+   take a part of it; presets and parts are dragged onto a line of the script or a marked section, or put on the one that is
+   picked. Above them, the card where that line or section is directed. */
 const asPin = (x) => Object.assign({ id: uid(), take: ["all"], note: "" }, x.kind === "ref" ? { match: "exact" } : null, x);
 const takeNames = (pin) => {
   const t = (pin.take || []).filter((x) => x !== "all");
@@ -5409,57 +6264,13 @@ function PinRow({ pin, fresh, onChange, onRemove, onOpen, onTrim }) {
 /* A reference pin keeps its settings when the part it points at is trimmed again. */
 const retrim = (pin, np) => Object.assign({}, np, { id: pin.id, take: pin.take || ["all"], match: pin.match || "exact", note: pin.note || "" });
 
-/* The words of a line, each at its own moment: click one to go there, drag across several to mark them as a section. */
-function SaidWords({ line, now, onSeek, onMark }) {
-  const ws = wordsOf(line);
-  const [run, setRun] = useState(null); // [first, last] word while dragging
-  const from = useRef(null);
-  const at = (e) => {
-    const el = document.elementFromPoint(e.clientX, e.clientY);
-    const x = el && el.closest && el.closest("[data-w]");
-    return x ? +x.getAttribute("data-w") : null;
-  };
-  if (!ws.length) return html`<p className="words">${line.text}</p>`;
-  const lo = run ? Math.min(run[0], run[1]) : -1;
-  const hi = run ? Math.max(run[0], run[1]) : -1;
-  const drop = () => {
-    from.current = null;
-    setRun(null);
-  };
-  return html`<p
-    className="words timed"
-    onPointerDown=${(e) => {
-      const i = at(e);
-      if (i === null || e.button) return;
-      from.current = i;
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch (x) {}
-    }}
-    onPointerMove=${(e) => {
-      if (from.current === null) return;
-      const i = at(e);
-      if (i !== null && (run ? i !== run[1] : i !== from.current)) setRun([from.current, i]);
-    }}
-    onPointerUp=${() => {
-      if (from.current === null) return;
-      if (run && run[0] !== run[1]) onMark(ws[lo].a, ws[hi].b);
-      else onSeek(ws[from.current].a);
-      drop();
-    }}
-    onPointerCancel=${drop}
-  >
-    ${ws.map((x, i) => html`<span key=${i} data-w=${i} className=${cx(i >= lo && i <= hi && "run", now >= x.a - 0.02 && now < (ws[i + 1] ? ws[i + 1].a : x.b) - 0.02 && "now")}>${x.w}${" "}</span>`)}
-  </p>`;
-}
-
 /* The line or section you picked: its words, what is pinned to it, and what you want there. */
-function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins, setRange, onSeek, onMark, onPlay, onPrev, onNext, onClose, onDelete, onBuild, onBoard }) {
+function DirectCard({ pid, path, doc, isSection, label, said, now, patch, setPins, setRange, onOpenPin, onTrim, onCaret, onMark, onPlay, onPrev, onNext, onClose, onDelete, onBuild }) {
   useStore();
   const box = useRef(null);
   const pins = doc.pins || [];
   const state = lineState(doc);
-  const latest = () => byId(path, doc.id) || doc;
+  const latest = () => colNow(path).find((x) => x.id === doc.id) || doc;
   const intake = useImageIntake((id) => patch({ images: (latest().images || []).concat(id) }));
   const dict = useDictation((text) => {
     const cur = (latest().note || "").replace(/\s+$/, "");
@@ -5481,7 +6292,7 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
   useEffect(() => {
     if (window.innerWidth < 1080 && box.current) box.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, [doc.id]);
-  return html`<section className="direct" ref=${box} aria-label=${"Direction for " + label} onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} onPaste=${intake.onPaste}>
+  return html`<section className="direct" ref=${box} data-drop=${(isSection ? "sec:" : "line:") + doc.id} aria-label=${"Direction for " + label} onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} onPaste=${intake.onPaste}>
     <div className="row head">
       <span className="tcbtn as">${label}</span>
       <button className="linkish" onClick=${onPlay} title="Play this part"><${Icon} name="play" size="12" /><span className="mono">${fmtRange(doc.t0, doc.t1)}</span></button>
@@ -5491,7 +6302,9 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
       <button className="btn icon small quiet fwd" onClick=${onNext} disabled=${!onNext} aria-label=${isSection ? "Next section" : "Next line"}><${Icon} name="back" size="14" /></button>
       <button className="btn icon small quiet" onClick=${onClose} aria-label="Close"><${Icon} name="x" size="14" /></button>
     </div>
-    ${isSection ? said && html`<p className="words">${said}</p>` : html`<${SaidWords} line=${doc} now=${now} onSeek=${onSeek} onMark=${onMark} />`}
+    ${isSection
+      ? said && html`<p className="words">${said}</p>`
+      : html`<${ScriptLine} pid=${pid} line=${doc} where="card" className="words" now=${now} placeholder="The words of this line" hint="Click in the words to edit them or split the line." onCaret=${onCaret} onMark=${onMark} />`}
     ${isSection &&
     html`<div className="row wrapping secs">
       <label className="label" htmlFor="sec-a">From</label>
@@ -5508,8 +6321,8 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
           fresh=${lit.current.includes(pin.id)}
           onChange=${(np) => setPins(pins.map((x) => (x.id === pin.id ? np : x)))}
           onRemove=${() => setPins(pins.filter((x) => x.id !== pin.id))}
-          onOpen=${() => ui.openPin(pin)}
-          onTrim=${() => ui.trimPin(pin, label, (np) => setPins((latest().pins || []).map((x) => (x.id === pin.id ? retrim(pin, np) : x))))}
+          onOpen=${() => onOpenPin(pin)}
+          onTrim=${() => onTrim(pin)}
         />`,
     )}
     <${Field}
@@ -5527,9 +6340,9 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
       <button className="btn small primary" disabled=${!state} onClick=${onBuild}><${Icon} name="send" size="13" />Send to Claude</button>
       ${dict.available &&
       html`<button className=${cx("btn small", dict.state !== "idle" && "primary")} aria-pressed=${dict.state !== "idle"} onClick=${dict.toggle}><${Icon} name="vol" size="13" />${dict.state === "idle" ? "Speak" : dict.state === "listening" ? "Stop" : "Starting\u2026"}</button>`}
-      <${FileButton} className="btn small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="13" />Picture<//>
+      <${FileButton} className="btn icon small" accept="image/*" multiple onFiles=${intake.take} disabled=${!S.assets} ariaLabel="Add a picture"><${Icon} name="image" size="14" /><//>
       <span className="sp"></span>
-      ${isSection ? html`<button className="btn small quiet" onClick=${onDelete}>Delete</button>` : html`<button className="btn small quiet" onClick=${onBoard}>On the Board</button>`}
+      <button className="btn icon small quiet" onClick=${onDelete} aria-label=${"Remove " + label} title=${isSection ? "Remove this section" : "Take this line out of the script"}><${Icon} name="trash" size="14" /></button>
     </div>
   </section>`;
 }
@@ -5537,13 +6350,57 @@ function DirectCard({ path, doc, isSection, label, said, now, ui, patch, setPins
 function ShelfItem({ pin, title, sub, hint, media, tag, badge, placeholder, onDown, onAdd, addHint, onOpen }) {
   return html`<div className="shelf-item" title=${hint || ""} onPointerDown=${(e) => onDown(e, { pin, title })} onDragStart=${(e) => e.preventDefault()}>
     <${Clip} poster=${media.poster} video=${media.video} range=${media.range} tag=${tag} badge=${badge} placeholder=${placeholder || ""} onClick=${onOpen} label=${"Open " + title} />
-    <button className="add" onPointerDown=${(e) => e.stopPropagation()} onClick=${() => onAdd(pin, title)} title=${addHint} aria-label=${addHint + ": " + title}><${Icon} name="plus" size="14" /></button>
+    ${onAdd && html`<button className="add" onPointerDown=${(e) => e.stopPropagation()} onClick=${() => onAdd(pin, title)} title=${addHint} aria-label=${addHint + ": " + title}><${Icon} name="plus" size="14" /></button>`}
     <div className="nm">${title}</div>
     ${sub && html`<div className="meta">${sub}</div>`}
   </div>`;
 }
 
-const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd, notes, openNotes }) {
+/* One reel, open in the panel: play it, pull the yellow ends in to the part you want, then drag that part (or the picture) onto
+   a line, or put it on the one that is picked. It stays open, so the next part can go on the next line. */
+function ReelCutter({ r, range, setRange, target, changing, onDown, onAdd, onBack, onSave, onLarge, api, onPlaying }) {
+  const box = useRef(null);
+  const whole = isWhole(r, range);
+  const pin = partPin(r, range);
+  const title = refTitle(r);
+  const ok = r.status === "ready" && !!r.video;
+  // the keys work on the reel as soon as it opens
+  useEffect(() => {
+    const p = box.current && box.current.querySelector(".player");
+    if (p && window.innerWidth >= 1080) p.focus({ preventScroll: true });
+    if (box.current && window.innerWidth < 1080) box.current.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [r.id]);
+  const grab = (e) => onDown(e, { pin, title });
+  return html`<div
+    className="cutter own-keys"
+    ref=${box}
+    onKeyDown=${(e) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      onBack();
+    }}
+  >
+    <div className="row cut-head">
+      <button className="btn small quiet" onClick=${onBack}><${Icon} name="back" size="14" />${changing ? "Back to " + target : "All reels"}</button>
+      <span className="nm grow" title=${title}>${title}</span>
+      ${ok && !changing && html`<button className="btn icon small quiet" onClick=${() => onSave(whole ? {} : { in: range.in, out: range.out })} aria-label="Save this part as a preset" title="Save this part as a preset"><${Icon} name="book" size="14" /></button>`}
+      <button className="btn icon small quiet" onClick=${onLarge} aria-label="Open this reel large" title="Open it large, with Claude\u2019s breakdown"><${Icon} name="ext" size="14" /></button>
+    </div>
+    ${ok
+      ? html`<${Player} compact video=${r.video} poster=${r.poster} strip=${r.strip} fps=${r.fps || 30} dur=${r.dur} w=${r.w} h=${r.h} range=${range} onRange=${(x) => setRange(x || wholeOf(r))} apiRef=${api} maxVh=${0.26} onGrab=${grab} onPlaying=${onPlaying} />`
+      : html`<div className="notice warn">
+          <span className="grow">${r.status === "failed" ? "Claude couldn\u2019t download this video. Open it large to upload the file yourself." : refState(r) + ". It plays here once Claude has it."}</span>
+          ${r.status === "link" && html`<button className="btn small" onClick=${() => askFetch([{ id: r.id, url: r.url }])}><${Icon} name="send" size="14" />Ask Claude to download it</button>`}
+        </div>`}
+    <div className="cut-part" onPointerDown=${grab} onDragStart=${(e) => e.preventDefault()} title="Drag it onto a line of the script, or onto an empty spot of Sections">
+      <${PinThumb} pin=${pin} />
+      <span><b>${whole ? "The whole reel" : fmtRange(range.in, range.out)}</b><small>${whole ? "Pull the yellow ends in" : "Drag it onto a line"}</small></span>
+      <button className="btn small primary" onPointerDown=${(e) => e.stopPropagation()} onClick=${() => onAdd(pin, title)}>${changing ? "Use on " + target : target ? "Put on " + target : "Put at the playhead"}</button>
+    </div>
+  </div>`;
+}
+
+const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, reel, setReel, onDown, onAdd, notes, openNotes, cutApi, onPlaying }) {
   useStore();
   const [q, setQ] = useState("");
   const [kind, setKind] = useState("all");
@@ -5565,6 +6422,11 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd
     setLink("");
     actions.addRefLinks(ls).then((ids) => toast(plural(ids.length, "reference") + " added. " + (fresh.length ? "They show here once Claude has downloaded them." : "Already on the board.")));
   };
+  const tabs = html`<div className="tabs" role="tablist">
+    <button role="tab" aria-selected=${tab === "presets"} onClick=${() => setTab("presets")}>Presets</button>
+    <button role="tab" aria-selected=${tab === "refs"} onClick=${() => (tab === "refs" && reel ? setReel(null) : setTab("refs"))}>References</button>
+    <button role="tab" aria-selected=${tab === "notes"} onClick=${() => setTab("notes")}>Notes${openNotes ? html` <span className="count">${openNotes}</span>` : null}</button>
+  </div>`;
   let body;
   if (tab === "presets") {
     const cats = CATEGORIES.filter(([k]) => presets.some((p) => p.kind !== "look" && p.category === k));
@@ -5579,7 +6441,7 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd
           <option value="look">Whole-video looks</option>
         </select>
       </div>
-      ${!list.length && html`<p className="muted">${presets.length ? "Nothing matches that." : "No presets yet. Mark a part of a reference and save it as one."}</p>`}
+      ${!list.length && html`<p className="muted">${presets.length ? "Nothing matches that." : "No presets yet. Take a part of a reference and save it as one."}</p>`}
       <div className="shelf-grid">
         ${list.map(
           (p) =>
@@ -5601,7 +6463,27 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd
         )}
       </div>`;
   } else if (tab === "refs") {
-    const list = refs.filter((r) => has(refTitle(r)) || has(r.url) || (r.cuts || []).some((c) => has(c.name)));
+    const open = reel && byId("refs", reel.rid);
+    if (open)
+      return html`<section className="shelf cutting" aria-label="Presets, references and notes">
+        ${tabs}
+        <${ReelCutter}
+          key=${open.id + (reel.key || "")}
+          r=${open}
+          range=${reel.range || wholeOf(open)}
+          setRange=${(range) => setReel(Object.assign({}, reel, { range }))}
+          target=${target}
+          changing=${!!reel.change}
+          onDown=${onDown}
+          onAdd=${onAdd}
+          onBack=${() => setReel(null)}
+          onSave=${(x) => ui.savePreset(Object.assign({ refId: open.id, name: "", note: "" }, x))}
+          onLarge=${() => ui.openRef(open.id, reel.range)}
+          api=${cutApi}
+          onPlaying=${onPlaying}
+        />
+      </section>`;
+    const list = refs.filter((r) => has(refTitle(r)) || has(r.url));
     body = html`<div className="shelf-find">
         <input className="input" placeholder="Search references" aria-label="Search references" value=${q} onChange=${(e) => setQ(e.target.value)} />
       </div>
@@ -5610,53 +6492,27 @@ const Shelf = React.memo(function Shelf({ ui, tab, setTab, target, onDown, onAdd
         <button className="btn" disabled=${!link.trim()} onClick=${addLinks}>Add</button>
       </div>
       ${!list.length && html`<p className="muted">${refs.length ? "Nothing matches that." : "No references yet. Paste a reel link above."}</p>`}
-      ${list.map((r) => {
-        const media = { poster: r.poster, video: r.video };
-        const waiting = r.status !== "ready" || !r.video;
-        return html`<div className="shelf-reel" key=${r.id}>
-          <div className="row">
-            <span className="nm grow">${refTitle(r)}</span>
-            <button className="btn small quiet" onClick=${() => ui.openRef(r.id)}><${Icon} name="cut" size="13" />Trim a part</button>
-          </div>
-          <div className="shelf-grid">
-            ${(r.cuts || []).map(
-              (c) =>
-                html`<${ShelfItem}
-                  key=${c.id}
-                  pin=${{ kind: "ref", refId: r.id, cutId: c.id, in: c.in, out: c.out, name: c.name || "" }}
-                  title=${c.name || "Part"}
-                  sub=${fmtRange(c.in, c.out)}
-                  hint=${c.note || ""}
-                  media=${Object.assign({ range: { in: c.in, out: c.out } }, media)}
-                  placeholder=${waiting ? refState(r) : ""}
-                  onDown=${onDown}
-                  onAdd=${onAdd}
-                  addHint=${addHint}
-                  onOpen=${() => ui.openRef(r.id, { in: c.in, out: c.out })}
-                />`,
-            )}
-            <${ShelfItem}
+      <div className="shelf-grid">
+        ${list.map(
+          (r) =>
+            html`<${ShelfItem}
+              key=${r.id}
               pin=${{ kind: "ref", refId: r.id }}
-              title="Whole reel"
-              sub=${fmtDur(r.dur) + (r.fps ? " \u00b7 " + r.fps + " fps" : "")}
-              media=${media}
-              placeholder=${waiting ? refState(r) : ""}
+              title=${refTitle(r)}
+              sub=${fmtDur(r.dur)}
+              hint=${"Click to take a part of it"}
+              media=${{ poster: r.poster, video: r.video }}
+              placeholder=${r.status !== "ready" || !r.video ? refState(r) : ""}
               onDown=${onDown}
-              onAdd=${onAdd}
-              addHint=${addHint}
-              onOpen=${() => ui.openRef(r.id)}
-            />
-          </div>
-        </div>`;
-      })}`;
+              onOpen=${() => setReel({ rid: r.id, range: wholeOf(r) })}
+            />`,
+        )}
+      </div>`;
   } else body = notes;
   return html`<section className="shelf" aria-label="Presets, references and notes">
-    <div className="tabs" role="tablist">
-      <button role="tab" aria-selected=${tab === "presets"} onClick=${() => setTab("presets")}>Presets</button>
-      <button role="tab" aria-selected=${tab === "refs"} onClick=${() => setTab("refs")}>References</button>
-      <button role="tab" aria-selected=${tab === "notes"} onClick=${() => setTab("notes")}>Notes${openNotes ? html` <span className="count">${openNotes}</span>` : null}</button>
-    </div>
-    ${tab !== "notes" && html`<p className="hint">${target ? "Press + to put one on " + target + ", or drag it onto any other line or section." : "Drag one onto a line, or onto an empty spot of Sections. + puts it where the playhead is."}</p>`}
+    ${tabs}
+    ${tab === "presets" && html`<p className="hint">${target ? "Press + to put one on " + target + ", or drag it onto any other line or section." : "Drag one onto a line, or onto an empty spot of Sections. + puts it where the playhead is."}</p>`}
+    ${tab === "refs" && html`<p className="hint">Pick a reel, take the part you want, then ${window.innerWidth < 1080 ? "put" : "drag"} that part ${window.innerWidth < 1080 ? "on" : "onto"} a line.</p>`}
     <div className="shelf-body" role="tabpanel">${body}</div>
   </section>`;
 });
@@ -6138,27 +6994,54 @@ function wordsAt(l, pps) {
     return { w: x.w, at };
   });
 }
-/* A line of the script where it is spoken, with what is pinned to it. */
-const LineBlock = React.memo(function LineBlock({ l, label, pps, on, sel, over, onPick }) {
+/* A line of the script where it is spoken, with what is pinned to it. A click puts the playhead on the word under it, a double
+   click opens the words to edit, and an edge takes in words from the line beside it, or gives some up. */
+const LineBlock = React.memo(function LineBlock({ l, label, pps, on, sel, over, first, last, dragging, onPick, onWrite, onEdge }) {
   const w = Math.max(3, (l.t1 - l.t0) * pps - 2);
   const pins = l.pins || [];
   const fit = Math.max(0, Math.floor((w - 40) / 27));
   const show = pins.length > fit ? Math.max(0, fit - 1) : pins.length;
   const ws = pps >= 120 ? wordsAt(l, pps) : [];
-  return html`<button
-    type="button"
-    className=${cx("ln", on && "on", sel && "sel", over && "over", lineState(l))}
+  return html`<div
+    role="button"
+    tabIndex="0"
+    className=${cx("ln", on && "on", sel && "sel", over && "over", dragging && "drag", lineState(l))}
     style=${{ left: l.t0 * pps, width: w }}
     data-drop=${"line:" + l.id}
+    data-line=${l.id}
     title=${l.text}
     aria-pressed=${sel}
     aria-label=${label + ": " + l.text}
-    onClick=${() => onPick("line", l.id)}
+    onClick=${(e) => onPick(l, e)}
+    onDoubleClick=${(e) => onWrite(l, e)}
+    onKeyDown=${(e) => {
+      if (e.key !== "Enter" || e.target !== e.currentTarget) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (sel) onWrite(l);
+      else onPick(l);
+    }}
   >
     <span className="top"><b>${w > 26 ? label : ""}</b>${pins.slice(0, show).map((pin) => html`<${PinThumb} key=${pin.id} pin=${pin} />`)}${pins.length > show && w > 44 ? html`<em>${show ? "+" + (pins.length - show) : pins.length}</em>` : null}</span>
     ${ws.length ? ws.map((x, i) => html`<i key=${i} className="wd" style=${{ left: x.at }}>${x.w}</i>`) : w > 30 && html`<span className="tx">${l.text}</span>`}
-  </button>`;
+    ${w > 24 && !first && html`<span className="edge l" onPointerDown=${(e) => onEdge(e, l, "l")}></span>`}
+    ${w > 24 && !last && html`<span className="edge r" onPointerDown=${(e) => onEdge(e, l, "r")}></span>`}
+  </div>`;
 });
+/* The words of one line, open over its block. It follows the cursor: after Enter it is on the new line. */
+function LineEditor({ pid, l, label, x, width, now, onCaret, onMark, onClose }) {
+  const box = useRef(null);
+  return html`<div
+    className="ln-edit"
+    ref=${box}
+    style=${{ left: x, width }}
+    onPointerDown=${(e) => e.stopPropagation()}
+    onBlur=${() => setTimeout(() => box.current && !box.current.contains(document.activeElement) && onClose(), 0)}
+  >
+    <div className="row"><b>${label}</b><span className="mono">${fmtRange(l.t0, l.t1)}</span><span className="sp"></span><button type="button" className="btn icon small quiet" onClick=${onClose} aria-label="Close"><${Icon} name="x" size="13" /></button></div>
+    <${ScriptLine} key=${l.id} pid=${pid} line=${l} where="row" now=${now} placeholder="The words of this line" onCaret=${onCaret} onMark=${onMark} onLeave=${onClose} />
+  </div>`;
+}
 
 /* A marked section: drag it to move it, its edges to stretch it. */
 const SecBar = React.memo(function SecBar({ s, label, row, pps, sel, over, dragging, onDown, onPick }) {
@@ -6214,25 +7097,10 @@ function Sec({ id, label, value, onCommit, disabled }) {
 }
 
 /* Cut room: the timeline view. The current edit plays at the top. Under it the script runs line by line, then the marked
-   sections, the clips and the voiceover, all to one scale. Beside it sit the presets, the references and the notes: put one
-   on a line, or mark from any moment to any other and put it there, and say what you want. The lines and sections are the
-   ones the Board shows. Every change is saved as it is made, shown at once, and can be undone. */
-
-/* A saved list with the changes that are on their way to the database already in it. */
-function withFlying(docs, fly, base) {
-  const out = [];
-  docs.forEach((d) => {
-    const f = fly[d.id];
-    if (!f) out.push(d);
-    else if (!f.gone) out.push(f.data ? Object.assign({}, d, f.data) : d);
-  });
-  Object.keys(fly).forEach((id) => {
-    const f = fly[id];
-    if (f.base === base && f.doc && !f.gone && !docs.some((d) => d.id === id)) out.push(Object.assign({ id }, f.doc, f.data));
-  });
-  return out;
-}
-const same = (a, b) => (isNum(a) && isNum(b) ? Math.abs(a - b) < 1e-6 : JSON.stringify(a == null ? null : a) === JSON.stringify(b == null ? null : b));
+   sections, the clips and the voiceover, all to one scale. Beside it sit the presets, the reels and the notes: put one on a
+   line, or mark from any moment to any other and put it there, and say what you want. A line of the script can be cut at the
+   playhead, edited in place, or made longer or shorter by its edges. The lines and sections are the ones the Board shows.
+   Every change is saved as it is made, shown at once, and can be undone. */
 
 function TimelineView({ pid, ui }) {
   useStore();
@@ -6242,10 +7110,8 @@ function TimelineView({ pid, ui }) {
   const secPath = "projects/" + pid + "/sections";
   const fps = (p && p.fps) || 30;
   const vo = (p && p.vo && p.vo.video && p.vo) || null;
-  const savedClips = col(clipPath);
-  const savedLines = col(linePath);
-  const savedSecs = col(secPath);
-  const [fly, setFly] = useState({}); // id -> { base, doc (added), data (changed), gone }: shown before the database has it
+  const savedClips = colNow(clipPath);
+  const savedSecs = colNow(secPath);
   const [pend, setPend] = useState([]); // clips still uploading
   const [sel, setSel] = useState(null); // { k: "clip" | "line" | "sec", id }
   const [zoom, setZoom] = useState(null); // pixels a second; null fits the whole film
@@ -6255,12 +7121,15 @@ function TimelineView({ pid, ui }) {
   const [draw, setDraw] = useState(null); // a section being marked: { t0, t1 }
   const [markIn, setMarkIn] = useState(null); // I was pressed, O not yet
   const [held, setHeld] = useState(null); // a card from the shelf in the hand: { title, pin, x, y, to }
+  const [reel, setReel] = useState(null); // the reel open in the panel: { rid, range, change (the pin whose part it is) }
+  const [writing, setWriting] = useState(null); // the line being edited in the script row
   const [dropping, setDropping] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [w, setW] = useState(900);
   const [tab, setTab0] = useState(() => ["presets", "refs", "notes"].find((x) => x === (S.shelf || recall("cutroom.shelf"))) || "presets");
   const papi = useRef(null);
+  const cutApi = useRef(null); // the reel playing in the panel
   const scroller = useRef(null);
   const lanes = useRef(null);
   const headEl = useRef(null);
@@ -6277,16 +7146,10 @@ function TimelineView({ pid, ui }) {
 
   // ---- what is on the timeline
   const baseClips = useMemo(() => savedClips.filter((c) => isNum(c.at) && isNum(c.in) && isNum(c.out)).map((c) => Object.assign({ track: 0, dur: c.out }, c)), [savedClips]);
-  const clips = useMemo(
-    () =>
-      withFlying(baseClips, fly, clipPath)
-        .filter((c) => !pend.some((x) => x.id === c.id))
-        .concat(pend),
-    [baseClips, pend, fly],
-  );
-  const allLines = useMemo(() => withFlying(savedLines, fly, linePath).slice().sort(byN), [savedLines, fly]);
+  const clips = useMemo(() => baseClips.filter((c) => !pend.some((x) => x.id === c.id)).concat(pend), [baseClips, pend]);
+  const allLines = linesOf(pid);
   const lines = useMemo(() => allLines.filter((l) => isNum(l.t0) && isNum(l.t1) && l.t1 > l.t0), [allLines]);
-  const secs = useMemo(() => sectionsOf(withFlying(savedSecs, fly, secPath)), [savedSecs, fly]);
+  const secs = useMemo(() => sectionsOf(savedSecs), [savedSecs]);
   const names = useMemo(() => {
     const m = {};
     allLines.forEach((l, i) => (m[l.id] = { label: lineLabel(i) }));
@@ -6353,7 +7216,7 @@ function TimelineView({ pid, ui }) {
   const fitPps = Math.max(1, (w - label - 14) / dur);
   const pps = clamp(zoom || (w < 560 ? Math.max(14, fitPps) : fitPps), fitPps, 260);
   const span = Math.max(dur * pps + 14, w - label);
-  live.current = { clips, lines, secs, dur, pps, label, snapOn, fps, w };
+  live.current = Object.assign(live.current, { clips, lines, secs, dur, pps, label, snapOn, fps, w });
   const keepX = useRef(null); // after a zoom, the moment that stays where it was on screen
   const zoomTo = (next, keepT) => {
     const el = scroller.current;
@@ -6404,58 +7267,37 @@ function TimelineView({ pid, ui }) {
   }, []);
   useLayoutEffect(() => paintHead(head()), [pps, label, clips.length]);
 
-  // ---- saving, with undo. A step is a list of { k: "add" | "set" | "del", base, id, doc | data }
-  const run = (ops) =>
-    ops.forEach((o) => {
-      const base = o.base || clipPath;
-      const drop = () =>
-        setFly((f) => {
-          const n = Object.assign({}, f);
-          delete n[o.id];
-          return n;
-        });
-      if (o.k === "add") {
-        setFly((f) => Object.assign({}, f, { [o.id]: { base, doc: o.doc } }));
-        api.create(base, o.doc, o.id).catch(drop);
-      } else if (o.k === "del") {
-        setFly((f) => Object.assign({}, f, { [o.id]: { base, gone: true } }));
-        setSel((x) => (x && x.id === o.id ? null : x));
-        api.remove(base + "/" + o.id).catch(drop);
-      } else {
-        setFly((f) => Object.assign({}, f, { [o.id]: Object.assign({ base }, f[o.id], { data: Object.assign({}, f[o.id] && f[o.id].data, o.data) }) }));
-        api.patch(base + "/" + o.id, o.data).catch(drop);
-      }
-    });
-  // once the database shows a change, the copy on screen is dropped
-  useEffect(() => {
-    const ids = Object.keys(fly);
-    if (!ids.length || g.current) return;
-    const saved = { [clipPath]: savedClips, [linePath]: savedLines, [secPath]: savedSecs };
-    const keep = {};
-    ids.forEach((id) => {
-      const f = fly[id];
-      const d = (saved[f.base] || []).find((x) => x.id === id);
-      if (f.gone ? !d : d && (!f.data || Object.keys(f.data).every((k) => same(f.data[k], d[k])))) return;
-      keep[id] = f;
-    });
-    if (Object.keys(keep).length !== ids.length) setFly(keep);
-  }, [savedClips, savedLines, savedSecs, fly, drag]);
-  const act = (fwd, back) => {
-    run(fwd);
-    hist.current.undo.push({ fwd, back });
-    if (hist.current.undo.length > 200) hist.current.undo.shift();
+  // ---- saving, with undo. A step is { fwd, back }, two lists of runOps changes; a script step also says where the cursor goes
+  const run = (ops) => {
+    const gone = ops.filter((o) => o.k === "del").map((o) => o.id);
+    if (gone.length) setSel((x) => (x && gone.includes(x.id) ? null : x));
+    runOps(ops);
+  };
+  const act = (fwd, back, step) => {
+    const past = hist.current.undo;
+    const last = past[past.length - 1];
+    if (step && step.key && last && last.key === step.key) last.fwd = fwd; // one stretch of typing is one step
+    else past.push(Object.assign({ fwd, back }, step && { key: step.key, from: step.from, to: step.to }));
+    if (past.length > 200) past.shift();
     hist.current.redo = [];
+    run(fwd);
     touchProject(pid);
     redraw((n) => n + 1);
   };
-  const shift = (from, to, side) => {
+  const shift = (from, to, side, where) => {
     const x = hist.current[from].pop();
     if (!x) return;
+    const at = side === "back" ? x.from : x.to || x.from;
+    if (at) {
+      if (where) putCaret(at.id, at.at, where);
+      if (where === "row") setWriting(at.id);
+    }
     run(x[side]);
+    if (at) setSel({ k: "line", id: at.id });
     hist.current[to].push(x);
     redraw((n) => n + 1);
   };
-  const undo = () => shift("undo", "redo", "back");
+  const undo = (where) => shift("undo", "redo", "back", where);
   const redo = () => shift("redo", "undo", "fwd");
   const plain = (c) => {
     const d = Object.assign({}, c);
@@ -6467,10 +7309,10 @@ function TimelineView({ pid, ui }) {
       setPend((xs) => xs.map((x) => (x.id === c.id ? Object.assign({}, x, data) : x)));
       return;
     }
-    const src = savedClips.find((x) => x.id === c.id) || c;
+    const src = col(clipPath).find((x) => x.id === c.id) || c;
     const back = {};
     Object.keys(data).forEach((k) => (back[k] = src[k] === undefined ? null : src[k]));
-    act([{ k: "set", id: c.id, data }], [{ k: "set", id: c.id, data: back }]);
+    act([{ k: "set", base: clipPath, id: c.id, data }], [{ k: "set", base: clipPath, id: c.id, data: back }]);
   };
   const baseOf = (k) => (k === "line" ? linePath : secPath);
   const setPins = (k, d, pins) => act([{ k: "set", base: baseOf(k), id: d.id, data: { pins } }], [{ k: "set", base: baseOf(k), id: d.id, data: { pins: d.pins || [] } }]);
@@ -6514,14 +7356,90 @@ function TimelineView({ pid, ui }) {
 
   // ---- picking a line or a section
   const pickRef = useRef(null);
-  pickRef.current = (k, id) => {
-    if (sel && sel.k === k && sel.id === id) return;
-    setSel({ k, id });
+  pickRef.current = (k, id, t) => {
+    const was = sel && sel.k === k && sel.id === id;
+    if (!was) setSel({ k, id });
     const d = (k === "line" ? lines : secs).find((x) => x.id === id);
-    const t = head();
-    if (d && papi.current && (t < d.t0 - 1e-3 || t >= d.t1)) papi.current.seek(firstFrame(d.t0));
+    if (!d || !papi.current) return;
+    if (isNum(t)) {
+      const w = wordsOf(d).filter((x) => x.a <= t + 1e-3).pop();
+      papi.current.seek(firstFrame(w ? w.a : d.t0));
+    } else if (!was && (head() < d.t0 - 1e-3 || head() >= d.t1)) papi.current.seek(firstFrame(d.t0));
   };
-  const pick = useCallback((k, id) => pickRef.current(k, id), []);
+  const pick = useCallback((k, id, t) => pickRef.current(k, id, t), []);
+
+  // ---- the script: its steps go through this timeline's undo
+  const doScript = (step, where) => {
+    if (step.to && where) putCaret(step.to.id, step.to.at, where);
+    act(step.fwd, step.back, step);
+    if (!step.to) return;
+    setSel({ k: "line", id: step.to.id });
+    if (where === "row") setWriting(step.to.id);
+  };
+  live.current.doScript = doScript;
+  live.current.undo = undo;
+  useEffect(() => {
+    scriptHost = {
+      pid,
+      act: (step, where) => live.current.doScript(step, where),
+      undo: (where) => live.current.undo(where),
+      goTo: (id, where) => {
+        setSel({ k: "line", id });
+        if (where === "row") setWriting(id);
+      },
+    };
+    return () => (scriptHost = null);
+  }, [pid]);
+  /* Cut a line of the script at a moment: the word being said there starts the new line. */
+  const cutLineAt = (l, t) => {
+    const at = tokens(l).at || [];
+    const k = at.filter((x) => (x[0] + x[1]) / 2 < t).length;
+    const step = scripts.split(pid, l.id, null, [k]);
+    if (!step) return toast("Click the word where the new line should start, then split.");
+    doScript(step, null);
+  };
+  const dropLine = (l) => {
+    const step = scripts.remove(pid, l);
+    act(step.fwd, step.back, step);
+    toast(names[l.id].label + " is out of the script. Undo brings it back.");
+  };
+  /* The cursor in the words moves the playhead with it, so what you read is what you see and hear next. */
+  const onCaret = (l, t) => {
+    if (!sel || sel.id !== l.id) setSel({ k: "line", id: l.id });
+    if (!playing) papi.current.seek(firstFrame(t));
+  };
+  // the edge of a line: words go to it from its neighbour, or the other way
+  const lineEdge = useRef(null);
+  lineEdge.current = (e, l, side) => {
+    if (e.button) return;
+    e.stopPropagation();
+    const i = allLines.findIndex((x) => x.id === l.id) + (side === "l" ? -1 : 0);
+    const up = allLines[i];
+    const low = allLines[i + 1];
+    if (!up || !low) return;
+    const a = tokens(up);
+    const b = tokens(low);
+    if (!a.at || !b.at) return;
+    setSel({ k: "line", id: l.id });
+    g.current = { kind: "words", id: l.id, x: e.clientX, y: e.clientY, up, low, a, b, all: together(a, b), k: a.ws.length, moved: false, c: {} };
+    capture(e.currentTarget.closest("[data-line]"), e);
+  };
+  const closeEditor = useCallback(() => setWriting(null), []);
+  const onLineEdge = useCallback((e, l, side) => lineEdge.current(e, l, side), []);
+  const dragged = useRef(0); // when a line's edge was last let go: the click that follows is not a pick
+  const onLine = useCallback((l, e) => {
+    if (performance.now() - dragged.current < 90) return;
+    pickRef.current("line", l.id, e && e.clientX && e.detail !== 0 ? tOf(e.clientX) : null);
+  }, []);
+  const onWrite = useCallback((l, e) => {
+    const ws = wordsOf(l);
+    const t = e && e.clientX ? tOf(e.clientX) : head();
+    const k = ws.filter((x) => x.a <= t + 1e-3).length - 1;
+    const at = wordSpan(l.text || "", Math.max(0, k));
+    putCaret(l.id, at ? at[0] : 0, "row");
+    setSel({ k: "line", id: l.id });
+    setWriting(l.id);
+  }, []);
 
   // ---- scrubbing; dragging a clip or a section, or one of its edges; marking a new section
   const capture = (el, e) => {
@@ -6530,7 +7448,7 @@ function TimelineView({ pid, ui }) {
     } catch (x) {}
   };
   const laneDown = (e) => {
-    if (e.button || !(e.target.closest && !e.target.closest("[data-clip],[data-sec],button,a,input"))) return;
+    if (e.button || !(e.target.closest && !e.target.closest("[data-clip],[data-sec],[data-line],button,a,input"))) return;
     setSel((x) => (x && x.k === "clip" ? null : x));
     const t = clamp(tOf(e.clientX), 0, dur);
     if (e.target.closest("[data-secs]") && e.pointerType !== "touch") {
@@ -6559,10 +7477,7 @@ function TimelineView({ pid, ui }) {
   const onClipFocus = useCallback((id) => !g.current && setSel({ k: "clip", id }), []);
   const showDrag = (d, next) => {
     if (d.c.pending) setPend((xs) => xs.map((x) => (x.id === d.id ? Object.assign({}, x, next) : x)));
-    else {
-      const base = d.kind.slice(0, 4) === "sec-" ? secPath : clipPath;
-      setFly((f) => Object.assign({}, f, { [d.id]: Object.assign({ base }, f[d.id], { data: Object.assign({}, f[d.id] && f[d.id].data, next) }) }));
-    }
+    else preview(d.kind.slice(0, 4) === "sec-" ? secPath : clipPath, d.id, next);
   };
   const gMove = (e) => {
     const d = g.current;
@@ -6586,6 +7501,16 @@ function TimelineView({ pid, ui }) {
     const r = el.getBoundingClientRect();
     if (e.clientX > r.right - 30) el.scrollLeft += 14;
     else if (e.clientX < r.left + L.label + 20) el.scrollLeft -= 14;
+    if (d.kind === "words") {
+      const t = tOf(e.clientX);
+      const k = clamp(d.all.at.filter((x) => (x[0] + x[1]) / 2 < t).length, 1, d.all.ws.length - 1);
+      if (k === d.k) return;
+      d.k = k;
+      preview(linePath, d.up.id, holding(d.all, 0, k));
+      preview(linePath, d.low.id, holding(d.all, k, d.all.ws.length));
+      papi.current.seek(firstFrame(d.all.at[k][0]));
+      return;
+    }
     if (d.kind === "sec-new") {
       const t = clamp(tOf(e.clientX), 0, L.dur);
       mark = magnet ? nearest(t, edges("", true)) : null;
@@ -6650,6 +7575,16 @@ function TimelineView({ pid, ui }) {
     setDraw(null);
     if (!d || d.kind === "scrub") return;
     const cancel = e.type === "pointercancel";
+    if (d.kind === "words") {
+      if (!d.moved) return;
+      dragged.current = performance.now();
+      setFly(linePath, d.up.id, null);
+      setFly(linePath, d.low.id, null);
+      const step = !cancel && d.k !== d.a.ws.length && scripts.share(pid, d.up, d.low, d.a, d.b, d.k);
+      if (step) act(step.fwd, step.back, { from: { id: d.id } });
+      else bump();
+      return;
+    }
     if (d.kind === "sec-new") {
       if (cancel) return;
       if (d.next && d.next.t1 - d.next.t0 > 1.5 / fps) addSection(d.next.t0, d.next.t1);
@@ -6714,7 +7649,7 @@ function TimelineView({ pid, ui }) {
   };
 
   /* On a wide screen the card beside the timeline opens on what was just put there; on a phone it is further down, so say it. */
-  const said = (title, where) => where && window.innerWidth < 1080 && toast(title + " is on " + where + ".", "", "put");
+  const said = (where) => where && window.innerWidth < 1080 && toast("Put on " + where + ".", "", "put");
 
   // ---- the shelf: dragging a card onto the timeline, or adding it with +
   const putOn = useRef(null);
@@ -6724,7 +7659,7 @@ function TimelineView({ pid, ui }) {
       addSection(to.t0, to.t1, [np]);
       return "a new section";
     }
-    const d = (to.k === "line" ? lines : secs).find((x) => x.id === to.id);
+    const d = (to.k === "line" ? allLines : secs).find((x) => x.id === to.id);
     if (!d) return "";
     setPins(to.k, d, (d.pins || []).concat(np));
     setSel({ k: to.k, id: d.id });
@@ -6739,14 +7674,14 @@ function TimelineView({ pid, ui }) {
     return { k: "new", t0: a, t1: r4(Math.min(live.current.dur, a + len)) };
   };
   const targetAt = (x, y, pin) => {
-    const r = scroller.current && scroller.current.getBoundingClientRect();
-    if (!r || x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
     const el = document.elementFromPoint(x, y);
     const hit = el && el.closest && el.closest("[data-drop]");
     if (hit) {
       const [k, id] = hit.getAttribute("data-drop").split(":");
       return { k, id };
     }
+    const r = scroller.current && scroller.current.getBoundingClientRect();
+    if (!r || x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
     const L = live.current;
     const t = clamp(tOf(x), 0, L.dur);
     const l = !(el && el.closest && el.closest("[data-secs]")) && L.lines.find((q) => t >= q.t0 && t < q.t1);
@@ -6796,7 +7731,7 @@ function TimelineView({ pid, ui }) {
     const up = () => {
       end();
       if (!on || !to) return;
-      said(item.title, putOn.current(to, item.pin));
+      said(putOn.current(to, item.pin));
     };
     const esc = (ev) => {
       if (ev.key !== "Escape") return;
@@ -6809,19 +7744,46 @@ function TimelineView({ pid, ui }) {
     window.addEventListener("keydown", esc, true);
   }, []);
   const addRef = useRef(null);
-  addRef.current = (pin, title) => {
+  addRef.current = (pin) => {
+    if (reel && reel.change) return swapPart(pin);
     const t = head();
     const l = lines.find((x) => t >= x.t0 && t < x.t1);
-    said(title, putOn.current(dir ? { k: sel.k, id: dir.id } : l ? { k: "line", id: l.id } : newAt(t, pin, false), pin));
+    said(putOn.current(dir ? { k: sel.k, id: dir.id } : l ? { k: "line", id: l.id } : newAt(t, pin, false), pin));
   };
-  const shelfAdd = useCallback((pin, title) => addRef.current(pin, title), []);
+  const shelfAdd = useCallback((pin) => addRef.current(pin), []);
+
+  // ---- the reel in the panel. A pin's own part can be opened there too, and swapped for another
+  const openPin = (pin) => {
+    if (pin.kind === "preset") return ui.openPin(pin);
+    if (!byId("refs", pin.refId)) return;
+    papi.current.pause();
+    setTab("refs");
+    setReel({ rid: pin.refId, range: isNum(pin.in) && isNum(pin.out) ? { in: pin.in, out: pin.out } : null, change: { k: sel.k, id: dir.id, pin: pin.id }, key: pin.id });
+  };
+  const swapPart = (np) => {
+    const c = reel.change;
+    const d = (c.k === "line" ? lines : secs).find((x) => x.id === c.id);
+    setReel(null);
+    if (!d) return;
+    setPins(c.k, d, (d.pins || []).map((x) => (x.id === c.pin ? retrim(x, np) : x)));
+    setSel({ k: c.k, id: d.id });
+  };
+  useEffect(() => ui.setReel(reel && tab === "refs" ? { rid: reel.rid, range: reel.range } : null), [reel, tab]);
+  useEffect(() => () => ui.setReel(null), []);
+  const reelPlays = useCallback(() => papi.current.pause(), []);
+  useEffect(() => {
+    if (playing && cutApi.current) cutApi.current.pause(); // one thing plays at a time
+  }, [playing]);
 
   // ---- the edits to clips with a button or a key
   const splitAt = () => {
     const t = snapF(head());
+    if (dir && sel.k === "line") return cutLineAt(dir, t);
     const c = cur && activeAt(cur, t) ? cur : topAt(clips, t);
+    const l = !c && lines.find((x) => t > x.t0 && t < x.t1);
+    if (l) return cutLineAt(l, t);
     if (!c || c.pending || t - c.at < 0.9 / fps || endOf(c) - t < 0.9 / fps) {
-      toast("Put the playhead inside a clip to split it.");
+      toast("Put the playhead inside a clip or a line of the script to split it.");
       return;
     }
     const mid = r4(c.in + t - c.at);
@@ -6829,19 +7791,19 @@ function TimelineView({ pid, ui }) {
     const doc = Object.assign(plain(c), { at: t, in: mid, addedAt: now() });
     act(
       [
-        { k: "set", id: c.id, data: { out: mid } },
-        { k: "add", id, doc },
+        { k: "set", base: clipPath, id: c.id, data: { out: mid } },
+        { k: "add", base: clipPath, id, doc },
       ],
       [
-        { k: "del", id },
-        { k: "set", id: c.id, data: { out: c.out } },
+        { k: "del", base: clipPath, id },
+        { k: "set", base: clipPath, id: c.id, data: { out: c.out } },
       ],
     );
     setSel({ k: "clip", id });
   };
   const remove = (c) => {
     if (!c || c.pending) return;
-    act([{ k: "del", id: c.id }], [{ k: "add", id: c.id, doc: plain(c) }]);
+    act([{ k: "del", base: clipPath, id: c.id }], [{ k: "add", base: clipPath, id: c.id, doc: plain(c) }]);
     toast((c.name || "The clip") + " is off the timeline. Undo brings it back.");
   };
   const copyClip = (c) => {
@@ -6849,7 +7811,7 @@ function TimelineView({ pid, ui }) {
     const track = freeTrack(clips, "", c.track, at, at + lenOf(c));
     if (track < 0) return toast("There\u2019s no free track after it.", "bad");
     const id = uid();
-    act([{ k: "add", id, doc: Object.assign(plain(c), { at: r4(at), track, addedAt: now() }) }], [{ k: "del", id }]);
+    act([{ k: "add", base: clipPath, id, doc: Object.assign(plain(c), { at: r4(at), track, addedAt: now() }) }], [{ k: "del", base: clipPath, id }]);
     setSel({ k: "clip", id });
   };
   const moveTo = (c, at) => {
@@ -6916,7 +7878,7 @@ function TimelineView({ pid, ui }) {
         const media = await store(f, info);
         const moved = live.current.clips.find((x) => x.id === id); // it may have been moved or trimmed while it uploaded
         const full = Object.assign({}, moved ? plain(moved) : doc, media);
-        act([{ k: "add", id, doc: full }], [{ k: "del", id }]);
+        act([{ k: "add", base: clipPath, id, doc: full }], [{ k: "del", base: clipPath, id }]);
         toast(doc.name + " is on the timeline. Its own sound is off, so the voiceover stays clear.");
       } catch (e) {
         toast(uploadMessage(e), "bad");
@@ -6958,6 +7920,7 @@ function TimelineView({ pid, ui }) {
     const el = e.target;
     const tag = el.tagName;
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || el.isContentEditable || overlayStack.length) return;
+    if (el.closest && el.closest(".own-keys")) return; // the reel in the panel has the keys while it is in use
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const cmd = e.metaKey || e.ctrlKey;
     const go = (f) => {
@@ -6985,11 +7948,12 @@ function TimelineView({ pid, ui }) {
     if (k === "n") return go(noteHere);
     if (k === "Delete" || k === "Backspace") {
       if (cur) return go(() => remove(cur));
-      if (dir && sel.k === "sec") return go(() => dropSection(dir));
+      if (dir) return go(() => (sel.k === "sec" ? dropSection(dir) : dropLine(dir)));
     }
+    if (k === "Enter" && dir && sel.k === "line" && tag !== "BUTTON") return go(() => onWrite(dir));
     if (k === "+" || k === "=") return go(() => zoomTo(pps * 1.4));
     if (k === "-") return go(() => zoomTo(pps / 1.4));
-    if (k === "Escape" && !held) return go(() => (setSel(null), setMarkIn(null)));
+    if (k === "Escape" && !held) return go(() => (setSel(null), setMarkIn(null), setWriting(null)));
   };
   useEffect(() => {
     const f = (e) => keys.current(e);
@@ -7014,6 +7978,7 @@ function TimelineView({ pid, ui }) {
   const files = (e) => Array.from((e.dataTransfer && e.dataTransfer.types) || []).includes("Files");
   const voSet = (data) => actions.patchProject(pid, { vo: data });
   const to = held && held.to;
+  const cutting = tab === "refs" && reel && !!byId("refs", reel.rid);
   const overId = to && to.k !== "new" ? to.id : null;
   const waitingOn = allLines.concat(secs).filter((d) => ["planned", "changes"].includes(lineState(d)));
   const sendNotes = () =>
@@ -7032,6 +7997,7 @@ function TimelineView({ pid, ui }) {
     "-",
     { icon: "copy", label: "Copy the plan as text", hint: "Every line and section with what is on it", onClick: () => copyText(planText(p, allLines, secs), "Plan copied.") },
   ];
+  const edited = writing && lines.find((l) => l.id === writing);
   const list = sel && sel.k === "sec" ? secs : lines;
   const at = dir ? list.findIndex((d) => d.id === dir.id) : -1;
   const jump = (n) => (list[at + n] ? () => pick(sel.k, list[at + n].id) : null);
@@ -7041,7 +8007,8 @@ function TimelineView({ pid, ui }) {
     onClickCapture=${(e) => {
       // after a mouse click the space bar should play, not press the same button again
       const b = e.detail > 0 && e.target.closest && e.target.closest("button");
-      if (b && !b.getAttribute("aria-haspopup")) setTimeout(() => document.activeElement === b && b.blur(), 0);
+      const own = b && b.closest(".own-keys .player");
+      if (b && !b.getAttribute("aria-haspopup")) setTimeout(() => document.activeElement === b && (own ? own.focus({ preventScroll: true }) : b.blur()), 0);
     }}
     onDragOver=${(e) => {
       if (files(e)) e.preventDefault();
@@ -7100,12 +8067,12 @@ function TimelineView({ pid, ui }) {
 
       <section className="tl" aria-label="Timeline">
         <div className="tl-tools">
-          <button className="tbtn" onClick=${undo} disabled=${!hist.current.undo.length} title="Undo (Ctrl or Cmd + Z)">Undo</button>
-          <button className="tbtn" onClick=${redo} disabled=${!hist.current.redo.length} title="Redo (Shift + Ctrl or Cmd + Z)">Redo</button>
+          <button className="tbtn" onClick=${() => undo()} disabled=${!hist.current.undo.length} title="Undo (Ctrl or Cmd + Z)">Undo</button>
+          <button className="tbtn" onClick=${() => redo()} disabled=${!hist.current.redo.length} title="Redo (Shift + Ctrl or Cmd + Z)">Redo</button>
           <span className="div"></span>
           <button className="tbtn" onClick=${markHere} title="Mark a section at the playhead, to put a preset or a direction on it (I marks its start, O its end)"><${Icon} name="flag" size="14" />Section</button>
-          <button className="tbtn" onClick=${splitAt} title="Split the clip at the playhead (S)"><${Icon} name="cut" size="14" />Split</button>
-          <button className="tbtn" onClick=${() => (cur ? remove(cur) : dropSection(dir))} disabled=${!(cur && !cur.pending) && !(dir && sel.k === "sec")} title="Take the selected clip or section off the timeline (Delete)"><${Icon} name="trash" size="14" />Remove</button>
+          <button className="tbtn" onClick=${splitAt} title="Split the clip, or the line of the script you picked, at the playhead (S)"><${Icon} name="cut" size="14" />Split</button>
+          <button className="tbtn" onClick=${() => (cur ? remove(cur) : sel.k === "sec" ? dropSection(dir) : dropLine(dir))} disabled=${!(cur && !cur.pending) && !dir} title="Take what you picked off the timeline: a clip, a section or a line of the script (Delete)"><${Icon} name="trash" size="14" />Remove</button>
           <button className=${cx("tbtn", snapOn && "on")} aria-pressed=${snapOn} onClick=${() => setSnapOn(!snapOn)} title="Edges catch on clips, lines, words and the playhead. Hold Alt to switch it off for one drag.">Snap</button>
           <span className="sp"></span>
           <button className="tbtn" onClick=${() => zoomTo(pps / 1.5)} aria-label="Zoom out" title="Zoom out (-)"><${Icon} name="minus" size="14" /></button>
@@ -7171,7 +8138,9 @@ function TimelineView({ pid, ui }) {
             html`<div className="tl-row script">
               <span className="lab" style=${{ width: label }}>${label > 60 ? "Script" : "L"}</span>
               <div className="lane">
-                ${lines.map((l) => html`<${LineBlock} key=${l.id} l=${l} label=${names[l.id].label} pps=${pps} on=${nt.now >= l.t0 - 0.02 && nt.now < l.t1 - 0.02} sel=${!!sel && sel.id === l.id} over=${overId === l.id} onPick=${pick} />`)}
+                ${lines.map((l, i) => html`<${LineBlock} key=${l.id} l=${l} label=${names[l.id].label} pps=${pps} on=${nt.now >= l.t0 - 0.02 && nt.now < l.t1 - 0.02} sel=${!!sel && sel.id === l.id} over=${overId === l.id} first=${i === 0} last=${i === lines.length - 1} dragging=${drag === l.id} onPick=${onLine} onWrite=${onWrite} onEdge=${onLineEdge} />`)}
+                ${edited &&
+                html`<${LineEditor} pid=${pid} l=${edited} label=${names[edited.id].label} x=${clamp(edited.t0 * pps - 1, 0, Math.max(0, span - 330))} width=${clamp((edited.t1 - edited.t0) * pps + 2, 330, 560)} now=${nt.now} onCaret=${onCaret} onMark=${(a, b) => addSection(snapF(a), snapF(b))} onClose=${closeEditor} />`}
                 ${!lines.length && html`<span className="empty-lane">The script has no times yet. Give Claude the voiceover and each line lands where it is spoken.</span>`}
               </div>
             </div>`}
@@ -7222,38 +8191,57 @@ function TimelineView({ pid, ui }) {
               ${!cur.pending && html`<${FileButton} className="tbtn" accept=${vidTypes} onFiles=${(fs) => replaceWith(cur, fs[0])} disabled=${!S.assets}><${Icon} name="upload" size="14" />Replace<//>`}
               ${!cur.pending && html`<button className="tbtn" onClick=${() => copyClip(cur)} title="Duplicate" aria-label="Duplicate this clip"><${Icon} name="copy" size="14" /></button>`}
             </div>`
-          : html`<div className="tl-clipbar hint">${w < 560 ? "Tap a clip to pick it, then drag it to move it, or its edges to trim it. Tap a line to direct it." : "Drag a clip to move it, or its edges to trim it. Space plays, the arrow keys step a frame, S splits, I and O mark a section, N leaves a note, and Ctrl or Cmd with the scroll wheel zooms."}</div>`}
+          : html`<div className="tl-clipbar hint">${dir && sel.k === "line" ? (w < 560 ? "Tap in the words below to edit this line. Enter there puts the rest on a line of its own." : "Double-click the block to edit its words. S splits it at the playhead, dragging its edge moves words to the line beside it, and Delete takes it out.") : w < 560 ? "Tap a clip to pick it, then drag it to move it, or its edges to trim it. Tap a line to direct it." : "Drag a clip to move it, or its edges to trim it. Space plays, the arrow keys step a frame, S splits, I and O mark a section, N leaves a note, and Ctrl or Cmd with the scroll wheel zooms."}</div>`}
       </section>
     </div>
 
     <aside className="tl-side">
       ${dir &&
+      !cutting &&
       html`<${DirectCard}
         key=${dir.id}
+        pid=${pid}
         path=${baseOf(sel.k)}
         doc=${dir}
         isSection=${sel.k === "sec"}
         label=${dirLabel}
         said=${sel.k === "sec" ? saidIn(lines, dir.t0, dir.t1) : ""}
         now=${nt.now}
-        ui=${ui}
         patch=${(data) => {
-          api.patch(baseOf(sel.k) + "/" + dir.id, data);
+          runOps([{ k: "set", base: baseOf(sel.k), id: dir.id, data }]);
           touchProject(pid);
         }}
         setPins=${(pins) => setPins(sel.k, dir, pins)}
         setRange=${(a, b) => moveSection(dir, a, b)}
-        onSeek=${(t) => papi.current.seek(firstFrame(t))}
+        onOpenPin=${openPin}
+        onTrim=${openPin}
+        onCaret=${onCaret}
         onMark=${(a, b) => addSection(snapF(a), snapF(b))}
         onPlay=${() => papi.current.playPart(dir.t0, dir.t1)}
         onPrev=${jump(-1)}
         onNext=${jump(1)}
         onClose=${() => setSel(null)}
-        onDelete=${() => dropSection(dir)}
+        onDelete=${() => (sel.k === "sec" ? dropSection(dir) : dropLine(dir))}
         onBuild=${() => askBuild(p, sel.k === "line" ? "line" : "section", dir, dirLabel)}
-        onBoard=${() => ui.go("board")}
       />`}
-      <${Shelf} ui=${ui} tab=${tab} setTab=${setTab} target=${dirLabel} onDown=${shelfDown} onAdd=${shelfAdd} notes=${tab === "notes" ? nt.panel : null} openNotes=${nt.open.length} />
+      <${Shelf} ui=${ui} tab=${tab} setTab=${setTab} target=${cutting && reel.change ? (names[reel.change.id] || {}).label || "" : dirLabel} reel=${reel} setReel=${setReel} onDown=${shelfDown} onAdd=${shelfAdd} notes=${tab === "notes" ? nt.panel : null} openNotes=${nt.open.length} cutApi=${cutApi} onPlaying=${reelPlays} />
+      ${cutting &&
+      !reel.change &&
+      allLines.length > 0 &&
+      html`<section className="cut-script" aria-label="The script">
+        <p className="hint">Press Enter in the words to split a line.</p>
+        <${ScriptList}
+          pid=${pid}
+          where="list"
+          picked=${dir && sel.k === "line" ? dir.id : ""}
+          now=${nt.now}
+          onPick=${(l) => pick("line", l.id)}
+          onPut=${(l) => said(putOn.current({ k: "line", id: l.id }, partPin(byId("refs", reel.rid), reel.range)))}
+          putLabel="Put this part on"
+          onCaret=${onCaret}
+          onMark=${(a, b) => addSection(snapF(a), snapF(b))}
+        />
+      </section>`}
     </aside>
     ${held &&
     html`<div className=${cx("tl-ghost", to && "on")} ref=${ghost} style=${{ transform: "translate(" + held.x + "px," + held.y + "px)" }} aria-hidden="true">
@@ -7275,7 +8263,7 @@ function ReferencesView({ ui }) {
     .slice()
     .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
   const links = refs.filter((r) => r.status !== "ready" && r.url);
-  const match = (r) => !q || (refTitle(r) + " " + (r.url || "") + " " + (r.cuts || []).map((c) => c.name).join(" ")).toLowerCase().includes(q.toLowerCase());
+  const match = (r) => !q || (refTitle(r) + " " + (r.url || "")).toLowerCase().includes(q.toLowerCase());
   const found = parseLinks(link);
   const addLink = () => {
     if (!found.length) {
@@ -7296,7 +8284,7 @@ function ReferencesView({ ui }) {
       toast("Uploading " + f.name + "\u2026");
       try {
         const v = await uploadVideo(f);
-        const id = await api.create("refs", Object.assign({ title: f.name.replace(/\.[^.]+$/, ""), url: "", source: "upload", status: "ready", fps: 30, cuts: [], addedAt: now() }, v));
+        const id = await api.create("refs", Object.assign({ title: f.name.replace(/\.[^.]+$/, ""), url: "", source: "upload", status: "ready", fps: 30, addedAt: now() }, v));
         ui.openRef(id);
       } catch (e) {
         toast(uploadMessage(e), "bad");
@@ -7307,7 +8295,7 @@ function ReferencesView({ ui }) {
     <div className="page-head">
       <div className="grow">
         <h1 className="page-title">References</h1>
-        <p className="page-sub">Reels and videos you want an edit to look like. Paste their links, mark the part you mean, then put it on a line or a section of your edit, or save it as a preset.</p>
+        <p className="page-sub">Reels and videos you want an edit to look like. Paste their links. Open one, take the part you want, and put it on a line of your edit or save it as a preset.</p>
       </div>
       ${ui.project && html`<button className="btn" onClick=${() => ui.toTimeline("refs")} title=${"Open the timeline of " + (ui.project.name || "this edit") + " with every reference beside it"}><${Icon} name="film" />Place on the timeline</button>`}
     </div>
@@ -7336,7 +8324,7 @@ function ReferencesView({ ui }) {
         <${Icon} name="send" size="14" />Ask Claude to download ${links.length === 1 ? "it" : "them"}
       </button>
     </div>`}
-    ${refs.length > 6 && html`<div className="filters"><input className="input" placeholder="Search references and cuts" aria-label="Search references" value=${q} onChange=${(e) => setQ(e.target.value)} /></div>`}
+    ${refs.length > 6 && html`<div className="filters"><input className="input" placeholder="Search references" aria-label="Search references" value=${q} onChange=${(e) => setQ(e.target.value)} /></div>`}
     ${!ready("refs")
       ? html`<div className="skel"></div>`
       : refs.length === 0
@@ -7357,10 +8345,10 @@ function ReferencesView({ ui }) {
                     onClick=${() => ui.openRef(r.id)}
                     label=${"Open " + refTitle(r)}
                   />
-                  ${r.strip && html`<button className="ministrip" style=${{ backgroundImage: "url(" + blobUrl(r.strip) + ")" }} onClick=${() => ui.openRef(r.id)} aria-label=${"Trim " + refTitle(r)}></button>`}
+                  ${r.strip && html`<button className="ministrip" style=${{ backgroundImage: "url(" + blobUrl(r.strip) + ")" }} onClick=${() => ui.openRef(r.id)} aria-label=${"Cut a part of " + refTitle(r)}></button>`}
                   <div>
                     <div className="name">${refTitle(r)}</div>
-                    <div className="meta">${SOURCE_NAME[r.source] || "Reference"}${r.fps ? " \u00b7 " + r.fps + " fps" : ""}${(r.cuts || []).length ? " \u00b7 " + plural(r.cuts.length, "cut") : ""}</div>
+                    <div className="meta">${SOURCE_NAME[r.source] || "Reference"}${r.fps ? " \u00b7 " + r.fps + " fps" : ""}</div>
                   </div>
                 </div>`,
             )}
@@ -7368,38 +8356,26 @@ function ReferencesView({ ui }) {
   </main>`;
 }
 
+/* One reel, large: take a part of it and put that part on the lines it is for. It stays open, so one reel can serve several. */
 function RefDetail({ rid, pid, startRange, ui, onClose }) {
   useStore();
   const r = byId("refs", rid);
-  const [range, setRange] = useState(startRange || null);
-  const [name, setName] = useState("");
-  const [note, setNote] = useState("");
+  const [range, setRange] = useState(() => startRange || wholeOf(r));
   const papi = useRef(null);
-  useEffect(() => {
-    if (r && !startRange && !range && (r.cuts || []).length) setRange({ in: r.cuts[0].in, out: r.cuts[0].out });
-  }, [rid]);
   if (!r) return html`<${Overlay} title="Reference" onClose=${onClose} narrow><p className="muted">This reference was removed.</p><//>`;
-  const cuts = r.cuts || [];
-  const saveCut = () => {
-    if (!range) return;
-    const c = { id: uid(), name: name.trim() || "Cut " + (cuts.length + 1), in: range.in, out: range.out, note: note.trim() };
-    actions.patchRef(rid, { cuts: cuts.concat(c) });
-    setName("");
-    setNote("");
-    toast("Cut saved.");
-  };
-  const asRef = (pinData) => Object.assign({ id: uid(), take: ["all"], match: "exact", note: "" }, pinData);
-  const pinTo = (pinData, what) => ui.choose({ what, onChoose: (dest) => ui.pinTo(dest, asRef(pinData)) });
-  // opened from the timeline with a line or a section picked: the part can go straight on it
-  const marked = () => {
-    const c = cutAt(r, range);
-    return Object.assign({ kind: "ref", refId: rid, in: range.in, out: range.out, name: name.trim() || (c && c.name) || "" }, c && { cutId: c.id });
-  };
+  const p = byId("projects", pid);
+  const ok = r.status === "ready" && !!r.video;
+  const whole = isWhole(r, range);
+  const part = whole ? "the whole reel" : fmtRange(range.in, range.out);
+  const secs = p ? sectionsOf(col("projects/" + pid + "/sections")) : [];
+  const put = (dest) => ui.pinTo(dest, asPin(partPin(r, range)));
+  const on = ui.target;
   const attachFile = async (files) => {
     toast("Uploading " + files[0].name + "\u2026");
     try {
       const v = await uploadVideo(files[0]);
       await actions.patchRef(rid, Object.assign({ status: "ready" }, v));
+      setRange({ in: 0, out: v.dur });
     } catch (e) {
       toast(uploadMessage(e), "bad");
     }
@@ -7407,95 +8383,34 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
   const fpsOpts = [18, 24, 25, 30, 50, 60];
   const head = html`<${Field} className="bare" value=${r.title} placeholder=${refTitle(r)} ariaLabel="Name of this reference" onCommit=${(v) => actions.patchRef(rid, { title: v })} />`;
   return html`<${Overlay} title=${refTitle(r)} onClose=${onClose} head=${html`<div className="grow" style=${{ fontWeight: 600, fontSize: 15 }}>${head}</div>`}>
-    <div className="split">
+    <div className="split reelwin">
       <div>
-        ${r.status === "ready" && r.video
-          ? html`<${TrimPane} refDoc=${r} range=${range} setRange=${setRange} apiRef=${papi} noCuts />`
+        ${ok
+          ? html`<${TrimPane} refDoc=${r} range=${range} setRange=${setRange} apiRef=${papi} />`
           : html`<div className="notice warn">
               <span className="grow">
                 ${r.status === "failed"
                   ? "Claude couldn\u2019t download this video" + (r.error ? " (" + r.error + ")" : "") + ". Upload the file yourself and it will play here."
                   : r.status === "fetching"
-                    ? "Claude is downloading this video. It will play here, with a timeline to trim, in a minute or two."
+                    ? "Claude is downloading this video. It will play here, with a timeline to cut it on, in a minute or two."
                     : "This reference has no video yet. Ask Claude to download it, or upload the file yourself."}
               </span>
               ${r.status !== "fetching" && html`<button className="btn small" onClick=${() => askFetch([{ id: rid, url: r.url }])}><${Icon} name="send" size="14" />Ask Claude to download it</button>`}
               <${FileButton} className="btn small" accept="video/mp4,video/webm" onFiles=${attachFile} disabled=${!S.assets}><${Icon} name="upload" size="14" />Upload the file<//>
             </div>`}
-        ${r.analysis &&
-        html`<div style=${{ marginTop: 20 }}>
-          <div className="label" style=${{ marginBottom: 6 }}>Claude\u2019s breakdown of this reel</div>
-          <div className="pre">${r.analysis}</div>
-        </div>`}
-      </div>
-      <div>
-        <div className="row wrapping" style=${{ marginBottom: 14 }}>
-          <span className=${cx("pill", r.status === "ready" ? "ready" : "link")}>${r.status === "ready" ? "Ready to trim" : refState(r)}</span>
+        <div className="row wrapping refmeta">
           ${httpsOnly(r.url) && html`<a className="btn small quiet" href=${r.url} target="_blank" rel="noopener">${SOURCE_NAME[r.source] || "Open"} <${Icon} name="ext" size="13" /></a>`}
           <label className="label" htmlFor="ref-fps">Frame rate</label>
           <select id="ref-fps" className="select" style=${{ height: 28 }} value=${String(r.fps || 30)} onChange=${(e) => actions.patchRef(rid, { fps: parseFloat(e.target.value) })}>
             ${(fpsOpts.includes(r.fps || 30) ? fpsOpts : fpsOpts.concat(r.fps)).map((f) => html`<option key=${f} value=${String(f)}>${f}</option>`)}
           </select>
-        </div>
-        ${r.status === "ready" &&
-        html`<div className="slot" style=${{ marginBottom: 18 }}>
-          <div>
-            <h4>${range ? "Marked: " + fmtRange(range.in, range.out) : "Mark a part first"}</h4>
-            <div className="hint">Press I and O on the video, or drag on the timeline.</div>
-          </div>
-          <input className="input" id="cut-name" placeholder="Name this part: \u201Cname lands behind him\u201D" aria-label="Name of the cut" value=${name} onChange=${(e) => setName(e.target.value)} />
-          <input className="input" id="cut-note" placeholder="What you like here" aria-label="Note on the cut" value=${note} onChange=${(e) => setNote(e.target.value)} />
-          <div className="row wrapping">
-            ${ui.target &&
-            html`<button
-              className="btn primary small"
-              disabled=${!range}
-              onClick=${() => {
-                ui.pinTo(ui.target, asRef(marked()));
-                onClose();
-              }}
-            >
-              <${Icon} name="pin" size="14" />Put on ${ui.target.label}
-            </button>`}
-            <button className=${cx("btn small", !ui.target && "primary")} disabled=${!range} onClick=${() => pinTo(marked(), fmtRange(range.in, range.out))}>${!ui.target && html`<${Icon} name="pin" size="14" />`}${ui.target ? "Pin somewhere else\u2026" : "Pin to a line\u2026"}</button>
-            <button className="btn small" disabled=${!range} onClick=${() => ui.savePreset({ refId: rid, in: range.in, out: range.out, name: marked().name, note: note.trim() || (cutAt(r, range) || {}).note || "" })}><${Icon} name="book" size="14" />Save as a preset</button>
-            <button className="btn small quiet" disabled=${!range} onClick=${saveCut}>Save as a cut</button>
-          </div>
-          <div className="hint">A preset is a style you can reuse on any line: \u201Cthis is how I want this part\u201D. A cut is just a named part of this reel.</div>
-        </div>`}
-        <div className="label">Saved cuts</div>
-        ${cuts.length === 0 && html`<p className="muted" style=${{ marginTop: 6 }}>None yet. A saved cut is a named part of this reel you can pin again and again.</p>`}
-        <div className="rowlist" style=${{ marginTop: 6, borderTop: cuts.length ? undefined : 0 }}>
-          ${cuts.map(
-            (c) =>
-              html`<div className="rowitem cutrow" key=${c.id}>
-                <button
-                  className="show"
-                  title="Mark this part on the video"
-                  onClick=${() => {
-                    setRange({ in: c.in, out: c.out });
-                    papi.current && papi.current.seek(c.in);
-                  }}
-                >
-                  <${PinThumb} pin=${{ kind: "ref", refId: rid, in: c.in, out: c.out }} />
-                  <span>
-                    <b>${c.name || "Cut"}</b>
-                    <span className="mono muted">${fmtRange(c.in, c.out)} \u00b7 ${plural(Math.max(1, Math.round((c.out - c.in) * (r.fps || 30))), "frame")}</span>
-                    ${c.note && html`<span className="muted">${c.note}</span>`}
-                  </span>
-                </button>
-                <button className="btn small" onClick=${() => pinTo({ kind: "ref", refId: rid, cutId: c.id, in: c.in, out: c.out, name: c.name || "" }, c.name || fmtRange(c.in, c.out))}>Pin</button>
-                <button className="btn small quiet" onClick=${() => ui.savePreset({ refId: rid, in: c.in, out: c.out, name: c.name || "", note: c.note || "" })}>Preset</button>
-                <${ConfirmButton} label="" icon="trash" className="btn icon small quiet" confirmLabel="Delete?" ariaLabel="Delete this cut" onConfirm=${() => actions.patchRef(rid, { cuts: cuts.filter((x) => x.id !== c.id) })} />
-              </div>`,
-          )}
-        </div>
-        <div className="row wrapping" style=${{ marginTop: 20 }}>
-          ${r.status === "ready" &&
-          html`<button className="btn small" onClick=${() => sendToClaude({ action: "analyse_ref", ref: rid, label: "Break down \u201C" + refTitle(r) + "\u201D" }, 'watch the reference "' + refTitle(r) + '" (' + (r.url || "uploaded") + ", ref " + rid + ") frame by frame with the watch-video skill and write its breakdown on the board. Use the cut-room skill.")}><${Icon} name="send" size="14" />Ask Claude to break it down</button>`}
           <span className="sp"></span>
+          ${ok &&
+          html`<button className="btn small quiet" onClick=${() => sendToClaude({ action: "analyse_ref", ref: rid, label: "Break down \u201C" + refTitle(r) + "\u201D" }, 'watch the reference "' + refTitle(r) + '" (' + (r.url || "uploaded") + ", ref " + rid + ") frame by frame with the watch-video skill and write its breakdown on the board. Use the cut-room skill.")}><${Icon} name="send" size="14" />Ask Claude to break it down</button>`}
           <${ConfirmButton}
-            label="Delete reference"
+            label="Delete"
+            icon="trash"
+            ariaLabel="Delete this reference"
             confirmLabel="Click again: pins that use it lose their preview"
             onConfirm=${() => {
               actions.removeRef(rid);
@@ -7504,6 +8419,32 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
           />
         </div>
       </div>
+      <div className="putcol">
+        ${ok &&
+        html`<div className="cut-part still">
+          <${PinThumb} pin=${partPin(r, range)} />
+          <span><b>${whole ? "The whole reel" : fmtRange(range.in, range.out)}</b><small>${whole ? "Pull the yellow ends in" : (range.out - range.in).toFixed(2) + " s, " + plural(Math.max(1, Math.round((range.out - range.in) * (r.fps || 30))), "frame")}</small></span>
+          <button className="btn small" onClick=${() => ui.savePreset(Object.assign({ refId: rid, name: "", note: "" }, whole ? null : { in: range.in, out: range.out }))}><${Icon} name="book" size="14" />Save as a preset</button>
+        </div>`}
+        ${on && html`<button className="btn primary" onClick=${() => (put(on), onClose())}><${Icon} name="pin" size="14" />Put it on ${on.label}</button>`}
+        ${p
+          ? html`<div>
+                <div className="label">${p.name}, line by line</div>
+                <p className="muted" style=${{ fontSize: 13, marginTop: 2 }}>Put ${part} on a line. Press Enter in the words to split one.</p>
+              </div>
+              <${ScriptList} pid=${pid} where="ref" picked=${on && on.line} onPut=${(l) => put({ line: l.id })} putLabel=${"Put " + part + " on"} />
+              ${secs.length > 0 &&
+              html`<div>
+                <div className="label" style=${{ marginBottom: 6 }}>Sections marked on the timeline</div>
+                <div className="row wrapping">${secs.map((s, i) => html`<button key=${s.id} className="chip" title=${s.note || ""} onClick=${() => put({ section: s.id, label: secLabel(i) })}>${secLabel(i)} <span className="mono">${fmtRange(s.t0, s.t1)}</span></button>`)}</div>
+              </div>`}`
+          : html`<p className="muted">Open or create a project on the Board to put parts of this reel on its lines.</p>`}
+      </div>
+      ${r.analysis &&
+      html`<div>
+        <div className="label" style=${{ marginBottom: 6 }}>Claude\u2019s breakdown of this reel</div>
+        <div className="pre">${r.analysis}</div>
+      </div>`}
     </div>
   <//>`;
 }
@@ -8073,6 +9014,7 @@ function App() {
   const [copy, setCopy] = useState(null);
   const [naming, setNaming] = useState(false);
   const [target, setTarget] = useState(null); // the line or section picked on the timeline
+  const [reel, setReel] = useState(null); // the reel open in the timeline's panel: { rid, range }
 
   useEffect(() => {
     copyFallback = (text) => setCopy(text);
@@ -8109,8 +9051,13 @@ function App() {
     return () => paths.forEach(unwatch);
   }, [S.db, project && project.id]);
   useEffect(() => {
-    setPresence({ view: route.view, project: (project && project.id) || "", projectName: (project && project.name) || "", preset: presetOpen || "", reference: (refOpen && refOpen.rid) || "" });
-  }, [route.view, project && project.id, presetOpen, refOpen && refOpen.rid]);
+    // what is on screen, for Claude in the chat beside it: "this part", "this line"
+    const t = setTimeout(() => {
+      const part = reel && !refOpen && isNum((reel.range || {}).in) ? reel.range.in.toFixed(2) + "-" + reel.range.out.toFixed(2) : "";
+      setPresence({ view: route.view, project: (project && project.id) || "", projectName: (project && project.name) || "", preset: presetOpen || "", reference: (refOpen && refOpen.rid) || (reel && reel.rid) || "", part, line: (target && (target.line || target.section)) || "", label: (target && target.label) || "" });
+    }, 250);
+    return () => clearTimeout(t);
+  }, [route.view, project && project.id, presetOpen, refOpen && refOpen.rid, reel, target]);
 
   // a new section starts at its top
   useEffect(() => {
@@ -8123,17 +9070,21 @@ function App() {
   };
   const pinTo = (dest, pin) => {
     if (!project) return;
+    let on = dest.label;
     if (dest.line || dest.section) {
-      const path = "projects/" + project.id + (dest.line ? "/lines" : "/sections");
-      const d = byId(path, dest.line || dest.section);
+      const path = dest.line ? linesAt(project.id) : "projects/" + project.id + "/sections";
+      const d = colNow(path).find((x) => x.id === (dest.line || dest.section));
       if (!d) return;
-      api.patch(path + "/" + d.id, { pins: (d.pins || []).concat(pin) });
+      const s = setOn(path, d, { pins: (d.pins || []).concat(pin) });
+      if (!scriptHost || scriptHost.pid !== project.id) runOps([s.fwd]);
+      else scriptHost.act({ fwd: [s.fwd], back: [s.back] }, null); // the timeline is open under this: its Undo covers it
+      if (dest.line) on = lineLabel(linesOf(project.id).findIndex((x) => x.id === d.id));
     } else if (dest.slot) {
       const cur = ((project.look || {}).slots || {})[dest.slot];
       actions.patchProject(project.id, { look: { slots: { [dest.slot]: (Array.isArray(cur) ? cur : []).concat(pin) } } });
     }
     touchProject(project.id);
-    toast("Pinned to " + dest.label + ".");
+    toast("Pinned to " + on + ".", "", "pinned");
   };
   const ui = {
     project,
@@ -8144,6 +9095,7 @@ function App() {
     go,
     target,
     setTarget,
+    setReel,
     // the timeline, with the presets or the references already open beside it
     toTimeline: (tab) => {
       S.shelf = tab;
@@ -8246,6 +9198,8 @@ function App() {
     ${picker &&
     html`<${Picker}
       target=${picker.target}
+      line=${picker.line}
+      pid=${pid}
       tab=${picker.tab}
       looksFirst=${picker.looksFirst}
       refsOnly=${picker.refsOnly}
@@ -8253,6 +9207,10 @@ function App() {
       startRef=${picker.startRef}
       startRange=${picker.startRange}
       onClose=${() => setPicker(null)}
+      onPutOn=${(id, pin) => {
+        setPicker(null);
+        pinTo({ line: id }, asPin(pin));
+      }}
       onPick=${(pin) => {
         const f = picker.onPick;
         setPicker(null);

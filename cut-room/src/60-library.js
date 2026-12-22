@@ -10,7 +10,7 @@ function ReferencesView({ ui }) {
     .slice()
     .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
   const links = refs.filter((r) => r.status !== "ready" && r.url);
-  const match = (r) => !q || (refTitle(r) + " " + (r.url || "") + " " + (r.cuts || []).map((c) => c.name).join(" ")).toLowerCase().includes(q.toLowerCase());
+  const match = (r) => !q || (refTitle(r) + " " + (r.url || "")).toLowerCase().includes(q.toLowerCase());
   const found = parseLinks(link);
   const addLink = () => {
     if (!found.length) {
@@ -31,7 +31,7 @@ function ReferencesView({ ui }) {
       toast("Uploading " + f.name + "\u2026");
       try {
         const v = await uploadVideo(f);
-        const id = await api.create("refs", Object.assign({ title: f.name.replace(/\.[^.]+$/, ""), url: "", source: "upload", status: "ready", fps: 30, cuts: [], addedAt: now() }, v));
+        const id = await api.create("refs", Object.assign({ title: f.name.replace(/\.[^.]+$/, ""), url: "", source: "upload", status: "ready", fps: 30, addedAt: now() }, v));
         ui.openRef(id);
       } catch (e) {
         toast(uploadMessage(e), "bad");
@@ -42,7 +42,7 @@ function ReferencesView({ ui }) {
     <div className="page-head">
       <div className="grow">
         <h1 className="page-title">References</h1>
-        <p className="page-sub">Reels and videos you want an edit to look like. Paste their links, mark the part you mean, then put it on a line or a section of your edit, or save it as a preset.</p>
+        <p className="page-sub">Reels and videos you want an edit to look like. Paste their links. Open one, take the part you want, and put it on a line of your edit or save it as a preset.</p>
       </div>
       ${ui.project && html`<button className="btn" onClick=${() => ui.toTimeline("refs")} title=${"Open the timeline of " + (ui.project.name || "this edit") + " with every reference beside it"}><${Icon} name="film" />Place on the timeline</button>`}
     </div>
@@ -71,7 +71,7 @@ function ReferencesView({ ui }) {
         <${Icon} name="send" size="14" />Ask Claude to download ${links.length === 1 ? "it" : "them"}
       </button>
     </div>`}
-    ${refs.length > 6 && html`<div className="filters"><input className="input" placeholder="Search references and cuts" aria-label="Search references" value=${q} onChange=${(e) => setQ(e.target.value)} /></div>`}
+    ${refs.length > 6 && html`<div className="filters"><input className="input" placeholder="Search references" aria-label="Search references" value=${q} onChange=${(e) => setQ(e.target.value)} /></div>`}
     ${!ready("refs")
       ? html`<div className="skel"></div>`
       : refs.length === 0
@@ -92,10 +92,10 @@ function ReferencesView({ ui }) {
                     onClick=${() => ui.openRef(r.id)}
                     label=${"Open " + refTitle(r)}
                   />
-                  ${r.strip && html`<button className="ministrip" style=${{ backgroundImage: "url(" + blobUrl(r.strip) + ")" }} onClick=${() => ui.openRef(r.id)} aria-label=${"Trim " + refTitle(r)}></button>`}
+                  ${r.strip && html`<button className="ministrip" style=${{ backgroundImage: "url(" + blobUrl(r.strip) + ")" }} onClick=${() => ui.openRef(r.id)} aria-label=${"Cut a part of " + refTitle(r)}></button>`}
                   <div>
                     <div className="name">${refTitle(r)}</div>
-                    <div className="meta">${SOURCE_NAME[r.source] || "Reference"}${r.fps ? " \u00b7 " + r.fps + " fps" : ""}${(r.cuts || []).length ? " \u00b7 " + plural(r.cuts.length, "cut") : ""}</div>
+                    <div className="meta">${SOURCE_NAME[r.source] || "Reference"}${r.fps ? " \u00b7 " + r.fps + " fps" : ""}</div>
                   </div>
                 </div>`,
             )}
@@ -103,38 +103,26 @@ function ReferencesView({ ui }) {
   </main>`;
 }
 
+/* One reel, large: take a part of it and put that part on the lines it is for. It stays open, so one reel can serve several. */
 function RefDetail({ rid, pid, startRange, ui, onClose }) {
   useStore();
   const r = byId("refs", rid);
-  const [range, setRange] = useState(startRange || null);
-  const [name, setName] = useState("");
-  const [note, setNote] = useState("");
+  const [range, setRange] = useState(() => startRange || wholeOf(r));
   const papi = useRef(null);
-  useEffect(() => {
-    if (r && !startRange && !range && (r.cuts || []).length) setRange({ in: r.cuts[0].in, out: r.cuts[0].out });
-  }, [rid]);
   if (!r) return html`<${Overlay} title="Reference" onClose=${onClose} narrow><p className="muted">This reference was removed.</p><//>`;
-  const cuts = r.cuts || [];
-  const saveCut = () => {
-    if (!range) return;
-    const c = { id: uid(), name: name.trim() || "Cut " + (cuts.length + 1), in: range.in, out: range.out, note: note.trim() };
-    actions.patchRef(rid, { cuts: cuts.concat(c) });
-    setName("");
-    setNote("");
-    toast("Cut saved.");
-  };
-  const asRef = (pinData) => Object.assign({ id: uid(), take: ["all"], match: "exact", note: "" }, pinData);
-  const pinTo = (pinData, what) => ui.choose({ what, onChoose: (dest) => ui.pinTo(dest, asRef(pinData)) });
-  // opened from the timeline with a line or a section picked: the part can go straight on it
-  const marked = () => {
-    const c = cutAt(r, range);
-    return Object.assign({ kind: "ref", refId: rid, in: range.in, out: range.out, name: name.trim() || (c && c.name) || "" }, c && { cutId: c.id });
-  };
+  const p = byId("projects", pid);
+  const ok = r.status === "ready" && !!r.video;
+  const whole = isWhole(r, range);
+  const part = whole ? "the whole reel" : fmtRange(range.in, range.out);
+  const secs = p ? sectionsOf(col("projects/" + pid + "/sections")) : [];
+  const put = (dest) => ui.pinTo(dest, asPin(partPin(r, range)));
+  const on = ui.target;
   const attachFile = async (files) => {
     toast("Uploading " + files[0].name + "\u2026");
     try {
       const v = await uploadVideo(files[0]);
       await actions.patchRef(rid, Object.assign({ status: "ready" }, v));
+      setRange({ in: 0, out: v.dur });
     } catch (e) {
       toast(uploadMessage(e), "bad");
     }
@@ -142,95 +130,34 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
   const fpsOpts = [18, 24, 25, 30, 50, 60];
   const head = html`<${Field} className="bare" value=${r.title} placeholder=${refTitle(r)} ariaLabel="Name of this reference" onCommit=${(v) => actions.patchRef(rid, { title: v })} />`;
   return html`<${Overlay} title=${refTitle(r)} onClose=${onClose} head=${html`<div className="grow" style=${{ fontWeight: 600, fontSize: 15 }}>${head}</div>`}>
-    <div className="split">
+    <div className="split reelwin">
       <div>
-        ${r.status === "ready" && r.video
-          ? html`<${TrimPane} refDoc=${r} range=${range} setRange=${setRange} apiRef=${papi} noCuts />`
+        ${ok
+          ? html`<${TrimPane} refDoc=${r} range=${range} setRange=${setRange} apiRef=${papi} />`
           : html`<div className="notice warn">
               <span className="grow">
                 ${r.status === "failed"
                   ? "Claude couldn\u2019t download this video" + (r.error ? " (" + r.error + ")" : "") + ". Upload the file yourself and it will play here."
                   : r.status === "fetching"
-                    ? "Claude is downloading this video. It will play here, with a timeline to trim, in a minute or two."
+                    ? "Claude is downloading this video. It will play here, with a timeline to cut it on, in a minute or two."
                     : "This reference has no video yet. Ask Claude to download it, or upload the file yourself."}
               </span>
               ${r.status !== "fetching" && html`<button className="btn small" onClick=${() => askFetch([{ id: rid, url: r.url }])}><${Icon} name="send" size="14" />Ask Claude to download it</button>`}
               <${FileButton} className="btn small" accept="video/mp4,video/webm" onFiles=${attachFile} disabled=${!S.assets}><${Icon} name="upload" size="14" />Upload the file<//>
             </div>`}
-        ${r.analysis &&
-        html`<div style=${{ marginTop: 20 }}>
-          <div className="label" style=${{ marginBottom: 6 }}>Claude\u2019s breakdown of this reel</div>
-          <div className="pre">${r.analysis}</div>
-        </div>`}
-      </div>
-      <div>
-        <div className="row wrapping" style=${{ marginBottom: 14 }}>
-          <span className=${cx("pill", r.status === "ready" ? "ready" : "link")}>${r.status === "ready" ? "Ready to trim" : refState(r)}</span>
+        <div className="row wrapping refmeta">
           ${httpsOnly(r.url) && html`<a className="btn small quiet" href=${r.url} target="_blank" rel="noopener">${SOURCE_NAME[r.source] || "Open"} <${Icon} name="ext" size="13" /></a>`}
           <label className="label" htmlFor="ref-fps">Frame rate</label>
           <select id="ref-fps" className="select" style=${{ height: 28 }} value=${String(r.fps || 30)} onChange=${(e) => actions.patchRef(rid, { fps: parseFloat(e.target.value) })}>
             ${(fpsOpts.includes(r.fps || 30) ? fpsOpts : fpsOpts.concat(r.fps)).map((f) => html`<option key=${f} value=${String(f)}>${f}</option>`)}
           </select>
-        </div>
-        ${r.status === "ready" &&
-        html`<div className="slot" style=${{ marginBottom: 18 }}>
-          <div>
-            <h4>${range ? "Marked: " + fmtRange(range.in, range.out) : "Mark a part first"}</h4>
-            <div className="hint">Press I and O on the video, or drag on the timeline.</div>
-          </div>
-          <input className="input" id="cut-name" placeholder="Name this part: \u201Cname lands behind him\u201D" aria-label="Name of the cut" value=${name} onChange=${(e) => setName(e.target.value)} />
-          <input className="input" id="cut-note" placeholder="What you like here" aria-label="Note on the cut" value=${note} onChange=${(e) => setNote(e.target.value)} />
-          <div className="row wrapping">
-            ${ui.target &&
-            html`<button
-              className="btn primary small"
-              disabled=${!range}
-              onClick=${() => {
-                ui.pinTo(ui.target, asRef(marked()));
-                onClose();
-              }}
-            >
-              <${Icon} name="pin" size="14" />Put on ${ui.target.label}
-            </button>`}
-            <button className=${cx("btn small", !ui.target && "primary")} disabled=${!range} onClick=${() => pinTo(marked(), fmtRange(range.in, range.out))}>${!ui.target && html`<${Icon} name="pin" size="14" />`}${ui.target ? "Pin somewhere else\u2026" : "Pin to a line\u2026"}</button>
-            <button className="btn small" disabled=${!range} onClick=${() => ui.savePreset({ refId: rid, in: range.in, out: range.out, name: marked().name, note: note.trim() || (cutAt(r, range) || {}).note || "" })}><${Icon} name="book" size="14" />Save as a preset</button>
-            <button className="btn small quiet" disabled=${!range} onClick=${saveCut}>Save as a cut</button>
-          </div>
-          <div className="hint">A preset is a style you can reuse on any line: \u201Cthis is how I want this part\u201D. A cut is just a named part of this reel.</div>
-        </div>`}
-        <div className="label">Saved cuts</div>
-        ${cuts.length === 0 && html`<p className="muted" style=${{ marginTop: 6 }}>None yet. A saved cut is a named part of this reel you can pin again and again.</p>`}
-        <div className="rowlist" style=${{ marginTop: 6, borderTop: cuts.length ? undefined : 0 }}>
-          ${cuts.map(
-            (c) =>
-              html`<div className="rowitem cutrow" key=${c.id}>
-                <button
-                  className="show"
-                  title="Mark this part on the video"
-                  onClick=${() => {
-                    setRange({ in: c.in, out: c.out });
-                    papi.current && papi.current.seek(c.in);
-                  }}
-                >
-                  <${PinThumb} pin=${{ kind: "ref", refId: rid, in: c.in, out: c.out }} />
-                  <span>
-                    <b>${c.name || "Cut"}</b>
-                    <span className="mono muted">${fmtRange(c.in, c.out)} \u00b7 ${plural(Math.max(1, Math.round((c.out - c.in) * (r.fps || 30))), "frame")}</span>
-                    ${c.note && html`<span className="muted">${c.note}</span>`}
-                  </span>
-                </button>
-                <button className="btn small" onClick=${() => pinTo({ kind: "ref", refId: rid, cutId: c.id, in: c.in, out: c.out, name: c.name || "" }, c.name || fmtRange(c.in, c.out))}>Pin</button>
-                <button className="btn small quiet" onClick=${() => ui.savePreset({ refId: rid, in: c.in, out: c.out, name: c.name || "", note: c.note || "" })}>Preset</button>
-                <${ConfirmButton} label="" icon="trash" className="btn icon small quiet" confirmLabel="Delete?" ariaLabel="Delete this cut" onConfirm=${() => actions.patchRef(rid, { cuts: cuts.filter((x) => x.id !== c.id) })} />
-              </div>`,
-          )}
-        </div>
-        <div className="row wrapping" style=${{ marginTop: 20 }}>
-          ${r.status === "ready" &&
-          html`<button className="btn small" onClick=${() => sendToClaude({ action: "analyse_ref", ref: rid, label: "Break down \u201C" + refTitle(r) + "\u201D" }, 'watch the reference "' + refTitle(r) + '" (' + (r.url || "uploaded") + ", ref " + rid + ") frame by frame with the watch-video skill and write its breakdown on the board. Use the cut-room skill.")}><${Icon} name="send" size="14" />Ask Claude to break it down</button>`}
           <span className="sp"></span>
+          ${ok &&
+          html`<button className="btn small quiet" onClick=${() => sendToClaude({ action: "analyse_ref", ref: rid, label: "Break down \u201C" + refTitle(r) + "\u201D" }, 'watch the reference "' + refTitle(r) + '" (' + (r.url || "uploaded") + ", ref " + rid + ") frame by frame with the watch-video skill and write its breakdown on the board. Use the cut-room skill.")}><${Icon} name="send" size="14" />Ask Claude to break it down</button>`}
           <${ConfirmButton}
-            label="Delete reference"
+            label="Delete"
+            icon="trash"
+            ariaLabel="Delete this reference"
             confirmLabel="Click again: pins that use it lose their preview"
             onConfirm=${() => {
               actions.removeRef(rid);
@@ -239,6 +166,32 @@ function RefDetail({ rid, pid, startRange, ui, onClose }) {
           />
         </div>
       </div>
+      <div className="putcol">
+        ${ok &&
+        html`<div className="cut-part still">
+          <${PinThumb} pin=${partPin(r, range)} />
+          <span><b>${whole ? "The whole reel" : fmtRange(range.in, range.out)}</b><small>${whole ? "Pull the yellow ends in" : (range.out - range.in).toFixed(2) + " s, " + plural(Math.max(1, Math.round((range.out - range.in) * (r.fps || 30))), "frame")}</small></span>
+          <button className="btn small" onClick=${() => ui.savePreset(Object.assign({ refId: rid, name: "", note: "" }, whole ? null : { in: range.in, out: range.out }))}><${Icon} name="book" size="14" />Save as a preset</button>
+        </div>`}
+        ${on && html`<button className="btn primary" onClick=${() => (put(on), onClose())}><${Icon} name="pin" size="14" />Put it on ${on.label}</button>`}
+        ${p
+          ? html`<div>
+                <div className="label">${p.name}, line by line</div>
+                <p className="muted" style=${{ fontSize: 13, marginTop: 2 }}>Put ${part} on a line. Press Enter in the words to split one.</p>
+              </div>
+              <${ScriptList} pid=${pid} where="ref" picked=${on && on.line} onPut=${(l) => put({ line: l.id })} putLabel=${"Put " + part + " on"} />
+              ${secs.length > 0 &&
+              html`<div>
+                <div className="label" style=${{ marginBottom: 6 }}>Sections marked on the timeline</div>
+                <div className="row wrapping">${secs.map((s, i) => html`<button key=${s.id} className="chip" title=${s.note || ""} onClick=${() => put({ section: s.id, label: secLabel(i) })}>${secLabel(i)} <span className="mono">${fmtRange(s.t0, s.t1)}</span></button>`)}</div>
+              </div>`}`
+          : html`<p className="muted">Open or create a project on the Board to put parts of this reel on its lines.</p>`}
+      </div>
+      ${r.analysis &&
+      html`<div>
+        <div className="label" style=${{ marginBottom: 6 }}>Claude\u2019s breakdown of this reel</div>
+        <div className="pre">${r.analysis}</div>
+      </div>`}
     </div>
   <//>`;
 }

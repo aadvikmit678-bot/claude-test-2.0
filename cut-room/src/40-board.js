@@ -143,10 +143,11 @@ function LookSection({ p, ui }) {
 }
 
 /* The pins of a line or a section, with the buttons that add one. */
-function PinList({ pins, setPins, label, direction, ui, children }) {
+function PinList({ pins, setPins, label, line, direction, ui, children }) {
   const add = (tab) =>
     ui.pick({
       target: label,
+      line,
       tab,
       onPick: (np) => {
         setPins(pins.concat(asPin(np)));
@@ -214,13 +215,13 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
     { icon: "down", label: "Move down", disabled: i === lines.length - 1, onClick: () => swap(i + 1) },
     { icon: "plus", label: "Add a line below", onClick: addBelow },
   ];
-  return html`<article className="line" onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} aria-label=${"Line " + label}>
+  return html`<article className="line" data-row=${line.id} onDrop=${intake.onDrop} onDragOver=${intake.onDragOver} aria-label=${"Line " + label}>
     <div className="num">
       <span>${label}</span>
       ${isNum(line.t0) && html`<span className="vo">${fmtRange(line.t0, line.t1)}</span>`}
     </div>
     <div style=${{ minWidth: 0 }}>
-      <${Field} className="bare text" multiline value=${line.text} placeholder="The words of this line" ariaLabel=${"Words of " + label} onCommit=${(v) => patch({ text: v })} />
+      <${ScriptLine} pid=${pid} line=${line} where="board" className="text" placeholder="The words of this line" />
       <div className="dir" onPaste=${intake.onPaste}>
         <${Field} multiline value=${line.note} placeholder="What should happen on this line? Paste a screenshot here too." ariaLabel=${"Direction for " + label} onCommit=${(v) => patch({ note: v })} />
       </div>
@@ -233,7 +234,7 @@ function LineCard({ pid, line, i, lines, ui, cut }) {
         <${ConfirmButton} label="Delete" icon="trash" confirmLabel="Click again to delete the line" ariaLabel=${"Delete " + label} onConfirm=${() => actions.removeLine(pid, line.id)} />
       </div>
     </div>
-    <${PinList} pins=${pins} setPins=${setPins} label=${label} direction=${line.note} ui=${ui}>
+    <${PinList} pins=${pins} setPins=${setPins} label=${label} line=${line.id} direction=${line.note} ui=${ui}>
       ${cut &&
       isNum(line.t0) &&
       isNum(line.t1) &&
@@ -288,8 +289,8 @@ function SectionCard({ pid, s, label, said, ui }) {
 function BoardView({ pid, ui }) {
   useStore();
   const p = byId("projects", pid);
-  const path = "projects/" + pid + "/lines";
-  const lines = col(path).slice().sort(byN);
+  const path = linesAt(pid);
+  const lines = linesOf(pid);
   const [paste, setPaste] = useState(false);
   if (!p) return null;
   const cuts = col("projects/" + pid + "/cuts")
@@ -346,7 +347,7 @@ function BoardView({ pid, ui }) {
     <section className="section" aria-labelledby="lines-h">
       <div className="section-head">
         <h2 className="section-title" id="lines-h">Line by line</h2>
-        <span className="muted">Pin a trimmed reference or a preset to a line, and say what to take from it.</span>
+        <span className="muted">Pin a part of a reel or a preset to a line, and say what to take from it. Enter in the words starts a new line there.</span>
         <span className="sp"></span>
         <button className="btn small" onClick=${() => setPaste(true)}><${Icon} name="note" size="14" />Paste script</button>
       </div>
@@ -356,7 +357,7 @@ function BoardView({ pid, ui }) {
         : lines.length === 0
           ? html`<div className="empty">
               <h3>Start with the script</h3>
-              <p>Paste it and each sentence becomes a line. Then give a line a reference: paste a reel, trim the part you mean, and say what to take from it.</p>
+              <p>Paste it and each sentence becomes a line. Then give a line a reference: paste a reel, take the part you mean, and say what to copy from it.</p>
               <div className="row">
                 <button className="btn primary" onClick=${() => setPaste(true)}>Paste script</button>
                 <button className="btn" onClick=${() => actions.addLine(pid, "", 1)}>Add one line</button>
