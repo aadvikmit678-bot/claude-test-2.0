@@ -1,0 +1,209 @@
+<template>
+<style>
+@font-face{font-family:HNB;src:url(assets/fonts/HelveticaNeue-Bold.otf)}
+@font-face{font-family:HNR;src:url(assets/fonts/HelveticaNeue-Roman.otf)}
+#root{position:absolute;inset:0;overflow:hidden;background:#000}
+#root *{box-sizing:border-box}
+.w{position:absolute;left:0;width:1920px;text-align:center;white-space:nowrap}
+.panel{position:absolute;top:0;width:1920px;height:1080px;background:#000;box-shadow:0 0 16px 7px #000}
+</style>
+<div id="root" data-composition-id="alt" data-width="1920" data-height="1080">
+<img id="last" class="clip" src="assets/img/e_last.jpg" alt="" data-start="0.00000" data-duration="0.03333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1">
+<img id="page" class="clip" src="assets/img/e_page.png" alt="" data-start="0.03333" data-duration="1.36667" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:1">
+<div id="lit" class="clip" data-start="0.03333" data-duration="0.03333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:4;background:linear-gradient(90deg,rgba(255,255,255,0) 33.5%,rgba(255,255,255,.62) 33.6%)"></div>
+<svg width="0" height="0" style="position:absolute"><filter id="mb-back" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur id="mb-backg" stdDeviation="0 0"/></filter></svg>
+<div id="back" class="clip" data-start="0.06666" data-duration="0.23333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"><div id="back-t" class="w" style="font-family:HNB;font-size:135px;letter-spacing:-0.02em;text-indent:-0.02em;line-height:135px;top:472.8px;color:#0b0c0f">Back</div></div>
+<svg width="0" height="0" style="position:absolute"><filter id="mb-in" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur id="mb-ing" stdDeviation="0 0"/></filter></svg>
+<div id="in0" class="clip" data-start="0.30000" data-duration="0.03333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"><div id="in0-t" class="w" style="font-family:HNB;font-size:135px;letter-spacing:-0.02em;text-indent:-0.02em;line-height:135px;top:472.8px;color:#0b0c0f">in</div></div>
+<div id="in1" class="clip" data-start="0.36666" data-duration="0.03333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"><div id="in1-t" class="w" style="font-family:HNB;font-size:135px;letter-spacing:-0.02em;text-indent:-0.02em;line-height:135px;top:472.8px;color:#0b0c0f">in</div></div>
+<div id="in2" class="clip" data-start="0.43333" data-duration="0.03333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"><div id="in2-t" class="w" style="font-family:HNB;font-size:135px;letter-spacing:-0.02em;text-indent:-0.02em;line-height:135px;top:472.8px;color:#0b0c0f">in</div></div>
+<svg width="0" height="0" style="position:absolute"><filter id="mb-year" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur id="mb-yearg" stdDeviation="0 0"/></filter></svg>
+<svg width="0" height="0" style="position:absolute"><filter id="soft"><feGaussianBlur stdDeviation="5"/></filter></svg>
+<div id="year0" class="clip" data-start="0.46666" data-duration="0.03333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"><div id="year0-t" class="w" style="font-family:HNB;font-size:540px;letter-spacing:-0.02em;text-indent:-0.02em;line-height:540px;top:269.4px;color:#0b0c0f">2002</div></div>
+<div id="year" class="clip" data-start="0.53333" data-duration="0.83333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"><div id="year-t" class="w" style="font-family:HNB;font-size:540px;letter-spacing:-0.02em;text-indent:-0.02em;line-height:540px;top:269.4px;color:#0b0c0f">2002</div></div>
+<video id="bench" class="clip" src="assets/clips/e_bench.mp4" data-start="1.40000" data-duration="0.50000" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<video id="bear" class="clip" src="assets/clips/e_bear.mp4" data-start="1.90000" data-duration="0.83333" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<video id="door" class="clip" src="assets/clips/e_door.mp4" data-start="2.73333" data-duration="0.70000" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<video id="polo" class="clip" src="assets/clips/e_polo.mp4" data-start="3.43333" data-duration="1.13333" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<div id="door-l" class="clip" data-start="3.43333" data-duration="1.13333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"><div id="door-l-p" class="panel" style="right:100%"></div></div>
+<div id="door-r" class="clip" data-start="3.43333" data-duration="1.13333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3"><div id="door-r-p" class="panel" style="left:100%"></div></div>
+<video id="crew" class="clip" src="assets/clips/e_crew.mp4" data-start="4.56666" data-duration="0.36667" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<video id="trio" class="clip" src="assets/clips/e_trio.mp4" data-start="4.93333" data-duration="0.56667" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<video id="stereo" class="clip" src="assets/clips/e_stereo.mp4" data-start="5.50000" data-duration="0.93333" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<video id="him" class="clip" src="assets/clips/e_him.mp4" data-start="6.43333" data-duration="0.90000" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<video id="note" class="clip" src="assets/clips/e_note.mp4" data-start="7.33333" data-duration="0.98333" data-media-start="0" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:2"></video>
+<div id="c00" class="clip" data-start="1.40000" data-duration="0.23333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c00-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">this</div></div>
+<div id="c01" class="clip" data-start="1.63333" data-duration="0.33333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c01-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">college</div></div>
+<div id="c02" class="clip" data-start="1.96666" data-duration="0.43333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c02-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">dropout</div></div>
+<div id="c03" class="clip" data-start="2.40000" data-duration="0.26667" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c03-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">walks</div></div>
+<div id="c04" class="clip" data-start="2.66666" data-duration="0.20000" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c04-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">into</div></div>
+<div id="c05" class="clip" data-start="2.86666" data-duration="0.56667" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c05-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">Roc-A-Fella</div></div>
+<div id="c06" class="clip" data-start="3.43333" data-duration="0.23333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c06-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">in a</div></div>
+<div id="c07" class="clip" data-start="3.66666" data-duration="0.30000" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c07-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">pink</div></div>
+<div id="c08" class="clip" data-start="3.96666" data-duration="0.60000" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c08-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">polo</div></div>
+<div id="c09" class="clip" data-start="4.56666" data-duration="0.36667" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c09-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">in front of</div></div>
+<div id="c10" class="clip" data-start="4.93333" data-duration="0.30000" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c10-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">street</div></div>
+<div id="c11" class="clip" data-start="5.23333" data-duration="0.23333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c11-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">guys</div></div>
+<div id="c12" class="clip" data-start="5.46666" data-duration="0.13333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c12-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">who</div></div>
+<div id="c13" class="clip" data-start="5.60000" data-duration="0.13333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c13-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">want</div></div>
+<div id="c14" class="clip" data-start="5.73333" data-duration="0.16667" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c14-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">his</div></div>
+<div id="c15" class="clip" data-start="5.90000" data-duration="0.53333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c15-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">beats</div></div>
+<div id="c16" class="clip" data-start="6.43333" data-duration="0.20000" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c16-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">not</div></div>
+<div id="c17" class="clip" data-start="6.63333" data-duration="0.73333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c17-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">him</div></div>
+<div id="c18" class="clip" data-start="7.36666" data-duration="0.13333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c18-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">So</div></div>
+<div id="c19" class="clip" data-start="7.50000" data-duration="0.33333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c19-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">he calls</div></div>
+<div id="c20" class="clip" data-start="7.83333" data-duration="0.16667" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c20-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">the</div></div>
+<div id="c21" class="clip" data-start="8.00000" data-duration="0.31667" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:6"><div id="c21-t" class="w" style="font-family:HNR;font-size:64px;letter-spacing:-0.03em;text-indent:-0.03em;line-height:64px;top:494.4px;color:#fff">album</div></div>
+<div id="neg455" class="clip" data-start="1.36666" data-duration="0.03333" data-layout-allow-overflow style="position:absolute;left:0px;top:0;width:1268px;height:1080px;overflow:hidden;z-index:9;background:#070708"><div class="w" data-layout-allow-overflow style="left:0px;font-family:HNB;font-size:540px;letter-spacing:-.02em;text-indent:-.02em;line-height:540px;top:269.4px;color:#f3f8fa;transform:translateX(-50.7px);filter:url(#soft)">2002</div></div>
+<div id="pos455" class="clip" data-start="1.36666" data-duration="0.03333" data-layout-allow-overflow style="position:absolute;left:1268px;top:0;width:652px;height:1080px;overflow:hidden;z-index:9;background:none"><div class="w" data-layout-allow-overflow style="left:-1268px;font-family:HNB;font-size:540px;letter-spacing:-.02em;text-indent:-.02em;line-height:540px;top:269.4px;color:#0b0c0f;transform:translateX(-50.7px);filter:url(#soft)">2002</div></div>
+<div id="neg414" class="clip" data-start="0.00000" data-duration="0.03333" style="position:absolute;left:0;top:0;width:1268px;height:1080px;z-index:9;background:#fff;mix-blend-mode:difference"></div>
+<div id="neg606" class="clip" data-start="6.40000" data-duration="0.03333" style="position:absolute;left:0;top:0;width:1268px;height:1080px;z-index:9;background:#fff;mix-blend-mode:difference"></div>
+</div>
+<script>
+const tl = gsap.timeline({paused: true});
+tl.set("#back-t",{"y": 30},0.06500);
+tl.set("#mb-backg",{attr:{stdDeviation:"0 5"}},0.06500);
+tl.set("#back-t",{"y": 20},0.09833);
+tl.set("#mb-backg",{attr:{stdDeviation:"0 3"}},0.09833);
+tl.set("#back-t",{"y": 13},0.13167);
+tl.set("#mb-backg",{attr:{stdDeviation:"0 1.6"}},0.13167);
+tl.set("#back-t",{"y": 8},0.16500);
+tl.set("#mb-backg",{attr:{stdDeviation:"0 0.8"}},0.16500);
+tl.set("#back-t",{"y": 4},0.19833);
+tl.set("#mb-backg",{attr:{stdDeviation:"0 0"}},0.19833);
+tl.set("#back-t",{"y": 1.5},0.23167);
+tl.set("#mb-backg",{attr:{stdDeviation:"0 0"}},0.23167);
+tl.set("#back-t",{"y": 0},0.26500);
+tl.set("#mb-backg",{attr:{stdDeviation:"0 0"}},0.26500);
+tl.set("#back-t",{"filter": "url(#mb-back)"},0.06500);
+tl.set("#back-t",{"filter": "none"},0.19833);
+tl.set("#in0-t",{"y": 42, "filter": "url(#mb-in)"},0.29833);
+tl.set("#mb-ing",{attr:{stdDeviation:"0 7"}},0.29833);
+tl.set("#in1-t",{"y": 14, "filter": "url(#mb-in)"},0.36500);
+tl.set("#mb-ing",{attr:{stdDeviation:"0 2"}},0.36500);
+tl.set("#in2-t",{"y": 2},0.43167);
+tl.set("#mb-ing",{attr:{stdDeviation:"0 0"}},0.43167);
+tl.set("#year0-t",{"x": -1386.0, "filter": "url(#mb-year)"},0.46500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"66.3 0"}},0.46500);
+tl.set("#year-t",{"x": -963.5, "filter": "url(#mb-year)"},0.53167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"36.2 0"}},0.53167);
+tl.set("#year-t",{"x": -825.9},0.56500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"28.2 0"}},0.56500);
+tl.set("#year-t",{"x": -716.8},0.59833);
+tl.set("#mb-yearg",{attr:{stdDeviation:"22.7 0"}},0.59833);
+tl.set("#year-t",{"x": -627.7},0.63167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"18.8 0"}},0.63167);
+tl.set("#year-t",{"x": -553.1},0.66500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"15.9 0"}},0.66500);
+tl.set("#year-t",{"x": -489.5},0.69833);
+tl.set("#mb-yearg",{attr:{stdDeviation:"13.6 0"}},0.69833);
+tl.set("#year-t",{"x": -434.6},0.73167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"11.9 0"}},0.73167);
+tl.set("#year-t",{"x": -386.7},0.76500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"10.4 0"}},0.76500);
+tl.set("#year-t",{"x": -344.5},0.79833);
+tl.set("#mb-yearg",{attr:{stdDeviation:"9.2 0"}},0.79833);
+tl.set("#year-t",{"x": -307.2},0.83167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"8.1 0"}},0.83167);
+tl.set("#year-t",{"x": -274.2},0.86500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"7.2 0"}},0.86500);
+tl.set("#year-t",{"x": -244.8},0.89833);
+tl.set("#mb-yearg",{attr:{stdDeviation:"6.4 0"}},0.89833);
+tl.set("#year-t",{"x": -218.6},0.93167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"5.7 0"}},0.93167);
+tl.set("#year-t",{"x": -195.3},0.96500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"5.1 0"}},0.96500);
+tl.set("#year-t",{"x": -174.5},0.99833);
+tl.set("#mb-yearg",{attr:{stdDeviation:"4.5 0"}},0.99833);
+tl.set("#year-t",{"x": -155.9},1.03167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"4.1 0"}},1.03167);
+tl.set("#year-t",{"x": -139.3},1.06500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"3.6 0"}},1.06500);
+tl.set("#year-t",{"x": -124.5},1.09833);
+tl.set("#mb-yearg",{attr:{stdDeviation:"3.2 0"}},1.09833);
+tl.set("#year-t",{"x": -111.3},1.13167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"2.9 0"}},1.13167);
+tl.set("#year-t",{"x": -99.4},1.16500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"2.6 0"}},1.16500);
+tl.set("#year-t",{"x": -88.9},1.19833);
+tl.set("#mb-yearg",{attr:{stdDeviation:"2.3 0"}},1.19833);
+tl.set("#year-t",{"x": -79.4},1.23167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"2.1 0"}},1.23167);
+tl.set("#year-t",{"x": -71.0},1.26500);
+tl.set("#mb-yearg",{attr:{stdDeviation:"1.8 0"}},1.26500);
+tl.set("#year-t",{"x": -63.4},1.29833);
+tl.set("#mb-yearg",{attr:{stdDeviation:"1.6 0"}},1.29833);
+tl.set("#year-t",{"x": -56.7},1.33167);
+tl.set("#mb-yearg",{attr:{stdDeviation:"1.5 0"}},1.33167);
+tl.set("#door-l-p",{"x": 340.0},3.43167);
+tl.set("#door-r-p",{"x": -340.0},3.43167);
+tl.set("#door-l-p",{"x": 353.0},3.46500);
+tl.set("#door-r-p",{"x": -353.0},3.46500);
+tl.set("#door-l-p",{"x": 366.1},3.49833);
+tl.set("#door-r-p",{"x": -366.1},3.49833);
+tl.set("#door-l-p",{"x": 379.1},3.53167);
+tl.set("#door-r-p",{"x": -379.1},3.53167);
+tl.set("#door-l-p",{"x": 392.2},3.56500);
+tl.set("#door-r-p",{"x": -392.2},3.56500);
+tl.set("#door-l-p",{"x": 405.2},3.59833);
+tl.set("#door-r-p",{"x": -405.2},3.59833);
+tl.set("#door-l-p",{"x": 418.3},3.63167);
+tl.set("#door-r-p",{"x": -418.3},3.63167);
+tl.set("#door-l-p",{"x": 431.4},3.66500);
+tl.set("#door-r-p",{"x": -431.4},3.66500);
+tl.set("#door-l-p",{"x": 444.4},3.69833);
+tl.set("#door-r-p",{"x": -444.4},3.69833);
+tl.set("#door-l-p",{"x": 457.4},3.73167);
+tl.set("#door-r-p",{"x": -457.4},3.73167);
+tl.set("#door-l-p",{"x": 470.5},3.76500);
+tl.set("#door-r-p",{"x": -470.5},3.76500);
+tl.set("#door-l-p",{"x": 483.6},3.79833);
+tl.set("#door-r-p",{"x": -483.6},3.79833);
+tl.set("#door-l-p",{"x": 496.6},3.83167);
+tl.set("#door-r-p",{"x": -496.6},3.83167);
+tl.set("#door-l-p",{"x": 509.6},3.86500);
+tl.set("#door-r-p",{"x": -509.6},3.86500);
+tl.set("#door-l-p",{"x": 522.7},3.89833);
+tl.set("#door-r-p",{"x": -522.7},3.89833);
+tl.set("#door-l-p",{"x": 535.8},3.93167);
+tl.set("#door-r-p",{"x": -535.8},3.93167);
+tl.set("#door-l-p",{"x": 548.8},3.96500);
+tl.set("#door-r-p",{"x": -548.8},3.96500);
+tl.set("#door-l-p",{"x": 561.9},3.99833);
+tl.set("#door-r-p",{"x": -561.9},3.99833);
+tl.set("#door-l-p",{"x": 574.9},4.03167);
+tl.set("#door-r-p",{"x": -574.9},4.03167);
+tl.set("#door-l-p",{"x": 588.0},4.06500);
+tl.set("#door-r-p",{"x": -588.0},4.06500);
+tl.set("#door-l-p",{"x": 601.0},4.09833);
+tl.set("#door-r-p",{"x": -601.0},4.09833);
+tl.set("#door-l-p",{"x": 614.0},4.13167);
+tl.set("#door-r-p",{"x": -614.0},4.13167);
+tl.set("#door-l-p",{"x": 627.1},4.16500);
+tl.set("#door-r-p",{"x": -627.1},4.16500);
+tl.set("#door-l-p",{"x": 640.2},4.19833);
+tl.set("#door-r-p",{"x": -640.2},4.19833);
+tl.set("#door-l-p",{"x": 653.2},4.23167);
+tl.set("#door-r-p",{"x": -653.2},4.23167);
+tl.set("#door-l-p",{"x": 910.5},4.26500);
+tl.set("#door-r-p",{"x": -910.5},4.26500);
+tl.set("#door-l-p",{"x": 918.1},4.29833);
+tl.set("#door-r-p",{"x": -918.1},4.29833);
+tl.set("#door-l-p",{"x": 924.5},4.33167);
+tl.set("#door-r-p",{"x": -924.5},4.33167);
+tl.set("#door-l-p",{"x": 930.0},4.36500);
+tl.set("#door-r-p",{"x": -930.0},4.36500);
+tl.set("#door-l-p",{"x": 934.6},4.39833);
+tl.set("#door-r-p",{"x": -934.6},4.39833);
+tl.set("#door-l-p",{"x": 938.5},4.43167);
+tl.set("#door-r-p",{"x": -938.5},4.43167);
+tl.set("#door-l-p",{"x": 941.8},4.46500);
+tl.set("#door-r-p",{"x": -941.8},4.46500);
+tl.set("#door-l-p",{"x": 944.6},4.49833);
+tl.set("#door-r-p",{"x": -944.6},4.49833);
+tl.set("#door-l-p",{"x": 947.0},4.53167);
+tl.set("#door-r-p",{"x": -947.0},4.53167);
+window.__timelines = window.__timelines || {};
+window.__timelines["alt"] = tl;
+</script>
+</template>

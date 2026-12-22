@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#root{position:relative;width:100%;height:100%;background:#000}
+</style>
+</head>
+<body>
+<!-- Kanye West, "the only person who could ever cancel Kanye was Kanye himself". Written by tools/build_c.py; pictures by tools/prep_c.py, prep_c2.py and prep_c3.py; sound by tools/sound_c.py. -->
+<div id="root" data-composition-id="main" data-start="0" data-duration="5.03333" data-width="1920" data-height="1080" data-fps="30">
+<div id="cancel" data-composition-id="cancel" data-composition-src="compositions/cancel.html" data-start="-0.00833" data-duration="5.04167" data-track-index="0" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+<audio id="vo" src="assets/audio/vo.wav" data-start="0" data-duration="5.03333" data-volume="1" data-track-index="1"></audio>
+<audio id="sfx" src="assets/audio/sfx.wav" data-start="0" data-duration="5.03333" data-volume="1" data-track-index="2"></audio>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = gsap.timeline({ paused: true });
+</script>
+</body>
+</html>

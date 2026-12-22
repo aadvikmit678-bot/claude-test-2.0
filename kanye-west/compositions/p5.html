@@ -1,0 +1,44 @@
+<template>
+<style>
+@font-face{font-family:'HR';src:url('assets/fonts/HelveticaNeue-Roman.otf') format('opentype');font-display:block}
+@font-face{font-family:'HM';src:url('assets/fonts/HelveticaNeue-Medium.otf') format('opentype');font-display:block}
+@font-face{font-family:'HB';src:url('assets/fonts/HelveticaNeue-Bold.otf') format('opentype');font-display:block}
+@font-face{font-family:'W5';src:url('assets/fonts/Wittgenstein-500.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W6';src:url('assets/fonts/Wittgenstein-600.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W7';src:url('assets/fonts/Wittgenstein-700.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W9';src:url('assets/fonts/Wittgenstein-900.ttf') format('truetype');font-display:block}
+@font-face{font-family:'WI';src:url('assets/fonts/WittgensteinItalic-400.ttf') format('truetype');font-display:block}
+@font-face{font-family:'I4';src:url('assets/fonts/Inter-Regular.otf') format('opentype');font-display:block}
+@font-face{font-family:'I6';src:url('assets/fonts/Inter-SemiBold.otf') format('opentype');font-display:block}
+@font-face{font-family:'IS';src:url('assets/fonts/InstrumentSerif-Regular.ttf') format('truetype');font-display:block}
+
+#root{position:absolute;inset:0;overflow:hidden;background:#000}
+#root *{box-sizing:content-box}
+</style>
+<div id="root" data-composition-id="p5" data-width="1920" data-height="1080">
+<video id="p5-v0" class="clip" src="assets/clips/b5.mp4" data-start="0.00000" data-duration="0.28333" data-media-start="0.00000" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+<div id="p5-walks" class="clip" data-start="0.00000" data-duration="0.28333" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:30;"><svg width="0" height="0" style="position:absolute"><filter id="p5-walks-f" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur id="p5-walks-fg" stdDeviation="0 0"/></filter></svg><div id="p5-walks-w" style="position:absolute;left:0;top:0;width:1920px;height:1080px;filter:url(#p5-walks-f)"><div id="p5-walks-t" data-layout-allow-overflow style="position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:1383.7px 503.5px"><div data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:1190.0px;top:423.5px;font-family:'I6';font-size:158px;line-height:1;letter-spacing:-0.086em;word-spacing:0.1em;color:#0a0b0a;white-space:nowrap;">walks</div></div></div></div>
+<div id="p5-dots" class="clip" data-start="0.00000" data-duration="0.28333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:80;background:url(assets/img/dots.png) 0 0/81px 81px;mix-blend-mode:overlay;pointer-events:none"></div>
+</div>
+<script>
+const tl = gsap.timeline({paused: true});
+tl.set("#p5-walks-t",{x:420.0,y:0.0,scale:1},0.00000);
+tl.set("#p5-walks-fg",{attr:{stdDeviation:"17.18 0.00"}},0.00000);
+tl.set("#p5-walks-t",{x:333.095,y:0.0,scale:1},0.03167);
+tl.set("#p5-walks-fg",{attr:{stdDeviation:"13.63 0.00"}},0.03167);
+tl.set("#p5-walks-t",{x:266.42,y:0.0,scale:1},0.06500);
+tl.set("#p5-walks-fg",{attr:{stdDeviation:"10.48 0.00"}},0.06500);
+tl.set("#p5-walks-t",{x:215.003,y:0.0,scale:1},0.09833);
+tl.set("#p5-walks-fg",{attr:{stdDeviation:"8.11 0.00"}},0.09833);
+tl.set("#p5-walks-t",{x:175.12,y:0.0,scale:1},0.13167);
+tl.set("#p5-walks-fg",{attr:{stdDeviation:"6.31 0.00"}},0.13167);
+tl.set("#p5-walks-t",{x:143.981,y:0.0,scale:1},0.16500);
+tl.set("#p5-walks-fg",{attr:{stdDeviation:"4.94 0.00"}},0.16500);
+tl.set("#p5-walks-t",{x:119.494,y:0.0,scale:1},0.19833);
+tl.set("#p5-walks-fg",{attr:{stdDeviation:"3.90 0.00"}},0.19833);
+tl.set("#p5-walks-t",{x:100.085,y:0.0,scale:1},0.23167);
+tl.set("#p5-walks-fg",{attr:{stdDeviation:"3.11 0.00"}},0.23167);
+window.__timelines = window.__timelines || {};
+window.__timelines["p5"] = tl;
+</script>
+</template>

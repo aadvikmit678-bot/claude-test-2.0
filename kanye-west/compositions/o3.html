@@ -1,0 +1,39 @@
+<template>
+<style>
+@font-face{font-family:'HR';src:url('assets/fonts/HelveticaNeue-Roman.otf') format('opentype');font-display:block}
+@font-face{font-family:'HM';src:url('assets/fonts/HelveticaNeue-Medium.otf') format('opentype');font-display:block}
+@font-face{font-family:'HB';src:url('assets/fonts/HelveticaNeue-Bold.otf') format('opentype');font-display:block}
+@font-face{font-family:'W5';src:url('assets/fonts/Wittgenstein-500.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W6';src:url('assets/fonts/Wittgenstein-600.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W7';src:url('assets/fonts/Wittgenstein-700.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W9';src:url('assets/fonts/Wittgenstein-900.ttf') format('truetype');font-display:block}
+@font-face{font-family:'WI';src:url('assets/fonts/WittgensteinItalic-400.ttf') format('truetype');font-display:block}
+@font-face{font-family:'I4';src:url('assets/fonts/Inter-Regular.otf') format('opentype');font-display:block}
+@font-face{font-family:'I6';src:url('assets/fonts/Inter-SemiBold.otf') format('opentype');font-display:block}
+@font-face{font-family:'IS';src:url('assets/fonts/InstrumentSerif-Regular.ttf') format('truetype');font-display:block}
+
+#root{position:absolute;inset:0;overflow:hidden;background:#000}
+#root *{box-sizing:content-box}
+</style>
+<div id="root" data-composition-id="o3" data-width="1920" data-height="1080">
+<video id="o3-v0" class="clip" src="assets/clips/s3.mp4" data-start="0.00000" data-duration="2.01667" data-media-start="0.00000" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+<div id="o3-toa" class="clip" data-start="0.00000" data-duration="2.01667" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:20;"><div id="o3-toa-t" data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:912.9px;top:427.0px;font-family:'HR';font-size:62px;line-height:1;letter-spacing:-0.095em;word-spacing:0.1em;color:#FAF9F5;white-space:nowrap;text-shadow:0 1px 12px rgba(0,0,0,.34);">to a</div></div>
+<div id="o3-n1" class="clip" data-start="0.36667" data-duration="1.65000" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:20;"><div id="o3-n1-t" data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:554.9px;top:481.8px;font-family:'W9';font-size:172px;line-height:1;letter-spacing:-0.058em;word-spacing:0.1em;color:#FAF9F5;white-space:nowrap;text-shadow:0 1px 12px rgba(0,0,0,.34);">$1</div></div>
+<div id="o3-n2" class="clip" data-start="0.66667" data-duration="1.35000" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:20;"><div id="o3-n2-t" data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:713.8px;top:481.8px;font-family:'W9';font-size:172px;line-height:1;letter-spacing:-0.058em;word-spacing:0.1em;color:#FAF9F5;white-space:nowrap;text-shadow:0 1px 12px rgba(0,0,0,.34);">.7</div></div>
+<div id="o3-n3" class="clip" data-start="1.30000" data-duration="0.71667" data-layout-allow-overflow data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:20;"><div id="o3-n3-t" data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:885.8px;top:481.8px;font-family:'W9';font-size:172px;line-height:1;letter-spacing:-0.058em;word-spacing:0.1em;color:#FAF9F5;white-space:nowrap;text-shadow:0 1px 12px rgba(0,0,0,.34);">billion</div></div>
+</div>
+<script>
+const tl = gsap.timeline({paused: true});
+tl.set("#o3-n1-t",{y:24,opacity:0.35},0.36500);
+tl.set("#o3-n1-t",{y:9,opacity:0.8},0.43167);
+tl.set("#o3-n1-t",{y:0,opacity:1},0.49833);
+tl.set("#o3-n2-t",{y:24,opacity:0.35},0.66500);
+tl.set("#o3-n2-t",{y:9,opacity:0.8},0.73167);
+tl.set("#o3-n2-t",{y:0,opacity:1},0.79833);
+tl.set("#o3-n3-t",{y:24,opacity:0.35},1.29833);
+tl.set("#o3-n3-t",{y:9,opacity:0.8},1.36500);
+tl.set("#o3-n3-t",{y:0,opacity:1},1.43167);
+window.__timelines = window.__timelines || {};
+window.__timelines["o3"] = tl;
+</script>
+</template>

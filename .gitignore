@@ -117,3 +117,12 @@ palmer-luckey-2.0/assets/audio/
 palmer-luckey-2.0/assets/fonts/
 palmer-luckey-2.0/tools/__pycache__/
 palmer-luckey-2.0/.transcode-cache/
+
+# Kanye West edit (kanye-west/): this repository is public, so only the code, the layouts and the notes are kept. The Drive download (about 7 GB),
+# the baked clips, the stills and cut-outs, the sound, the user's own pictures and the licensed Helvetica Neue fonts stay local. The clips and
+# pictures are rebuilt from kanye-src/ by kanye-west/tools/prep_*.py, the sound by sfx.py, voice.py, sound_c.py and sound_e.py, the scenes by build*.py
+kanye-src/
+kanye-west/assets/
+kanye-west/cancel-scene/assets/
+kanye-west/part2-alt/assets/
+kanye-west/gpt-frames/

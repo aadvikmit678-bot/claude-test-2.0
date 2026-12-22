@@ -1,0 +1,64 @@
+<template>
+<style>
+@font-face{font-family:'HR';src:url('assets/fonts/HelveticaNeue-Roman.otf') format('opentype');font-display:block}
+@font-face{font-family:'HM';src:url('assets/fonts/HelveticaNeue-Medium.otf') format('opentype');font-display:block}
+@font-face{font-family:'HB';src:url('assets/fonts/HelveticaNeue-Bold.otf') format('opentype');font-display:block}
+@font-face{font-family:'W5';src:url('assets/fonts/Wittgenstein-500.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W6';src:url('assets/fonts/Wittgenstein-600.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W7';src:url('assets/fonts/Wittgenstein-700.ttf') format('truetype');font-display:block}
+@font-face{font-family:'W9';src:url('assets/fonts/Wittgenstein-900.ttf') format('truetype');font-display:block}
+@font-face{font-family:'WI';src:url('assets/fonts/WittgensteinItalic-400.ttf') format('truetype');font-display:block}
+@font-face{font-family:'I4';src:url('assets/fonts/Inter-Regular.otf') format('opentype');font-display:block}
+@font-face{font-family:'I6';src:url('assets/fonts/Inter-SemiBold.otf') format('opentype');font-display:block}
+@font-face{font-family:'IS';src:url('assets/fonts/InstrumentSerif-Regular.ttf') format('truetype');font-display:block}
+
+#root{position:absolute;inset:0;overflow:hidden;background:#000}
+#root *{box-sizing:content-box}
+</style>
+<div id="root" data-composition-id="o3c" data-width="1920" data-height="1080">
+<video id="o3c-v0" class="clip" src="assets/clips/s3c.mp4" data-start="0.00000" data-duration="0.88333" data-media-start="0.00000" muted playsinline style="position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover;z-index:1"></video>
+<div id="o3c-strip" class="clip" data-start="0.00000" data-duration="0.88333" style="position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:10"><div id="o3c-strip-in" style="position:absolute;left:0;top:0;width:1920px;height:1080px"><div style="position:absolute;left:-60px;top:489px;width:340px;height:102px;background:#060606;filter:blur(9px)"></div><div style="position:absolute;left:110px;top:489px;width:607px;height:102px;background:#060606;-webkit-mask-image:linear-gradient(90deg,transparent,#000 110px);mask-image:linear-gradient(90deg,transparent,#000 110px)"></div><div style="position:absolute;left:1203px;top:489px;width:610px;height:102px;background:#060606;-webkit-mask-image:linear-gradient(270deg,transparent,#000 110px);mask-image:linear-gradient(270deg,transparent,#000 110px)"></div><div style="position:absolute;left:1640px;top:489px;width:340px;height:102px;background:#060606;filter:blur(9px)"></div></div></div>
+<div id="o3c-neg" class="clip" data-start="0.00000" data-duration="0.88333" style="position:absolute;left:717px;top:489px;width:486px;height:102px;z-index:10;background:#fff;mix-blend-mode:difference"></div>
+<div id="o3c-sn" class="clip" data-start="0.00000" data-duration="0.88333" data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:388.0px;top:512.0px;font-family:'HR';font-size:66px;line-height:1;letter-spacing:-0.095em;word-spacing:0.1em;color:#fff;white-space:nowrap;mix-blend-mode:difference;z-index:12;"><span id="o3c-sn-t" style="display:inline-block">sneaker</span></div>
+<div id="o3c-ln" class="clip" data-start="0.30000" data-duration="0.58333" data-layout-allow-overlap data-layout-allow-occlusion style="position:absolute;left:1268.0px;top:512.0px;font-family:'HR';font-size:66px;line-height:1;letter-spacing:-0.095em;word-spacing:0.1em;color:#fff;white-space:nowrap;mix-blend-mode:difference;z-index:12;"><span id="o3c-ln-t" style="display:inline-block">line</span></div>
+</div>
+<script>
+const tl = gsap.timeline({paused: true});
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 1670px 0px 0px)"},0.00000);
+tl.set("#o3c-neg",{clipPath:"inset(0px 486px 0px 0px)"},0.00000);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 1480px 0px 0px)"},0.06500);
+tl.set("#o3c-neg",{clipPath:"inset(0px 486px 0px 0px)"},0.06500);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 1290px 0px 0px)"},0.13167);
+tl.set("#o3c-neg",{clipPath:"inset(0px 486px 0px 0px)"},0.13167);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 1100px 0px 0px)"},0.16500);
+tl.set("#o3c-neg",{clipPath:"inset(0px 383px 0px 0px)"},0.16500);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 910px 0px 0px)"},0.23167);
+tl.set("#o3c-neg",{clipPath:"inset(0px 193px 0px 0px)"},0.23167);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 720px 0px 0px)"},0.29833);
+tl.set("#o3c-neg",{clipPath:"inset(0px 3px 0px 0px)"},0.29833);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 530px 0px 0px)"},0.36500);
+tl.set("#o3c-neg",{clipPath:"inset(0px 0px 0px 0px)"},0.36500);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 340px 0px 0px)"},0.43167);
+tl.set("#o3c-neg",{clipPath:"inset(0px 0px 0px 0px)"},0.43167);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 150px 0px 0px)"},0.49833);
+tl.set("#o3c-neg",{clipPath:"inset(0px 0px 0px 0px)"},0.49833);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 0px 0px 0px)"},0.56500);
+tl.set("#o3c-neg",{clipPath:"inset(0px 0px 0px 0px)"},0.56500);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 0px 0px 0px)"},0.63167);
+tl.set("#o3c-neg",{clipPath:"inset(0px 0px 0px 0px)"},0.63167);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 0px 0px 0px)"},0.66500);
+tl.set("#o3c-neg",{clipPath:"inset(0px 0px 0px 0px)"},0.66500);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 0px 0px 0px)"},0.73167);
+tl.set("#o3c-neg",{clipPath:"inset(0px 0px 0px 0px)"},0.73167);
+tl.set("#o3c-strip-in",{clipPath:"inset(0px 0px 0px 0px)"},0.79833);
+tl.set("#o3c-neg",{clipPath:"inset(0px 0px 0px 0px)"},0.79833);
+tl.set("#o3c-sn-t",{y:24,opacity:0.4},0.00000);
+tl.set("#o3c-sn-t",{y:7,opacity:0.8},0.06500);
+tl.set("#o3c-sn-t",{y:0,opacity:1},0.13167);
+tl.set("#o3c-ln-t",{y:24,opacity:0.4},0.29833);
+tl.set("#o3c-ln-t",{y:7,opacity:0.8},0.36500);
+tl.set("#o3c-ln-t",{y:0,opacity:1},0.43167);
+window.__timelines = window.__timelines || {};
+window.__timelines["o3c"] = tl;
+</script>
+</template>
