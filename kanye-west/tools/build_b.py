@@ -88,9 +88,13 @@ s.say('col', 'college', 465, 485, x=X, base=B1, size=163, blob=False, cam=bear);
 # ==== "walks"   black on the white corridor
 s = scene2('p5', 485, 493); s.video('b5.mp4'); s.say('walks', 'walks', 485, 493, x=1190, base=560, size=158, color='#0a0b0a', glow=0, blob=False, cam=lambda n: (1, M.hall(n), 0)); s.dots()
 
-# ==== "into Roc-A-Fella"   "into" in the free left third, on the line of the marked name; the six pages and the word on one slow push
-s = scene2('p6', 493, 517); s.video('b6.mp4'); IX, IB, IS_ = 140, 594, 142; page = lambda n: (M.page(n), 0, 0)
-for eid, a, b, k in (('into', 494, 501, 0), ('intok', 501, 505, 1), ('into2', 505, 509, 0), ('into2k', 509, 513, 1), ('into3', 513, 517, 0)): s.say(eid, 'into', a, b, x=IX, base=IB, size=IS_, blob=a == 494, cam=page, **(dict(color='#0d0e0c', glow=0) if k else {}))
+# ==== "into Roc-A-Fella"   v7: "into" stands right before the marked name, on its line; the two hold their place and size while nine pages change behind
+# them (motion_b.PAGES); white with a close glow on the dark ones, black on paper; the pages and the word on one slow push
+s = scene2('p6', 493, 517); s.video('b6.mp4'); page = lambda n: (M.page(n), 0, 0); IX, IS_ = M.PHRASE['into']; GI_ = [(10, .55, 1), (34, .34, 2), (110, .20, 1)]; run = []
+for n, k in [(n, 'light' if [k for a, k in M.PAGES if a <= n][-1] == 'light' else 'dark') for n in range(494, 517)]:
+    if run and run[-1][2] == k: run[-1][1] = n + 1
+    else: run.append([n, n + 1, k])
+for i, (a, b, k) in enumerate(run): s.say(f'into{i}', 'into', a, b, x=IX, base=M.PHRASE['base'], size=IS_, blob=a == 494, cam=page, layers=GI_, **(dict(color='#0d0e0c', glow=0) if k == 'light' else {}))
 s.dots()
 
 # ==== "in a"   the camera is already going back
@@ -111,8 +115,8 @@ for eid, t, a, b in (('who', 'who', 578, 581), ('want', 'want', 582, 585), ('his
 s.say('hisk', 'his', 589, 590, cx=900, base=640, size=168, color='#0a0b0a', glow=0, blob=False, cam=two); bw_ = tw('beats', 'I6', 262, LS); s.blob('beatsb', 'beats', 590, 575 - bw_ / 2 * 1.10, 640 + 8, 262 * 1.10)
 s.say('beats', 'beats', 591, 605, x=575 - bw_ / 2, base=640, size=262, blob=False, path=lambda n: dict(s=1 + .10 * (M.keys(n) - 1) / (M.keys(591) - 1))); s.dots()
 
-# ==== "not"   black on white;  "him"   alone
-s = scene2('p10', 605, 632); s.video('b10.mp4'); s.say('not', 'not', 605, 612, cx=960, base=654, size=310, color='#0a0b0a', glow=0, blob=False, path=lambda n: dict(s=M.nope(n), b={605: 7, 606: 2.4}.get(n, 0)))
+# ==== "not"   "him"   v7: both over the one shot of him, in the same place
+s = scene2('p10', 605, 632); s.video('b10.mp4'); s.say('not', 'not', 606, 612, cx=500, base=640, size=256, cam=lambda n: (M.him(n), 0, 0))
 s.say('him', 'him', 613, 632, cx=500, base=640, size=256, cam=lambda n: (M.him(n), 0, 0)); s.dots()
 
 
@@ -123,18 +127,18 @@ def SFX_B(ev, F):
     def light(n, i=12, db=-15, tick=293): ev(f(n), i, db, dur=.34); ev(f(n + 1), tick, db - 1, dur=.09)
     ev(f(414), 18, -14, dur=.35); ev(f(414), 417, -15); ev(f(415), 410, -4); light(416, 23, -17); ev(f(417), 421, 6); ev(f(417), 65, -13, dur=.09)
     for n in (423, 425, 427): ev(f(n), 101, -11, dur=.05)
-    ev(f(426), 417, -12); ev(f(428), 893, -13, pan=-.45); ev(f(428), 57, -17, dur=1.1, pan=-.2); ev(f(430), 1282, -11, dur=.9); ev(f(430), 410, 1); ev(f(436), 417, -9); ev(f(441), 410, 3); ev(f(448), 411, -11, dur=.3); ev(f(452), 851, -15, align='peak')
+    ev(f(426), 417, -12); ev(f(428), 893, -13, pan=-.45); ev(f(428), 57, -17, dur=1.1, pan=-.2); ev(f(430), 1282, -11, dur=.9); ev(f(433), 410, 2); ev(f(440), 417, -9); ev(f(447), 411, -10, dur=.3); ev(f(452), 851, -15, align='peak')
     ev(f(453), 23, -14, dur=.4); ev(f(453), 67, -12, dur=.29); ev(f(454), 293, -15, dur=.09); ev(f(458), 410, -3); ev(f(462), 305, -15, dur=.12); ev(f(463), 18, -16, dur=.2); ev(f(464), 307, -16, dur=.2)
     ev(f(465), 392, -8); ev(f(465), 417, -11); light(472, 23, -16)
     ev(f(484), 893, -16, align='peak'); ev(f(485), 1314, -15, dur=.5); ev(f(485), 65, -11)
-    for j, i in enumerate((410, 417, 410, 417, 410, 417)): ev(f(493 + 4 * j), i, 1 if i == 410 else -13, pan=(-.3, .2, -.2, .3, -.1, .1)[j]); ev(f(493 + 4 * j), 236, -17, pan=(.2, -.2, .3, -.3, .1, 0)[j])
+    for j, (n, _) in enumerate(M.PAGES): i = (410, 417)[j % 2]; ev(f(n), i, 0 if i == 410 else -14, dur=.14, pan=(-.3, .2, -.2, .3, -.1, .1, -.2, .2, 0)[j]); ev(f(n), 236, -18, dur=.12, pan=(.2, -.2, .3, -.3, .1, 0, .2, -.2, 0)[j])      # a page and a shutter on each
     ev(f(494), 293, -13, dur=.09); ev(f(505), 53, -17, dur=.12)
     ev(f(517), 30, -13, dur=.2); ev(f(518), 421, 1); light(524, 23, -15); ev(f(524), 496, -13, dur=.6); light(532, 23, -15)
     ev(f(536), 806, -22); ev(f(552), 421, -4); ev(f(555), 101, -11, dur=.07); ev(f(555), 912, -16, align='peak'); ev(f(560), 65, -12)
     light(562, 18, -13); ev(f(563), 498, -8, dur=1.0); light(570, 12, -17); ev(f(571), 1314, -14, dur=.7); ev(f(576), 893, -19, align='peak')
     ev(f(577), 224, -16, dur=.4); ev(f(578), 421, 0); light(581, 23, -18); light(585, 23, -18); ev(f(588), 12, -13, dur=.3); ev(f(589), 309, -15, dur=.12); ev(f(590), 319, -9, dur=.1)
     ev(f(591), 1285, -8, dur=.9); ev(f(591), 417, -11); ev(f(591), 421, 0)
-    ev(f(605), 392, -11); ev(f(605), 30, -17, dur=.3); ev(f(612), 12, -17, dur=.3); ev(f(613), 1276, -12, dur=.8, lp=240); ev(f(613), 421, 0); ev(20.68, 1234, -8, dur=.36, lp=900)
+    ev(f(605), 392, -13); ev(f(605), 12, -20, dur=.3); ev(f(606), 421, 1); ev(f(612), 12, -17, dur=.3); ev(f(613), 1276, -12, dur=.8, lp=240); ev(f(613), 421, 0); ev(20.68, 1234, -8, dur=.36, lp=900)
 
 for _o in os.listdir(os.path.join(ROOT, 'assets/img')):      # baked pictures no longer used
     if _o.startswith(('glow_', 'blob_')) and _o not in USED: os.remove(os.path.join(ROOT, 'assets/img', _o))

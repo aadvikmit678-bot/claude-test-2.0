@@ -26,6 +26,10 @@ bear = lambda n: kick(n - 453, 500) - whip(485 - n, 220)
 hall = lambda n: kick(n - 485, 420, 3.4, 10)
 # ---- "into Roc-A-Fella"  493-517   one push through the six pages
 page = lambda n: math.exp(.0062 * (n - 505))
+# v7 (the user: "into much closer to Roc-A-Fella", "blur the surroundings", "2, 3 more"): nine pages, getting shorter; the two words stand side by side in
+# one place and at one size on all of them (as "podcast" does in the reference), so the pages change behind them. first frame, look
+PAGES = [(493, 'term'), (496, 'dark'), (499, 'light'), (502, 'light'), (505, 'term'), (508, 'dark'), (510, 'light'), (512, 'dark'), (514, 'dark')]
+PHRASE = dict(base=598, into=(362, 158), name=(646, 912))        # baseline; "into": pen x, size; the name: pen x, width
 # ---- "in a"  517-524   already pulling back
 closet = lambda n: 1.24 * math.exp(-.031 * (n - 517))
 # ---- "pink polo in front of street guys"  524-577   one move: back from him, along the wall, to them, and away
@@ -37,8 +41,7 @@ def wall(n): return math.exp(float(_d(n))), max(0.0, float(_x(n))) if n > 544 el
 # ---- "who want his"  577-590   "beats"  590-605   "not"  605-612   "him"  612-632: pull-backs, each from full speed
 two = lambda n: math.exp(.56 * .82 ** max(-1.5, n - 577))
 keys = lambda n: math.exp(.62 * .835 ** max(-1.5, n - 590))
-nope = lambda n: math.exp(.10 * .80 ** max(-1.0, n - 605))
-him = lambda n: math.exp(.30 * .87 ** max(-1.5, n - 612))
+him = lambda n: math.exp(.30 * .87 ** max(-1.5, n - 605))       # v7: one shot from "not" on, no white page
 
 
 def about(z, X=0.0, Y=0.0): return z, X, Y                # screen = 960 + (p - 960) z + X, the same for y about 540
@@ -49,4 +52,4 @@ if __name__ == '__main__':
     def row(name, f, a, b, log=False): print(f'{name:7s}', ' '.join((f'{(f(n) / f(n - 1) - 1) * 100:+.1f}%' if log else f'{f(n) - f(n - 1):+.0f}') for n in range(a + 1, b)))
     row('grid', grid, 414, 426); row('pics', pics, 426, 453); row('bear', bear, 453, 485); row('hall', hall, 485, 493); row('page', page, 493, 517, True); row('closet', closet, 517, 524, True)
     row('wall z', lambda n: 1 / wall(n)[0], 524, 577, True); print('wall x', ' '.join(f'{-(wall(n)[1] - wall(n - 1)[1]) / wall(n)[0]:+.0f}' for n in range(525, 577))); print('wall D', ' '.join(f'{wall(n)[0]:.2f}' for n in range(524, 577, 3)), '| x', ' '.join(f'{wall(n)[1]:.0f}' for n in range(524, 577, 3)))
-    row('two', two, 577, 590, True); row('keys', keys, 590, 605, True); row('nope', nope, 605, 612, True); row('him', him, 612, 632, True)
+    row('two', two, 577, 590, True); row('keys', keys, 590, 605, True); row('him', him, 605, 632, True)

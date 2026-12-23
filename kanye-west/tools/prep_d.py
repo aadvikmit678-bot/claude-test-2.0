@@ -3,6 +3,7 @@ Sources, looks and pages are prep_b.py's; here nothing settles on its own: every
 import math, multiprocessing as mp, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2
+from PIL import Image, ImageDraw
 cv2.setNumThreads(1)                                         # before any fork: its own threads do not survive one
 import look as L, motion_b as M
 import prep_b as P
@@ -27,7 +28,7 @@ def tiled(f, zoom, dx=0.0, dy=0.0, cx=.5, cy=.5):             # a picture coveri
 def scaled(im, z, cx=960, cy=540): return cv2.warpAffine(im, np.float32([[z, 0, cx * (1 - z)], [0, z, cy * (1 - z)]]), (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
 
-BESIDE = (1.36, .368)                                         # close-up and middle of the last picture of 2002, here and under the next one
+BESIDE = (1.30, .300)                                         # close-up and middle of the last picture of 2002, here and under the next one
 def number():                                                # the year as the browser sets it (build_b.py): Helvetica Neue Bold 540 px, its halo; for the frames where it leaves under the next picture
     from PIL import Image, ImageDraw
     F = P.ft('HelveticaNeue-Bold.otf', 540); ls = -.02 * 540; q = 960 - (F.getlength('2002') + 3 * ls) / 2; im = Image.new('L', (W, H), 0); d = ImageDraw.Draw(im)
@@ -37,12 +38,12 @@ def number():                                                # the year as the b
     return 1 - a
 
 
-# ==== "Back in 2002"   414-453   four pictures build under the number, then five on his voice; all on one slide to the left
+# ==== "Back in 2002"   414-453   four pictures build under the number, then four full ones (v7: one fewer, the others longer); all on one slide to the left
 def year():
     C = [Clip('doc_fashion', 435.85, 436.9, (0.30, 0, 1, 1)), Clip('ttw_full', 164.3, 165.4, (0.24, 0.02, 0.97, 0.98)), Clip('doc_fashion', 348.2, 349.4, (0.0, 0.0, 1, 1)), Clip('jeen_roc', 2.0, 3.2, (0.17, 0.02, 0.83, 0.98))]
     T = [435.95, 164.55, 348.4, 2.15]; E = [.74, .88, .84, .72]; ay = [.14, .30, .36, .22]; box = [(0, 0), (960, 0), (0, 540), (960, 540)]; on = [414, 415, 416, 417]; white = {414: 1, 415: 2, 416: 3}      # all four are up when "Back" lands
-    Q = [(426, Clip('ttw_full', 158.4, 159.6, (0.09, 0.0, 0.94, 0.97)), 158.7, .40, 1.05), (430, Clip('jeen_roc', 8.6, 9.8, (0.15, 0.10, 0.83, 0.90)), 8.85, .36, 1.12), (436, Clip('doc_fashion', 266.0, 266.8, (.15, 0, .86, .92)), 266.1, .40, 1.0),
-         (441, Clip('doc_fashion', 589.2, 590.2, (.14, 0, .72, .60)), 589.4, .38, .98), (448, Clip('scenepack', 64.6, 65.6, (.135, .02, .85, .98)), 64.9, .34, .92)]
+    Q = [(426, Clip('ttw_full', 158.4, 159.6, (0.09, 0.0, 0.94, 0.97)), 158.7, .40, 1.05), (433, Clip('jeen_roc', 8.6, 9.8, (0.15, 0.10, 0.83, 0.90)), 8.85, .36, 1.12),
+         (440, Clip('doc_fashion', 589.2, 590.2, (.14, 0, .72, .60)), 589.4, .38, .98), (447, Clip('scenepack', 64.6, 65.6, (.135, .02, .85, .98)), 64.9, .34, .92)]
     v = cv2.VideoCapture(os.path.join(P.OUT, 's6.mp4')); v.set(cv2.CAP_PROP_POS_FRAMES, 56); last = u8(v.read()[1][..., ::-1] * .82)       # "beat him" slides on under the first pictures: no black
     def four(n):
         im = mb(lambda u: cv2.warpAffine(last, np.float32([[1, 0, M.grid(u) - M.grid(414)], [0, 1, 0]]), (W, H), borderMode=cv2.BORDER_REFLECT), n, 30) if n < 419 else np.zeros((H, W, 3), np.float32)
@@ -54,7 +55,7 @@ def year():
         return im
     def fn(n):
         if n < 426: return fin(L.well(four(n), .30, 960, 545, 1100, 420), n)
-        i = max(j for j, q in enumerate(Q) if n >= q[0]); f0, c, t, cy, e = Q[i]; z, cx = {436: (1.20, .417), 448: BESIDE}.get(f0, (1.08, .5));        # two of them moved over, so that he stands beside the number and not behind it
+        i = max(j for j, q in enumerate(Q) if n >= q[0]); f0, c, t, cy, e = Q[i]; z, cx = {426: (1.30, .345), 433: (1.36, .403), 440: (1.30, .395), 447: BESIDE}[f0];        # moved over, so that he stands beside the number and not behind it
         f = u8(pop(c.at(t + (n - f0) / 30), e, 1.34, 1.02, hi=(.55, .62)))
         im = mb(lambda u: tiled(f, z, M.pics(u), 0, cx, cy), n, abs(M.pics(n) - M.pics(n + 1))); return fin(L.well(im, .26, 960, 545, 1100, 420), n)
     clip('b3', 414, 453, fn)
@@ -74,7 +75,7 @@ def drop():
     view = lambda pl, dx: cv2.warpAffine(pl, np.float32([[1, 0, x0 + dx], [0, 1, 0]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     was = Clip('scenepack', 64.6, 65.8, (.135, .02, .85, .98)); num = number()[..., None]; yr = lambda u: -220 - (M.bear(453) - M.bear(u))       # the last picture of 2002 and its number, still on the move
     def before(n):
-        f = pop(was.at(64.9 + (n - 448) / 30), .92, 1.34, 1.02, hi=(.55, .62)); f = u8(L.well(tiled(f, BESIDE[0], 0, 0, BESIDE[1], .34).astype(np.float32), .26, 960, 545, 1100, 420)); num8 = u8(num[..., 0] * 255)
+        f = pop(was.at(64.9 + (n - 447) / 30), .92, 1.34, 1.02, hi=(.55, .62)); f = u8(L.well(tiled(f, BESIDE[0], 0, 0, BESIDE[1], .34).astype(np.float32), .26, 960, 545, 1100, 420)); num8 = u8(num[..., 0] * 255)
         def one(u): t = np.float32([[1, 0, yr(u)], [0, 1, 0]]); a = cv2.warpAffine(num8, np.float32([[1, 0, yr(u) + M.glide(u)], [0, 1, 0]]), (W, H), flags=cv2.INTER_LINEAR)[..., None].astype(np.float32) / 255; return cv2.warpAffine(f, t, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT) * (1 - a) + np.float32([251, 253, 248]) * a
         return mb(one, n, 30)
     GX, GY = [0, 630, 1470, 1920], [0, 367, 785, 1080]; order = [(r, c) for r in range(3) for c in (2, 1, 0)]
@@ -100,8 +101,41 @@ def walks():
 
 # ==== "into Roc-A-Fella"   493-517   six pages on one slow push
 def pages():
-    keep, P.clip = P.clip, lambda *a: store.append(a); store = []; P.pages(); P.clip = keep; f = store[0][3]; pg = f.__closure__[f.__code__.co_freevars.index('P')].cell_contents
-    clip('b6', 493, 517, lambda n: scaled(np.float32(pg[min(5, (n - 493) // 4)]), M.page(n), 960, 540) + L.grain(n, 2.5))
+    # every line is documented: in-house producer (Come Home with Me, 2002), first Roc beat on The Truth (2000), four of the thirteen songs on
+    # The Blueprint (11 Sep 2001), the visit to the office with his own songs (jeen-yuhs), the album in Feb 2004
+    G, GI, T = 'Gelasio-VF.ttf', 'Gelasio-Italic-VF.ttf', 'Wittgenstein-500.ttf'; SM, JB = 'SpaceMono-Regular.ttf', 'JetBrainsMono-VF.ttf'
+    A = ['came up in chicago. in-house producer for the label. his first beat there', "was in 2000. beats for jay-z. beanie sigel. cam'ron. the blueprint came", 'out in september 2001 and he had made four of its songs. in 2002 he came'], ['back to the office to play them his own. he rapped over it himself. they', 'knew the beats already. this time he was not there to sell them a beat.', 'he was there to be heard. the college dropout: february 2004.']
+    B = ["this can't be life. izzo (h.o.v.a.). takeover. heart of the city. never", 'change. all of them produced by kanye west. grep: "rapper": no matches in', 'the credits. grep: "producer": every one of them.'], ['credits for 2000 and 2001. no solo album yet and no release date.', 'the college dropout: february 2004. it was still two years away.', 'he played them his own songs anyway.']
+    C = ['He carried his music from room to room in the office and', 'played it for anyone in the building who would listen.'], ['The label already knew him well. It knew him as the man', 'who made the beats, and beats were what it wanted from him.']
+    D = ['The label had him down as a producer, and he had made four', 'of the thirteen songs on The Blueprint the year before.'], ['He told them that he was not only a producer but a rapper,', 'and he played them the songs to prove it.']
+    # look, the name's font and weight, lines over and under, their font, size and line height, what stands before and after the two words
+    SPEC = [(SM, None, *A, JB, 46, 74, '2002: he walks', 'records'), (G, 400, ['By then he was', 'an in-house producer'], ['behind four of the beats', 'on The Blueprint'], G, 158, 262, 'he walked', 'Records'),
+            (G, 700, *C, G, 56, 88, 'He came', 'to be heard'), (T, None, ['They wanted his beats', 'and the beats were selling'], ['the producer in the room', 'and he rapped anyway'], T, 172, 268, 'he went', 'to play'),
+            (JB, 500, *B, JB, 46, 74, 'he goes', 'office'), (GI, 500, *D, G, 56, 88, 'In 2002 he walks', 'a producer'), (G, 400, ['He was not there', 'to sell them a beat'], ['with songs of his own', 'and he played them'], G, 158, 262, 'he came', 'in 2002'),
+            (T, None, *D[::-1], G, 56, 88, 'and he walked', 'as a rapper'), (G, 400, ['The beats were his', 'and now the songs'], ['were his as well', 'and he said so'], G, 158, 262, 'walks', 'in a')]
+    PH = M.PHRASE; b = PH['base']; (xi, si), (xn, wn) = PH['into'], PH['name']; fit = lambda f, w: next(P.ft(f, s, w) if w else P.ft(f, s) for s in np.arange(260, 60, -1.0) if (P.ft(f, s, w) if w else P.ft(f, s)).getlength('Roc-A-Fella') <= wn)
+    x0, x1, y0, y1 = xi - 14, xn + wn + 26, b - 150, b + 58; dx, dy = np.maximum(np.maximum(x0 - L.xx, L.xx - x1), 0) / W, np.maximum(np.maximum(y0 - L.yy, L.yy - y1), 0) / H
+    sg = np.hypot(5.0 * (dx > 0) + 19 * L.smooth(0, .17, dx), 4.2 * (dy > 0) + 13 * L.smooth(0, .42, dy)); keep = np.clip(1 - .74 * L.smooth(0, .20, dx) - .42 * L.smooth(.02, .46, dy), .05, 1)[..., None]; LV = [0, 3, 6, 10, 16, 25]
+    def focus(a):                                             # a shallow lens: the further from the two words, the softer
+        o = np.zeros_like(a); S = [a] + [cv2.GaussianBlur(a, (0, 0), s) for s in LV[1:]]
+        for i in range(len(LV) - 1): t = np.clip((sg - LV[i]) / (LV[i + 1] - LV[i]), 0, 1); m = (sg >= LV[i]) & ((sg < LV[i + 1]) | (i == len(LV) - 2)); o += (S[i] * (1 - t[..., None]) + S[i + 1] * t[..., None]) * m[..., None]
+        return o
+    def one(kind, nf, nw, over, under, bf, bs, lh, pre, post):
+        ground = np.float32({'term': (3, 9, 6), 'dark': (6, 7, 6), 'light': (249, 249, 243)}[kind]); ink = {'term': (74, 206, 108), 'dark': (226, 228, 218), 'light': (26, 26, 22)}[kind]; F = fit(nf, nw); f = P.ft(bf, bs, 400) if bf in (G, JB) else P.ft(bf, bs); im = Image.new('RGB', (W, H), tuple(int(c) for c in ground)); d = ImageDraw.Draw(im); big = bs > 100
+        d.text((xi - .22 * F.size - F.getlength(pre), b), pre, font=F, fill=ink, anchor='ls'); d.text((xn + wn + .30 * F.size, b), post, font=F, fill=ink, anchor='ls'); X = xi - F.getlength(pre) * .5 if big else xi - 210
+        for j, t in enumerate(over[::-1]): d.text((X, b - lh * (j + 1) - (0 if big else 190)), t, font=f, fill=ink, anchor='ls')
+        for j, t in enumerate(under): d.text((X, b + lh * (j + 1) + (0 if big else 160)), t, font=f, fill=ink, anchor='ls')
+        a = focus(np.asarray(im, np.float32)); a = ground + (a - ground) * keep
+        if kind == 'light': a = a * (1 - .15 * L.smooth(.70, 1.35, L.R))[..., None]
+        s = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(s); t = F.getbbox('RF', anchor='ls')[1]; d.rectangle((xn - 14, b + t - 24, xn + F.getlength('Roc-A-Fella') + 14, b + 34), fill=(246, 244, 62, 255)); d.text((xn, b), 'Roc-A-Fella', font=F, fill=(12, 14, 10, 255), anchor='ls'); s = np.asarray(s, np.float32)
+        return a, s[..., :3], s[..., 3:] / 255, kind
+    PG = [one(k, *sp) for (_, k), sp in zip(M.PAGES, SPEC)]; at = [n for n, _ in M.PAGES]
+    def fn(n):
+        i = max(j for j, q in enumerate(at) if n >= q); a, s, m, kind = PG[i]; z = M.page(n); e = z * (1 + .010 * (n - at[i])); c = lambda q, k, bm: cv2.warpAffine(q, np.float32([[k, 0, 960 * (1 - k)], [0, k, 540 * (1 - k)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=bm)
+        a = c(a, e, cv2.BORDER_REPLICATE); mm = c(m, z, cv2.BORDER_CONSTANT)[..., None]; a = a * (1 - mm) + c(s, z, cv2.BORDER_REPLICATE) * mm      # the page moves a little faster than the words on it
+        if kind == 'term': a = a * (1 - .16 * ((L.yy % 6) < 2))[..., None]
+        return a + L.grain(n, 2.5)
+    clip('b6', 493, 517, fn)
 
 
 # ==== "in a"   517-524   in his closet, the camera already going back
@@ -165,17 +199,14 @@ def beats():
     clip('b9', 577, 605, fn)
 
 
-# ==== "not"   605-612   the white wall;   "him"   612-632   back from Kanye, alone in the dark, his fingers at his temples (doc_rise 15:35, 2005)
+# ==== "not him"   605-632   one shot, one pull-back: Kanye alone in the dark, his fingers at his temples (doc_rise 15:35, 2005). v7: no white page under "not"
 def him():
-    rng = np.random.default_rng(8); pap = np.ones((H, W, 3), np.float32) * WHITE; n1 = cv2.GaussianBlur(rng.normal(0, 1, (H, W)).astype(np.float32), (0, 0), 60); pap += (n1 / n1.std() * 1.6)[..., None]
-    for x, y0, y1, a in ((1382, 0, 380, 14), (1390, 330, 1080, 9), (610, 500, 640, 6)): pap[y0:y1, x:x + 3] -= a
-    for y, x0, x1, a in ((516, 380, 1500, 6), (742, 900, 1240, 8)): pap[y:y + 2, x0:x1] -= a
-    pap = cv2.GaussianBlur(pap, (0, 0), 1.0); c = Clip('doc_rise', 934.9, 936.4)
+    c = Clip('doc_rise', 934.9, 936.4)
     def man(n):
-        f = c.smooth(935.25 + (n - 612) / 30); h, w = f.shape[:2]; f = np.clip(f - 5, 0, 255); f = pop(f, 1.10, 1.26, .96, .10, .02, lift=1); y, x = np.mgrid[0:h, 0:w].astype(np.float32); u, v = x / w, y / h
+        f = c.smooth(935.02 + (n - 605) / 30); h, w = f.shape[:2]; f = np.clip(f - 5, 0, 255); f = pop(f, 1.10, 1.26, .96, .10, .02, lift=1); y, x = np.mgrid[0:h, 0:w].astype(np.float32); u, v = x / w, y / h
         f = f * (L.smooth(.02, .16, u) * L.smooth(.0, .14, 1 - u) * (1 - .55 * L.smooth(.62, 1.02, v)))[..., None]; f = u8(f); s = 1.13; x0, y0 = 1322 - .425 * w * s, 452 - .30 * h * s
-        return mb(lambda q: warp(f, s * M.him(q), 960 + (x0 - 960) * M.him(q), 540 + (y0 - 540) * M.him(q)), n, 20 if n < 620 else 4)
-    clip('b10', 605, 632, lambda n: fin(pap.copy(), n, 4, .3, 2) if n < 612 else fin(man(n), n, 8))
+        return mb(lambda q: warp(f, s * M.him(q), 960 + (x0 - 960) * M.him(q), 540 + (y0 - 540) * M.him(q)), n, 20 if n < 613 else 4)
+    clip('b10', 605, 632, lambda n: fin(man(n), n, 8))
 
 
 if __name__ == '__main__':
