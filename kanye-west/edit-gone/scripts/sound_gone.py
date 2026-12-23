@@ -1,9 +1,9 @@
-"""Sound effects for "And he does ... anywhere near him": assets/audio/sfx-gone.wav, 16.5333 s, each sound's loudest moment on its frame.
+"""Sound effects for "And he does ... anywhere near him": assets/audio/sfx-gone.wav, 16.1333 s, each sound's loudest moment on its frame.
 usage: python3 sound_gone.py EARSHOT_DIR   (earshot: shutter thump .wav; the rest are recorded sounds from the sound-effects and ghost-editor skill libraries)
-The reel is sparing: a shutter on its flashes, air on its moves, ticks where something blinks. So is this. Times are frames of build_gone.py."""
+The reel is sparing: a shutter on its flashes, air on its moves, ticks where something blinks. So is this. Times are frames of build_gone.py, which still count the pause that is cut after "drop him"."""
 import os, subprocess, sys, wave
 import numpy as np
-E = sys.argv[1]; S = "/root/.claude/skills/sound-effects/sfx/"; G = "/root/.claude/skills/ghost-editor/library/sfx/"; SR = 48000; N = 496 * SR // 30
+E = sys.argv[1]; S = "/root/.claude/skills/sound-effects/sfx/"; G = "/root/.claude/skills/ghost-editor/library/sfx/"; SR = 48000; N = 484 * SR // 30
 HERE = os.path.dirname(os.path.abspath(__file__)); cache = {}
 
 
@@ -24,7 +24,7 @@ mix = np.zeros((N, 2), np.float64)
 def put(x, frame, db, peak=True, pan=0., dur=None, fade=.03):
     """`frame`: where the loudest 10 ms land (peak) or where the sound starts."""
     if dur: x = x[:int(dur * SR)].copy()
-    x = x.copy(); n = min(int(fade * SR), len(x) // 2); x[-n:] *= np.linspace(1, 0, n)[:, None]
+    frame = frame if frame < 172 else frame - 12; x = x.copy(); n = min(int(fade * SR), len(x) // 2); x[-n:] *= np.linspace(1, 0, n)[:, None]
     e = np.convolve((x ** 2).sum(1), np.ones(480), "same"); i = int(frame / 30 * SR) - (int(np.argmax(e)) if peak else 0); j = max(0, -i); i = max(i, 0); m = min(len(x) - j, N - i)
     if m > 0: mix[i:i + m] += x[j:j + m] * 10 ** (db / 20) * np.array([1 - max(pan, 0), 1 + min(pan, 0)])
 
@@ -36,8 +36,7 @@ flash = lambda f, db=-14, r=1.: put(load(shut, r), f + .8, db, dur=.22)         
 flash(3, -12); put(load(soft, .9), 4, -8); put(load(boom, 1.15, lp=220), 8, -15, dur=1.1, fade=.5)
 for f, d, r in ((33, -18, 1.15), (48, -17, 1.3), (57, -18, 1.2), (66, -16, 1.35)): put(load(quick, r), f, d)
 put(load(soft, 1.1), 66, -12); flash(76); put(load(wsh, 1.2), 78, -17)
-put(load(low, 1.15), 103, -11, dur=1.7); put(load(wsh, 1.05), 105, -15)                                    # the push into the wall
-put(load(swoosh, .85), 116, -11); put(load(soft, .85), 116, -7); put(load(hit, .8), 117, -13)               # the sign
+for f, q in ((98, 1.1), (116, .95)): put(load(shut, q), f, -17, dur=.18)                                   # two plain cuts: him, the store
 put(load(shut, .8), 125, -12, dur=.25); flash(126, -16, 1.1)
 for f, d in ((138, -24), (141, -20), (144, -15)): put(load(chop, 1.5), f, d)                                # the word winds up
 put(load(wsh, 1.45), 145, -14)
@@ -51,13 +50,9 @@ flash(247)
 for f, r in ((252, 1.12), (256, 1.0)): put(load(shut, r), f, -17, dur=.18)
 for f, r in ((260, .8), (261, .95), (262, .7)): put(load(tick, r), f, -16)                                               # the store card blinks away
 put(load(boom, .9, lp=170), 264, -13, dur=1.0, fade=.6); flash(273)
-v = 280
-for i in range(12):                                                                                          # the number
-    put(load(tick if i % 2 else tock, 1 + .04 * i), v + i * 1.25, -20 + .5 * i, pan=(-1) ** i * .15)
-for f in (283, 285, 288, 290, 293, 295): put(load(shut, 1.25), f, -24, dur=.12)
-put(load(hit, .85), 294, -9); put(load(soft, .9), 294, -9); put(load(S + "ding/fs-349504-triangle-open-04.ogg", .75), 294, -33, dur=1.3, fade=.6)
-put(load(quick, .95), 311, -16); flash(341)
-put(load(low, 1.45), 351, -10, dur=1.4); put(load(swoosh, .9), 351, -11); put(load(soft, .85), 357, -13)   # "3 years"
+for f in (280, 283, 285, 288, 290, 293): put(load(tick, 1.05), f, -14, dur=.09)                              # the number: dry clicks on every change, all at one pitch (the user: "click-click", not "bubbly")
+for f in (295, 298): put(load(tick, .92), f, -10, dur=.1)
+put(load(quick, .95), 311, -16)                                                                              # nothing on "For 3 years": the user took its sounds out
 flash(367); put(load(soft, 1.05), 368, -13); put(load(quick, 1.2), 380, -18); put(load(quick, 1.05), 392, -17); put(load(hit, .75), 400, -10); put(load(boom, .85, lp=200), 402, -10, dur=1.3, fade=.6)
 put(load(back, 1.1), 420, -15); put(load(wsh, 1.1), 418, -14); put(load(soft, 1.15), 428, -16)              # it shrinks onto the wall of brands
 for f, r in ((433, .9), (434, 1.05), (435, .8)): put(load(tick, r), f, -15)

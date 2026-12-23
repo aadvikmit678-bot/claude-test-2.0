@@ -2,7 +2,7 @@
 usage: python3 build_nike.py FOOTAGE_DIR WORK OUT_DIR     FOOTAGE_DIR holds the three Drive films in CLIPS; writes OUT_DIR/%04d.png
 v2, after the user's note on v1 ("I don't want exactly like the next part ... simple Kanye West 2-3 clips and then caption typography on top of it, and I don't want this red Nike animation"):
 three moving shots of him, cut hard, and one caption line over them that never changes place. Each shot is about this very refusal: he tells Hot 97 that Nike would not give him a royalty,
-he loses his temper about it with Sway, and he rants about it alone on the Yeezus stage. The caption is the cold open's: thin Helvetica, one word in the heavy serif, words that fade in where they stand."""
+he complains about the Nike deal on BBC Radio 1 (v2 had the Sway interview here), and he rants about it alone on the Yeezus stage. The caption is the cold open's: thin Helvetica, one word in the heavy serif, words that fade in where they stand."""
 import glob, os, subprocess, sys
 from functools import lru_cache
 from multiprocessing import Pool
@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../
 from look import *
 RAW, WORK, OUT = sys.argv[1:4]
 # first frame, film, second in it, crop (x, y, width in shares of the picture: clear of every channel mark), black, white, gamma, colour
-CLIPS = ((0, "12_nike-issues-adidas-deal.mp4", 176.47, (.165, .055, .735), 8, 205, .80, 1.05), (13, "05_funniest-moments.mp4", 344.17, (.425, .185, .555), 10, 300, 1.15, .92), (23, "06_kanye-and-fashion-doc.mp4", 1653.27, (.02, .185, .76), 10, 345, 1.16, .97))
+CLIPS = ((0, "12_nike-issues-adidas-deal.mp4", 176.47, (.165, .055, .735), 8, 205, .80, 1.05), (13, "04_how-kanye-built-yeezy.mp4", 314.80, (.145, 0., .66), 6, 236, 1.04, .95), (23, "06_kanye-and-fashion-doc.mp4", 1638.30, (0., .28, .72), 8, 300, 1.05, .95))
 WORDS = (("Nike", THIN, 4), ("said", THIN, 13), ("no", HEAVY, 18), ("to", THIN, 23), ("royalties", THIN, 25)); BASE, SIZE, TR = 966, 104, -.04
 
 
@@ -37,7 +37,7 @@ def draw(f):
     p = film(lens(shot(f)), f); m = np.zeros((H, W), np.float32)
     for q, s in line():
         if f >= s: m = np.maximum(m, q * clamp((f - s + 1) / 3))
-    return over(p * (1 - .60 * soft(m, 24) - .36 * soft(m, 6))[..., None], m)
+    return over(p, m)                                                                 # no shadow behind the words (the user took it out): the shots are chosen so that they stand on dark picture
 
 
 def bake(f): cv2.imwrite("%s/%04d.png" % (OUT, f), np.clip(draw(f), 0, 255).round().astype(np.uint8)); return f

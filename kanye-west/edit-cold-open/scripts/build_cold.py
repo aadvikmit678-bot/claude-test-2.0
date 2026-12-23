@@ -1,116 +1,90 @@
-"""The cold open: his speech before "From rapping ...", 396 frames at 30 fps, 1920x1080, 13.2 s.
-usage: python3 build_cold.py WORK OUT_DIR [first last [step]]     WORK comes from prep_cold.py and steady_cold.py; writes OUT_DIR/%04d.png
-v3, after the user's notes on v1 ("I want the same font, but more simple captions", no zooms, no panning): one shot of him from the first frame to the last. The silences are still cut out;
-across each cut the two takes are bent into each other over six frames, and steady_cold.py keeps the stage behind him from ever jolting, so it does not show. One caption line, always centred
-on the same baseline: every word fades in where it stands, on the frame he says it, and nothing moves, grows, glows or flashes. Thin Helvetica, one word of each line in the heavy serif.
-"opportunity" behind him is v1's: the user kept it."""
+"""The cold open, v4: his 2005 Grammy speech with the lettering of reel DhQRUnbK9u_, 396 frames at 30 fps, 1920x1080, 13.2 s.
+usage: COOLVETICA=font.otf python3 build_cold.py WORK OUT_DIR [first last [step]]      WORK comes from prep_cold.py, sharpen_cold.py and cut_cold.py; writes OUT_DIR/%04d.png
+The user, on the board: "I want the exact same typography, exact same motion that is happening, the text exactly like this", "I don't want black shadows on the typography", and in the chat: "that same motion-blur
+typography, that subtle glow effect on white, and how the text is coming. I don't want any zoom in, zoom out, bounce, panning, or anything like that."
+So the words come and stand exactly as in the reel (glow_type.py) and nothing else moves: one locked framing of their own caption-free clip, its picture and background untouched; the big words pass behind his head, as in the reel. The silences between his phrases
+are left out; across each cut the two takes are bent into each other over six frames. The reel's own camera pull-back is left out on purpose.
+Where the words stand is the reel's too: a block to the left of his head and one to the right, a small line and a big word packed tight, always on the same two lines."""
 import os, sys
 from functools import lru_cache
 from multiprocessing import Pool
 import cv2
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from look import *
-WORK, OUT = sys.argv[1:3]
-RNG = [int(x) for x in sys.argv[3:6]] or [0, 395]
-ROWS, TAKE2 = 972, 380                                                              # the clip's own captions start below row 972; the reel changes to another take at 380
-# where each piece of the speech starts in the film and in the clip: only the silences between his phrases are left out
-CUT = ((0, 3), (42, 64), (87, 152), (145, 258), (200, 325), (237, 389), (273, 437), (299, 475), (338, 586)); LAST = 635; BEND = 3
-# the caption line: (word, the frame he says it on); * is the word in the serif. "opportunity" stands behind him instead
-CAPS = ((("If", 5), ("you", 8), ("had", 10), ("the", 17)), (("to", 44), ("play", 48), ("this", 55), ("game", 61), ("of", 68), ("*life", 71)), (("you", 89), ("need", 91), ("to", 97), ("*appreciate", 99)),
-        (("every", 121), ("*moment", 130)), (("a", 147), ("lot", 149), ("of", 153), ("*people", 157), ("don't", 164), ("appreciate", 170)), (("their", 184), ("*moment", 187)), (("until", 204), ("it's", 212), ("*past", 218)),
-        (("*everybody", 239), ("want", 254), ("to", 260), ("know", 263)), (("what", 275), ("I", 278), ("would", 283), ("*do", 288)), (("if", 301), ("I", 306), ("didn't", 313), ("*win", 326)), (("I", 361), ("guess", 365), ("we'll", 371), ("*never", 374), ("know", 383)))
-ENDS = {9: 351}                                                            # the line before his silence leaves on its own
-BASE, SIZE, TR = 966, 104, -.04
+from glow_type import *
+WORK, OUT = sys.argv[1:3]; RNG = [int(x) for x in sys.argv[3:6]] or [0, 395]; BEND = 3
+# film frame each piece of the speech starts on, and the frame of the clip (29.97 a second)
+CUT = ((0, 1289), (42, 1350), (87, 1437), (145, 1543), (200, 1610), (237, 3430), (273, 3478), (299, 3515), (338, 3626))
+smooth = lambda x: (lambda t: t * t * (3 - 2 * t))(clamp(x))
+
+# ---------------------------------------------------------------- the words
+# a block: (first frame gone, words); a word: (text, frame he says it on, size, x, baseline, lighter cut, how it comes). x: the left edge
+SMALL, LT = 92, -.017; L, R, Y = 96, 1320, 290                                                              # one left edge on each side of him, and one line for all small words
+def row(words, x, y=Y, size=SMALL, wt=0., kind="white", gap=.21):
+    o = []
+    for t, f in words: o.append((t, f, size, x, y, wt, kind)); x += width(t, size) + gap * size
+    return o
+big = lambda t, f, x, size, drop=.56, wt=0., kind="white": [(t, f, size, x, Y + drop * size, wt, kind)]            # drop: .56 of its size below the small line, .70 when a tall letter stands under it
+BLOCKS = (
+    (44, row((("If", 5), ("you", 8), ("had", 10), ("the", 17)), L + 14, wt=LT) + big("opportunity", 19, 960 - width("opportunity", 330) / 2, 330)),
+    (89, row((("to", 44), ("play", 48), ("this", 55)), L + 14, wt=LT) + big("game", 61, L, 245) + row((("of", 68),), R + 14, wt=LT) + big("life", 71, R, 300, .70)),
+    (147, row((("you", 89), ("need", 91), ("to", 97)), L + 14) + big("appreciate", 99, L, 142, .70) + row((("every", 121),), R + 14) + big("moment", 130, R, 162)),
+    (184, row((("a", 147), ("lot", 149), ("of", 153)), L + 14) + big("people", 157, L, 238) + big("don't", 164, R, 255, .30, LT) + row((("appreciate", 170),), R + 8, Y + .30 * 255 + 70)),
+    (204, row((("a", 147), ("lot", 149), ("of", 153)), L + 14) + big("people", 157, L, 238) + row((("their", 184),), R + 14) + big("moment", 187, R, 162)),
+    (239, row((("until", 204), ("it's", 212)), L + 14) + big("past", 218, L, 310)),
+    (301, row((("everybody", 239), ("want", 254), ("to", 260)), L + 14) + big("know", 263, L, 300, .70) + row((("what", 275), ("I", 278), ("would", 283)), R + 14) + big("do", 288, R, 300, .70)),
+    (352, row((("if", 301), ("I", 306)), L + 14) + big("didn't", 313, L, 300) + big("win", 326, R, 330, .42, LT, "key")),
+    (999, row((("I", 361), ("guess", 365), ("we'll", 371)), R + 14) + big("never", 374, R, 185) + big("know", 383, R, 185, .56 + .70)),
+)
+
+
+def words(d, f):
+    """Everything on the lettering layer at film frame f. Words come at the reel's own speed (24 frames a second) and leave with their block, on the frame the next word lights up."""
+    b = [w for k, (end, w) in enumerate(BLOCKS) if f < end and (k == 0 or f >= BLOCKS[k - 1][0])]
+    if not b: return d
+    for i, (t, a, size, x, y, wt, kind) in reversed(list(enumerate(b[0]))):                                     # the newest word lies lowest: words that stand stay white on top of its red patch
+        u = (f - a) * .8                                                                                      # first light on the frame he starts the word, as in the reel, readable two frames later
+        if u < 0: continue
+        d = lay(d, (t, size, round(x, 1), round(y, 1), -.032, wt), u, kind, unrest(f, i % 5) if u >= 3 else 1.)
+    return d
 
 
 # ---------------------------------------------------------------- him
-@lru_cache(14)
-def matte(n): return cv2.imread("%s/matte/%04d.png" % (WORK, n), 0).astype(np.float32) / 255
-
-
 @lru_cache(None)
-def match():
-    """The second take is a deeper blue: what brings its stage to the first one's, measured either side of the change."""
-    s = []
-    for n in (361, 389): x, k = cv2.imread("%s/src/%04d.jpg" % (WORK, n))[:ROWS].astype(np.float32), cv2.dilate(matte(n), np.ones((25, 25))) < .02; s.append((x[k].mean(0), x[k].std(0)))
-    return s[0][1] / s[1][1], s[0][0] - s[1][0] * s[0][1] / s[1][1]
+def lock(): q = np.load(WORK + "/lock.npz"); return {int(n): m for n, m in zip(q["n"], q["m"])}
 
 
-@lru_cache(14)
-def speech(n):
-    x = cv2.imread("%s/src/%04d.jpg" % (WORK, n))[:ROWS]; x = cv2.bilateralFilter(x, 7, 26, 3).astype(np.float32)
-    if n >= TAKE2: g, o = match(); k = 1 - cv2.GaussianBlur(matte(n), (0, 0), 3)[..., None]; x = x + (np.clip(x * g + o, 0, 255) - x) * k
-    return x
-
-
-@lru_cache(None)
-def steady(): return dict(np.load(WORK + "/steady.npz"))
-
-
-def put(f, n):
-    """Clip frame n, laid on screen so that the stage behind him stands where the calm path of steady_cold.py has it at film frame f; and his outline with it."""
-    q = steady(); k = int(np.searchsorted(q["n"], n)); S, X, Y = q["path"][f]; a = S / q["s"][k]; m = np.float32([[a, 0, X - a * q["x"][k]], [0, a, Y - a * q["y"][k]]])
-    return cv2.warpAffine(speech(n), m, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101), cv2.warpAffine(matte(n), m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+@lru_cache(8)
+def take(n):
+    """Clip frame n on the locked framing, as it is, and his outline (only for the words that pass behind him)."""
+    m = lock()[n]; x = cv2.warpAffine(cv2.imread("%s/big/%04d.jpg" % (WORK, n)).astype(np.float32), m, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT_101)
+    a = cv2.warpAffine(cv2.imread("%s/matte/%04d.png" % (WORK, n), 0).astype(np.float32) / 255, m, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); return np.clip(x, 0, 255), np.clip((cv2.GaussianBlur(a, (0, 0), 2.2) - .72) / .26, 0, 1)
 
 
 def flow(a, b):
-    """How every point of one take moves to the other: found on small, soft copies, then smoothed, so the grain does not pull at it. The stage already lies still, so only he moves."""
-    g = [cv2.cvtColor(np.clip(cv2.GaussianBlur(cv2.resize(x, (W // 2, H // 2), interpolation=cv2.INTER_AREA), (0, 0), 2.1), 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY) for x in (a, b)]; d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1)
-    v = cv2.GaussianBlur(d.calc(g[0], g[1], None), (0, 0), 9); return cv2.resize(v, (W, H), interpolation=cv2.INTER_LINEAR) * 2
+    g = [cv2.cvtColor(np.clip(cv2.GaussianBlur(cv2.resize(x, (W // 2, H // 2), interpolation=cv2.INTER_AREA), (0, 0), 1.8), 0, 255).astype(np.uint8), cv2.COLOR_BGR2GRAY) for x in (a, b)]; d = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); d.setFinestScale(1)
+    return cv2.resize(cv2.GaussianBlur(d.calc(g[0], g[1], None), (0, 0), 8), (W, H), interpolation=cv2.INTER_LINEAR) * 2
 
 
 def pull(x, v, t): y, q = np.mgrid[0:H, 0:W].astype(np.float32); return cv2.remap(x, q - v[..., 0] * t, y - v[..., 1] * t, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
 
 def him(f):
-    """The clip at film frame f, and his outline. Round a cut both takes run on, and one is bent into the other."""
-    i = max(k for k, (a, _) in enumerate(CUT) if a <= f); at = lambda k: min(max(CUT[k][1] + f - CUT[k][0], 0), LAST)
-    j = i + 1 if i + 1 < len(CUT) and CUT[i + 1][0] - f <= BEND else i if i and f - CUT[i][0] < BEND else 0
-    if not j: return put(f, at(i))
-    t = (f - CUT[j][0] + BEND + 1) / (2 * BEND + 1); (A, p), (B, q) = put(f, at(j - 1)), put(f, at(j)); u, v = flow(A, B), flow(B, A); w = smooth(t)
+    """Round a cut both takes run on, and one is bent into the other: the stage already lies still, so only he moves."""
+    i = max(k for k, (a, _) in enumerate(CUT) if a <= f); at = lambda k: CUT[k][1] + f - CUT[k][0]; j = i + 1 if i + 1 < len(CUT) and CUT[i + 1][0] - f <= BEND else i if i and f - CUT[i][0] < BEND else 0
+    if not j: return take(at(i))
+    t = (f - CUT[j][0] + BEND + 1) / (2 * BEND + 1); (A, p), (B, q) = take(at(j - 1)), take(at(j)); u, v = flow(A, B), flow(B, A); w = smooth(t)
     return pull(A, u, t) * (1 - w) + pull(B, v, 1 - t) * w, pull(p, u, t) * (1 - w) + pull(q, v, 1 - t) * w
 
 
-def grade(x):
-    """The clip's stage is a hard blue and his suit is pure white: towards the teal, softer whites of the user's own Grammy shot, so that white letters read on the suit."""
-    x = x / 255; b, g, r = cv2.split(x); w = np.clip((b - r) * 1.6, 0, 1); g = g + w * .30 * (b - g); b = b * (1 - .18 * w); r = r + .02 * w; x = cv2.merge([b, g, r]); l = (x @ np.float32([.114, .587, .299]))[..., None]
-    x = l + (x - l) * .92; return np.clip(x / (1 + .86 * np.maximum(l, 0) ** 2.6) * 255, 0, 255)
-
-
-def frame(f): p, a = him(f); p = p + .45 * (p - cv2.GaussianBlur(p, (0, 0), 2.6)); return grade(np.clip(p, 0, 255)), a
-
-
-# ---------------------------------------------------------------- the words
-def line(i):
-    """Where the words of a line stand: one baseline, the whole line centred, the serif as tall as the Helvetica."""
-    k = SIZE * tall(THIN) / tall(HEAVY) * 1.03; w = [(t.lstrip("*"), HEAVY if t[0] == "*" else THIN, k if t[0] == "*" else SIZE, s) for t, s in CAPS[i]]; wd = [width(t, n, z, TR) for t, n, z, _ in w]; gap = SIZE * .235; x = 960 - (sum(wd) + gap * (len(w) - 1)) / 2; out = []
-    for (t, n, z, s), q in zip(w, wd): out.append((t, n, z, s, x)); x += q + gap
-    return out
-
-
-def caption(p, f):
-    i = max([k for k, c in enumerate(CAPS) if c[0][1] <= f], default=-1)
-    if i < 0: return p
-    end = ENDS.get(i, CAPS[i + 1][0][1] if i + 1 < len(CAPS) else 396); out = clamp((end - f) / 3); m = np.zeros((H, W), np.float32)
-    if out <= 0: return p
-    for t, n, z, s, x in line(i):
-        if f >= s: m = np.maximum(m, word(t, n, z, x, BASE, TR) * clamp((f - s + 1) / 3))
-    m = m * out; return over(p * (1 - .42 * soft(m, 20) - .30 * soft(m, 5))[..., None], m)
-
-
 def draw(f):
-    p, a = frame(f); t = f - 19
-    if 0 <= t and f < 47:                                                           # "opportunity", exactly as in v1: it slides in behind him and stands; then it fades
-        q = lambda u: 1500 * np.exp(-u / 1.75) - 1.6 * u; v = q(t - .5) - q(t + .5) if t else 900; o = clamp((47 - f) / 6); m = drag(word("opportunity", HEAVY, fit("opportunity", HEAVY, 1790), 962 + q(t), 520, at="c"), v * .8) * o
-        p = np.clip(over(light(p, soft(m, 30) * .35 * np.exp(-t / 5)), m), 0, 255) * (1 - a[..., None]) + p * a[..., None]
-    p = film(lens(p), f) * (1 - smooth((f - 387) / 8)); return caption(p, f)
+    x, a = him(f); k = smooth((f + 1) / 9) * (1 - smooth((f - 387) / 8)); x = x * k                             # the picture comes up out of black over the first frames, as in the reel, and goes at the end while the words stand
+    d = words(x, f); return d * (1 - a[..., None]) + x * a[..., None]
 
 
-def bake(f): cv2.imwrite("%s/%04d.png" % (OUT, f), np.clip(draw(f), 0, 255).round().astype(np.uint8)); return f
+def bake(f): cv2.imwrite("%s/%04d.png" % (OUT, f), np.clip(draw(f), 0, 255).round().astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 2]); return f
 
 
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True); L = list(range(RNG[0], RNG[1] + 1, RNG[2] if len(RNG) > 2 else 1))
-    with Pool(4) as p: n = sum(1 for _ in p.imap_unordered(bake, L, chunksize=2))
-    print(n, "frames")
+    cv2.setNumThreads(1); os.makedirs(OUT, exist_ok=True)
+    with Pool(4) as p: print(sum(1 for _ in p.imap_unordered(bake, range(RNG[0], RNG[1] + 1, *RNG[2:]), chunksize=2)), "frames")

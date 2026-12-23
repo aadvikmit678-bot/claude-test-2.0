@@ -1,5 +1,5 @@
 """Two short joins that close the last holes in the film, 1920x1080, 30 fps.
-  album  28 frames, voiceover 21.0667 s: "So he calls the" while a hand presses play in the Roc-A-Fella office, "album" on the Dropout Bear waving into the camera; the next cut is "The College Dropout"
+  album  31 frames, voiceover 20.9667 s: "So he calls the" while a hand presses play in the Roc-A-Fella office, "album" on the Dropout Bear waving into the camera; the next cut is "The College Dropout"
   know   37 frames, voiceover 80.4167 s: "I guess now we know" on black, in the simple captions of the cold open (v2), in the middle like "From" and "But" on the user's own black frames, and a fade out
 usage: python3 build_fill.py FOOTAGE_DIR WORK OUT_DIR [album|know]     FOOTAGE_DIR holds 06_kanye-and-fashion-doc.mp4 and 14_jeen-yuhs-roc-a-fella.mp4; writes OUT_DIR/<name>/%04d.png
 The lettering, glow, mesh and lens come from ../../edit-cold-open/scripts/look.py."""
@@ -11,7 +11,7 @@ import numpy as np
 RAW, WORK, OUT = sys.argv[1:4]; ONLY = sys.argv[4:] or ["album", "know"]
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../edit-cold-open/scripts")); import look as C
 W, H = 1920, 1080
-CLIPS = {"play": ("14_jeen-yuhs-roc-a-fella.mp4", 6.45, 20), "bear": ("06_kanye-and-fashion-doc.mp4", 595.72, 16)}
+LEAD = 3; CLIPS = {"play": ("14_jeen-yuhs-roc-a-fella.mp4", 6.35, 23), "bear": ("06_kanye-and-fashion-doc.mp4", 595.72, 16)}
 
 
 def prep():
@@ -29,9 +29,11 @@ def pic(n, i, box, k):
 def tone(p, lo, hi, g, sat): p = np.clip((p - lo) / (hi - lo), 0, 1) ** g * 255; l = (p @ np.float32([.114, .587, .299]))[..., None]; return np.clip(l + (p - l) * sat, 0, 255)
 
 
-def album(f):
+def album(g):
+    """v2 starts 3 frames earlier than v1: the user moved their clip before it, and two black frames had opened between the two."""
+    f = g - LEAD
     if f < 17:                                                                      # So / he / calls / the: one word at a time, as before the cut and after it
-        p = C.film(C.lens(tone(pic("play", f, (.165, .425, .50), 1.02 + .005 * f), 8, 285, 1.12, 1.0)), f, True); p = C.flash(p, f, (.6, .25, .08))
+        p = C.film(C.lens(tone(pic("play", g, (.165, .425, .50), 1.02 + .005 * f), 8, 285, 1.12, 1.0)), f + LEAD, True); p = C.flash(p, g - 1, (.6, .25, .08))
         for w, a, b in (("So", 2, 4), ("he", 4, 7), ("calls", 7, 11), ("the", 11, 17)):
             if a <= f < b: p = C.glow(p, C.word(w, C.GLOW, 150, 960, 594, -.045, "c", C.settle(f - a)), max(f - a, 1))
         return p
@@ -54,4 +56,4 @@ def bake(a): n, f = a; cv2.imwrite("%s/%s/%04d.png" % (OUT, n, f), np.clip({"alb
 
 if __name__ == "__main__":
     prep(); [os.makedirs("%s/%s" % (OUT, n), exist_ok=True) for n in ONLY]
-    with Pool(4) as p: print(sum(p.imap_unordered(bake, [(n, f) for n in ONLY for f in range({"album": 28, "know": 37}[n])], chunksize=2)), "frames")
+    with Pool(4) as p: print(sum(p.imap_unordered(bake, [(n, f) for n in ONLY for f in range({"album": 28 + LEAD, "know": 37}[n])], chunksize=2)), "frames")

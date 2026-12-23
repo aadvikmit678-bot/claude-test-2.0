@@ -1,8 +1,8 @@
-"""The picture of "And he does ... anywhere near him": frames 0-495 at 30 fps, 1920x1080, voiceover 47.3333-63.8667 s.
+"""The picture of "And he does ... anywhere near him": 484 frames at 30 fps, 1920x1080, voiceover (film/vo-v2) 47.3333-63.4667 s.
 usage: python3 build_gone.py WORK OUT_DIR [first last [step]]     WORK comes from prep_gone.py; writes OUT_DIR/%04d.png
 Style: reel DhOLgC5NHF6 from "he managed" (10.29 s) on. Every move is the reel's own, measured frame by frame; `n` counts its frames (24 a second), so n runs .8 for
 each of ours. The reel is 1440x1080: heights are kept as they are, places across the frame are stretched by 4/3.
-  0  the last three frames of the user's own clip ("Kanye himself"), which still lies over them on the timeline · 3 the flash out of it · 4 grin · 33 four quick rant shots · 77 the tilted wall of interviews, into one of them · 116 the adidas sign rushing back · 127 "to HIM drop" spinning into a card
+  0  the last three frames of the user's own clip ("Kanye himself"), which still lies over them on the timeline · 3 the flash out of it · 4 grin · 33 four quick rant shots · 77 the tilted wall of interviews · 98 him on Drink Champs, 116 people outside the adidas store: plain clips, cut hard, as the reel does here (v2 pushed into the wall and cut to the logo; the user wanted neither) · 127 "to HIM drop" spinning into a card
   184 back to a card, "Within / a week" · 212 "Balenciaga's gone" · 248 the store card, blinks away on "gone" · 274 "$2B" over the shoes · 311 he walks off
   342 "For / 3 years" · 368 the audience · 392 the tombstone · 417 it shrinks onto the wall of brands and blinks away · 456 the water · 473 one red figure"""
 import glob, os, sys
@@ -13,9 +13,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 cv2.setNumThreads(1)
 WORK, OUT = sys.argv[1:3]
-RNG = [int(x) for x in sys.argv[3:6]] or [0, 495]
+RNG = [int(x) for x in sys.argv[3:6]] or [0, 483]
+PAUSE, GAP = 172, 12                                                                # the silence after "drop him" is cut: all times in here still count it, the files do not
 FONT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../assets/fonts/"); REG, BOLD = "NimbusSans-Regular.otf", "NimbusSans-Bold.otf"
-W, H, N = 1920, 1080, 496
+W, H, N = 1920, 1080, 484
 clamp = lambda x, a=0., b=1.: min(max(x, a), b)
 tab = lambda x, t: float(np.interp(x, list(t), list(t.values())))
 WHITE = np.float32([249, 248, 244])                                                # BGR, the reel's title white
@@ -23,7 +24,7 @@ WHITE = np.float32([249, 248, 244])                                             
 
 # ---------------------------------------------------------------- footage
 # how each clip is graded: black point, white point, gamma, colour. The reel's clips are contrasty with deep blacks and a little muted.
-GRADE = {"grin": (16, 255, 1.20, .88), "pm": (14, 235, 1.0, .86), "mask": (18, 285, 1.25, .84), "arm": (20, 275, 1.42, .86), "bw": (16, 262, 1.18, 0.), "sign": (10, 250, 1.12, .92),
+GRADE = {"grin": (16, 255, 1.20, .88), "pm": (14, 235, 1.0, .86), "mask": (18, 285, 1.25, .84), "arm": (20, 275, 1.42, .86), "bw": (16, 262, 1.18, 0.), "dare": (10, 250, 1.10, .92), "street": (14, 240, 1.18, .88),
          "news": (12, 262, 1.10, .92), "silver": (10, 205, .98, .92), "shop": (10, 245, 1.05, .92), "fold": (14, 262, 1.36, .92), "stock": (10, 255, 1.12, .92),
          "field": (22, 262, 1.35, .92), "knit": (8, 262, 1.05, .92), "sole": (8, 225, 1.05, .92), "rows": (14, 235, 1.22, .90), "tread": (4, 215, .92, .9), "white": (24, 262, 1.55, .92),
          "proto": (14, 245, 1.22, .94), "circle": (16, 262, 1.45, .96), "walk": (14, 238, 1.14, .88), "clap": (12, 235, 1.12, .88), "seats": (12, 195, .98, .84), "rip": (20, 252, 1.24, .90),
@@ -75,12 +76,7 @@ def unrim(x):
     a = rim(); x = x.astype(np.float32) / a; l = x.mean(2, keepdims=True); x = l + (x - l) * np.clip((a - .35) / .6, 0, 1); x[-72:] = x[-73:-145:-1]; return np.clip(x, 0, 255).astype(np.uint8)
 
 
-def unbug(x):
-    """The BBC mark over the corner of the sign."""
-    M = np.zeros(x.shape[:2], np.uint8); M[22:108, :136] = 1; y = cv2.inpaint(x[:260, :260], M[:260, :260], 9, cv2.INPAINT_TELEA); x = x.copy(); x[:260, :260] = y; return x
-
-
-CLEAN = {"floor": unframe, "news": unrim, "sign": unbug}
+CLEAN = {"floor": unframe, "news": unrim}
 
 
 # ---------------------------------------------------------------- type
@@ -111,7 +107,7 @@ def lay(d, wd, x, y, how="dark", op=1., r=0., anchor="c"):
 
 
 CAP = lambda s: word(s, REG, 53, -.03, .012)                                          # the small captions
-CAPS = [(3, "And he"), (8, "does"), (33, "He goes on"), (44, "an"), (49, "antisemitic"), (65, "rant"), (77, "for"), (80, "weeks"), (100, "and"), (107, "dares"), (116, ""),
+CAPS = [(3, "And he"), (8, "does"), (33, "He goes on"), (44, "an"), (49, "antisemitic"), (65, "rant"), (77, "for"), (80, "weeks"), (100, "and"), (107, "dares"), (116, "Adidas"), (126, ""),
         (156, "So they"), (161, "drop him"), (184, ""), (249, "Gap's"), (260, "gone"), (274, "and"), (280, ""), (311, "goes"), (315, "with them"), (342, ""),
         (368, "the industry"), (380, "acts like"), (392, "he's"), (400, "dead"), (418, "No brand"), (433, "wants"), (440, "its"), (444, "logo"), (456, "anywhere"), (464, "near"), (473, "him")]
 
@@ -156,7 +152,7 @@ def flash2(x):
 
 
 F1, F2 = (3, 76, 126, 186, 212, 247, 273, 341, 367, 444, 455), (4, 77, 127, 187, 213, 248, 274, 342, 368, 445, 456)
-CUTS = (33, 48, 57, 66, 280, 311, 380, 392, 473)                                      # soft cuts: a frame at 10 px, the next at 18
+CUTS = (33, 48, 57, 66, 98, 116, 280, 311, 380, 392, 473)                                      # soft cuts: a frame at 10 px, the next at 18
 
 
 # ---------------------------------------------------------------- moving things
@@ -232,7 +228,7 @@ def title(d, f):
 
 
 def week(f):
-    n0 = 382 + (f - WEEK0) * .8; blink = {196: 1, 197: 1, 198: 0, 199: 1, 200: 0}.get(f, 2); pic = clip("news", f - NEWS) if f < SILVER else clip("silver", f - SILVER)
+    n0 = 382 + (f - WEEK0) * .8; blink = {196: 1, 197: 1, 198: 0, 199: 1, 200: 0}.get(f, 2); pic = clip("news", f - NEWS - GAP) if f < SILVER else clip("silver", f - SILVER)
     if n0 >= 410.4: d = pic.copy(); title(d, f); return d
     if blink == 1: pic = negative(pic)
 
@@ -382,22 +378,18 @@ def framed(f):
     return shutter(draw, n0, 1., 15 if n0 < 966 else 5)
 
 
-def sign(f):
-    s = 1 + 1.1 * np.exp(-(f - 116) * .8 / 2.2); p = clip("sign", f - 116); cx, cy = 975, 556; at = lambda k: 1 + 1.1 * np.exp(-((f - 116) * .8 + k) / 2.2)
-    return sum(cv2.warpAffine(p, np.float32([[z, 0, cx * (1 - z)], [0, z, cy * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) for z in (at(.5 * ((i + .5) / 13 - .5)) for i in range(13))) / 13
-
-
 BLACK = lambda f: np.zeros((H, W, 3), np.float32)
 shot = lambda name, a: (lambda f: clip(name, f - a).copy())
 STONE = {0: 262, 4: 244, 10: 280, 22: 284, 28: 262, 34: 280, 40: 262, 44: 254, 49: 240}                      # how far down the 1364 px high picture the frame sits, so that "RIP" stays in it
 
 
 def tomb(i): y = tab(i, STONE); return cv2.warpAffine(clip("rip", i), np.float32([[1, 0, 0], [0, 1, -y]]), (W, H), flags=cv2.INTER_LINEAR)
-SCENES = ((0, lambda f: cv2.imread("%s/prev/%03d.jpg" % (WORK, min(f, 2))).astype(np.float32)), (4, shot("grin", 0)), (33, shot("pm", 33)), (48, shot("mask", 48)), (57, shot("arm", 57)), (66, shot("bw", 66)), (77, tilted), (116, sign), (126, BLACK), (127, him), (184, week), (248, store),
+SCENES = ((0, lambda f: cv2.imread("%s/prev/%03d.jpg" % (WORK, min(f, 2))).astype(np.float32)), (4, shot("grin", 0)), (33, shot("pm", 33)), (48, shot("mask", 48)), (57, shot("arm", 57)), (66, shot("bw", 66)), (77, tilted), (98, shot("dare", 98)), (116, shot("street", 116)), (126, BLACK), (127, him), (184, week), (248, store),
           (274, sum_), (311, shot("walk", 311)), (342, years), (368, shot("clap", 368)), (380, shot("seats", 380)), (392, lambda f: tomb(f - 392)), (417, framed), (456, shot("water", 456)), (473, shot("floor", 473)))
 
 
-def frame(f):
+def frame(g):
+    f = g if g < PAUSE else g + GAP
     d = np.clip([s for a, s in SCENES if a <= f][-1](f), 0, 255); d = lens(d) if f > 3 else d
     if f in F1: d = flash1(d)
     elif f in F2: d = flash2(d)
@@ -405,7 +397,7 @@ def frame(f):
     elif f + 1 in CUTS: d = blur(d, 10.)
     elif f in CUTS: d = blur(d, 18.)
     caption(d, f); r = np.random.default_rng(4000 + f); d = d + r.normal(0, .8, (H, W, 1)).astype(np.float32)
-    cv2.imwrite("%s/%04d.png" % (OUT, f), np.clip(d + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 2]); return f
+    cv2.imwrite("%s/%04d.png" % (OUT, g), np.clip(d + .5, 0, 255).astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 2]); return g
 
 
 if __name__ == "__main__":

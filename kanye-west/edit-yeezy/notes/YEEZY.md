@@ -1,5 +1,6 @@
 # Part 3: "So he walked to Adidas and Yeezy went nuclear"
 1920x1080, 30 fps, 93 frames (3.10 s), voiceover from 31.70 s. Copies DeubjvURpH8 0-2.2 s. Final: `renders/yeezy-v3.mp4`.
+On the board it is v4: the same picture without any whoosh ("remove whoosh sfx").
 v3 is v2 with one more frame, so that it meets the next part (34.80 s) without a black frame between them.
 
 The voiceover fits the reel's clock 1:1, so seconds 0-1.52 play the reel's frames 0-37 as they are: three portraits, then the burst on "Adidas".

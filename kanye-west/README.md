@@ -1,6 +1,6 @@
 # Kanye West edit
 
-A 13.2 s cold open and the 81.6 s voiceover "From rapping with his jaw wired shut…", 1920x1080, 94.8 s in all. Its timeline is in Cut room, and every moment of it has a picture.
+A 13.2 s cold open and the 81.2 s voiceover "From rapping with his jaw wired shut…" (`film/vo-v2.flac`: the recording without the 0.4 s pause after "drop him", at 53.14 s), 1920x1080, 94.4 s in all. Its timeline is in Cut room, and every moment of it has a picture.
 On the timeline everything after the cold open sits 13.2 s later than the voiceover times below (`vo.at`).
 
 | Part | Voiceover | Folder |
@@ -8,15 +8,15 @@ On the timeline everything after the cold open sits 13.2 s later than the voiceo
 | Cold open, his speech: "If you had the opportunity … I guess we'll never know" | before it, 13.2 s | `edit-cold-open/` |
 | "From rapping…" to "who want his beats, not him" (the user's own clip, on a layer above the next one) | 0-21.07 s | `edit-v6/` |
 | Opening, "From rapping…" to "until 2022" | 0-10 s | `edit/` |
-| "So he calls the album" | 21.07-21.98 s | `edit-fill/album/` |
+| "So he calls the album" | 21.00-21.98 s | `edit-fill/album/` |
 | The College Dropout, to "he came back bigger" | 21.98-30.11 s | `edit-dropout/` |
 | "Nike said no to royalties" | 30.11-31.70 s | `edit-nike/` |
 | "So he walked to Adidas and Yeezy went nuclear" | 31.70-34.80 s | `edit-yeezy/` |
 | "The 350s, the 700s … was Yeezy" (the user's own clip) | 34.80-42.72 s | `edit-350s/` |
 | "At that point … Kanye himself" (the user's own clip) | 42.40-47.43 s | `edit-cancel/` |
-| "And he does … No brand wants its logo anywhere near him" | 47.33-63.87 s | `edit-gone/` |
-| "But while the whole world … when he doesn't win" (the user's own clip) | 63.75-80.42 s | `edit-comeback/` |
-| "I guess now we know" | 80.42-81.63 s | `edit-fill/know/` |
+| "And he does … No brand wants its logo anywhere near him" | 47.33-63.47 s | `edit-gone/` |
+| "But while the whole world … when he doesn't win" (the user's own clip) | 63.35-80.02 s | `edit-comeback/` |
+| "I guess now we know" | 80.02-81.23 s | `edit-fill/know/` |
 
 `film/assemble.py` joins all of it into one file, exactly as the board plays it.
 

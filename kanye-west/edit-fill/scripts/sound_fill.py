@@ -1,4 +1,4 @@
-"""Effects for the two joins of build_fill.py: album/assets/audio/sfx-album.wav (28 frames) and know/assets/audio/sfx-know.wav (37 frames, silent since v2).
+"""Effects for the two joins of build_fill.py: album/assets/audio/sfx-album.wav (31 frames) and know/assets/audio/sfx-know.wav (37 frames, silent since v2).
 usage: python3 sound_fill.py EARSHOT_DIR     the sounds and helpers are those of ../../edit-gone/scripts/sound_gone.py"""
 import os, subprocess, sys, wave
 import numpy as np
@@ -15,7 +15,9 @@ def put(mix, x, frame, db, dur=None, fade=.03):
 
 
 soft, hit, tick, shut = S + "impact/kenney-impact-impactsoft-heavy-000.ogg", S + "impact/fs524817.ogg", S + "tick/fs721514.ogg", E + "/shutter.wav"
-a = np.zeros((28 * F, 2)); put(a, load(shut, 1.1), .6, -17, .2); put(a, load(tick, .8), 8, -12); put(a, load(tick, 1.1), 9.5, -17); put(a, load(shut), 17.6, -15, .2); put(a, load(soft, 1.05), 17.5, -10); put(a, load(hit, 1.05), 17, -14)
+a = np.zeros((31 * F, 2)); put(a, load(shut, 1.1), 1.6, -17, .2)                                                # v2: three frames more at the start
+for q, f, d in ((load(tick, .8), 8, -12), (load(tick, 1.1), 9.5, -17), (load(soft, 1.05), 17.5, -10), (load(hit, 1.05), 17, -14)): put(a, q, f + 3, d)
+put(a, load(shut), 20.6, -15, .2)
 k = np.zeros((37 * F, 2))                                                           # "I guess now we know": only his line and silence
 for n, x in (("album", a), ("know", k)):
     x[-3 * F:] *= np.linspace(1, 0, 3 * F)[:, None]; os.makedirs(HERE + "/../%s/assets/audio" % n, exist_ok=True)

@@ -14,7 +14,8 @@ C = {
  "mask":   ("15", m(1, 43.80), 12, (130, 34, 450), 16 / 9, 1920, "rt"),          # the black mask, fist up
  "arm":    ("08", m(4, 26.75), 12, (0, 0, 640), 16 / 9, 1920, "rt"),             # showroom, arm out, eyes on the lens
  "bw":     ("01", m(160, 54.25), 14, (16, 8, 548), 16 / 9, 1920, "1"),           # Drink Champs in black and white, both hands up
- "sign":   ("21", m(1, 43.10), 14, (30, 1, 600), 16 / 9, 1920, "rt"),            # the lit adidas sign
+ "dare":   ("03", m(7, 20.95), 22, (70, 10, 570), 16 / 9, 1920, "rt"),           # Drink Champs, October 2022: the interview with the dare
+ "street": ("21", m(1, 4.95), 14, (76, 20, 560), 16 / 9, 1920, "rt"),            # people walking past the adidas store
  "news":   ("03", m(9, 27.95), 60, (45, 35, 546), 16 / 9, 1920, "rt"),           # E! News: the banner opens, "ADIDAS DROPS KANYE WEST"
  "silver": ("01", m(2, 9.86), 52, (100, 30, 540), 16 / 9, 1920, 1.0),            # masked in silver leather, 2022
  "shop":   ("06", m(5, 23.50), 8, (81, 1, 478), 4 / 3, 1280, "rt"),              # "Spaceship": his shift at the store

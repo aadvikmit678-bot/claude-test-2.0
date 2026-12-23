@@ -52,8 +52,8 @@ def burn(f, d=0.): put(load(G + "cc0-whoosh-reverse.wav", 1.25), f + 1.2, -14 + 
 put(load(boom, 1.2, lp=220), 1, -14, dur=.9, fade=.4); put(load(wsh, 1.25), 1, -16)
 for j in range(9): put(load(tick if j % 2 else tock, 1 + .05 * j), 2 * j + .3, -20 + .4 * j, pan=(.5, -.5, .5, -.5, 0, .5, -.5, 0, 0)[j])
 flash(18)                                                                               # B
-put(load(low, 1.5), 36, -11, dur=1.0, pre=.18); put(load(soft, 1.2), 37, -11); put(load(shut, 1.1), 40.3, -17, dur=.16); put(load(shut, 1.2), 44.3, -13, dur=.16); put(load(soft, .95), 44.5, -10); put(load(shut, 1.05), 48.3, -15, dur=.16)   # C, D
-whip(52)                                                                                # E
+put(load(soft, 1.2), 37, -11); put(load(shut, 1.1), 40.3, -17, dur=.16); put(load(shut, 1.2), 44.3, -13, dur=.16); put(load(soft, .95), 44.5, -10); put(load(shut, 1.05), 48.3, -15, dur=.16)   # C, D
+put(load(soft, 1.1), 53.5, -10)                                                         # E; no whoosh here nor on 36: the user took both out
 put(load(key, .8), 53, -19, pan=-.4); put(load(key, .9), 56, -19, pan=-.4)
 for i, f in enumerate((57, 59, 61, 62, 63)): put(load(tock if i % 2 else tick, 1.15 + .06 * i), f + .2, -19, pan=.4)
 put(load(soft, 1.15), 65.3, -10, pan=.2); put(load(key), 66.3, -18, pan=.4)

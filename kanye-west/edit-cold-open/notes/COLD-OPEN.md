@@ -1,27 +1,36 @@
 # Cold open: his speech before "From rapping…"
-396 frames, 13.2 s, 1920x1080, 30 fps. On the timeline it is `clips/cold-open` at 0; the voiceover and everything else start at 13.2 s (`vo.at`).
+396 frames, 13.2 s, 1920x1080, 30 fps. On the timeline it is `clips/cold-open` at 0; the voiceover and everything else start at 13.2 s (`vo.at`). Now v5.
 
 > If you had the opportunity to play this game of life / you need to appreciate every moment / a lot of people don't appreciate their moment until it's past / everybody want to know what I would do if I didn't win / I guess we'll never know
 
-**What the user asked for** (22 Dec 2026): start the video with this speech, only these lines, no background music, the clip's own captions cropped out, new captions in the style of their 21 s clip (`edit-v6`), then cut to the video. "Fan of yourself" was a slip of theirs and is not in it.
+**What the user wants, in their words**
+- "I want the first scene typography exactly like the reference … that same motion-blur typography, that subtle glow effect on white, and how the text is coming" (reel DhQRUnbK9u_, "Ten clippers", pinned whole on section S1).
+- "I don't want any zoom in, zoom out, bounce, panning, or anything like that." "I don't want black shadows on the typography."
+- "This is pure typography play": the clip's own background, no B-roll. Cutting him out is fine only so that words can pass behind him.
+- About v4: "I don't want this absurd red glow … remove this red glow completely. The text is coming fine … Else is fine." The reel lands its words as a red patch of light; ours land white.
+- From v1 to v3, still true: his clip only, first frame to last; captions keep to the same places; nothing bounces; "opportunity" big behind him is fine.
 
-**v2 and v3 (23 Dec), after their notes on v1.** v1 answered "crazy captions" with a new device on nearly every word. All of it was rejected: words that bounce in, zooms in and out, the whip pan, the grid, the four panels, the pages, the paper card, the wall of words behind him, the black scenes, captions in a new place every line. What they want, and what a next version must keep:
-- **Kanye's clip only,** on screen from the first frame to the last.
-- **One steady framing:** no zoom, no pan (also a house rule on the board). v2 used a plain crop with a 3 % creep, but the broadcast camera itself zooms and drifts, and at 7.9 s, where the reel changes takes, the stage slid 66 px in six frames. v3 holds the stage still (below).
-- **Simple captions in the same font:** thin Helvetica, one word of each line in the heavy serif. A word fades in over three frames where it stands, on the frame he says it. Nothing grows, slides, glows or flashes.
-- **One place:** always centred on the same baseline (966), one line at a time.
-- **"opportunity" is fine:** it still slides in behind him, exactly as in v1, and now fades out.
+**The reel, measured** (24 fps, 1916x1078; frames with a word on the black silhouette and on the grey wall)
+- Type: Coolvetica Regular, checked by overlay to a few edge pixels. Letters packed at -.032 em; a lighter cut for some small words. Small lines 85-97 px, big words 150-334 px.
+- Layout: a small line tight on a big word (baselines .54-.59 of the big size apart, .71 when a tall letter stands under the line), a block left of the speaker, then one right, both small lines on one height. Words lie behind the speaker.
+- Arrival: four frames. Blurred until no letter shows (.135 em + 18 px), tighter (.11 em + 10 px), letters, sharp. Nothing moves or grows. First light on the word's spoken start. Words that already stand lie on top of the new one's light.
+- Glow at rest: depends only on the distance from the letters, whatever the size of the word: 36 % at the edge, 23 % at 22 px, 14 % at 52 px, 6 % at 95 px, 0 from 200 px on (After Effects' outer glow).
+- Unrest: the letters' light goes down to 235 and back, irregularly. Words leave with their block, on the frame the next word lights up.
+- Left out on purpose: the camera pull-back at every shot (no zooms), and since v5 the red (253,8,12) that turns white in three frames while the glow is turned up 4.6 and 3.2 times.
 
-How it is made
-- **Source:** their upload of reel Dfhl5Qrtsvn without music (1440x1080, 30 fps; same reel as Drive file `20_ig02_Dfhl5Qrtsvn`). The speech is its first 21.2 s. Only the picture above row 972 is used; the burned captions sit at 979-1033.
-- **Cut:** nothing he says is left out. Only the silences between the phrases are shorter (the clip is gated, so they are true silence), and 0.77 s of his silence stays before "I guess". The table is `CUT` in `build_cold.py`, `sound_cold.py` and `steady_cold.py`.
-- **Steady stage:** `scripts/steady_cold.py` finds where the stage behind him stands in every frame of the clip (size and shift, him masked out; 0.994 match on average) and lays the calmest path that still fills the frame (a linear program). The stage grows 9 % over the first ten seconds, where the camera grew 14 %, never moves faster than 1 px a frame, and stands still from 11 s on. The framing is 4-9 % tighter than the plain crop for it.
-- **Hidden cuts:** for three frames either side of a cut both takes run on, laid on the same stage, and one is bent into the other (optical flow, `flow` and `pull`), so only he moves. The reel changes to a bluer take at frame 380; `match` brings its stage to the first one's.
-- **Him in front of "opportunity":** `scripts/prep_cold.py` keys him out of the blue set by how blue a pixel is against how bright it is.
-- **Type and look, measured on the user's clip:** `scripts/look.py`, shared with `edit-fill`. The serif was matched by shape against 186 open fonts: Wittgenstein (OFL) is the closest. Dot mesh 6.03 px at 45°, teal grade, colour fringes and blur towards the edges only. No vignette (house rule).
-- **Sound:** `scripts/sound_cold.py`. His voice at -20.3 LUFS (the voiceover is -20.9), no music, and one effect: the slide under "opportunity".
-- **End:** the picture fades over his raised arm while "I guess we'll never know" still stands; the user's clip starts on black with "From".
+**How it is made**
+- **Clip:** the user's caption-free upload "2005 Kanye West Wins Grammy Best Rap Album" (Drive `11a1EPg6BRGru5_o5URCta6R6QEvsoG6y`, 1280x720, 29.97 fps, the whole speech). The Recording Academy's mark at the bottom stays outside the crop.
+- **Sharpness:** film 13 of the folder is the same recording enlarged to 4K, without two of the phrases. `sharpen_cold.py` learns from the 432 frames both have and is run over every frame of the user's clip, so the scene has one source and one sharpness (35.7 against 35.0 dB on frames it never saw; looked at, no plastic skin).
+- **One still framing:** `cut_cold.py` finds where the stage stands in every frame (0.996 match on average) and lays all of them on one fixed stage, him in the middle on average. The broadcast camera zooms 17 % and drifts through the speech; here only he moves.
+- **Cuts:** only the silences are shorter. The table is `CUT` in `build_cold.py`. For three frames either side both takes run on and one is bent into the other.
+- **Lettering:** `glow_type.py`, places and times in `BLOCKS` of `build_cold.py`. Small lines on baseline 290, left edges at 96 and 1320. "win" turns red after it has landed, like "just" in the reel, letters only, no glow.
+- **Font:** Coolvetica (Typodermic) is free for rendered video but may not be passed on, so it is not in the repository. Set `COOLVETICA` to the file.
+- **Sound:** his voice only, -20.3 LUFS, from the first upload (reel Dfhl5Qrtsvn without music), where it is clean between the phrases. The clip above has the hall in it.
+- **Start and end:** the picture comes up out of black over nine frames, as in the reel, and goes down at the end while the last words stand; the next clip starts on black with "From".
+
+`scripts/look.py` is the look of v1-v3 and still serves `edit-fill` and `edit-nike`.
 
 ```bash
-python3 scripts/prep_cold.py CLIP WORK && python3 scripts/steady_cold.py WORK && python3 scripts/build_cold.py WORK OUT && python3 scripts/sound_cold.py CLIP
+python3 scripts/prep_cold.py CLIP FILM13 WORK && python3 scripts/sharpen_cold.py train WORK WORK/twin 330 && python3 scripts/sharpen_cold.py run WORK && python3 scripts/cut_cold.py WORK
+COOLVETICA=font.otf python3 scripts/build_cold.py WORK OUT && python3 scripts/sound_cold.py FIRST_UPLOAD
 ```
