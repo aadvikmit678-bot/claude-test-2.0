@@ -3,4 +3,4 @@
 
 On a layer of its own (Video 2) over our opening, so the user can switch it off, cut it and keep the better of both. Ours has nothing for 10-21.07 s.
 
-The voice is mixed into the file, so the board gets its effects without it: `assets/audio/sfx-v8.wav`, made with `edit-350s/scripts/effects_350s.py`; no words are left in it. Board: `clips/your-21s` and `clips/cw07oahl` (the user split it and trimmed both pieces), `by: "user"`.
+The voice is mixed into the file, so the board gets its effects without it: `assets/audio/sfx-v8.wav`, made with `edit-350s/scripts/effects_350s.py`; no words are left in it. Board: `clips/your-21s` and `clips/cw07oahl` (the user split it and trimmed both pieces; the first one ends at 6.4 s of the clip since they had the pause after "sneaker line" cut), `by: "user"`.

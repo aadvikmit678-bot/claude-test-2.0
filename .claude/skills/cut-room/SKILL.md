@@ -120,6 +120,8 @@ When the project has clips or a `vo`, a built line or section goes on its timeli
 
 **Something before the script** (a cold open) goes at 0, and the voice starts after it: set `vo.at`, and shift every clip's `at`, every line's `t0`, `t1` and `wt`, and every section by the same amount, in one batch. All times on the board are film times; a time in the recording is film time minus `vo.at`. The page has a button for later: with the clip before the voice picked, "Close the gap" or "Make room" moves the voice, the script and all clips behind it together. `kanye-west/film/assemble.py` joins the film exactly as the board plays it and lists any moment without a picture.
 
+**Cutting a pause out of the voice** ("remove that pause"): cut it in the recording in whole frames (`kanye-west/film/cut_vo.py`, one line per pause), leaving about 0.03 s of silence on each side of the words. Take the same frames out of the picture: trim the clip that shows there, or split it, and look at the last frame that stays, so that no single frame of the next shot flashes up. Then move everything behind it by the same amount in one batch: clips, `t0`, `t1` and `wt` of the lines, sections, and `vo` (new video, `dur`, `peaks`). The user asking for the cut is their OK to trim and move their own clips for it; say so in the reply.
+
 **Two parts that touch**: step over the join frame by frame. Lengths rounded to a frame can leave one black frame; make your own part a frame longer, never the user's.
 
 Never move, trim or delete the user's own clips (`by` is not `claude`).

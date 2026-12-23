@@ -2,7 +2,7 @@
 usage: python3 assemble.py BOARD_DIR SOUND_DIR OUT.mp4 [mbps]
 BOARD_DIR   the live documents, saved with ArtifactData (projects/kanye-west.json, projects/kanye-west/clips/*.json)
 SOUND_DIR   the timeline copies of the clips (clip-*.mp4 from the cut-room skill's ingest.py): their sound is each part's effects at its level, without the voice
-Pictures come from the parts' own best files (MASTER); the voice is film/vo-v2.flac, the recording without the 0.4 s pause after "drop him". Prints the running order and any moment without a picture."""
+Pictures come from the parts' own best files (MASTER); the voice is film/vo-v3.flac, the recording with two pauses cut out (cut_vo.py). Prints the running order and any moment without a picture."""
 import glob, json, os, subprocess, sys
 BOARD, SOUND, OUT = sys.argv[1:4]; MBPS = float(sys.argv[4]) if len(sys.argv) > 4 else 8; HERE = os.path.dirname(os.path.abspath(__file__)) + "/../"; FPS = 30
 MASTER = {"cold-open": ("edit-cold-open/renders/cold-open-%s.mp4", "clip-cold"), "opening": ("edit/assets/video/open.mp4", "clip-opening"), "your-21s": ("edit-v6/assets/video/kanye-west-%s.mp4", "clip-v6"), "album": ("edit-fill/album/renders/album-%s.mp4", "clip-album"),
@@ -32,7 +32,7 @@ for a, b, k in runs:
     c = C[k]; s = max(0, c["in"] + a / FPS - c["at"]); i = len(I) // 2       # inputs come in pairs: a picture, then its sound
     I += ["-i", HERE + MASTER[k][0].replace("%s", c["ver"])]; V.append("[%d:v]fps=60,trim=start=%.5f:duration=%.5f,setpts=PTS-STARTPTS,fps=30,scale=1920:1080:in_color_matrix=bt709:out_color_matrix=bt709,format=yuv420p,setsar=1,tpad=stop_mode=clone:stop_duration=1,trim=duration=%.5f,setpts=PTS-STARTPTS[v%d]" % (i, s, d, d, len(V)))
     I += ["-i", os.path.join(SOUND, "%s-%s.mp4" % (MASTER[k][1], c["ver"]))]; A.append("[%d:a]aresample=48000,atrim=start=%.5f:duration=%.5f,asetpts=PTS-STARTPTS,volume=%s,apad,atrim=duration=%.5f,afade=t=in:d=0.004,afade=t=out:st=%.5f:d=0.004[a%d]" % (i + 1, s, d, c.get("vol", 1) if c.get("sound") else 0, d, d - .004, len(A)))
-n = len(runs); vo = len(I) // 2; I += ["-i", HERE + "film/vo-v2.flac"]
+n = len(runs); vo = len(I) // 2; I += ["-i", HERE + "film/vo-v3.flac"]
 G = ";".join(V + A) + ";" + "".join("[v%d]" % i for i in range(n)) + "concat=n=%d:v=1:a=0[v];" % n + "".join("[a%d]" % i for i in range(n)) + "concat=n=%d:v=0:a=1[fx];[%d:a]aresample=48000,aformat=channel_layouts=stereo,adelay=%d:all=1,volume=%s[vo];[fx][vo]amix=inputs=2:duration=longest:normalize=0,atrim=duration=%.5f,volume=6.4dB,alimiter=limit=0.89:level=0:attack=2:release=60[a]" % (n, vo, round(at0 * 1000), 0 if P["vo"].get("muted") else P["vo"].get("vol", 1), N / FPS)
 open(OUT + ".filter.txt", "w").write(G)
 subprocess.run(["ffmpeg", "-v", "error", "-y"] + I + ["-filter_complex_script", OUT + ".filter.txt", "-map", "[v]", "-map", "[a]", "-r", "30", "-c:v", "libx264", "-preset", "fast", "-b:v", "%.1fM" % MBPS, "-maxrate", "%.1fM" % (MBPS * 1.8), "-bufsize", "%.1fM" % (MBPS * 2.5), "-g", "60", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", OUT], check=True); os.remove(OUT + ".filter.txt")

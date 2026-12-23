@@ -1,4 +1,4 @@
-"""The cold open, v4: his 2005 Grammy speech with the lettering of reel DhQRUnbK9u_, 396 frames at 30 fps, 1920x1080, 13.2 s.
+"""The cold open, v7: his 2005 Grammy speech with the lettering of reel DhQRUnbK9u_, 392 frames at 30 fps, 1920x1080, 13.07 s.
 usage: COOLVETICA=font.otf python3 build_cold.py WORK OUT_DIR [first last [step]]      WORK comes from prep_cold.py, sharpen_cold.py and cut_cold.py; writes OUT_DIR/%04d.png
 The user, on the board: "I want the exact same typography, exact same motion that is happening, the text exactly like this", "I don't want black shadows on the typography", and in the chat: "that same motion-blur
 typography, that subtle glow effect on white, and how the text is coming. I don't want any zoom in, zoom out, bounce, panning, or anything like that."
@@ -12,7 +12,7 @@ import cv2
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glow_type import *
-WORK, OUT = sys.argv[1:3]; RNG = [int(x) for x in sys.argv[3:6]] or [0, 395]; BEND = 3
+WORK, OUT = sys.argv[1:3]; RNG = [int(x) for x in sys.argv[3:6]] or [0, 391]; BEND = 3
 # film frame each piece of the speech starts on, and the frame of the clip (29.97 a second)
 CUT = ((0, 1289), (42, 1350), (87, 1437), (145, 1543), (200, 1610), (237, 3430), (273, 3478), (299, 3515), (338, 3626))
 smooth = lambda x: (lambda t: t * t * (3 - 2 * t))(clamp(x))
@@ -34,7 +34,7 @@ BLOCKS = (
     (239, row((("until", 204), ("it's", 212)), L + 14) + big("past", 218, L, 310)),
     (301, row((("everybody", 239), ("want", 254), ("to", 260)), L + 14) + big("know", 263, L, 300, .70) + row((("what", 275), ("I", 278), ("would", 283)), R + 14) + big("do", 288, R, 300, .70)),
     (352, row((("if", 301), ("I", 306)), L + 14) + big("didn't", 313, L, 300) + big("win", 326, R, 330, .42, LT, "key")),
-    (999, row((("I", 361), ("guess", 365), ("we'll", 371)), R + 14) + big("never", 374, R, 185) + big("know", 383, R, 185, .56 + .70)),
+    (999, row((("I", 361), ("guess", 365), ("we'll", 371)), R + 14) + big("never", 374, R, 185) + big("know", 382, R, 185, .56 + .76)),
 )
 
 
@@ -78,7 +78,7 @@ def him(f):
 
 
 def draw(f):
-    x, a = him(f); k = smooth((f + 1) / 9) * (1 - smooth((f - 387) / 8)); x = x * k                             # the picture comes up out of black over the first frames, as in the reel, and goes at the end while the words stand
+    x, a = him(f); x = x * smooth((f + 1) / 9)                                                       # the picture comes up out of black over the first frames, as in the reel. The end is a hard cut on his last word (the user: "I want a direct cut … I don't want this fade-out")
     d = words(x, f); return d * (1 - a[..., None]) + x * a[..., None]
 
 

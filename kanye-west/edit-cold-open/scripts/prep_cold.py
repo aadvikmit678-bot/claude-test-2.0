@@ -8,7 +8,7 @@ from multiprocessing import Pool
 import cv2
 import numpy as np
 CLIP, FILM, W = sys.argv[1:4]
-CUT = ((0, 1289), (42, 1350), (87, 1437), (145, 1543), (200, 1610), (237, 3430), (273, 3478), (299, 3515), (338, 3626)); END = 396                          # as in build_cold.py; every piece runs 4 frames on at both ends, for the bends
+CUT = ((0, 1289), (42, 1350), (87, 1437), (145, 1543), (200, 1610), (237, 3430), (273, 3478), (299, 3515), (338, 3626)); END = 392                          # as in build_cold.py; every piece runs 4 frames on at both ends, for the bends
 TWIN = {"a": (18.80, 3.80, 24.05), "b": (29.20, 2.30, 22.12), "c": (36.60, 8.90, 77.65)}                     # where the 4K film shows the speech (s), for how long, and how much later the clip has it
 grey = lambda p: cv2.resize(cv2.cvtColor(cv2.imread(p), cv2.COLOR_BGR2GRAY).astype(np.float32), (640, 360), interpolation=cv2.INTER_AREA)[:300]
 
