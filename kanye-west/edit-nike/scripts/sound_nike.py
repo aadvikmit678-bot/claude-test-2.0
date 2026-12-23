@@ -1,13 +1,10 @@
-"""Sound effects for "Nike said no to royalties": assets/audio/sfx-nike.wav, 1.6 s. The same sounds in the same places as in the adidas / Yeezy part: pops as the
-pieces fly in, a hit on the mark, a shutter on each picture, a whoosh and a hit on the burst.   usage: python3 sound_nike.py EARSHOT_DIR"""
-import os, re, sys, wave
+"""Effects for "Nike said no to royalties" v2: assets/audio/sfx-nike.wav, 48 frames. Only a soft shutter on the two cuts; the line is the voiceover's.
+usage: python3 sound_nike.py EARSHOT_DIR     (earshot: shutter.wav)"""
+import os, subprocess, sys, wave
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); src = open(HERE + "/../../edit-yeezy/scripts/sound_yeezy.py").read()
-head = src[:src.index("for t, r in ((.02, 1.)")].replace("N = int(93 / 30 * SR)", "N = int(48 / 30 * SR)"); exec(compile(head, "sound_yeezy.py", "exec"))      # its loader, its mixer and its burst
-for i, (t, p) in enumerate(((.02, -.5), (.055, .5), (.10, 0.))): put(load(S + "pop/fs-824189-pop-in-sfx.ogg", 1 + .12 * i), t, -17, pan=p)
-put(load(wsh, 1.6), .10, -15, pre=.08); put(load(soft, 1.05), .15, -8); put(load(hit, 1.1), .14, -14, dur=.4, fade=.2)
-put(load(shut, 1.08), .445, -14, dur=.2); put(load(shut, 1.), .635, -14, dur=.2); burst(.625, 1.); put(load(soft, .8), .64, -7)
-put(load(S + "tick/fs528561.ogg", .8), .787, -25, pan=.25); put(load(S + "tick/fs528561.ogg", .9), .857, -23, pan=.25)
-mix *= 10 ** (-2.5 / 20); pk = np.abs(mix).max(); mix = np.tanh(mix / .9) * .9; k = int(.08 * SR); mix[-k:] *= np.linspace(1, 0, k)[:, None]
+SR, F = 48000, 1600; HERE = os.path.dirname(os.path.abspath(__file__)); mix = np.zeros((48 * F, 2))
+for f, db, r in ((13, -19, 1.1), (23, -19, 1.)):
+    x = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", sys.argv[1] + "/shutter.wav", "-af", "aresample=%d,asetrate=%d,aresample=%d" % (SR, SR * r, SR), "-t", "0.2", "-ac", "2", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).copy()
+    x /= np.abs(x).max(); x[-1440:] *= np.linspace(1, 0, 1440)[:, None]; i = int(f * F + 960) - int(np.argmax(np.convolve((x ** 2).sum(1), np.ones(480), "same"))); mix[i:i + len(x)] += x[:len(mix) - i] * 10 ** (db / 20)
 with wave.open(HERE + "/../assets/audio/sfx-nike.wav", "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(mix, -1, 1) * 32767).astype("<i2").tobytes())
-print("%.3f s, peak before limiting %.2f" % (N / SR, pk))
+print("peak %.2f" % np.abs(mix).max())

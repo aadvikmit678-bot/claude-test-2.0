@@ -1,8 +1,8 @@
-"""Effects for the two joins of build_fill.py: album/assets/audio/sfx-album.wav (28 frames) and know/assets/audio/sfx-know.wav (37 frames).
+"""Effects for the two joins of build_fill.py: album/assets/audio/sfx-album.wav (28 frames) and know/assets/audio/sfx-know.wav (37 frames, silent since v2).
 usage: python3 sound_fill.py EARSHOT_DIR     the sounds and helpers are those of ../../edit-gone/scripts/sound_gone.py"""
 import os, subprocess, sys, wave
 import numpy as np
-E = sys.argv[1]; S = "/root/.claude/skills/sound-effects/sfx/"; G = "/root/.claude/skills/ghost-editor/library/sfx/"; SR, F = 48000, 1600; HERE = os.path.dirname(os.path.abspath(__file__))
+E = sys.argv[1]; S = "/root/.claude/skills/sound-effects/sfx/"; SR, F = 48000, 1600; HERE = os.path.dirname(os.path.abspath(__file__))
 
 
 def load(p, rate=1.0, lp=None):
@@ -14,9 +14,9 @@ def put(mix, x, frame, db, dur=None, fade=.03):
     if m > 0: mix[i:i + m] += x[j:j + m] * 10 ** (db / 20)
 
 
-soft, boom, hit, tick, shut = S + "impact/kenney-impact-impactsoft-heavy-000.ogg", G + "cc0-deep-boom.wav", S + "impact/fs524817.ogg", S + "tick/fs721514.ogg", E + "/shutter.wav"
+soft, hit, tick, shut = S + "impact/kenney-impact-impactsoft-heavy-000.ogg", S + "impact/fs524817.ogg", S + "tick/fs721514.ogg", E + "/shutter.wav"
 a = np.zeros((28 * F, 2)); put(a, load(shut, 1.1), .6, -17, .2); put(a, load(tick, .8), 8, -12); put(a, load(tick, 1.1), 9.5, -17); put(a, load(shut), 17.6, -15, .2); put(a, load(soft, 1.05), 17.5, -10); put(a, load(hit, 1.05), 17, -14)
-k = np.zeros((37 * F, 2)); put(k, load(hit, .78), 21, -7); put(k, load(boom, 1., 210), 22, -6, .5, .35); put(k, load(soft, .8), 21.5, -9)
+k = np.zeros((37 * F, 2))                                                           # "I guess now we know": only his line and silence
 for n, x in (("album", a), ("know", k)):
     x[-3 * F:] *= np.linspace(1, 0, 3 * F)[:, None]; os.makedirs(HERE + "/../%s/assets/audio" % n, exist_ok=True)
     with wave.open(HERE + "/../%s/assets/audio/sfx-%s.wav" % (n, n), "wb") as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(np.tanh(x / .9) * .9, -1, 1) * 32767).astype("<i2").tobytes())
