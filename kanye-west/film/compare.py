@@ -4,9 +4,10 @@ import json,glob,os,subprocess,sys,numpy as np,cv2
 from concurrent.futures import ThreadPoolExecutor as T
 F,B,SND,OUT=sys.argv[1:5]
 C={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(B+'/projects/kanye-west/clips/*.json')}
-STEM={'cold-open':'clip-cold','cold-montage':'clip-montage','cold-beat':'clip-beat','rapping':'clip-rapping','opening':'clip-opening','your-21s':'clip-v6','album':'clip-album','dropout':'clip-dropout','nike':'clip-nike','yeezy':'clip-yeezy','the-350s':'clip-350s','cancel':'clip-cancel','gone':'clip-gone','comeback':'clip-comeback','know':'clip-know','fan':'clip-fan'}
+STEM={'cold-open':'clip-cold','cold-montage':'clip-montage','cold-beat':'clip-beat','opening':'clip-opening','your-21s':'clip-v6','album':'clip-album','dropout':'clip-dropout','nike':'clip-nike','yeezy':'clip-yeezy','the-350s':'clip-350s','cancel':'clip-cancel','gone':'clip-gone','comeback':'clip-comeback','know':'clip-know','fan':'clip-fan'}
 for k in C:
-    if k not in STEM: STEM[k]=next(STEM[j] for j in C if j in STEM and C[j]['video']==C[k]['video'])
+    if k not in STEM: STEM[k]=next((STEM[j] for j in C if j in STEM and C[k]['video'] in [C[j]['video']]+[v['video'] for v in C[j].get('versions',[])]),None)
+    assert STEM[k] or C[k].get('off'),k+': no file known for this clip'          # a scene that was dropped stays on the board switched off, without a file here
 P={k:os.path.join(SND,'%s-%s.mp4'%(STEM[k],C[k]['ver'])) for k in C if not C[k].get('off')}
 def small(p,fps): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-threads','2','-i',p,'-vf','fps=%d,scale=320:180:flags=area,format=gray'%fps,'-f','rawvideo','-'],capture_output=True).stdout,np.uint8).reshape(-1,180,320).astype(np.float32)
 jobs={'film':(F,30)}; jobs.update({p:(p,60) for p in set(P.values())})

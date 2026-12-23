@@ -138,7 +138,7 @@ With `cut: "timeline"` the notes are on the timeline. `clip` and `clipT` say whi
 
 Read the open notes on the cut. Each has its moment `t` (or `t` to `t1`), the words, strokes drawn on the frame (`draw`, as fractions of the frame), pictures and pins. A pin on a note means "like this".
 
-Fix every note, render, and upload the next version as a new cut. Only then, on each note you fixed: `reply` (one or two sentences: what changed, with the numbers that matter) and `status: "done"`. A note you could not fix stays open, with a reply that says why. If a note sets a standing preference, ask whether it should be a rule; do not write one yourself.
+Fix every note, render, and upload the next version as a new cut. Only then, on each note you fixed: `reply` (one or two sentences: what changed, with the numbers that matter) and `status: "done"`. Change only what the note names: a new picture in a scene means the same scene, frame for frame, with the picture swapped, not a new design. A note you could not fix stays open, with a reply that says why. If a note sets a standing preference, ask whether it should be a rule; do not write one yourself.
 
 ### Save a preset (`save_preset`, or "save this as a preset")
 

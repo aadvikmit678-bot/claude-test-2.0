@@ -79,7 +79,7 @@ rot = lambda r: np.array([[np.cos(np.radians(r)), -np.sin(np.radians(r))], [np.s
 FOC = np.array([P0 + np.linalg.inv(s * rot(r)) @ (P0 - np.array([x, y])) for s, r, x, y in zip(Sr, Rr, Cx, Cy)])
 ZA = H / SH; VA = view(ZA, 375)
 LEFT, RIGHT = np.array([-60., 0.]), np.array([60., 0.])                             # wide: he, the wall and the yellow words go out to the left, the bear, the polaroid and its label to the right
-XC = np.array([300., 184.]) + LEFT                                                    # the X-ray on the studio monitor: where the shot starts
+XC = np.array([340., 215.])                                                          # his face: where the shot starts (it was the X-ray on the studio monitor)
 def pchip(x, X, Y):
     d = np.diff(Y) / np.diff(X); m = np.r_[d[0], [0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in zip(d[:-1], d[1:])], d[-1]]
     i = int(np.clip(np.searchsorted(X, x, "right") - 1, 0, len(X) - 2)); h = X[i + 1] - X[i]; t = (x - X[i]) / h
@@ -111,95 +111,9 @@ def leave(name, m):
     s, dx, dy = d["steps"][str(k[-1])]; x, y = d["at"]; return np.array([[s, 0, x + dx - s * x], [0, s, y + dy - s * y], [0, 0, 1.]])
 
 
-PAD = 800
-KS, KO = .51, np.array([4., 52.]) + LEFT; BS, BO = .60, np.array([536., -40.]) + RIGHT; RS, RO = .80, np.array([XC[0] - 790 * .80, XC[1] - 245 * .80])
-SCR = np.float32([(604, 122), (967, 100), (973, 376), (622, 388)])                  # the monitor's screen in the room frame
-aff = lambda k, o: np.array([[k, 0, o[0]], [0, k, o[1]]])
-
-
+REST = cam(9.)[1]                                                                    # the camera once it has come to rest
 def levels(x, lo, hi, g=1., sat=1.):
     x = np.clip((x.astype(np.float32) / 255 - lo) / (hi - lo), 0, 1) ** g; l = (x @ np.float32([.114, .587, .299]))[..., None]; return np.clip(l + (x - l) * sat, 0, 1)
-
-
-def between(name, i, cut="m"):
-    """Frame i (a fraction) of a cut-out and its matte, moved along the optical flow between its two neighbours."""
-    a, w = int(i), i - int(i); A, B = rd("%s_%02d.png" % (name, a)), rd("%s_%02d.png" % (name, a + 1)); ma, mb = (rd("%s_%s_%02d.png" % (name, cut, a + k))[..., 0] for k in (0, 1)); h, ww = ma.shape
-    if w < .02: return A.astype(np.float32), ma.astype(np.float32) / 255
-    g = [cv2.resize(cv2.cvtColor(x, 6), (ww // 3, h // 3), interpolation=cv2.INTER_AREA) for x in (A, B)]
-    fl = cv2.resize(cv2.GaussianBlur(cv2.DISOpticalFlow_create(1).calc(g[0], g[1], None), (0, 0), 3), (ww, h)) * 3; yy, xx = np.mgrid[:h, :ww].astype(np.float32)
-    mv = lambda x, k: cv2.remap(x, xx - fl[..., 0] * k, yy - fl[..., 1] * k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE).astype(np.float32)
-    return mv(A, w) * (1 - w) + mv(B, w - 1) * w, (mv(ma, w) * (1 - w) + mv(mb, w - 1) * w) / 255
-
-
-def noise(h, w, cell, seed):
-    r = np.random.default_rng(seed); n = cv2.resize(r.normal(0, 1, (h // cell + 4, w // cell + 4)).astype(np.float32), (w, h), interpolation=cv2.INTER_CUBIC); return n / n.std()
-
-
-@lru_cache(None)
-def room():
-    """The studio without him: the monitor redrawn whole with his jaw X-ray on it, dappled light on the wall, the right side dark."""
-    im = rd("ptr_25.png").astype(np.float32); m = np.clip(cv2.dilate(rd("ptr_m_25.png")[..., 0], np.ones((45, 45))).astype(np.float32) / 255 * 1.5, 0, 1); q = .125
-    f, inv = cv2.resize(im, None, fx=q, fy=q, interpolation=cv2.INTER_AREA), 1 - cv2.resize(m, None, fx=q, fy=q, interpolation=cv2.INTER_AREA); num, den = f * 0, inv * 0
-    for sd in (4, 12, 36): k = 1. / sd ** 2; num += cv2.GaussianBlur(f * inv[..., None], (0, 0), sd) * k; den += cv2.GaussianBlur(inv, (0, 0), sd) * k
-    f = cv2.resize(num / (den[..., None] + 1e-5), (1440, 1080), interpolation=cv2.INTER_CUBIC); mm = cv2.GaussianBlur(m, (0, 0), 6)[..., None]; im = im * (1 - mm) + f * .55 * mm
-    b = np.zeros((1080, 1440), np.uint8); cv2.fillPoly(b, [np.int32([(558, 78), (1012, 54), (1020, 452), (592, 462)])], 255, cv2.LINE_AA); b = cv2.GaussianBlur(b, (0, 0), 2).astype(np.float32)[..., None] / 255; im = im * (1 - b) + np.float32([44, 38, 40]) * b
-    x = levels(im, .06, .86, 1.12, 1.18); h, w = x.shape[:2]
-    d = np.clip(1.02 + .34 * noise(h, w, 96, 5) + .18 * noise(h, w, 40, 6), .42, 1.75); x = x * d[..., None] * np.where(d[..., None] > 1.05, np.float32([.90, .99, 1.05]), 1)
-    # the wide frame sees past the photo's right edge: his own shelves again, larger and out of focus (a mirror image would show)
-    e = cv2.copyMakeBorder(cv2.GaussianBlur(cv2.resize(x[:, 1020:].astype(np.float32), (PAD + 170, h), interpolation=cv2.INTER_CUBIC), (0, 0), 15), PAD, PAD, 0, 0, cv2.BORDER_REFLECT101); k = np.clip(np.arange(PAD + 170) / 170., 0, 1); k = (k * k * (3 - 2 * k)).astype(np.float32)[None, :, None]
-    x = cv2.copyMakeBorder(x.astype(np.float32), PAD, PAD, PAD, PAD, cv2.BORDER_REFLECT101); x[:, -(PAD + 170):] = x[:, -(PAD + 170):] * (1 - k) + e * k; H_, W_ = x.shape[:2]; gx = np.arange(W_, dtype=np.float32) - PAD; gy = np.arange(H_, dtype=np.float32) - PAD
-    dk = np.interp(gx, [500, 1050, 1300], [1, .80, .62])[None] * np.interp(gy, [380, 760, 1000], [1, .72, .52])[:, None]; x = x * dk[..., None].astype(np.float32)
-    # the screen, and the light it throws on the wall
-    sc = tone_xray(rd("xray.png")); n = sc.shape[:2][::-1]; M = cv2.getPerspectiveTransform(np.float32([(0, 0), (n[0], 0), n, (0, n[1])]), SCR + PAD)
-    on = np.clip(cv2.warpPerspective(np.dstack([sc, np.full(sc.shape[:2], 255., np.float32)]).astype(np.float32), M, (W_, H_), flags=cv2.INTER_AREA) / 255, 0, 1); L = np.power(np.clip(x, 0, 1), 2.2); a = on[..., 3:]
-    gl = cv2.resize(cv2.GaussianBlur(cv2.resize(np.power(on[..., :3], 2.2) * a, (W_ // 8, H_ // 8), interpolation=cv2.INTER_AREA), (0, 0), 13), (W_, H_)); return (L + gl * .34).astype(np.float32), (sc, M)
-
-
-@lru_cache(None)
-def keys():
-    """His Ensoniq sampler as the soft foreground: the reel's seats."""
-    im = rd("keys_12.jpg"); h, w = im.shape[:2]; x = levels(cv2.resize(im, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), .05, .80, 1.05, .85) * np.float32([1.0, .95, .92]) * .62
-    m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.int32([(205, 520), (300, 520), (392, 526), (600, 622), (800, 720), (205, 720)])], 255, cv2.LINE_AA); m = cv2.GaussianBlur(m, (0, 0), 1.2).astype(np.float32) / 255
-    m *= (np.interp(np.arange(w), [206, 250], [0, 1])[None] * np.interp(np.arange(w), [680, 790], [1, 0])[None]).astype(np.float32); m = cv2.resize(m, (w * 2, h * 2)); L = cv2.GaussianBlur(premul(np.clip(x, 0, 1) * 255, m), (0, 0), 3.4)
-    a = np.radians(-19); A = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]) * 1.02; return L, np.c_[A, np.array([128., 566.]) + LEFT - A @ np.array([392 * 2., 526 * 2.])]
-
-
-@lru_cache(None)
-def bear_still():
-    """The bear, held on one frame: in the reel nothing in the room moves by itself."""
-    im, m = between("bear", 12, "w"); x = levels(im, .05, .76, .95, 1.22) * np.float32([.98, .90, 1.04]); h, w = m.shape
-    m = m * np.interp(np.arange(h), [0, 430, 690], [1, 1, 0])[:, None].astype(np.float32); m = np.clip((m - .12) / .8, 0, 1); x = x * np.interp(np.arange(h), [0, 330, 690], [1, .92, .25])[:, None, None]
-    return premul(np.clip(x, 0, 1) * 255, m)
-
-
-@lru_cache(None)
-def him_still():
-    """Him, held on one frame like the reel's cut-outs, with a clean edge: loose flecks off, the pale rim of the old background trimmed and recoloured from inside."""
-    im, m = between("ptr", 16); k, lab, st, _ = cv2.connectedComponentsWithStats((cv2.GaussianBlur(m, (0, 0), 2.2) > .5).astype(np.uint8), connectivity=4); body = (lab == 1 + int(np.argmax(st[1:, 4]))).astype(np.uint8)
-    ell = lambda d: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (d, d)); pad = lambda a: cv2.copyMakeBorder(a, 12, 12, 12, 12, cv2.BORDER_REPLICATE); cutb = lambda a: a[12:-12, 12:-12]
-    body = cutb(cv2.erode(cv2.morphologyEx(pad(body), cv2.MORPH_OPEN, ell(9)), ell(5))); inner = cutb(cv2.erode(pad(body), ell(11))).astype(np.float32); w = cv2.GaussianBlur(inner, (0, 0), 4)[..., None]
-    rim = np.clip(1 - cv2.GaussianBlur(inner, (0, 0), 1.6), 0, 1)[..., None]; im = im * (1 - rim * .8) + cv2.GaussianBlur(im * inner[..., None], (0, 0), 4) / np.maximum(w, 1e-3) * rim * .8
-    return im.astype(np.float32), np.minimum(cv2.GaussianBlur(body.astype(np.float32), (0, 0), 1.3), 1)
-
-
-def collage(t):
-    """Wall, bear and Kanye at time t, each graded and focused on its own: he is sharp first, then the focus goes to the right, as in the reel."""
-    n = max(t, 0) * RF + RACK; near, far = at(MOVE["focus"]["scene_left"], n), at(MOVE["focus"]["scene_right"], n)      # how soft the left and the right are, in px of the strip
-    wall, scr = room(); wall = cv2.GaussianBlur(wall, (0, 0), 2.6 + 1.3 * near); bear = cv2.GaussianBlur(bear_still(), (0, 0), .8 + far / BS / np.sqrt(np.linalg.det(cam(t)[1][:, :2])))
-    im, m = him_still(); im = im.copy(); P = im[940:1032, 616:834]; k = np.zeros((92, 218), np.float32); k[10:-10, 10:-10] = 1; k = cv2.GaussianBlur(k, (0, 0), 6)[..., None]; im[940:1032, 616:834] = P * (1 - k) + cv2.GaussianBlur(P, (0, 0), 13) * k
-    im = im + (im - cv2.GaussianBlur(im, (0, 0), 3.2)) * .85; x = levels(im, .09, .95, 1.10, 1.03); h, w = m.shape; gx, gy = np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)
-    x = x * (np.interp(gx, [0, 960, 1200, 1400], [1, 1, .72, .30])[None] * np.interp(gy, [0, 700, 930, 1070], [1, 1, .62, .12])[:, None])[..., None].astype(np.float32) * np.float32([1.06, 1.01, .95])
-    m = np.clip((m - .10) / .82, 0, 1) * (np.interp(gx, [1290, 1400], [1, 0])[None] * np.interp(gy, [960, 1075], [1, 0])[:, None]).astype(np.float32); him = premul(np.clip(x, 0, 1) * 255, m)
-    if near > .05: b = cv2.GaussianBlur(him, (0, 0), near / KS); q = np.interp(gx, [300, 640, 860], [1, .45, 0])[None, :, None].astype(np.float32); him = him * (1 - q) + b * q
-    sh = lambda a, sd: cv2.GaussianBlur(cv2.resize(a[..., 3], None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), (0, 0), sd / 4)
-    return wall, scr, bear, him, np.dstack([np.zeros((bear.shape[0] // 4, bear.shape[1] // 4, 3), np.float32), sh(bear, 34) * .55]), np.dstack([np.zeros((h // 4, w // 4, 3), np.float32), sh(him, 30) * .60]), near
-
-
-def tone_xray(im):
-    l = cv2.cvtColor(im, 6).astype(np.float32) / 255; l = np.clip((l - .08) / .84, 0, 1) ** 1.25
-    a, b, c = np.float32([42, 16, 6]), np.float32([214, 122, 40]), np.float32([255, 244, 226]); l = l[..., None]
-    return np.where(l < .5, a + (b - a) * l * 2, b + (c - b) * (l * 2 - 1))
-
 
 
 SS = 1.6 * ZA                                                                       # type is drawn 1.6x its final size and scaled down
@@ -311,25 +225,33 @@ def whip(q):
     o = np.empty_like(q); s = 700; o[:s] = streak(np.concatenate([q[:475], q[:475]])[:s], .217, .38, 5); o[s:] = streak(np.concatenate([q[190:377], q[864:]])[:H - s], .094, .95, 6); return o
 
 
+# The background, v7. The user: "the pic is fine but the animation had to be same as before, just bg pic change". One photo on black in place of the studio; the camera, the words, the polaroid, the label and the way out are v6's.
+PIC = dict(k=1.12, src=(445., 500.), at=(690., 330.), flip=True)                     # how large the photo stands at rest, his face in it, where that is in the frame. Mirrored: he looks at the polaroid, and the label and its arrow stand on clean black
+
+
+@lru_cache(None)
+def photo():
+    """Him (prep_photo.py) as a layer: the bottom runs out into the black, so no edge shows when everything lifts off. With it: where it lies in the camera's space so that it stands upright and in its place when the camera comes to rest."""
+    x = rd("kanye2026.png").astype(np.float32).mean(2, keepdims=True).repeat(3, 2); x = np.clip((x - 7) * 1.03, 0, 255); x = np.clip(x + (x - cv2.GaussianBlur(x, (0, 0), 1.6)) * .5, 0, 255); h, w = x.shape[:2]
+    m = np.interp(np.arange(h), [0, 760, 1050], [1, 1, 0])[:, None].astype(np.float32).repeat(w, 1); m = m * m * (3 - 2 * m); q, (sx, sy), (fx, fy) = PIC["k"], PIC["src"], PIC["at"]; f = -q if PIC["flip"] else q
+    return premul(x, m), np.linalg.inv(VA @ m33(REST) @ grow(REST)) @ np.array([[f, 0, fx - f * sx], [0, q, fy - q * sy], [0, 0, 1.]])
+
+
+def grow(M): z, c = np.sqrt(abs(np.linalg.det(M[:, :2]))), (470 + LEFT[0], 330); return np.array([[1 + .07 * (z - 1), 0, -c[0] * .07 * (z - 1)], [0, 1 + .07 * (z - 1), -c[1] * .07 * (z - 1)], [0, 0, 1]])       # a near layer grows a little more than the camera, as he did
+
+
 @lru_cache(1)
 def acc_still(): return lin(shot_a(CUT - 1))
 
 
 def shot_a(f):
     if f == CUT: return grain(srgb(whip(acc_still())), f, 1.6)
-    t = f / FPS; n = t * RF; c = calm(n); wall, scr, bear, him, bsh, hsh, near = collage(t); m = n + LEAVE
-    TW, TB, TK_ = m33(aff(RS, RO - RS * PAD)), m33(aff(BS, BO)), m33(aff(KS, KO)); q4 = np.diag([4., 4, 1]); mv = lambda x, y: np.array([[1, 0, x], [0, 1, y], [0, 0, 1.]])
+    t = f / FPS; n = t * RF; c = calm(n); m = n + LEAVE; mv = lambda x, y: np.array([[1, 0, x], [0, 1, y], [0, 0, 1.]])
     # shutter: only the pull-out at the start is blurred, as in the reel; from there on every frame is crisp
     sh = .55 / FPS * clamp((.30 - t) / .12); a, b = cam(max(t - sh, 0))[1], cam(t)[1]; pt = np.array([[-127, 0, 1], [1207, 750, 1], [1207, 0, 1.]]).T
-    v = np.abs((a - b) @ pt).max() * ZA; k_ = 1 if f == 0 or sh <= 0 else int(np.clip(v / 3.6, 5, 140)); acc = np.zeros((H, W, 3), np.float32); sc = premul(scr[0], np.ones(scr[0].shape[:2], np.float32)); out = leave("scene", m)
+    v = np.abs((a - b) @ pt).max() * ZA; k_ = 1 if f == 0 or sh <= 0 else int(np.clip(v / 3.6, 5, 140)); acc = np.zeros((H, W, 3), np.float32); out = leave("scene", m)
     for i in range(k_):
-        M = cam(max(t - sh * i / k_, 0) if k_ > 1 else t)[1]; B = VA @ out @ m33(M); z = np.sqrt(abs(np.linalg.det(M[:, :2])))
-        near_ = lambda k, c: np.array([[1 + k * (z - 1), 0, -c[0] * k * (z - 1)], [0, 1 + k * (z - 1), -c[1] * k * (z - 1)], [0, 0, 1]])   # nearer layers grow a little more
-        d = cv2.warpAffine(wall, np.float32((B @ TW)[:2]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        over(d, sc if near < .1 else cv2.GaussianBlur(sc, (0, 0), 1.6 * near), B @ TW @ scr[1], True)
-        N = B @ near_(.05, (760 + RIGHT[0], 150)); over(d, bsh, (N @ mv(-16, 14) @ TB @ q4)[:2]); over(d, bear, (N @ TB)[:2])
-        N = B @ near_(.07, (470 + LEFT[0], 330)); over(d, hsh, (N @ mv(-10, 12) @ TK_ @ q4)[:2]); over(d, him, (N @ TK_)[:2])
-        N = B @ near_(.12, (470 + LEFT[0], 700)); over(d, keys()[0], (N @ m33(keys()[1]))[:2])
+        M = cam(max(t - sh * i / k_, 0) if k_ > 1 else t)[1]; tex, P = photo(); d = np.zeros((H, W, 3), np.float32); over(d, tex, (VA @ out @ m33(M) @ grow(M) @ P)[:2])
         acc += d / k_
     if at(MOVE["focus"]["scene_leaving"], m) > .1: acc = cv2.GaussianBlur(acc, (0, 0), at(MOVE["focus"]["scene_leaving"], m) * ZA)
     # what lies over the picture: each on its own curve, in the reel's camera

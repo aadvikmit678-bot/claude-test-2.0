@@ -9,7 +9,6 @@ The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3
 | Cold open on the beat: his lines with a reel's cuts on the drums between them (version C, the one in the film) | before it, 7.67 s | `edit-cold-open-beat/` |
 | Cold open, his speech alone: "Everybody want to know what I would do if I didn't win … I guess we'll never know" (version A, under C) | before it, 5.13 s | `edit-cold-open/` |
 | The same as a montage with footage from the Drive (version B, switched off) | the same | `edit-cold-open-montage/` |
-| "From rapping with his jaw wired shut": one photo on black (over the studio scene of `edit/`) | 0.13-2.07 s | `edit-rapping/` |
 | "From rapping…" to "who want his beats, not him" (the user's own clip, on a layer above the next one) | 0-21.07 s | `edit-v6/` |
 | Opening, "From rapping…" to "until 2022" | 0-10 s | `edit/` |
 | "So he calls the album" | 21.00-21.98 s | `edit-fill/album/` |

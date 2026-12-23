@@ -1,5 +1,5 @@
 # Part 1: the opening ("From rapping with his jaw wired shut ... Kanye West had it all until 2022")
-1920x1080, 30 fps, 10.0 s, voiceover 0-10 s. Final: `renders/open-v6.mp4`. (The vertical 1080x1920 one, v4, is in git at `6a26fb6`.)
+1920x1080, 30 fps, 10.0 s, voiceover 0-10 s. Final: `renders/open-v7.mp4`. (The vertical 1080x1920 one, v4, is in git at `6a26fb6`.)
 
 | Ours | Line | Reel it copies |
 | --- | --- | --- |
@@ -9,8 +9,13 @@
 | 195-259 | Kanye West had it all | DdbFAtAqZXX 0-1.33 s: portraits in a red square, burn. Portraits from Df2x9SEMlzt's fast montage |
 | 260-299 | until 2022 | DdbFAtAqZXX's serif words on black |
 
-Rebuild: `prep_open.py`, `prep_collage.py`, `card.py`, then `bear_matte.py WORK` fill a work folder; `build_open.py WORK scripts/data/cam.txt PORTRAITS OUT` bakes the frames
+Rebuild: `prep_open.py`, `prep_collage.py`, `card.py` and `prep_photo.py` fill a work folder (`bear_matte.py` was for the studio up to v6); `build_open.py WORK scripts/data/cam.txt PORTRAITS OUT` bakes the frames
 (copy `scripts/data/faces.txt` into WORK to skip the face pass); `sound_open.py` makes the effects.
+
+v7, a new background for the first shot. The user: "change this picture", "a good quality latest photo of Kanye. It looks like very way too messy currently, the background and everything"; then, on a version with new, plain type as well:
+"The pic is fine but the animation had to be same as before just bg pic change." So everything that moves is v6's to the frame (words, polaroid, label, arrow, camera, way out, whip; checked: old code against new without the background, not one pixel differs in the 57 frames the film shows).
+The studio (monitor, bear, sampler, him at the microphone) is gone; behind it all stands one photo on black: him at his stadium show, hand to his ear (`prep_photo.py`, reel 16 of the Drive folder), mirrored so that he looks at the polaroid
+and the label and its arrow stand on clean black. The shot now pulls out of his face instead of the X-ray. The bottom of the photo runs out into the black, so no edge shows when everything lifts off. Sound: v6's.
 
 v6, the first shot again. The user: ours "is moving a lot", the reel has "subtle movement", "maybe at a bit low frame rate"; "exactly like the reference".
 The reel gives this shot 3.75 s, we have 2.03 s of voice; v5 squeezed it, so everything ran too fast. Now every move runs at the reel's own speed and the quiet middle is left out.
