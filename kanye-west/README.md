@@ -1,13 +1,15 @@
 # Kanye West edit
 
-A 5.13 s cold open and the voiceover "From rapping with his jaw wired shut…", 1920x1080, 88.9 s in all. Its timeline is in Cut room, and every moment of it has a picture.
+A 7.67 s cold open and the voiceover "From rapping with his jaw wired shut…", 1920x1080, 91.4 s in all. Its timeline is in Cut room, and every moment of it has a picture.
 
-The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3`, 81.63 s). `film/cut_vo.py` takes two pauses out of it, 0.33 s at 6.44 s (after "sneaker line") and 0.4 s at 53.14 s (after "drop him"), makes 3.1 s of room at 63.67 s for the user's concert shots, and writes the film's voice, `film/vo-v4.flac`, 83.9 s. On the timeline the voice starts at 5.0 s (`vo.at`), so that "From" lands on the cut.
+The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3`, 81.63 s). `film/cut_vo.py` takes two pauses out of it, 0.33 s at 6.44 s (after "sneaker line") and 0.4 s at 53.14 s (after "drop him"), makes 3.1 s of room at 63.67 s for the user's concert shots, and writes the film's voice, `film/vo-v4.flac`, 83.9 s. On the timeline the voice starts at 7.533 s (`vo.at`), so that "From" lands on the cut.
 
 | Part | Voiceover | Folder |
 |---|---|---|
-| Cold open, his speech: "Everybody want to know what I would do if I didn't win … I guess we'll never know" | before it, 5.13 s | `edit-cold-open/` |
-| The same as a montage with footage from the Drive (version B, a layer above) | the same | `edit-cold-open-montage/` |
+| Cold open on the beat: his lines with a reel's cuts on the drums between them (version C, the one in the film) | before it, 7.67 s | `edit-cold-open-beat/` |
+| Cold open, his speech alone: "Everybody want to know what I would do if I didn't win … I guess we'll never know" (version A, under C) | before it, 5.13 s | `edit-cold-open/` |
+| The same as a montage with footage from the Drive (version B, switched off) | the same | `edit-cold-open-montage/` |
+| "From rapping with his jaw wired shut": one photo on black (over the studio scene of `edit/`) | 0.13-2.07 s | `edit-rapping/` |
 | "From rapping…" to "who want his beats, not him" (the user's own clip, on a layer above the next one) | 0-21.07 s | `edit-v6/` |
 | Opening, "From rapping…" to "until 2022" | 0-10 s | `edit/` |
 | "So he calls the album" | 21.00-21.98 s | `edit-fill/album/` |
@@ -23,7 +25,9 @@ The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3
 
 `film/assemble.py` joins all of it, exactly as the board plays it, into three files with the same picture: voices and effects, no sound at all, and (with `--music`) the user's music under it.
 
-**The music** is the user's own. They laid it under film v5 and sent the result; `film/music.py` takes it out of their mix (the film's own sound is known to the sample, so it can be subtracted) and lays it under the shorter cut as `film/music-v1.flac` (not in the repo, which is public: make it again from their video). What has to stay on its word there: a riser that stops on "I guess", the beat that drops on "From", a second riser into "And every time", the bass hit under "near him", the quote over the concert shots with silence under "you're a fan of yourself", the last track from "But". Only two of the first track's drum hits are gone, at the cut pause. It comes from a WhatsApp copy, so nothing above 12 kHz is left; with the original files the same places apply.
+**The music** is the user's own, and not in this repo, which is public: "Black Skinhead (Instrumental)" as their file, the rest only in their mix, a WhatsApp video of film v5. `film/music.py` lays both under the current cut (`film/music-v3.flac`): the song comes from the clean file, on the drums the opening is cut to and at their level under the voice; from the second riser on their mix takes over, with the film's own sound subtracted. What has to stay on its word there: the drop on "From", the riser into "And every time", the bass hit under "near him", the quote over the concert shots with silence under "you're a fan of yourself", the last track from "But".
+
+`film/compare.py` holds a finished film against the clips the board plays, block by block. Run it on every film.
 
 The rest of this page is the footage review the plan was made from.
 

@@ -124,6 +124,10 @@ When the project has clips or a `vo`, a built line or section goes on its timeli
 
 **The film comes back with music under it** (or with a shot of theirs put in): find what they changed before touching anything. Compare every frame with your own render: the offset per stretch shows which version they used and what they put in. Subtract your film's sound from theirs (`kanye-west/film/music.py`): what stays is their music, and its spectrum shows where it starts, stops, rises and drops, which are the places that must stay on their word or cut. When frames then go out of the picture, lock the music to the picture on both sides of the cut and let the drum pattern decide the join: cut from just before one hit to just before another, so that the step across the join is one the pattern has anyway. Give them the film three ways: with the music, with voices and effects only, and silent. A few frames of an old shot behind something they put in are a slip: take them out and say so.
 
+**A part cut to a song**: ask the song, not the ear. Line the reel's sound up with the user's file; if the reel is cut to the same song, its pictures already sit on the drums, and its frames can be laid on the same hits here. List the hits (spectral flux, 1 ms steps), keep everything on one beat grid that ends on the cut that matters, and give every hit its own picture change, within half a frame. For a version without music put a muffled thump on each hit, or the montage falls silent.
+
+**Every finished film**: hold it against the clips the board plays (`kanye-west/film/compare.py`), not only against the parts' own files. Words that are laid over a baked picture are only in the render.
+
 **Two parts that touch**: step over the join frame by frame. Lengths rounded to a frame can leave one black frame; make your own part a frame longer, never the user's.
 
 Never move, trim or delete the user's own clips (`by` is not `claude`).
