@@ -1,12 +1,13 @@
 # Kanye West edit
 
-A 13.07 s cold open and the voiceover "From rapping with his jaw wired shut…", 1920x1080, 93.8 s in all. Its timeline is in Cut room, and every moment of it has a picture.
+A 5.13 s cold open and the voiceover "From rapping with his jaw wired shut…", 1920x1080, 85.9 s in all. Its timeline is in Cut room, and every moment of it has a picture.
 
-The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3`, 81.63 s). `film/cut_vo.py` takes two pauses out of it, 0.33 s at 6.44 s (after "sneaker line") and 0.4 s at 53.14 s (after "drop him"), and writes the film's voice, `film/vo-v3.flac`, 80.9 s. On the timeline the voice starts at 12.933 s (`vo.at`), so that "From" lands on the cut.
+The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3`, 81.63 s). `film/cut_vo.py` takes two pauses out of it, 0.33 s at 6.44 s (after "sneaker line") and 0.4 s at 53.14 s (after "drop him"), and writes the film's voice, `film/vo-v3.flac`, 80.9 s. On the timeline the voice starts at 5.0 s (`vo.at`), so that "From" lands on the cut.
 
 | Part | Voiceover | Folder |
 |---|---|---|
-| Cold open, his speech: "If you had the opportunity … I guess we'll never know" | before it, 13.07 s | `edit-cold-open/` |
+| Cold open, his speech: "Everybody want to know what I would do if I didn't win … I guess we'll never know" | before it, 5.13 s | `edit-cold-open/` |
+| The same as a montage with footage from the Drive (version B, a layer above) | the same | `edit-cold-open-montage/` |
 | "From rapping…" to "who want his beats, not him" (the user's own clip, on a layer above the next one) | 0-21.07 s | `edit-v6/` |
 | Opening, "From rapping…" to "until 2022" | 0-10 s | `edit/` |
 | "So he calls the album" | 21.00-21.98 s | `edit-fill/album/` |

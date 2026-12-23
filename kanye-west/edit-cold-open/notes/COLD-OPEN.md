@@ -1,7 +1,9 @@
 # Cold open: his speech before "From rapping…"
-392 frames, 13.067 s, 1920x1080, 30 fps. On the timeline it is `clips/cold-open` at 0; the voiceover starts under its last frames, at 12.933 s (`vo.at`). Now v7.
+154 frames, 5.133 s, 1920x1080, 30 fps. On the timeline it is `clips/cold-open` at 0; the voiceover starts under its last frames, at 5.0 s (`vo.at`). Now v8. The montage with footage from the Drive is version B: `edit-cold-open-montage`.
 
-> If you had the opportunity to play this game of life / you need to appreciate every moment / a lot of people don't appreciate their moment until it's past / everybody want to know what I would do if I didn't win / I guess we'll never know
+> Everybody want to know what I would do if I didn't win / I guess we'll never know
+
+Up to v7 it began with "If you had the opportunity to play this game of life / you need to appreciate every moment / a lot of people don't appreciate their moment until it's past". Those words, cuts and places are still in `build_cold.py`; `FIRST = 0` brings them back.
 
 **What the user wants, in their words**
 - "I want the first scene typography exactly like the reference … that same motion-blur typography, that subtle glow effect on white, and how the text is coming" (reel DhQRUnbK9u_, "Ten clippers", pinned whole on section S1).
@@ -9,6 +11,7 @@
 - "This is pure typography play": the clip's own background, no B-roll. Cutting him out is fine only so that words can pass behind him.
 - About v4: "I don't want this absurd red glow … remove this red glow completely. The text is coming fine … Else is fine." The reel lands its words as a red patch of light; ours land white.
 - About v5: "I want a direct cut from "I guess we'll never know" to rapping, because I don't want this fade-out, that fade, or anything. I want fast pace."
+- About v7: "I want the video to start directly from everybody want to know."
 - From v1 to v3, still true: his clip only, first frame to last; captions keep to the same places; nothing bounces; "opportunity" big behind him is fine.
 
 **The reel, measured** (24 fps, 1916x1078; frames with a word on the black silhouette and on the grey wall)
@@ -27,7 +30,7 @@
 - **Lettering:** `glow_type.py`, places and times in `BLOCKS` of `build_cold.py`. Small lines on baseline 290, left edges at 96 and 1320. "win" turns red after it has landed, like "just" in the reel, letters only, no glow.
 - **Font:** Coolvetica (Typodermic) is free for rendered video but may not be passed on, so it is not in the repository. Set `COOLVETICA` to the file.
 - **Sound:** his voice only, -20.3 LUFS, from the first upload (reel Dfhl5Qrtsvn without music), where it is clean between the phrases. The clip above has the hall in it.
-- **Start and end:** the picture comes up out of black over nine frames, as in the reel. It ends in a hard cut at full brightness, 0.08 s after he has said "know"; "From" is heard 0.06 s after "know" and seen from the first frame. On the timeline "From rapping" starts at its fifth frame (`in` .1333), on him rapping: the blue flash and the zoom blur it opens with are a transition, and the user wanted none here. "know" lights up on its n (frame 382), so it can be read before the cut.
+- **Start and end:** no fades. The first frame is him at full brightness with "everybody" lighting up, 0.05 s before he says it (the reel comes up out of black; dropped with the start). It ends in a hard cut at full brightness, 0.08 s after he has said "know"; "From" is heard 0.06 s after "know" and seen from the first frame. On the timeline "From rapping" starts at its fifth frame (`in` .1333), on him rapping: the blue flash and the zoom blur it opens with are a transition, and the user wanted none here. "know" lights up on its n (frame 382), so it can be read before the cut.
 
 `scripts/look.py` is the look of v1-v3 and still serves `edit-fill` and `edit-nike`.
 

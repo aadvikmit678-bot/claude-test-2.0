@@ -1,4 +1,4 @@
-"""The cold open, v7: his 2005 Grammy speech with the lettering of reel DhQRUnbK9u_, 392 frames at 30 fps, 1920x1080, 13.07 s.
+"""The cold open, v8: his 2005 Grammy speech with the lettering of reel DhQRUnbK9u_, 154 frames at 30 fps, 1920x1080, 5.13 s: "Everybody want to know what I would do if I didn't win / I guess we'll never know".
 usage: COOLVETICA=font.otf python3 build_cold.py WORK OUT_DIR [first last [step]]      WORK comes from prep_cold.py, sharpen_cold.py and cut_cold.py; writes OUT_DIR/%04d.png
 The user, on the board: "I want the exact same typography, exact same motion that is happening, the text exactly like this", "I don't want black shadows on the typography", and in the chat: "that same motion-blur
 typography, that subtle glow effect on white, and how the text is coming. I don't want any zoom in, zoom out, bounce, panning, or anything like that."
@@ -12,7 +12,9 @@ import cv2
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from glow_type import *
-WORK, OUT = sys.argv[1:3]; RNG = [int(x) for x in sys.argv[3:6]] or [0, 391]; BEND = 3
+WORK, OUT = sys.argv[1:3]; BEND = 3
+FIRST, LAST = 238, 391                                                                                  # the user: "I want the video to start directly from everybody want to know". All frame numbers here still count from "If you had the opportunity…", so FIRST = 0 brings the whole speech back
+RNG = [int(x) for x in sys.argv[3:6]] or [FIRST, LAST]
 # film frame each piece of the speech starts on, and the frame of the clip (29.97 a second)
 CUT = ((0, 1289), (42, 1350), (87, 1437), (145, 1543), (200, 1610), (237, 3430), (273, 3478), (299, 3515), (338, 3626))
 smooth = lambda x: (lambda t: t * t * (3 - 2 * t))(clamp(x))
@@ -31,8 +33,8 @@ BLOCKS = (
     (147, row((("you", 89), ("need", 91), ("to", 97)), L + 14) + big("appreciate", 99, L, 142, .70) + row((("every", 121),), R + 14) + big("moment", 130, R, 162)),
     (184, row((("a", 147), ("lot", 149), ("of", 153)), L + 14) + big("people", 157, L, 238) + big("don't", 164, R, 255, .30, LT) + row((("appreciate", 170),), R + 8, Y + .30 * 255 + 70)),
     (204, row((("a", 147), ("lot", 149), ("of", 153)), L + 14) + big("people", 157, L, 238) + row((("their", 184),), R + 14) + big("moment", 187, R, 162)),
-    (239, row((("until", 204), ("it's", 212)), L + 14) + big("past", 218, L, 310)),
-    (301, row((("everybody", 239), ("want", 254), ("to", 260)), L + 14) + big("know", 263, L, 300, .70) + row((("what", 275), ("I", 278), ("would", 283)), R + 14) + big("do", 288, R, 300, .70)),
+    (238, row((("until", 204), ("it's", 212)), L + 14) + big("past", 218, L, 310)),
+    (301, row((("everybody", 238), ("want", 254), ("to", 260)), L + 14) + big("know", 263, L, 300, .70) + row((("what", 275), ("I", 278), ("would", 283)), R + 14) + big("do", 288, R, 300, .70)),
     (352, row((("if", 301), ("I", 306)), L + 14) + big("didn't", 313, L, 300) + big("win", 326, R, 330, .42, LT, "key")),
     (999, row((("I", 361), ("guess", 365), ("we'll", 371)), R + 14) + big("never", 374, R, 185) + big("know", 382, R, 185, .56 + .76)),
 )
@@ -72,17 +74,17 @@ def pull(x, v, t): y, q = np.mgrid[0:H, 0:W].astype(np.float32); return cv2.rema
 def him(f):
     """Round a cut both takes run on, and one is bent into the other: the stage already lies still, so only he moves."""
     i = max(k for k, (a, _) in enumerate(CUT) if a <= f); at = lambda k: CUT[k][1] + f - CUT[k][0]; j = i + 1 if i + 1 < len(CUT) and CUT[i + 1][0] - f <= BEND else i if i and f - CUT[i][0] < BEND else 0
-    if not j: return take(at(i))
+    if not j or CUT[j][0] <= FIRST: return take(at(i))                                                      # nothing to bend into where the scene starts
     t = (f - CUT[j][0] + BEND + 1) / (2 * BEND + 1); (A, p), (B, q) = take(at(j - 1)), take(at(j)); u, v = flow(A, B), flow(B, A); w = smooth(t)
     return pull(A, u, t) * (1 - w) + pull(B, v, 1 - t) * w, pull(p, u, t) * (1 - w) + pull(q, v, 1 - t) * w
 
 
 def draw(f):
-    x, a = him(f); x = x * smooth((f + 1) / 9)                                                       # the picture comes up out of black over the first frames, as in the reel. The end is a hard cut on his last word (the user: "I want a direct cut … I don't want this fade-out")
+    x, a = him(f)                                                                                           # no fades: it starts on his first word and ends in a hard cut on his last ("I want a direct cut … I don't want this fade-out")
     d = words(x, f); return d * (1 - a[..., None]) + x * a[..., None]
 
 
-def bake(f): cv2.imwrite("%s/%04d.png" % (OUT, f), np.clip(draw(f), 0, 255).round().astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 2]); return f
+def bake(f): cv2.imwrite("%s/%04d.png" % (OUT, f - FIRST), np.clip(draw(f), 0, 255).round().astype(np.uint8), [cv2.IMWRITE_PNG_COMPRESSION, 2]); return f
 
 
 if __name__ == "__main__":
