@@ -15,7 +15,11 @@ def clip(name, f0, f1, fn):
     global _FN; _FN = fn
     with mp.get_context('fork').Pool(4) as pool: print(name, L.write(os.path.join(P.OUT, name + '.mp4'), pool.imap(_one, range(f0, f1)), crf=11), 'frames', flush=True)
 def u8(a): return a if a.dtype == np.uint8 else np.clip(a, 0, 255).astype(np.uint8)
-def mb(fn, n, speed=99):                                      # blurred by the camera's own movement (a 223 degree shutter)
+def mb(fn, n, speed=99, fine=False):                                      # blurred by the camera's own movement (a 223 degree shutter)
+    if fine:                                                  # a fast pull-back over a face: many steps, fading at both ends, so that eyes and teeth do not double
+        w = 1 - .95 * np.abs(np.linspace(-1, 1, 25)); acc = None
+        for t, q in zip(np.linspace(-.44, .44, 25), w / w.sum()): a = fn(n + t); acc = np.zeros(a.shape, np.float32) if acc is None else acc; cv2.scaleAdd(np.float32(a), float(q), acc, acc)
+        return acc
     k = 1 if speed < 2.5 else SUB if speed > 12 else 4
     if k == 1: return np.float32(fn(n))
     acc = None
@@ -138,14 +142,14 @@ def pages():
     clip('b6', 493, 517, fn)
 
 
-# ==== "in a"   517-524   in his closet, the camera already going back
+# ==== "in a pink"   517-532   in his closet, the camera already going back
 def closet():
     c = Clip('doc_rise', 875.1, 875.9, (.0, .0, .68, .68))
     def fn(n): f = u8(pop(c.at(875.25 + (n - 517) / 30), .92, 1.30, .98, .10, hi=(.62, .55))); return fin(L.well(mb(lambda u: tiled(f, 1.02 * M.closet(u), 0, 0, .5, .45), n, 20), .34, 960, 860, 620, 200), n, 9)
-    clip('b7', 517, 524, fn)
+    clip('b7', 517, 532, fn)
 
 
-# ==== "pink polo in front of street guys"   524-577   one wall, one move: back from him, along it, to them, and away
+# ==== "polo in front of street guys"   532-577   one wall, one move: back from the pink cloth, along it, to them, and away
 def guys():
     S, _, X = P.pink_scene(); s0 = 1.46; fx, fy = X + 655, 372; hw, hh = 960 / s0, 540 / s0; me = S[max(0, int(fy - hh)):int(fy + hh), int(fx - hw):int(fx + hw)]; duo = pop(rgb('S_duo.png')[0:1000], .86, 1.22, 1.0, hi=(.42, .45)); fr = lambda c, e=1.0: pop(c, e, 1.28, 1.0)
     crew = Clip('ttw_full', 135.2, 137.4, (.09, .03, .92, .97)); hats = Clip('ttw_full', 172.3, 174.1, (.09, .03, .92, .97)); trio = Clip('ttw_full', 149.1, 150.6, (.09, .03, .92, .97)); gas = Clip('ttw_full', 176.55, 178.1, (.09, .03, .92, .97)); shop = Clip('ttw_full', 182.7, 184.9, (.09, .03, .92, .97)); boots = fr(crop(L.Shot('doc_fashion', 461.0, 461.06).f[0], (0, 0, 1, 1)), .9)
@@ -171,8 +175,8 @@ def guys():
             for a, wx, wy, ww, d in P_: draw(im, a, wx, wy, ww, d, 1, cam)
             if seen: draw(im, dd, 2330, 60, 2150, 0, 1, cam)
             draw(im, mm, 0, 0, 1920, 0, 1, cam); return im
-        return fin(L.well(mb(one, n, 20), .40 * float(L.smooth(558, 564, n)), 960, 600, 620, 230), n, 9)
-    clip('b8', 524, 577, fn)
+        return fin(L.well(mb(one, n, 20, fine=n < 546), .40 * float(L.smooth(558, 564, n)), 960, 600, 620, 230), n, 9)
+    clip('b8', 532, 577, fn)
 
 
 # ==== "who want his"   577-590   "beats"  590-605   back from the two of them; back from his hands to him

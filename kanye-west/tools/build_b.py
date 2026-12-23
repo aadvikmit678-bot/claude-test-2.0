@@ -97,14 +97,15 @@ for n, k in [(n, 'light' if [k for a, k in M.PAGES if a <= n][-1] == 'light' els
 for i, (a, b, k) in enumerate(run): s.say(f'into{i}', 'into', a, b, x=IX, base=M.PHRASE['base'], size=IS_, blob=a == 494, cam=page, layers=GI_, **(dict(color='#0d0e0c', glow=0) if k == 'light' else {}))
 s.dots()
 
-# ==== "in a"   the camera is already going back
-s = scene2('p7', 517, 524); s.video('b7.mp4'); s.say('ina', 'in a', 518, 524, cx=960, base=880, size=150, cam=lambda n: (M.closet(n), 0, 0)); s.dots()
+# ==== "in a pink"   the closet runs on through "pink"; the line builds on his voice
+s = scene2('p7', 517, 532); s.video('b7.mp4'); sz, gp, bl = 158, 34, 900; a, c = tw('in a', 'I6', sz, LS), tw('pink', 'I6', sz, LS); x = 960 - (a + gp + c) / 2; cl = lambda n: (M.closet(n), 0, 0)
+s.say('ina', 'in a', 518, 532, x=x, base=bl, size=sz, cam=cl); s.say('pinkc', 'pink', 525, 532, x=x + a + gp, base=bl, size=sz, cam=cl); s.dots()
 
-# ==== "pink polo in front of street guys"   one move over one wall; every word hangs on it where he says it
-s = scene2('p8', 524, 577); s.video('b8.mp4'); wall = M.wall_cam
+# ==== "polo in front of street guys"   one move over one wall; every word hangs on it where he says it
+s = scene2('p8', 532, 577); s.video('b8.mp4'); wall = M.wall_cam
 sz, gp, bl = 206, 40, 902; a, b = tw('pink', 'I6', sz, LS), tw('polo', 'I6', sz, LS); x = 960 - (a + gp + b) / 2
-s.say('pink', 'pink', 525, 563, x=x, base=bl, size=sz, cam=wall); s.say('polo', 'polo', 533, 563, x=x + a + gp, base=bl, size=sz, cam=wall)
-sz, gp, bl = 210, 46, 540 + 790; ws = [tw(t, 'I6', sz, LS) for t in ('in', 'front', 'of')]; x = 960 + 400
+s.say('pink', 'pink', 532, 563, x=x, base=bl, size=sz, blob=False, cam=wall); s.say('polo', 'polo', 533, 563, x=x + a + gp, base=bl, size=sz, cam=wall)
+sz, gp, bl = 210, 46, 540 + 790; ws = [tw(t, 'I6', sz, LS) for t in ('in', 'front', 'of')]; x = 960 + 500
 s.say('fin', 'in', 552, 577, x=x, base=bl, size=sz, cam=wall); s.say('front', 'front', 555, 577, x=x + ws[0] + gp, base=bl, size=sz, cam=wall); s.say('of', 'of', 560, 577, x=x + ws[0] + ws[1] + 2 * gp, base=bl, size=sz, cam=wall)
 sz, gp, bl = 400, 80, 540 + 210; a, b = tw('street', 'I6', sz, LS), tw('guys', 'I6', sz, LS); x = 960 + 2330 - (a + gp + b) / 2
 s.say('street', 'street', 563, 577, x=x, base=bl, size=sz, cam=wall); s.say('guys', 'guys', 571, 577, x=x + a + gp, base=bl, size=sz, cam=wall); s.dots()
@@ -133,8 +134,8 @@ def SFX_B(ev, F):
     ev(f(484), 893, -16, align='peak'); ev(f(485), 1314, -15, dur=.5); ev(f(485), 65, -11)
     for j, (n, _) in enumerate(M.PAGES): i = (410, 417)[j % 2]; ev(f(n), i, 0 if i == 410 else -14, dur=.14, pan=(-.3, .2, -.2, .3, -.1, .1, -.2, .2, 0)[j]); ev(f(n), 236, -18, dur=.12, pan=(.2, -.2, .3, -.3, .1, 0, .2, -.2, 0)[j])      # a page and a shutter on each
     ev(f(494), 293, -13, dur=.09); ev(f(505), 53, -17, dur=.12)
-    ev(f(517), 30, -13, dur=.2); ev(f(518), 421, 1); light(524, 23, -15); ev(f(524), 496, -13, dur=.6); light(532, 23, -15)
-    ev(f(536), 806, -22); ev(f(552), 421, -4); ev(f(555), 101, -11, dur=.07); ev(f(555), 912, -16, align='peak'); ev(f(560), 65, -12)
+    ev(f(517), 30, -13, dur=.2); ev(f(518), 421, 1); light(524, 12, -18); ev(f(525), 421, 3); ev(f(531), 893, -14, dur=.35, pan=-.2); light(532, 23, -12); ev(f(532), 496, -11, dur=.6); ev(f(532), 417, -10)
+    ev(f(547), 912, -16, align='peak'); ev(f(552), 421, -4); ev(f(555), 101, -11, dur=.07); ev(f(560), 65, -12)
     light(562, 18, -13); ev(f(563), 498, -8, dur=1.0); light(570, 12, -17); ev(f(571), 1314, -14, dur=.7); ev(f(576), 893, -19, align='peak')
     ev(f(577), 224, -16, dur=.4); ev(f(578), 421, 0); light(581, 23, -18); light(585, 23, -18); ev(f(588), 12, -13, dur=.3); ev(f(589), 309, -15, dur=.12); ev(f(590), 319, -9, dur=.1)
     ev(f(591), 1285, -8, dur=.9); ev(f(591), 417, -11); ev(f(591), 421, 0)

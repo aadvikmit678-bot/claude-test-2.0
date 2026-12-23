@@ -30,14 +30,15 @@ page = lambda n: math.exp(.0062 * (n - 505))
 # one place and at one size on all of them (as "podcast" does in the reference), so the pages change behind them. first frame, look
 PAGES = [(493, 'term'), (496, 'dark'), (499, 'light'), (502, 'light'), (505, 'term'), (508, 'dark'), (510, 'light'), (512, 'dark'), (514, 'dark')]
 PHRASE = dict(base=598, into=(362, 158), name=(646, 912))        # baseline; "into": pen x, size; the name: pen x, width
-# ---- "in a"  517-524   already pulling back
-closet = lambda n: 1.24 * math.exp(-.031 * (n - 517))
-# ---- "pink polo in front of street guys"  524-577   one move: back from him, along the wall, to them, and away
-# back from him, along the wall, to them. The camera never pushes in: it goes back all the way, faster again into the next shot's pull-back
-_d = CubicSpline([520, 524, 533, 542, 549, 553, 557, 561, 565, 569, 573, 575, 577, 578], [-.386, -.262, .017, .296, .500, .590, .640, .664, .678, .690, .714, .757, .860, .930])
-_x = CubicSpline([520, 524, 533, 542, 545, 549, 553, 557, 561, 565, 569, 573, 577, 578], [0, 0, 0, 0, 0, 110, 540, 1270, 1880, 2170, 2275, 2318, 2334, 2336])
-_y = CubicSpline([520, 524, 533, 542, 549, 553, 557, 561, 565, 569, 573, 577, 578], [72, 65, 36, 25, 55, 92, 108, 100, 80, 66, 60, 60, 60])
-def wall(n): return math.exp(float(_d(n))), max(0.0, float(_x(n))) if n > 544 else 0.0, float(_y(n))       # distance, centre x, y (a picture 1920 wide fills the frame at distance 1)
+# ---- "in a pink"  517-532   v8 (the user on v7: "the clip at in a can be extended till the word pink ... his face comes in for a long time, and then this slow
+# zoom"): already going back on its first frame, then near to still, and away again into the cut
+closet = lambda n: 1.05 + .25 * math.exp(-(n - 517) / 3.4) - .16 * math.exp(-(532 - n) / 1.5)
+# ---- "polo in front of street guys"  532-577   one move: tight on the pink cloth, back from it at -17 % a frame (the reference's pull-backs), so that he is a
+# picture on the wall within seven frames; along the wall through the pause, not after it; to them, and away. The camera never pushes in
+_d = CubicSpline([530, 532, 533, 534, 535, 536, 537, 538, 540, 542, 545, 549, 553, 557, 561, 565, 569, 573, 575, 577, 578], [-1.08, -.730, -.560, -.405, -.268, -.150, -.050, .038, .178, .284, .402, .515, .588, .636, .662, .678, .690, .714, .757, .860, .930])
+_x = CubicSpline([536, 538, 540, 543, 546, 549, 552, 555, 558, 561, 565, 569, 573, 577, 578], [0, 0, 16, 130, 400, 800, 1230, 1600, 1870, 2040, 2180, 2256, 2302, 2330, 2336])
+_y = CubicSpline([530, 532, 533, 534, 535, 536, 537, 538, 540, 542, 545, 549, 553, 557, 561, 565, 569, 573, 577, 578], [372, 276, 226, 173, 122, 78, 50, 36, 27, 29, 42, 66, 92, 106, 100, 80, 66, 60, 60, 60])      # low on the shirt first, never past the photo's lower edge
+def wall(n): return math.exp(float(_d(n))), max(0.0, float(_x(n))) if n > 538 else 0.0, float(_y(n))       # distance, centre x, y (a picture 1920 wide fills the frame at distance 1)
 # ---- "who want his"  577-590   "beats"  590-605   "not"  605-612   "him"  612-632: pull-backs, each from full speed
 two = lambda n: math.exp(.56 * .82 ** max(-1.5, n - 577))
 keys = lambda n: math.exp(.62 * .835 ** max(-1.5, n - 590))
@@ -50,6 +51,6 @@ def wall_cam(n): D, x, y = wall(n); return 1 / D, -x / D, -y / D
 
 if __name__ == '__main__':
     def row(name, f, a, b, log=False): print(f'{name:7s}', ' '.join((f'{(f(n) / f(n - 1) - 1) * 100:+.1f}%' if log else f'{f(n) - f(n - 1):+.0f}') for n in range(a + 1, b)))
-    row('grid', grid, 414, 426); row('pics', pics, 426, 453); row('bear', bear, 453, 485); row('hall', hall, 485, 493); row('page', page, 493, 517, True); row('closet', closet, 517, 524, True)
-    row('wall z', lambda n: 1 / wall(n)[0], 524, 577, True); print('wall x', ' '.join(f'{-(wall(n)[1] - wall(n - 1)[1]) / wall(n)[0]:+.0f}' for n in range(525, 577))); print('wall D', ' '.join(f'{wall(n)[0]:.2f}' for n in range(524, 577, 3)), '| x', ' '.join(f'{wall(n)[1]:.0f}' for n in range(524, 577, 3)))
+    row('grid', grid, 414, 426); row('pics', pics, 426, 453); row('bear', bear, 453, 485); row('hall', hall, 485, 493); row('page', page, 493, 517, True); row('closet', closet, 517, 532, True)
+    row('wall z', lambda n: 1 / wall(n)[0], 532, 577, True); print('wall x', ' '.join(f'{-(wall(n)[1] - wall(n - 1)[1]) / wall(n)[0]:+.0f}' for n in range(533, 577))); print('wall D', ' '.join(f'{wall(n)[0]:.2f}' for n in range(532, 577, 3)), '| x', ' '.join(f'{wall(n)[1]:.0f}' for n in range(532, 577, 3)))
     row('two', two, 577, 590, True); row('keys', keys, 590, 605, True); row('him', him, 605, 632, True)
