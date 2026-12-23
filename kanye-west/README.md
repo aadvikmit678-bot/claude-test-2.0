@@ -1,8 +1,8 @@
 # Kanye West edit
 
-A 5.13 s cold open and the voiceover "From rapping with his jaw wired shut…", 1920x1080, 85.9 s in all. Its timeline is in Cut room, and every moment of it has a picture.
+A 5.13 s cold open and the voiceover "From rapping with his jaw wired shut…", 1920x1080, 88.9 s in all. Its timeline is in Cut room, and every moment of it has a picture.
 
-The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3`, 81.63 s). `film/cut_vo.py` takes two pauses out of it, 0.33 s at 6.44 s (after "sneaker line") and 0.4 s at 53.14 s (after "drop him"), and writes the film's voice, `film/vo-v3.flac`, 80.9 s. On the timeline the voice starts at 5.0 s (`vo.at`), so that "From" lands on the cut.
+The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3`, 81.63 s). `film/cut_vo.py` takes two pauses out of it, 0.33 s at 6.44 s (after "sneaker line") and 0.4 s at 53.14 s (after "drop him"), makes 3.1 s of room at 63.67 s for the user's concert shots, and writes the film's voice, `film/vo-v4.flac`, 83.9 s. On the timeline the voice starts at 5.0 s (`vo.at`), so that "From" lands on the cut.
 
 | Part | Voiceover | Folder |
 |---|---|---|
@@ -17,10 +17,13 @@ The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3
 | "The 350s, the 700s … was Yeezy" (the user's own clip) | 34.80-42.72 s | `edit-350s/` |
 | "At that point … Kanye himself" (the user's own clip) | 42.40-47.43 s | `edit-cancel/` |
 | "And he does … No brand wants its logo anywhere near him" | 47.33-63.87 s | `edit-gone/` |
+| "If you're a Kanye West fan …", the user's concert shots | between the two, 3.1 s | `edit-fan/` |
 | "But while the whole world … when he doesn't win" (the user's own clip) | 63.75-80.42 s | `edit-comeback/` |
 | "I guess now we know" | 80.42-81.63 s | `edit-fill/know/` |
 
-`film/assemble.py` joins all of it into one file, exactly as the board plays it.
+`film/assemble.py` joins all of it, exactly as the board plays it, into three files with the same picture: voices and effects, no sound at all, and (with `--music`) the user's music under it.
+
+**The music** is the user's own. They laid it under film v5 and sent the result; `film/music.py` takes it out of their mix (the film's own sound is known to the sample, so it can be subtracted) and lays it under the shorter cut as `film/music-v1.flac` (not in the repo, which is public: make it again from their video). What has to stay on its word there: a riser that stops on "I guess", the beat that drops on "From", a second riser into "And every time", the bass hit under "near him", the quote over the concert shots with silence under "you're a fan of yourself", the last track from "But". Only two of the first track's drum hits are gone, at the cut pause. It comes from a WhatsApp copy, so nothing above 12 kHz is left; with the original files the same places apply.
 
 The rest of this page is the footage review the plan was made from.
 

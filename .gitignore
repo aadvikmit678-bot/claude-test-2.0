@@ -111,3 +111,5 @@ palmer-src/
 
 # Kanye West edit: raw Drive download and working files stay local
 kanye-src/
+# the user's music: this repository is public
+kanye-west/film/music-*.flac
