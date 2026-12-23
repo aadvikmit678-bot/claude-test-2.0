@@ -225,16 +225,26 @@ def whip(q):
     o = np.empty_like(q); s = 700; o[:s] = streak(np.concatenate([q[:475], q[:475]])[:s], .217, .38, 5); o[s:] = streak(np.concatenate([q[190:377], q[864:]])[:H - s], .094, .95, 6); return o
 
 
-# The background, v7. The user: "the pic is fine but the animation had to be same as before, just bg pic change". One photo on black in place of the studio; the camera, the words, the polaroid, the label and the way out are v6's.
-PIC = dict(k=1.12, src=(445., 500.), at=(690., 330.), flip=True)                     # how large the photo stands at rest, his face in it, where that is in the frame. Mirrored: he looks at the polaroid, and the label and its arrow stand on clean black
+# Behind the words. v7: "the pic is fine but the animation had to be same as before, just bg pic change": one photo on black in place of the studio. v8: "the background is like plain black. Can we just cut out Kanye, like in the
+# background we can play a clip of his concert": the same photo cut out (prep_cutout.py), in the same place, with one take of his stadium show (prep_show.py) where the studio wall was. The camera, the words, the polaroid, the label and the way out are v6's.
+PIC = dict(k=1.12, src=(445., 500.), at=(690., 330.), flip=True)                     # how large the photo stands at rest, his face in it, where that is in the frame. Mirrored: he looks at the polaroid
+SHOW = dict(k=1.7, at=(-386., -333.), first=4, soft=1.6, light=.60)                  # how large the clip lies at rest and where its corner is (it fills the frame up to the last frame of the way out, and the small figure on the dome stays behind him), the frame of ours it starts on, how soft and how dark it is
+place = lambda k, x, y, near=False: np.linalg.inv(VA @ m33(REST) @ (grow(REST) if near else np.eye(3))) @ np.array([[k[0], 0, x], [0, k[1], y], [0, 0, 1.]])
 
 
 @lru_cache(None)
 def photo():
-    """Him (prep_photo.py) as a layer: the bottom runs out into the black, so no edge shows when everything lifts off. With it: where it lies in the camera's space so that it stands upright and in its place when the camera comes to rest."""
-    x = rd("kanye2026.png").astype(np.float32).mean(2, keepdims=True).repeat(3, 2); x = np.clip((x - 7) * 1.03, 0, 255); x = np.clip(x + (x - cv2.GaussianBlur(x, (0, 0), 1.6)) * .5, 0, 255); h, w = x.shape[:2]
-    m = np.interp(np.arange(h), [0, 760, 1050], [1, 1, 0])[:, None].astype(np.float32).repeat(w, 1); m = m * m * (3 - 2 * m); q, (sx, sy), (fx, fy) = PIC["k"], PIC["src"], PIC["at"]; f = -q if PIC["flip"] else q
-    return premul(x, m), np.linalg.inv(VA @ m33(REST) @ grow(REST)) @ np.array([[f, 0, fx - f * sx], [0, q, fy - q * sy], [0, 0, 1.]])
+    """Him as a layer, and where it lies in the camera's space so that it stands upright and in its place when the camera comes to rest. He is solid down to the end; the light on him runs out towards the bottom of the frame."""
+    c = cv2.imread(WORK + "/kanye2026-cut.png", -1).astype(np.float32); x = c[..., :3].mean(2, keepdims=True).repeat(3, 2); x = np.clip((x - 7) * 1.03, 0, 255); x = np.clip(x + (x - cv2.GaussianBlur(x, (0, 0), 1.6)) * .5, 0, 255)
+    l = np.interp(np.arange(len(x)), [0, 800, 1240], [1, 1, 0]).astype(np.float32); x = x * (l * l * (3 - 2 * l))[:, None, None]; q, (sx, sy), (fx, fy) = PIC["k"], PIC["src"], PIC["at"]; f = -q if PIC["flip"] else q
+    return premul(x, c[..., 3] / 255), place((f, q), fx - f * sx, fy - q * sy, True)
+
+
+@lru_cache(2)
+def show(f):
+    """The show behind him at our frame f: the reel's own frames one after the other, in the camera's plane like the studio wall before it."""
+    i = int(np.clip(f - SHOW["first"], 0, 56)); x = cv2.imread(WORK + "/show/%02d.png" % i).astype(np.float32); x = lin(cv2.GaussianBlur(x, (0, 0), SHOW["soft"])) * SHOW["light"]
+    return np.dstack([x, np.ones(x.shape[:2], np.float32)]), place((SHOW["k"], SHOW["k"]), *SHOW["at"])
 
 
 def grow(M): z, c = np.sqrt(abs(np.linalg.det(M[:, :2]))), (470 + LEFT[0], 330); return np.array([[1 + .07 * (z - 1), 0, -c[0] * .07 * (z - 1)], [0, 1 + .07 * (z - 1), -c[1] * .07 * (z - 1)], [0, 0, 1]])       # a near layer grows a little more than the camera, as he did
@@ -251,7 +261,7 @@ def shot_a(f):
     sh = .55 / FPS * clamp((.30 - t) / .12); a, b = cam(max(t - sh, 0))[1], cam(t)[1]; pt = np.array([[-127, 0, 1], [1207, 750, 1], [1207, 0, 1.]]).T
     v = np.abs((a - b) @ pt).max() * ZA; k_ = 1 if f == 0 or sh <= 0 else int(np.clip(v / 3.6, 5, 140)); acc = np.zeros((H, W, 3), np.float32); out = leave("scene", m)
     for i in range(k_):
-        M = cam(max(t - sh * i / k_, 0) if k_ > 1 else t)[1]; tex, P = photo(); d = np.zeros((H, W, 3), np.float32); over(d, tex, (VA @ out @ m33(M) @ grow(M) @ P)[:2])
+        M = cam(max(t - sh * i / k_, 0) if k_ > 1 else t)[1]; B = VA @ out @ m33(M); (bg, Q), (him, P) = show(f), photo(); d = np.zeros((H, W, 3), np.float32); over(d, bg, (B @ Q)[:2]); over(d, him, (B @ grow(M) @ P)[:2])
         acc += d / k_
     if at(MOVE["focus"]["scene_leaving"], m) > .1: acc = cv2.GaussianBlur(acc, (0, 0), at(MOVE["focus"]["scene_leaving"], m) * ZA)
     # what lies over the picture: each on its own curve, in the reel's camera

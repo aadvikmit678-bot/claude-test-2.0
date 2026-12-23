@@ -1,5 +1,5 @@
 # Part 1: the opening ("From rapping with his jaw wired shut ... Kanye West had it all until 2022")
-1920x1080, 30 fps, 10.0 s, voiceover 0-10 s. Final: `renders/open-v7.mp4`. (The vertical 1080x1920 one, v4, is in git at `6a26fb6`.)
+1920x1080, 30 fps, 10.0 s, voiceover 0-10 s. Final: `renders/open-v8.mp4` (v7 is the same with a black background, its script is at commit c17aef8; both are versions of the clip on the board). (The vertical 1080x1920 one, v4, is in git at `6a26fb6`.)
 
 | Ours | Line | Reel it copies |
 | --- | --- | --- |
@@ -9,8 +9,18 @@
 | 195-259 | Kanye West had it all | DdbFAtAqZXX 0-1.33 s: portraits in a red square, burn. Portraits from Df2x9SEMlzt's fast montage |
 | 260-299 | until 2022 | DdbFAtAqZXX's serif words on black |
 
-Rebuild: `prep_open.py`, `prep_collage.py`, `card.py` and `prep_photo.py` fill a work folder (`bear_matte.py` was for the studio up to v6); `build_open.py WORK scripts/data/cam.txt PORTRAITS OUT` bakes the frames
+Rebuild: `prep_open.py`, `prep_collage.py`, `card.py`, `prep_photo.py`, `prep_cutout.py` and `prep_show.py` fill a work folder (`bear_matte.py` was for the studio up to v6); `build_open.py WORK scripts/data/cam.txt PORTRAITS OUT` bakes the frames
 (copy `scripts/data/faces.txt` into WORK to skip the face pass); `sound_open.py` makes the effects.
+
+v8, a concert behind him. The user: "Give me one version in which … the first part where he says from rapping, the picture is fine but the background is like plain black. Can we just cut out Kanye, like in the background we can play clip
+of his concert … just play that for that specific part, the starting one from rapping to jaw wired shut."
+- **Cutout** (`prep_cutout.py`): the photo of v7, cut along the light on him; back of the head, beard, underarm and the dark side of the sleeve drawn by hand on the photo with its shadows lifted. He is solid, the crook of his arm is open. The jacket
+  is mirrored on below the photo's edge and runs into the dark, because in front of a clip he would otherwise end above the bottom of the frame (from frame 16 on, and all through the way out).
+- **Behind him** (`prep_show.py`): one take from reel 30 of the Drive folder (`DgWBYfRNbrM`, a fan-made tour trailer): the dome in the stadium, blue, with moving light beams. Frames 241-297, one for each of ours. The fan of beams that switches on
+  in frame 275 falls on "shut" (0:01.27). It lies where the studio wall was, in the same camera; 60 % of the light, a little soft; the small performer on the dome stays hidden behind him. A moment of the same shot is in the user's own
+  comeback part ("never stopped", 1:16.8 of the film).
+- Tried and left: the phone lights of reel 26 and the single light cone of reel 28 (0:24.75), both mostly black, which is what the user wanted to get away from.
+- Everything else is v7's. Sound: v6's.
 
 v7, a new background for the first shot. The user: "change this picture", "a good quality latest photo of Kanye. It looks like very way too messy currently, the background and everything"; then, on a version with new, plain type as well:
 "The pic is fine but the animation had to be same as before just bg pic change." So everything that moves is v6's to the frame (words, polaroid, label, arrow, camera, way out, whip; checked: old code against new without the background, not one pixel differs in the 57 frames the film shows).
