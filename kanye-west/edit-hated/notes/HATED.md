@@ -1,4 +1,28 @@
 # "This is the most hated man … stadiums packed worldwide"
+
+Version 2 is in the film from v14 on (324 frames, 10.8 s). Version 1 (v13, 360 frames) is described below it; its scripts stay as they are, because the master prompt's tables are read out of them.
+
+## Version 2 (24 December)
+
+The user on version 1: "This star is not at all, not at all like reference … the motion blur, the bl[urr]iness of the video, the background. What the fuck is the background? I told you to use concert background as it is original as the background … use good images of Kanye West … why is that Kanye West image after the animation zooming in … the reference has like a continuous fast paced motion … use more videos of Kanye West, latest Kanye West videos of interviews and everything, not very old". Read against the reel again, frame by frame, scene by scene, side by side.
+
+| What was wrong in version 1 | Version 2 |
+|---|---|
+| The ground: a crowd so dark and blurred that it was grey mush | his stadium show as it was filmed, black and white, at its own light: the globe and thousands of phone lights behind the card (Madrid, 26 at 1.4-3.0 s, at half speed), the spotlights behind "music [card] industry" (26 at 33.7 s). Only a little out of focus and grained, so that the card stands in front |
+| Old still pictures (2005-2009) | every picture is a moving clip: The Download (2024), X17 (2022), Drink Champs (2021, 2022), Joe Rogan (2020), Fast Company (2019), his walk to the stage (posted by himself, July 2026), the 2026 shows. The first frame: he looks into the lens |
+| "music industry" hung through a pause of the voice while its picture slowly grew: 37 frames | the reel's length: the card stands for a breath, swells in the reel's eleven frames with its blur and is gone with the flash (29 frames). The picture: him in orange on the 2026 stage, the light coming up as it swells |
+| Three pauses in the voice (.52, .45, .53 s) let the picture wait | cut by 13, 11 and 12 frames (`film/cut_vo6.py`); the whole film behind it moves 36 frames up |
+| The wall of thumbnails had no head | round picture, name, lines and button at the top, as in the reel's first frames; larger columns |
+| 2004 music-video shots on "college dropout" | he walks towards the camera through the crowd, the lit globe behind him: the composition of the reel's own shot; then talking with his hands in front of trees, like the reel's second one |
+| In the pushed-in walls the outer pictures showed bodies without heads | every wall clip is kept whole and aimed (`seen`, `aimed` in `scripts/build_v2.py`): his face, the shoe or the stage stands in the middle of what can be seen of its cell |
+
+- Run in this order: `scripts/prep_v2.py WORK`, `scripts/build_v2.py WORK OUT_DIR`, `film/cut_vo6.py`, `scripts/sound_v2.py SHUTTER.wav`. Moves, type sizes, flashes and lens are version 1's, which had been measured on the reel.
+- Movement from frame to frame, measured on both: median 7.1 of 255 a frame here, 6.2 in the reel; nothing stands still for more than a tenth of a second (.33 s in the reel).
+- **Reel 24 (Mexico City) is left out on purpose:** its own caption says that some of its shots are AI-made. The bird over the crowd in 26 (21.3 s on) is an effect too; the crowd shot stops before it.
+- The white studio (X17) is filmed against the light: his face is lifted and the walls are held down (`ROOM`). Nothing else about him is changed.
+- Channel marks (Fast Company, WorldStar, Revolt, Forbes, The Download) are outside every crop.
+
+## Version 1 (film v13)
 360 frames, 12 s, the start of the film from v13 on, over the user's new recording of these lines (`assets/audio/vo-new.mp3`). Asked for as "the exact same start" as reel DhOLgC5NHF6: "the same smoothness, the same exact everything", with his "black-and-white concert with a bit of a very subtle, less-opaque, grainy texture" behind it, so "that the front part is the main focus".
 
 | Frame | Spoken | On screen | In the reel |
