@@ -1,16 +1,15 @@
 # Kanye West edit
 
-A 7.67 s cold open and the voiceover "From rapping with his jaw wired shut…", 1920x1080, 91.4 s in all. Its timeline is in Cut room, and every moment of it has a picture.
+1920x1080, 30 fps, 85.17 s (film v13). It opens on "This is the most hated man in the music industry". Its timeline is in Cut room, and every moment of it has a picture.
 
-The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3`, 81.63 s). `film/cut_vo.py` takes two pauses out of it, 0.33 s at 6.44 s (after "sneaker line") and 0.4 s at 53.14 s (after "drop him"), makes 3.1 s of room at 63.67 s for the user's concert shots, and writes the film's voice, `film/vo-v4.flac`, 83.9 s. On the timeline the voice starts at 7.533 s (`vo.at`), so that "From" lands on the cut.
+There are two recordings: the new first lines (`edit-hated/assets/audio/vo-new.mp3`, 12.12 s) and the first one (`edit-yeezy/assets/audio/vo.mp3`, 81.63 s), whose own times are in the table. `film/cut_vo5.py` joins them into the film's voice, `film/vo-v5.flac`: the new lines at the first recording's level and tone, then "until 2022, when he lost all of it", then everything from "Back in 2002" on with the 0.4 s pause after "drop him" (53.14 s) out and 3.1 s of room at 63.67 s for the user's concert shots. "From rapping … Kanye West had it all" and "to the only man who could ever beat him" are cut. Up to v12 the voice was `film/vo-v4.flac` (`film/cut_vo.py`).
 
 | Part | Voiceover | Folder |
 |---|---|---|
-| Cold open on the beat: his lines with a reel's cuts on the drums between them (version C, the one in the film) | before it, 7.67 s | `edit-cold-open-beat/` |
-| Cold open, his speech alone: "Everybody want to know what I would do if I didn't win … I guess we'll never know" (version A, under C) | before it, 5.13 s | `edit-cold-open/` |
-| The same as a montage with footage from the Drive (version B, switched off) | the same | `edit-cold-open-montage/` |
-| "From rapping…" to "who want his beats, not him" (the user's own clip, on a layer above the next one) | 0-21.07 s | `edit-v6/` |
-| Opening, "From rapping…" to "until 2022" | 0-10 s | `edit/` |
+| "This is the most hated man … stadiums packed worldwide" | the new recording, 0-11.99 s | `edit-hated/` |
+| "until 2022, when he lost all of it" (the user's own clip) | 8.62-11.26 s | `edit-v6/` |
+| "Back in 2002, this college dropout walks into Roc-A-Fella" | 13.70-17.17 s | `edit-2002/` |
+| "in a pink polo … not him" | 17.17-20.97 s | `edit-polo/` |
 | "So he calls the album" | 21.00-21.98 s | `edit-fill/album/` |
 | The College Dropout, to "he came back bigger" | 21.98-30.11 s | `edit-dropout/` |
 | "Nike said no to royalties" | 30.11-31.70 s | `edit-nike/` |
@@ -22,9 +21,11 @@ The times below are in the recording as it came (`edit-yeezy/assets/audio/vo.mp3
 | "But while the whole world … when he doesn't win" (the user's own clip) | 63.75-80.42 s | `edit-comeback/` |
 | "I guess now we know" | 80.42-81.63 s | `edit-fill/know/` |
 
+Not in the film any more, but kept: the cold opens (`edit-cold-open-beat/`, `edit-cold-open/`, `edit-cold-open-montage/`), the first opening, "From rapping…" to "until 2022" (`edit/`), and the rest of the user's own clip of those lines (`edit-v6/`).
+
 `film/assemble.py` joins all of it, exactly as the board plays it, into three files with the same picture: voices and effects, no sound at all, and (with `--music`) the user's music under it.
 
-**The music** is the user's own, and not in this repo, which is public: "Black Skinhead (Instrumental)" as their file, the rest only in their mix, a WhatsApp video of film v5. `film/music.py` lays both under the current cut (`film/music-v3.flac`): the song comes from the clean file, on the drums the opening is cut to and at their level under the voice; from the second riser on their mix takes over, with the film's own sound subtracted. What has to stay on its word there: the drop on "From", the riser into "And every time", the bass hit under "near him", the quote over the concert shots with silence under "you're a fan of yourself", the last track from "But".
+**The music** is the user's own, and not in this repo, which is public: "Black Skinhead (Instrumental)" as their file, the rest only in their mix, a WhatsApp video of film v5. `film/music.py` lays both under the cut of v10 to v12 (`film/music-v3.flac`; it has not been fitted to v13, which was asked for without music): the song comes from the clean file, on the drums the opening is cut to and at their level under the voice; from the second riser on their mix takes over, with the film's own sound subtracted. What has to stay on its word there: the drop on "From", the riser into "And every time", the bass hit under "near him", the quote over the concert shots with silence under "you're a fan of yourself", the last track from "But".
 
 `film/compare.py` holds a finished film against the clips the board plays, block by block. Run it on every film.
 

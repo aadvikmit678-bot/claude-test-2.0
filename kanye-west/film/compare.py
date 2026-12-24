@@ -4,7 +4,7 @@ import json,glob,os,subprocess,sys,numpy as np,cv2
 from concurrent.futures import ThreadPoolExecutor as T
 F,B,SND,OUT=sys.argv[1:5]
 C={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob(B+'/projects/kanye-west/clips/*.json')}
-STEM={'cold-open':'clip-cold','cold-montage':'clip-montage','cold-beat':'clip-beat','opening':'clip-opening','your-21s':'clip-v6','album':'clip-album','dropout':'clip-dropout','nike':'clip-nike','yeezy':'clip-yeezy','the-350s':'clip-350s','cancel':'clip-cancel','gone':'clip-gone','comeback':'clip-comeback','know':'clip-know','fan':'clip-fan'}
+STEM={'hated':'clip-hated','back-2002':'clip-back2002','pink-polo':'clip-polo','cold-open':'clip-cold','cold-montage':'clip-montage','cold-beat':'clip-beat','opening':'clip-opening','your-21s':'clip-v6','album':'clip-album','dropout':'clip-dropout','nike':'clip-nike','yeezy':'clip-yeezy','the-350s':'clip-350s','cancel':'clip-cancel','gone':'clip-gone','comeback':'clip-comeback','know':'clip-know','fan':'clip-fan'}
 for k in C:
     if k not in STEM: STEM[k]=next((STEM[j] for j in C if j in STEM and C[k]['video'] in [C[j]['video']]+[v['video'] for v in C[j].get('versions',[])]),None)
     assert STEM[k] or C[k].get('off'),k+': no file known for this clip'          # a scene that was dropped stays on the board switched off, without a file here
