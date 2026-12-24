@@ -113,3 +113,6 @@ palmer-src/
 kanye-src/
 # the user's music: this repository is public
 kanye-west/film/music-*.flac
+
+# Cal AI edit (calai/): the raw Drive download and transcripts work stay local
+calai-src/
