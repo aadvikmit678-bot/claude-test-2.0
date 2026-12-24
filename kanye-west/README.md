@@ -29,6 +29,8 @@ Not in the film any more, but kept: the cold opens (`edit-cold-open-beat/`, `edi
 
 `film/compare.py` holds a finished film against the clips the board plays, block by block. Run it on every film.
 
+**The master prompt** (`master-prompt/MASTER-PROMPT.md`) carries this film's level over to another video: what changed between the first and the last version, every effect with its numbers, where words stand and how they move (never which font or colour), pace, sound and checks. It belongs to a folder, `edit-pack`, that also holds the backgrounds, pictures, clips and sounds, a strip of frames per effect, and `kit/`, the effects as code. The pack itself is not in this repo, which is public. With the footage in place, `bash kanye-west/master-prompt/tools/pack.sh` builds it again, and two zips of it.
+
 The rest of this page is the footage review the plan was made from.
 
 | Path | What it is |

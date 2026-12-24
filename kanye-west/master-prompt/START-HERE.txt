@@ -1,0 +1,6 @@
+1. Put this whole folder (edit-pack) into the folder of the video you are working on.
+2. Open MASTER-PROMPT.md and fill in section 0: script, format, where your fonts and colours are, references.
+3. Tell your AI:   Read edit-pack/MASTER-PROMPT.md and do what it says to this project.
+
+If the clips came as a second zip, unzip it in the same place: both make one folder.
+To see everything at a glance: look/film-v13-small.mp4 and the three overview pictures in assets/.

@@ -1,0 +1,11 @@
+{
+  "how to use": "Fill in what THIS project has already planned. Nothing else in the kit sets a font, a text colour or letter spacing. Font paths: full, or from this folder.",
+  "font_regular": "",
+  "font_bold": "",
+  "font_label": "",
+  "light": "#FFFFFF",
+  "dark": "#0C0C0E",
+  "accent": "#FFFFFF",
+  "tracking": {"regular": 0.0, "bold": 0.0},
+  "thicken": {"regular": 0.0, "bold": 0.0}
+}

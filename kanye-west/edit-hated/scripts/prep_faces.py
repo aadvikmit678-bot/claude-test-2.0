@@ -55,7 +55,9 @@ def make(n):
     if s > 1.2: f = x.astype(np.float32); x = np.clip(f + (f - cv2.GaussianBlur(f, (0, 0), 1.7)) * .45, 0, 255).astype(np.uint8)
     y = colour(x, c)
     if b:
-        a = cutout(x, shrink=1.9 if n == "young" else 1.25); i = (a > .97).astype(np.float32)[..., None]; f = cv2.GaussianBlur(y * i, (0, 0), 5) / np.maximum(cv2.GaussianBlur(i[..., 0], (0, 0), 5)[..., None], 1e-3); a = a[..., None]; e = np.clip((1 - a) * 1.6, 0, 1); y = y * (1 - e) + f * e; y = backdrop(b) * (1 - a) + y * a   # the edge takes its colour from inside him, not from the old wall
+        a = cutout(x, shrink=1.9 if n == "young" else 1.25); i = (a > .97).astype(np.float32)[..., None]; f = cv2.GaussianBlur(y * i, (0, 0), 5) / np.maximum(cv2.GaussianBlur(i[..., 0], (0, 0), 5)[..., None], 1e-3); a = a[..., None]; e = np.clip((1 - a) * 1.6, 0, 1); y = y * (1 - e) + f * e                                      # the edge takes its colour from inside him, not from the old wall
+        if os.path.isdir(WORK + "/cut"): cv2.imwrite("%s/cut/%s.png" % (WORK, n), np.clip(np.dstack([y, a * 255]) + .5, 0, 255).astype(np.uint8))                                              # him alone, on nothing
+        y = backdrop(b) * (1 - a) + y * a
     cv2.imwrite("%s/st/%s.png" % (WORK, n), np.clip(y + .5, 0, 255).astype(np.uint8)); return n
 
 

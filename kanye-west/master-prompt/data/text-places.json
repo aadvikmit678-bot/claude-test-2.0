@@ -1,0 +1,425 @@
+{
+ "frame_size": [
+  1920,
+  1080
+ ],
+ "note": "box = left, top, right, bottom of the letters themselves at rest. Fit this project's own font to the height of a capital and keep the anchor side and the base line. Frames count from the start of the part the scene is in.",
+ "texts": [
+  {
+   "scene": "opening card",
+   "text": "This is",
+   "from": 0,
+   "to": 51,
+   "box": [
+    571,
+    522,
+    722,
+    563
+   ],
+   "baseline": 561.0,
+   "capital_height": 39,
+   "anchor": "right",
+   "enters": "hard on; glides 26 px to the left into place"
+  },
+  {
+   "scene": "opening card",
+   "text": "THE",
+   "from": 16,
+   "to": 51,
+   "box": [
+    1165,
+    465,
+    1313,
+    523
+   ],
+   "baseline": 522.0,
+   "capital_height": 55,
+   "anchor": "left",
+   "enters": "bar on 14 and 15, then the word; starts 31 px to the right"
+  },
+  {
+   "scene": "opening card",
+   "text": "MOST",
+   "from": 20,
+   "to": 51,
+   "box": [
+    1167,
+    550,
+    1391,
+    612
+   ],
+   "baseline": 610.0,
+   "capital_height": 59,
+   "anchor": "left",
+   "enters": "bar on 18, nothing on 19, then the word; starts 28 px to the right"
+  },
+  {
+   "scene": "opening card",
+   "text": "HATED",
+   "from": 30,
+   "to": 51,
+   "box": [
+    536,
+    863,
+    1008,
+    976
+   ],
+   "baseline": 975.0,
+   "capital_height": 111,
+   "anchor": "left",
+   "enters": "word on 30, nothing on 31, bar on 32, then the word; starts 18 px to the right"
+  },
+  {
+   "scene": "opening card",
+   "text": "MAN",
+   "from": 45,
+   "to": 51,
+   "box": [
+    1064,
+    863,
+    1377,
+    976
+   ],
+   "baseline": 975.0,
+   "capital_height": 111,
+   "anchor": "left",
+   "enters": "bar on 44, then the word; starts 18 px to the right"
+  },
+  {
+   "scene": "one word on dark",
+   "text": "in the",
+   "from": 55,
+   "to": 58,
+   "box": [
+    875,
+    505,
+    1047,
+    563
+   ],
+   "baseline": 560.0,
+   "capital_height": 55,
+   "anchor": "middle",
+   "enters": "hard on, hard off"
+  },
+  {
+   "scene": "two words round a card",
+   "text": "music",
+   "from": 60,
+   "to": 96,
+   "box": [
+    491,
+    519,
+    631,
+    562
+   ],
+   "baseline": 560.0,
+   "capital_height": 40,
+   "anchor": "right",
+   "enters": "hard on; drifts 14 px outward as the card swells"
+  },
+  {
+   "scene": "two words round a card",
+   "text": "industry",
+   "from": 75,
+   "to": 96,
+   "box": [
+    1297,
+    519,
+    1486,
+    573
+   ],
+   "baseline": 560.0,
+   "capital_height": 40,
+   "anchor": "left",
+   "enters": "bar on 72 and 73, nothing on 74, then the word; starts 24 px to the right"
+  },
+  {
+   "scene": "name over the thumbnails",
+   "text": "Kanye West",
+   "from": 105,
+   "to": 143,
+   "box": [
+    726,
+    504,
+    1199,
+    595
+   ],
+   "baseline": 573.0,
+   "capital_height": 67,
+   "anchor": "middle",
+   "enters": "first word on 105, both on 118, centred again; hard on"
+  },
+  {
+   "scene": "small caption on a full shot",
+   "text": "college",
+   "from": 150,
+   "to": 161,
+   "box": [
+    882,
+    506,
+    1038,
+    557
+   ],
+   "baseline": 545.0,
+   "capital_height": 39,
+   "anchor": "middle",
+   "enters": "hard on, hard off, always this base line"
+  },
+  {
+   "scene": "small caption on a full shot",
+   "text": "dropout",
+   "from": 162,
+   "to": 175,
+   "box": [
+    876,
+    506,
+    1044,
+    557
+   ],
+   "baseline": 545.0,
+   "capital_height": 39,
+   "anchor": "middle",
+   "enters": "hard on, hard off, always this base line"
+  },
+  {
+   "scene": "small caption on a full shot",
+   "text": "who",
+   "from": 176,
+   "to": 179,
+   "box": [
+    913,
+    506,
+    1005,
+    547
+   ],
+   "baseline": 545.0,
+   "capital_height": 39,
+   "anchor": "middle",
+   "enters": "hard on, hard off, always this base line"
+  },
+  {
+   "scene": "words in the wall's middle row",
+   "text": "$2",
+   "from": 191,
+   "to": 254,
+   "box": [
+    319,
+    518,
+    376,
+    568
+   ],
+   "baseline": 561.0,
+   "capital_height": 42,
+   "anchor": "left",
+   "enters": "hard on; starts 13 px to the right; moves with the wall"
+  },
+  {
+   "scene": "words in the wall's middle row",
+   "text": "empire",
+   "from": 226,
+   "to": 254,
+   "box": [
+    1363,
+    520,
+    1532,
+    573
+   ],
+   "baseline": 561.0,
+   "capital_height": 42,
+   "anchor": "left",
+   "enters": "hard on; starts 13 px to the right; moves with the wall"
+  },
+  {
+   "scene": "word in the wall's empty middle",
+   "text": "Music",
+   "from": 259,
+   "to": 280,
+   "box": [
+    859,
+    498,
+    1088,
+    563
+   ],
+   "baseline": 561.0,
+   "capital_height": 63,
+   "anchor": "middle",
+   "enters": "hard on; starts 30 px to the right, glides to the middle"
+  },
+  {
+   "scene": "word in the wall's empty middle",
+   "text": "fashion",
+   "from": 281,
+   "to": 299,
+   "box": [
+    825,
+    498,
+    1115,
+    563
+   ],
+   "baseline": 561.0,
+   "capital_height": 63,
+   "anchor": "middle",
+   "enters": "hard on; starts 30 px to the right, glides to the middle"
+  },
+  {
+   "scene": "word in the wall's empty middle",
+   "text": "stadiums",
+   "from": 300,
+   "to": 321,
+   "box": [
+    791,
+    498,
+    1153,
+    563
+   ],
+   "baseline": 561.0,
+   "capital_height": 63,
+   "anchor": "middle",
+   "enters": "hard on; starts 30 px to the right, glides to the middle"
+  },
+  {
+   "scene": "word in the wall's empty middle",
+   "text": "packed",
+   "from": 322,
+   "to": 332,
+   "box": [
+    883,
+    521,
+    1061,
+    573
+   ],
+   "baseline": 561.0,
+   "capital_height": 41,
+   "anchor": "middle",
+   "enters": "hard on; starts 30 px to the right, glides to the middle"
+  },
+  {
+   "scene": "last word",
+   "text": "worldwide",
+   "from": 334,
+   "to": 359,
+   "box": [
+    713,
+    520,
+    1204,
+    601
+   ],
+   "baseline": 598.0,
+   "capital_height": 78,
+   "anchor": "middle",
+   "enters": "bar on 333, then the word, growing by a third to the cut"
+  },
+  {
+   "scene": "line on the white page",
+   "text": "Back in",
+   "from": 5,
+   "to": 44,
+   "box": [
+    475,
+    449,
+    908,
+    557
+   ],
+   "baseline": 554.0,
+   "capital_height": 105,
+   "anchor": "left",
+   "enters": "fades in over 4 frames, a quarter each, riding the camera"
+  },
+  {
+   "scene": "line on the white page",
+   "text": "2002",
+   "from": 13,
+   "to": 44,
+   "box": [
+    960,
+    449,
+    1241,
+    557
+   ],
+   "baseline": 554.0,
+   "capital_height": 105,
+   "anchor": "left",
+   "enters": "the same"
+  },
+  {
+   "scene": "word behind him",
+   "text": "Dropout",
+   "from": 60,
+   "to": 103,
+   "box": [
+    244,
+    346,
+    1655,
+    743
+   ],
+   "baseline": 652.0,
+   "capital_height": 306,
+   "anchor": "left",
+   "enters": "hard on in one frame; behind the person, in front of the wall"
+  },
+  {
+   "scene": "word behind him",
+   "text": "this college",
+   "from": 46,
+   "to": 103,
+   "box": [
+    1125,
+    351,
+    1528,
+    433
+   ],
+   "baseline": 414.0,
+   "capital_height": 63,
+   "anchor": "left",
+   "enters": "'this' on 46, 'college' on 50; hard on, on the big word's shoulder"
+  },
+  {
+   "scene": "word behind him",
+   "text": "walks into Roc-A-Fella",
+   "from": 72,
+   "to": 103,
+   "box": [
+    244,
+    689,
+    1107,
+    760
+   ],
+   "baseline": 758.0,
+   "capital_height": 69,
+   "anchor": "left",
+   "enters": "'walks into' on 72, the name on 86; hard on, under the big word, same left edge"
+  },
+  {
+   "scene": "words beside a card on the pale page",
+   "text": "not",
+   "from": 88,
+   "to": 107,
+   "box": [
+    181,
+    522,
+    250,
+    562
+   ],
+   "baseline": 559.5,
+   "capital_height": 39,
+   "anchor": "middle",
+   "enters": "comes up 113 px, smeared, settles in about 26 frames, readable after 8"
+  },
+  {
+   "scene": "words beside a card on the pale page",
+   "text": "him",
+   "from": 94,
+   "to": 107,
+   "box": [
+    1666,
+    519,
+    1746,
+    561
+   ],
+   "baseline": 559.5,
+   "capital_height": 39,
+   "anchor": "middle",
+   "enters": "the same"
+  }
+ ]
+}

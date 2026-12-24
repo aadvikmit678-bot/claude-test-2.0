@@ -116,3 +116,6 @@ kanye-west/film/music-*.flac
 
 # Cal AI edit (calai/): the raw Drive download and transcripts work stay local
 calai-src/
+
+# Master prompt: the kit unpacks clips here; the pack with the pictures, clips and sounds is in renders/ and stays local (third-party footage)
+kanye-west/master-prompt/kit/cache/
