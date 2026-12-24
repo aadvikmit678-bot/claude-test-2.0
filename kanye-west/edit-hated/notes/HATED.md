@@ -1,5 +1,26 @@
 # "This is the most hated man … stadiums packed worldwide"
 
+Version 3 is in the film from v15 on (324 frames, 10.8 s, same voice as version 2). Versions 2 (v14) and 1 (v13) are described below it; their scripts stay as they are.
+
+## Version 3 (24 December, evening)
+
+The user on version 2: "it is not at all like the video … in the background I want the video of concert to be playing, not photo … the glitch effects, the square flash effects … that I you have added, first of all a lot of SFX, remove this beep SFX … exactly like reference how the surroundings are sort of a bit blurred … how pictures come … it's not abrupt zoom in, zoom out … the pictures itself have … edges … like circular blurred effect … coming with that same speed how the transitions are happening … source good clips of Kanye West … look at the Drive again". The reel was read once more at full size, frame by frame, with its sound.
+
+| What was wrong | What the reel does | Version 3 |
+|---|---|---|
+| The picture shrank together with its card and was smeared by a wide shutter | the frame closes in over a picture that stays sharp and nearly keeps its size; the picture follows late and slowly (matched points inside the card: x.996 a frame while the frame loses 7 %, then x.93, then easing out to x.99) | `PS` in `scripts/build_v3.py` |
+| Push-in on the walk smeared over 1.25 frames | half a frame (a sharp frame, moved and smeared by different openings, held against the reel's) | .5; the swell .9, the walls 1 |
+| Concert at half speed, 14 frames long, nearly standing | (blue ground; the concert is the user's wish) | he sings into the microphone in front of thousands of phone lights (26 at 38.79 s), .6 filmed frames a frame, in-betweens made from the optical flow, so it moves in every frame; behind "music industry" the stadium with its fires |
+| Blocks, negatives, burnt pictures, split white flash, bars | the reel has them; the user does not want them | none: scenes change through a soft burst of light (three frames), words come into focus in two, pictures on the walls cross over in three |
+| Only the card scenes and the shots had the lens | the lens everywhere but the walls | everywhere, the walls too (6 px at the edge) |
+| 33 beeps (one tick sound), clicks, shutters | a breath of air at a change of scene | eight soft breaths of air, no tone above 1.8 kHz (`scripts/sound_v3.py`); the same tick is gone from "Back in 2002" and "pink polo" |
+| Talk-show clips, some soft | sharp portraits, light and dark in turn | every shot of the ten longer films laid out again (2,564 pictures) beside the 2026 shows, the best enlarged: the 2025 documentary (03), Kimmel and the white sofa (05), the 2024 close-up in the dark and the golden clouds (11), Free Larry Hoover, Rolling Loud, the masks (17), the 2026 shows |
+
+- Order: `scripts/prep_v3.py WORK`, `scripts/build_v3.py WORK OUT_DIR`, `scripts/sound_v3.py`.
+- Every shot on a wall was checked by numbers for strobes, colour effects and cuts inside it (the 4K edit had a green-blue-purple flicker at the start of the masked figure, some show shots strobe); only calm ones are used.
+- Change from frame to frame, median: 5.9 of 255 here, 6.3 in the reel, 7.0 in version 2. Hard jumps (over 40): .9 a second here, 2.7 in the reel and in version 2. Nothing ever stands still.
+- Left out on purpose: reel 24 (AI-made shots, by its own caption) and reel 30 (a fan-made trailer; masked figure and swirls on the globe, not certain to be footage). The walk in 33 starts after 8.45 s, where a camera strobe breaks one frame up.
+
 Version 2 is in the film from v14 on (324 frames, 10.8 s). Version 1 (v13, 360 frames) is described below it; its scripts stay as they are, because the master prompt's tables are read out of them.
 
 ## Version 2 (24 December)
