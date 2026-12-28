@@ -1,0 +1,23 @@
+<template>
+  <style>
+    @font-face { font-family: "Last Quarter Caps"; src: url("assets/fonts/LastQuarterCaps.ttf") format("truetype"); font-weight: 700; }
+    #root { position: absolute; inset: 0; }
+    /* Size, line pitch and position measured from the reel: cap height 52.6px, lines every 84px, first baseline at y 730.7 */
+    #lines { position: absolute; left: 0; top: 663px; width: 1080px; margin: 0; color: #fcfbfb; font-family: "Last Quarter Caps", sans-serif; font-weight: 700;
+      font-size: 75.143px; line-height: 84px; font-kerning: normal; text-align: center; white-space: pre-line; }
+  </style>
+  <div id="root" data-composition-id="text" data-width="1080" data-height="1920">
+    <p id="lines" class="clip" data-start="0" data-duration="15.6" data-layout-allow-safe-zone data-layout-allow-on-face>LAST QUARTER
+DO IT ALONE
+DO IT TIRED
+DO IT UNMOTIVATED
+FINISH THE YEAR
+THE WAY YOU
+WANTED</p>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#lines", { opacity: 1 }, 0);
+    window.__timelines["text"] = tl;
+  </script>
+</template>

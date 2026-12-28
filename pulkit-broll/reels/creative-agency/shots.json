@@ -1,0 +1,174 @@
+{
+ "_note": "Pulkit's version of instagram.com/reel/Df5izdRNwyp: 19 shots on the reel's own cuts (25 fps frames 0,13,25,38,50,63,74,87,100,111,123,136,148,161,173,187,198,210,221; ends at 233).",
+ "fps": 25,
+ "size": [
+  1080,
+  1920
+ ],
+ "out": "reels/creative-agency/assets/clips",
+ "shots": [
+  {
+   "id": "01",
+   "src": "raw/IMG_8614_1",
+   "t": 9.05,
+   "n": 13,
+   "win": [
+    0.8,
+    0.12,
+    0.2
+   ],
+   "is": "filming on the sofa, camera rig slides past"
+  },
+  {
+   "id": "02",
+   "src": "raw/IMG_0177_1",
+   "t": 0.25,
+   "n": 12,
+   "win": [
+    0.86,
+    0.06,
+    0.12
+   ],
+   "is": "red-lit studio corner"
+  },
+  {
+   "id": "03",
+   "src": "raw/8",
+   "t": 8.2,
+   "n": 13,
+   "is": "hands typing, Raw Canvas on the monitor"
+  },
+  {
+   "id": "04",
+   "src": "raw4k/IMG_2981",
+   "t": 1.6,
+   "n": 12,
+   "win": [
+    0.8,
+    0.2,
+    0.1
+   ],
+   "is": "ferry rail, on his phone, mountains"
+  },
+  {
+   "id": "05",
+   "src": "raw/WhatsApp_Video_2026_12_07_at_21_47_30",
+   "t": 10.95,
+   "n": 13,
+   "is": "pointing up at a skyscraper"
+  },
+  {
+   "id": "06",
+   "src": "raw/WhatsApp_Video_2026_12_07_at_19_14_37",
+   "t": 3.75,
+   "n": 11,
+   "is": "Osaka crossing, towers"
+  },
+  {
+   "id": "07",
+   "src": "raw/WhatsApp_Video_2026_12_07_at_21_47_30",
+   "t": 5.15,
+   "n": 13,
+   "is": "from behind at the Dior window"
+  },
+  {
+   "id": "08",
+   "src": "raw/IMG_2811",
+   "t": 11.1,
+   "n": 13,
+   "is": "night by the river, on his phone"
+  },
+  {
+   "id": "09",
+   "src": "raw/WhatsApp_Video_2026_12_14_at_12_32_03",
+   "t": 10.6,
+   "n": 11,
+   "is": "with the deer"
+  },
+  {
+   "id": "10",
+   "src": "raw4k/IMG_7130",
+   "t": 3.65,
+   "n": 12,
+   "is": "VW wheel, push in"
+  },
+  {
+   "id": "11",
+   "src": "raw/20260429_215536_1",
+   "t": 0.9,
+   "n": 13,
+   "is": "night drive, city lights"
+  },
+  {
+   "id": "12",
+   "src": "raw/IMG_2960",
+   "t": 1.9,
+   "n": 12,
+   "is": "walking through Miyajima",
+   "win": [
+    0.8,
+    0.2,
+    0.13
+   ]
+  },
+  {
+   "id": "13",
+   "src": "raw/IMG_0082",
+   "t": 0.05,
+   "n": 13,
+   "is": "from behind, walking into the office"
+  },
+  {
+   "id": "14",
+   "src": "raw/20260429_223322_1_1",
+   "t": 8.6,
+   "n": 12,
+   "is": "with a friend at the bar"
+  },
+  {
+   "id": "15",
+   "src": "raw/IMG_8575_1",
+   "t": 0.3,
+   "n": 14,
+   "is": "from behind, writing on the whiteboard"
+  },
+  {
+   "id": "16",
+   "src": "raw/video_1128_singular_display",
+   "t": 7.85,
+   "n": 11,
+   "is": "headlights come on at dusk"
+  },
+  {
+   "id": "17",
+   "src": "raw/20260429_223310_1",
+   "t": 2.2,
+   "n": 12,
+   "is": "neon dinner lights"
+  },
+  {
+   "id": "18",
+   "src": "raw/IMG_1043",
+   "t": 14.7,
+   "n": 11,
+   "is": "gym curl",
+   "win": [
+    0.78,
+    0.11,
+    0.21
+   ]
+  },
+  {
+   "id": "19",
+   "src": "raw4k/IMG_3027",
+   "t": 2.6,
+   "n": 12,
+   "is": "on the deck, looking at the bridge",
+   "win": [
+    0.84,
+    0.16,
+    0.07
+   ]
+  }
+ ]
+}
