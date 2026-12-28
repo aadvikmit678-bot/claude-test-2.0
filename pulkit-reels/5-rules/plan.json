@@ -1,0 +1,109 @@
+{
+ "id": "pulkit-5-rules",
+ "name": "Pulkit: 5 rules I run my agency by",
+ "file": "pulkit-5-rules-v1.mp4",
+ "reference": "https://www.instagram.com/reel/DgWZnJLxoUj/",
+ "size": [
+  1080,
+  1920
+ ],
+ "fps": 30,
+ "cuts": [
+  0,
+  22,
+  49,
+  82,
+  114,
+  169,
+  222
+ ],
+ "shots": [
+  {
+   "what": "sits down at his office desk",
+   "src": "IMG_0083_SDR.mov",
+   "t": 0.07,
+   "z": 1.2,
+   "yc": 1.0,
+   "grading": {
+    "adjust": {
+     "exposure": -0.12,
+     "contrast": 0.1,
+     "temperature": 0.3
+    }
+   }
+  },
+  {
+   "what": "typing at the wood-panel desk, golden light, headphones on",
+   "src": "51_IMG_0171_1_1.mov",
+   "t": 9.2,
+   "z": 1.25,
+   "yc": 1.0,
+   "px": 0.4,
+   "nits": 265
+  },
+  {
+   "what": "at the whiteboard with a teammate",
+   "src": "IMG_0169_1_.MOV",
+   "t": 0.55,
+   "nits": 340,
+   "grading": {
+    "adjust": {
+     "exposure": 0.06,
+     "contrast": 0.1,
+     "temperature": 0.12
+    }
+   }
+  },
+  {
+   "what": "on a call at the dark desk",
+   "src": "IMG_0934.MOV",
+   "t": 2.36,
+   "speed": 0.76,
+   "soften": [
+    {
+     "x": 672,
+     "y": 866,
+     "w": 66,
+     "h": 88,
+     "vx": 22,
+     "vy": -4,
+     "sigma": 7
+    }
+   ],
+   "grading": {
+    "adjust": {
+     "exposure": -0.06,
+     "temperature": 0.18
+    }
+   }
+  },
+  {
+   "what": "the team at the long table by the windows",
+   "src": "IMG_0973.MOV",
+   "t": 0.0,
+   "z": 1.17,
+   "yc": 1.0,
+   "px": 0.572,
+   "grading": {
+    "adjust": {
+     "exposure": -0.3,
+     "contrast": 0.15,
+     "temperature": 0.3
+    }
+   }
+  },
+  {
+   "what": "on the phone on the balcony at sunset, the towers behind",
+   "src": "IMG_0123_1_.MOV",
+   "t": 0.0,
+   "nits": 680,
+   "curve": "mobius",
+   "grading": {
+    "adjust": {
+     "contrast": 0.06,
+     "temperature": 0.2
+    }
+   }
+  }
+ ]
+}
