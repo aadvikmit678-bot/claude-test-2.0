@@ -31,7 +31,7 @@ Source: the Frame.io share "B roll + Text vid assets" (https://f.io/rcEbOQEn), 6
 | `headphones-softbox` | A- | 2.6 s | 60 | 1060 (0.62) | At the desk with headphones and mic, softbox light above. | work, podcast, mic, desk |
 | `japan-street-walk` | A- | 7.4 s | 60 | 740 (0.57) | Walking down a Japanese shopping street. | travel, japan, walk, freedom |
 | `kitchen-work` | A- | 21.0 s | 30 | 900 (0.58) | Headphones on, working at the kitchen counter. Long static shot. | work, home, grind, focus, laptop, headphones |
-| `laptop-open-pov` | A- | 7.1 s | 30 | 740 (0.61) | POV: arrives at the marble counter, opens the MacBook, starts working. (cropped from 3:4) | start, work, pov, laptop, morning |
+| `laptop-open-pov` | A- | 7.1 s | 30 | 740 (0.61) | POV: arrives at the marble counter, opens the MacBook, starts working. (cropped from 3:4) | start, work, pov, laptop, morning **Private screen: An email is open on the screen. Check it at full size before using.** |
 | `river-night-lights` | A- | 9.0 s | 30 | 900 (0.15) | City lights on a river at night (no person). | night, travel, scenery, calm, reflection |
 | `sofa-thinking` | A- | 18.0 s | 30 | 1060 (0.72) | On the green sofa with his laptop, hand on chin, thinking. | thinking, work, laptop, calm, sofa, planning |
 | `staircase-pool` | A- | 13.6 s | 30 | 1060 (0.78) | Walking down an outdoor spiral staircase past a pool. | walk, architecture, lifestyle, team |
@@ -39,7 +39,7 @@ Source: the Frame.io share "B roll + Text vid assets" (https://f.io/rcEbOQEn), 6
 | `balcony-call` | B+ | 16.0 s | 30 | 900 (0.67) | Pacing a balcony on a phone call. | calls, sales, business, phone, clients |
 | `car-gti-night` | B+ | 7.4 s | 30 | 1060 (0.10) | Night: in the VW GTI, steering wheel, headlights on the garden. (cropped from 3:4) | car, night, lifestyle, drive |
 | `car-wheel` | B+ | 2.6 s | 30 | 560 (0.21) | Close on the VW steering wheel at night. | car, night, lifestyle |
-| `desk-pov` | B+ | 11.0 s | 30 | 560 (0.59) | POV typing on a MacBook with two monitors. (cropped from 3:4) | work, pov, desk, typing, grind, setup |
+| `desk-pov` | B+ | 11.0 s | 30 | 560 (0.59) | POV typing on a MacBook with two monitors. (cropped from 3:4) | work, pov, desk, typing, grind, setup **Private screen: Readable Slack messages, teammate names and a client name on the screens. Never use without blurring them.** |
 | `desk-studio-wide` | B+ | 17.0 s | 30 | 1060 (0.66) | Wide static: at a desk with podcast mic and laptop, wooden wall, softbox. Person to confirm. **Check: person.** | work, desk, mic, studio |
 | `ferry-mountains` | B+ | 3.6 s | 60 | 560 (0.37) | Mountains and sea from the ferry (no person). | travel, scenery, sea, calm |
 | `kitchen-setup` | B+ | 6.5 s | 30 | 900 (0.57) | Sets up the laptop and mic on the kitchen counter. | start, work, home, laptop, setup |

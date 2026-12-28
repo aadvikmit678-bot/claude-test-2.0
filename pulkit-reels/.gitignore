@@ -1,0 +1,9 @@
+# Footage, music and renders stay out of the repo. README.md says how to get them back.
+work/
+*/work/
+*/assets/clips/
+*/assets/bgm.*
+*/renders/
+*/snapshots/
+*/.hyperframes/
+__pycache__/

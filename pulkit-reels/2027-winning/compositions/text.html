@@ -1,0 +1,17 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+    #root .line { position: absolute; left: 0; top: 441px; width: 1440px; height: 200px; display: flex; align-items: center; justify-content: center; }
+    #root .line p { white-space: nowrap; color: #ffffff; font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 650;
+                    font-size: 43.3px; line-height: 1; letter-spacing: -0.0285em; }
+  </style>
+  <div id="root" data-composition-id="text" data-width="1440" data-height="1080">
+    <div id="line1" class="clip line" data-start="0.000000" data-duration="1.583333" data-track-index="2"><p id="line1-text">2026 was the warm up.</p></div>
+    <div id="line2" class="clip line" data-start="1.916666" data-duration="8.125000" data-track-index="2"><p id="line2-text">2027 we are winning.</p></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set({}, {}, 10.041666);
+    window.__timelines["text"] = tl;
+  </script>
+</template>

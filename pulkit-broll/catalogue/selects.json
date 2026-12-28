@@ -292,7 +292,8 @@
    "740": 0.595,
    "900": 0.656,
    "1060": 0.619
-  }
+  },
+  "private": "Readable Slack messages, teammate names and a client name on the screens. Never use without blurring them."
  },
  {
   "id": "laptop-open-pov",
@@ -317,7 +318,8 @@
    "740": 0.606,
    "900": 0.678,
    "1060": 0.701
-  }
+  },
+  "private": "An email is open on the screen. Check it at full size before using."
  },
  {
   "id": "teammate-explain",

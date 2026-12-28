@@ -52,7 +52,7 @@ python3 -I studio/tools/studio.py brief <folder> --project "<name or id>"
 
 For each line that is not `approved`: gather its cues, analyse any reference part (below), build it in HyperFrames following the `hyperframes` skill, run `npm run check`, snapshot the moment and compare with the reference frames. Set the line's `status` to `built`. Then add the render to Review (below) and tell the user which lines changed.
 
-Take the *look* from a reference: type treatment, motion, timing, layout, transitions, texture, colour treatment, pacing. The script, the footage, the words on screen, the logos, the voice and the music are the user's own. Do not carry a reference's footage, captions, logos or audio into the edit.
+Take the *look* from a reference: type treatment, motion, timing, layout, transitions, texture, colour treatment, pacing. The script, the footage, the words on screen, the logos, the voice and the music are the user's own. Do not carry a reference's footage, captions, logos or audio into the edit. The one exception is a remake the user asks for with the same words and music (`pulkit-remake`): there the text and the sound are the reel's, the footage never is.
 
 ### Fetch references
 

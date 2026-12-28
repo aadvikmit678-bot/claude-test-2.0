@@ -132,7 +132,7 @@ def length(sel):
 
 def pick(selects, want, usage, seed, n, need, avoid, prefer_fps60=False):
     """n clips from different sources, each at least `need` seconds long (after any slow-down)."""
-    pool = [s for s in selects if s['id'] not in avoid and s['rating'] != 'C'
+    pool = [s for s in selects if s['id'] not in avoid and s['rating'] != 'C' and not s.get('private')
             and min((s.get('band_luma') or {'x': 0}).values()) <= BRIGHT_SKIP]
     ranked = sorted(pool, key=lambda s: -score(s, want, usage, seed))
     out, srcs = [], set()

@@ -1,0 +1,17 @@
+<template>
+  <style>
+    @font-face { font-family: "Heros"; src: url("assets/fonts/TeXGyreHeros-Bold.woff2") format("woff2"); font-weight: 700; }
+    #root { position: absolute; inset: 0; }
+    #root .line { position: absolute; left: 0; top: 441px; width: 1480px; height: 200px; display: flex; align-items: center; justify-content: center; }
+    #root .line p { white-space: nowrap; color: #e5e6e1; font-family: "Heros", "Helvetica Neue", Helvetica, Arial, sans-serif; font-weight: 700;
+                    font-size: 35.7px; line-height: 1; letter-spacing: -0.0675em; }
+  </style>
+  <div id="root" data-composition-id="text" data-width="1480" data-height="1080">
+    <div id="line1" class="clip line" data-start="0.000000" data-duration="9.320000" data-track-index="2"><p id="line1-text">Building a creative agency in my 20s</p></div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set({}, {}, 9.320000);
+    window.__timelines["text"] = tl;
+  </script>
+</template>
