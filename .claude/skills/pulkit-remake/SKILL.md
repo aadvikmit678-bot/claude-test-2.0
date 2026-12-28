@@ -19,7 +19,7 @@ It downloads the reel for private study and writes every frame into labelled she
 
 ## 2. Cast Pulkit
 
-Pick one of his moments per shot from `pulkit-broll/catalogue/` (`CATALOGUE.md`, `selects-sheet.jpg`). Match, in this order: what he is doing, how the shot is framed, which way he faces, the camera's move, the light. `flip` mirrors a shot; never use it on one with readable words. Don't repeat a moment inside a reel, and spread them across a batch.
+Pick one of his moments per shot from `pulkit-broll/catalogue/` (`CATALOGUE.md`, `selects-sheet.jpg`). Match, in this order: what he is doing, how the shot is framed, which way he faces, the camera's move, the light. Match a dark shot with a dark clip where you can. Don't repeat a moment inside a reel, and spread them across a batch.
 
 The reel's words must be true for him. He runs a creative agency and talks about building one in your 20s. If a line isn't true of him, say so and suggest the smallest change.
 
@@ -37,11 +37,13 @@ Copy the newest reel's file. Keep the reel's size, fps and frame count, with eac
 ffmpeg -i source.mp4 -vn -c:a copy <name>/assets/bgm.m4a
 ```
 
-## 4. Light and colour
+## 4. Light and colour: normal B-roll only
 
-- **Dark reel, bright room:** give the shot `relight`. His rooms are mostly white, and darkening the whole frame only turns the walls grey. Relight cuts the people out, takes the room down and keeps the light on his face. Leave screens on with `lights`, using their corners so the glow has the screen's shape. A mic or chair that the cut-out took along looks odd when lit: `hide` it.
-- **Otherwise:** `python3 -I tools/tone.py <name> source.mp4` matches each shot's brightness and highlights to the reel's. Set a shot by hand with `tone_lock` when his face goes too dark.
-- Colour goes in `looks`, which `hyperframes media-treatment` puts on. Shift a sky with curves, not a hue key: a key leaves a jagged edge across it.
+The user turned down the first `2027-winning` for its "distorted mask effect" and asked for **normal B-rolls**. The people had been cut out and relit to turn bright rooms into night. Never do that again: no cut-outs or masks, no relighting, no mirrored shots, no tint that fakes a light on his face. Real footage, one brightness curve, one grade.
+
+- **Dark reel:** use his naturally dark clips first: the river (p35), the club (p04, p05), the cars (p03, p28, p43, p58), the night stairs (p30), the red light (p22), the watches (p01), the team at night (p29). A bright room gets a plain moody curve and stays brighter than the reel. That is fine.
+- `python3 -I tools/tone.py <name> source.mp4` matches each shot's brightness and highlights to the reel's, and `cut.py --tone-only` applies it. His face comes first: when it goes dark, set the shot by hand (`level` about 0.8, `gamma` 1.2 to 1.35) and add `tone_lock`.
+- Colour goes in `looks`, which `hyperframes media-treatment` puts on. Shift a colour with curves, never with a hue key (`secondaries`): a key leaves jagged edges in a sky and patches on dark clothes.
 
 ## 5. Build, look, fix
 
@@ -53,7 +55,7 @@ cd <name> && node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs render --o
 python3 -I tools/compare.py <name> source.mp4 <name>/renders/look.mp4 "$W/b.jpg"
 ```
 
-Compare on the same frame numbers, then look at the busiest frames at full size: edges round hair, ghosts on fast hands, faces too dark, the text's width against the reel's.
+Compare on the same frame numbers, then look at a frame of every shot at full size: faces too dark, patches in dark clothes and corners, the text's width against the reel's. Anything that looks processed is wrong.
 
 **Read every screen in shot at full size** (laptops, monitors, phones, whiteboards). These go on a public page: a readable chat, email, name or client means a different shot. Selects marked `private` in `selects.json` have one.
 

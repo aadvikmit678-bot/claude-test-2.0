@@ -56,5 +56,7 @@ python3 -I tools/prep_selects.py work/sources        # cuts the 49 selects into 
 ## Rules
 
 - Only Pulkit's own footage from this catalogue. Never generated footage.
+- Normal B-roll: no cut-outs, masks, relighting or mirrored shots. The user turned those down.
+- Clips marked `private` in `catalogue/selects.json` show readable messages or email. They are never picked on their own; don't use them without checking the screen at full size.
 - Clips flagged "check: person" (`desk-studio-wide`, `lounge-laptop`, `lounge-sitdown`) may not show Pulkit: say so if one is used.
 - Don't commit `assets/selects/`, `work/` or `renders/` (they are large and rebuilt). Commit the catalogue, tools, `videos/*.html` and the logs (`catalogue/usage.json`, `catalogue/made.json`).

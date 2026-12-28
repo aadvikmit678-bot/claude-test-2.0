@@ -30,7 +30,7 @@ def main():
     span = lambda x, y: f'data-start="{t(x)}" data-duration="{math.floor((y - x) / fps * 1e6) / 1e6:.6f}"'
     total = t(c["frames"]); push = c.get("push"); clips = []; used = []
     for s in c["shots"]:
-        parts = s.get("looks") or [[s["from"], s.get("look", "night")]]
+        parts = s.get("looks") or [[s["from"], s.get("look", next(iter(c["looks"])))]]
         for k, (start, look) in enumerate(parts):
             end = parts[k + 1][0] if k + 1 < len(parts) else s["to"]; used.append(look)
             vid = s["id"] + ("" if len(parts) == 1 else "abcdefgh"[k])
